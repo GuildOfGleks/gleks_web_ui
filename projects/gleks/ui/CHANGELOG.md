@@ -54,6 +54,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   two a password manager reads, so a login form built from the reference had no way to learn them —
   `gog-textarea`'s `name`, `gog-datepicker`'s `openCalendarLabel`, and `gog-scheduler`'s
   `gogSchedulerEventTypeOf`. All five existed and worked; only the reference was silent.
+- **`AGENTS.md` now says that `gog-datepicker`'s `locale` formats dates and translates nothing.**
+  An app set `locale: 'uk-UA'` and kept an English "Today" button, read it as a missing feature,
+  and did not find `GOG_CONFIG.labels`, which has translated it all along. The Datepicker section
+  shows both settings side by side.
 - **`AGENTS.md`'s version line no longer says the version it ships in is unreleased.** 21.20.0's
   copy read "21.20.0 (in progress — the released version is 21.19.0)", which tells an agent that
   API it can import has not shipped.

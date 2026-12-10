@@ -1302,6 +1302,20 @@ Labels: `todayLabel`, `thisMonthLabel`, `previousMonthLabel`, `nextMonthLabel`,
 as `gog-calendar`, handed to the calendar inside the field (all nine since 21.15.0; before, only the
 first two). Unset, each resolves through `GOG_CONFIG.labels`.
 
+**`locale` formats dates; it translates nothing.** Month and weekday names, the date order and the
+first day of the week follow `locale` (`Intl`), but the buttons and screen-reader names —
+"Today", "This month", "Open calendar", "Clear date", the month/year arrows — are English until
+`GOG_CONFIG.labels` says otherwise. An app in another language sets both, once, at the root:
+
+```ts
+provideGogConfig({
+  datepicker: { locale: 'de-DE' },
+  labels: { today: 'Heute', thisMonth: 'Dieser Monat', openCalendar: 'Kalender öffnen' },
+});
+```
+
+The full list of keys is in [`labels` — translating the library](#labels--translating-the-library).
+
 `gog-calendar` (usable standalone) takes most of the same date/range/time inputs directly, plus
 `gogDateSelect: output<GogDatepickerValue>()` fired only on a _complete_ selection. It resolves
 `locale` and `firstDayOfWeek` from `GOG_CONFIG.datepicker` itself, so a standalone calendar

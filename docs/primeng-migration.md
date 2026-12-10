@@ -21,7 +21,7 @@ deprecated alias, and the alias goes in 22.0.0.
 
 | Phase | What                                                        | State   |
 | ----- | ----------------------------------------------------------- | ------- |
-| 0     | Fixes a consumer hits today                                 | planned |
+| 0     | Fixes a consumer hits today                                 | done    |
 | 1     | Consistency gaps in shipped components (no new component)   | planned |
 | 2     | Decisions the owner takes before phases 3–5 start           | decided |
 | 3     | Missing capabilities in existing components                 | planned |
@@ -45,6 +45,17 @@ Each item was checked against the source on 2026-12-10.
 | 0.7 | The `primeng` preset's accent is blue-600 (`#2563eb`); Aura's primary is blue-500 (`#3b82f6`), hover/active blue-600/700. Re-check against Aura and run `check:contrast`/`check:oklch` on the result.                                                                                                                                                      | checklist §3 | to check                                |
 
 ### Phase 0, as it went
+
+- **0.7 — closed, no change to the palette.** The preset's accent is blue-600 where Aura's is
+  blue-500, and that is deliberate: blue-500 under a white label is 3.68:1, under AA's 4.5:1 for
+  button text; blue-600 is 5.17:1. The preset's header now says so and gives the two-line override
+  for an app that must match Aura exactly during a migration, with the AA cost stated. The
+  reporter's zinc surfaces and dark mode are phase 1 (1.5) and the generator (phase 5).
+- **Phase 0 is complete.** `check:install` passed after 0.3; nothing since has changed the
+  package's shape except 0.5's new config key and type, which are additive.
+
+- **0.6 — done.** `AGENTS.md`'s Datepicker section says `locale` formats and `labels` translates,
+  with the two set together in one example and a link to the full key list.
 
 - **0.5 — done, as a second attribute rather than a configurable root.** A configurable root
   element was the obvious reading and would not have worked: the palettes are CSS selectors on

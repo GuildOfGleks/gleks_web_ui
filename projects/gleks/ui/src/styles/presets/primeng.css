@@ -10,6 +10,14 @@
  *   @import '@guildofgleks/ui/styles/presets/primeng.css';
  *
  *   <html data-theme="primeng">
+ *
+ * **The accent is one step darker than Aura's on purpose.** Aura's primary is blue-500
+ * (`#3b82f6`) under a white label: 3.68:1, under the 4.5:1 WCAG AA asks of button text. Here it is
+ * blue-600 (`#2563eb`, 5.17:1), with 700 and 800 for hover and press. An app that must match Aura
+ * pixel for pixel, beside PrimeNG components during a migration, can put it back — knowing the
+ * label then fails AA, which is what PrimeNG ships:
+ *
+ *   [data-theme='primeng'] { --gog-accent-color: #3b82f6; --gog-accent-bright: #2563eb; }
  */
 
 :root[data-gog-theme='primeng'],
