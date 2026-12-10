@@ -1466,6 +1466,13 @@ keep directives of your own on it — `routerLink`, `href`, `target`, `download`
 and anything else keep working because they were never brokered through an input in the first
 place. That is also why the library still has no `@angular/router` dependency.
 
+**Never `<gog-button routerLink>` or `<gog-button href>`.** It half-works, which is worse than
+failing: `href` on the custom element does nothing, and Angular's `RouterLink`, finding no anchor,
+puts `tabindex="0"` on the host — a second, nameless tab stop in front of the real button — and
+navigates on click with no link semantics and no "open in new tab". In dev mode `gog-button` warns
+when its host carries `href`, `routerLink` or `tabindex` (since 21.21.0). Write
+`<a gogButton routerLink="…">`.
+
 Two things it deliberately does not do: no `disabled` on an `<a>` (there is no such thing — drop
 the `href` or render a real `<button>`), and no loading state (the spinner is a projected child a
 directive cannot add without taking over the element's content).

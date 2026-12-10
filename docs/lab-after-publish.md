@@ -100,6 +100,11 @@ delete the section too.
   them, and the lab's tables were written from it): `name` and `autocomplete` on the Inputfield
   page, `name` on the Textarea page, `openCalendarLabel` on the Datepicker page,
   `gogSchedulerEventTypeOf` on the Scheduler page. Check each table against the installed `.d.ts`.
+- **The Theming page's own `<gog-button routerLink>`** (`theming-page.html:12`, "theme generator"
+  link) trips 21.21.0's new dev-mode warning and is the bug it describes — a second tab stop with no
+  link semantics. Make it `<a gogButton variant="primary" routerLink="/general/theme-generator">`.
+  The Button page should mention the warning beside its `[gogButton]` section (CHANGELOG 21.21.0,
+  _Added_).
 
 ---
 

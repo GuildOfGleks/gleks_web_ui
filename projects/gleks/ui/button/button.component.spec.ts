@@ -1,9 +1,72 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter, RouterLink } from '@angular/router';
 
 import { ButtonComponent } from './button.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
+
+@Component({
+  imports: [ButtonComponent, RouterLink],
+  template: `<gog-button [routerLink]="['/orders']">Orders</gog-button>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class BoundRouterLinkHost {}
+
+@Component({
+  imports: [ButtonComponent],
+  template: `
+    <gog-button routerLink="/orders">Orders</gog-button>
+    <gog-button href="/orders">Orders</gog-button>
+    <gog-button tabindex="0">Orders</gog-button>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class LinkAttributesHost {}
+
+@Component({
+  imports: [ButtonComponent],
+  template: `<gog-button>Save</gog-button>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PlainHost {}
+
+describe('ButtonComponent used as a link (dev-mode warning)', () => {
+  afterEach(() => vi.mocked(console.warn).mockRestore?.());
+
+  it('warns when a bound [routerLink] put a tabindex on the host', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(BoundRouterLinkHost);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement.querySelector('gog-button') as HTMLElement;
+    expect(host.getAttribute('tabindex')).toBe('0');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('<a gogButton routerLink');
+    expect(warn.mock.calls[0][1]).toBe(host);
+  });
+
+  it('warns for a static routerLink, an href and a hand-written tabindex', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(LinkAttributesHost);
+    await fixture.whenStable();
+
+    const messages = warn.mock.calls.map((call) => String(call[0]));
+    expect(messages.length).toBe(3);
+    expect(messages[0]).toContain('`routerLink`');
+    expect(messages[1]).toContain('`href`');
+    expect(messages[2]).toContain('`tabindex`');
+  });
+
+  it('stays quiet for an ordinary button', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(PlainHost);
+    await fixture.whenStable();
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
 
 @Component({
   imports: [ButtonComponent],

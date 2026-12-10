@@ -224,7 +224,8 @@ export class GogRippleController {
 
   private prefersReducedMotion(): boolean {
     return (
-      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
     );
   }
 }

@@ -7,7 +7,22 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ## [21.21.0] - planned
 
+### Added
+
+- **A dev-mode warning for `<gog-button routerLink>` and `<gog-button href>`.** Both look right and
+  half-work: `href` on the custom element does nothing, and Angular's `RouterLink`, finding no
+  anchor, puts `tabindex="0"` on the host — a second, nameless tab stop in front of the real button
+  — and navigates on click with no link semantics. `gog-button` now warns, once per instance and
+  with the element, when its host carries `href`, `routerLink` or `tabindex`, and names
+  `<a gogButton routerLink>`. Production builds are unchanged.
+
 ### Fixed
+
+- **`gog-tabs`, `gog-toast` and the press ripple no longer throw where `window.matchMedia` does not
+  exist** — jsdom, which most app test suites run in, does not implement it, so switching tabs,
+  closing a toast or pressing a rippled control in a consumer's unit test raised
+  `TypeError: window.matchMedia is not a function`. A missing `matchMedia` now reads as "no
+  reduced-motion preference", what a browser reports by default.
 
 - **`AGENTS.md` named five inputs nowhere**: `gog-inputfield`'s `name` and `autocomplete` — the
   two a password manager reads, so a login form built from the reference had no way to learn them —

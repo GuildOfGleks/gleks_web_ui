@@ -56,6 +56,14 @@ Each item was checked against the source on 2026-12-10.
   and `autocomplete`, `gog-textarea`'s `name`, `gog-datepicker`'s `openCalendarLabel` and
   `gog-scheduler`'s `gogSchedulerEventTypeOf`. All five are documented now. Two members are allowed
   by name, both `gog-toast` plumbing driven by `gog-toast-container`.
+- **0.4 — done.** The review's premise was half right: `<gog-button routerLink>` does navigate on
+  click, because Angular's `RouterLink` attaches to any element — and, finding no anchor, writes
+  `tabindex="0"` on the host, so the page gains a second, nameless tab stop and loses every link
+  behaviour. `gog-button` now warns in dev mode when its host carries `href`, `routerLink` or
+  `tabindex`, read off attributes since the package has no router dependency; a spec drives the real
+  `RouterLink`. The lab's Theming page has exactly this bug (`docs/lab-after-publish.md`).
+  **Found beside it:** `gog-tabs`, `gog-toast` and the ripple called `window.matchMedia` unguarded,
+  which jsdom lacks — fixed with `?.`, and a `vi.restoreAllMocks()` in a spec was enough to surface it.
 
 ## Phase 1 — consistency gaps
 

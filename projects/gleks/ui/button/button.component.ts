@@ -1,9 +1,12 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  ElementRef,
   inject,
   input,
+  isDevMode,
   output,
   booleanAttribute,
 } from '@angular/core';
@@ -25,6 +28,34 @@ import { SpinnerComponent } from '@guildofgleks/ui/spinner';
 const DEFAULT_DEBOUNCE = 300;
 /** Built-in default, used when neither the instance input nor `GOG_CONFIG` supplies one. */
 const DEFAULT_SIZE: GogSize = 'md';
+
+/**
+ * `<gog-button routerLink>` and `<gog-button href>` look right and are wrong. The host is a custom
+ * element with no role, so `href` does nothing; and Angular's `RouterLink`, finding no anchor, puts
+ * `tabindex="0"` on the host — a second tab stop in front of the real `<button>`, announced as
+ * nothing — and navigates on click, with no link semantics, no address to copy and no Ctrl+click
+ * into a new tab. The right element is `<a gogButton routerLink>`.
+ *
+ * Read off the host's attributes, because the package has no router dependency: a static
+ * `routerLink="/x"` leaves a `routerlink` attribute, a bound `[routerLink]` leaves the `tabindex`
+ * RouterLink writes, and a `tabindex` written by hand is the same second tab stop.
+ */
+function warnIfUsedAsLink(host: HTMLElement): void {
+  const cause = host.hasAttribute('href')
+    ? '`href`'
+    : host.hasAttribute('routerlink')
+      ? '`routerLink`'
+      : host.hasAttribute('tabindex')
+        ? "`tabindex` (which Angular's RouterLink also adds)"
+        : null;
+  if (!cause) return;
+  console.warn(
+    `[gog-button] ${cause} on <gog-button> does not make a link: the host has no role, and a ` +
+      'tabindex on it is a second tab stop in front of the real button. For navigation write ' +
+      '<a gogButton routerLink="…"> or <a gogButton href="…">.',
+    host,
+  );
+}
 
 @Component({
   selector: 'gog-button',
@@ -174,6 +205,13 @@ export class ButtonComponent {
 
   /** When the current debounce window closes, as a `performance.now()` time; 0 before any click. */
   private windowEndsAt = 0;
+
+  constructor() {
+    if (isDevMode()) {
+      const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+      afterNextRender(() => warnIfUsedAsLink(host));
+    }
+  }
 
   /**
    * Decides synchronously, because a click that is not emitted has to be cancelled in the same
