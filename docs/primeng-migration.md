@@ -1,0 +1,157 @@
+# Consumer feedback and PrimeNG migration
+
+**Target: the next minor after 21.20.0, on the `primeng-migration` branch. No release is cut
+from this work until every phase below that the owner keeps in scope is done** (owner's decision,
+2026-12-10). The version number is decided when the branch is ready to merge, not before — a plan
+named for a version becomes a lie (see `CLAUDE.md`).
+
+Two inputs, both written by people outside this repository and kept out of it (they are not in
+English):
+
+- **The app review** (2026-12-08) — five remarks from an agent that rebuilt a seven-page site on
+  the published 21.20.0.
+- **The PrimeNG migration checklist** — a survey of a real Angular 21 app on PrimeNG 21.1.10
+  (297 files importing `primeng/*`) against 21.20.0, with usage counts per PrimeNG feature.
+
+The order is the project's rule: **fixes of what already ships, then stability, then anything new.**
+Everything here is additive under the 21 line's semver rule — a rename ships as a new name plus a
+deprecated alias, and the alias goes in 22.0.0.
+
+## Status
+
+| Phase | What                                                        | State   |
+| ----- | ----------------------------------------------------------- | ------- |
+| 0     | Fixes a consumer hits today                                 | planned |
+| 1     | Consistency gaps in shipped components (no new component)   | planned |
+| 2     | Decisions the owner takes before phases 3–5 start           | decided |
+| 3     | Missing capabilities in existing components                 | planned |
+| 4     | New components                                              | planned |
+| 5     | Migration tooling (schematic, compat entry point, docs map) | planned |
+
+---
+
+## Phase 0 — fixes
+
+Each item was checked against the source on 2026-12-10.
+
+| #   | Item                                                                                                                                                                                                                                                                                                                                                          | Source       | Verified                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.1 | `AGENTS.md`'s version marker says "21.20.0 (in progress — the released version is 21.19.0)" inside the published 21.20.0 tarball. An agent reading it may treat shipped API as unreleased.                                                                                                                                                                    | review §3    | yes — line 8                                                                                                                                                            |
+| 0.2 | `AGENTS.md` omits `gog-inputfield`'s `autocomplete` and `name`, both real inputs and both what password managers rely on. **Audit the rest, not just these two** — a script that diffs every component's `input()`/`model()`/`output()` against its `AGENTS.md` table, kept as a check, so the next omission fails a build instead of reaching a consumer. | review §4    | yes — `inputfield.component.ts:122,191`                                                                                                                                 |
+| 0.3 | **Icons do not tree-shake**: `ICON_DEFS` (all 136 glyphs, ~51 KB raw) sits in `@guildofgleks/ui/shared` and `gog-icon` indexes it by string, so any component that renders one icon pulls all of them into the initial bundle. The reporter raised their budget from 500 to 650 KB. Measure first (CLI app, one icon), then decide the shape in phase 2.     | review §1    | yes — `icon.component.ts:13,68`                                                                                                                                         |
+| 0.4 | `<gog-button routerLink>` / `<gog-button href>` silently does nothing useful; the right form is `<a gogButton routerLink>`. Add a dev-mode warning, the same family as 21.19.0's missing-name warning.                                                                                                                                                       | review §5    | to check                                                                                                                                                                |
+| 0.5 | `ThemeService` owns `data-theme` on `<html>` and nothing else, so an app that already uses `data-theme` for its own themes cannot run a gog preset beside it (the reporter scoped the preset to `<app-root>` as a workaround). Needs a configurable attribute and/or root element.                                                                            | checklist §3 | yes — `theme.service.ts:23,77`                                                                                                                                          |
+| 0.6 | The datepicker's "Today" stays English under `locale: 'uk-UA'`. **Not a missing feature** — `GOG_CONFIG.labels.today` exists — but the reporter did not find it, so the fix is documentation: the Datepicker section of `AGENTS.md`/README says locale formats dates and `labels` translates chrome, and points at the keys.                               | checklist §2 | yes — `config.ts:401`                                                                                                                                                   |
+| 0.7 | The `primeng` preset's accent is blue-600 (`#2563eb`); Aura's primary is blue-500 (`#3b82f6`), hover/active blue-600/700. Re-check against Aura and run `check:contrast`/`check:oklch` on the result.                                                                                                                                                          | checklist §3 | to check                                                                                                                                                                |
+
+## Phase 1 — consistency gaps
+
+Not defects, but places where the library answers the same question two ways.
+
+| #   | Item                                                                                                                                                                                                                                                                                                                                                          | Source       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1.1 | **Component class names without the `Gog` prefix**: 45 exported `*Component` classes (`ButtonComponent`, `CardComponent`, …) against one with it, while directives and services are `Gog*`. Add `Gog*` names, keep the old ones as deprecated aliases until 22.0.0 (`GOG_DEPRECATIONS`, `check:deprecations`). Large but mechanical; one commit per batch. | review §2    |
+| 1.2 | **One `appendTo` story for every overlay.** `appendToBody` exists on the dropdown base and the datepicker only; tooltip, popover, menu decide for themselves. Survey first, then one input with one meaning everywhere.                                                                                                                                    | checklist §2 |
+| 1.3 | **An overlay z-index base token** (`--gog-overlay-z-base` or similar) so gog overlays can be stacked against another library's (PrimeNG `p-overlay`, CDK `cdk-overlay`) while both live in one app.                                                                                                                                                         | checklist §2 |
+| 1.4 | **`GOG_CONFIG` size for `gog-table`, `gog-accordion`, `gog-paginator`.** Their `size` is excluded from `control.size` on purpose (it means row/layout density there), so this is per-component keys, not widening `control.size`.                                                                                                                        | checklist §3 |
+| 1.5 | **A dark `primeng` preset** under `color-scheme: dark`, and a documented way to bind it to an app's own dark selector (`.dark-theme`).                                                                                                                                                                                                                       | checklist §3 |
+| 1.6 | `floatLabel` on every field control that wraps an input (the checklist names inputgroup, multiselect, and the future number input).                                                                                                                                                                                                                          | checklist §2 |
+
+## Phase 2 — decisions before new work
+
+These shape everything after them. **All five were decided by the owner on 2026-12-10**; each
+carries its verdict.
+
+- **D1. PrimeNG-shaped inputs in core components, or in a compat layer?** The checklist asks for
+  PrimeNG aliases on `gog-button` (`label`, `icon="pi pi-*"`, `text`, `outlined`, `rounded`,
+  `raised`), on `gogTooltip` (`tooltipPosition`, `showDelay`, …), on the datepicker
+  (`dateFormat` in PrimeNG syntax), on dialogs (`header`, `dismissableMask`, …). Putting them in
+  core doubles every API and fixes PrimeNG's vocabulary into this library for good.
+  **Recommendation: core stays as it is; the translation lives in the migration schematic
+  (templates) and in `@guildofgleks/ui/primeng-compat` (services), both of which can be dropped
+  once an app has migrated.** **Decided: as recommended.**
+- **D2. The icon registry's shape** (from 0.3) — per-icon constants plus `provideGogIcons([...])`,
+  a lazily-loaded icon entry point, or both. Whatever is chosen must not break `name="close"`
+  strings in existing apps on the 21 line. **Decided: a lazily-loaded icon entry point**; per-icon
+  constants are not part of it.
+- **D3. `pi pi-*` strings.** Ship a PrimeIcons-named set, accept icon-font class strings, or let the
+  schematic map names. The schematic is the recommendation; the other two put a second icon system
+  inside the library. **Decided: as recommended — the schematic maps names.**
+- **D4. `gog-table` row templates.** The checklist's largest single item: 129 files, 174 tables,
+  written with `#header`/`#body` and their own `<tr>/<td>`, where `gog-table` accepts only
+  `gog-column`. Either a template mode in `gog-table` or a schematic good enough to rewrite them.
+  Needs its own plan document before code. **Decided: a plan document first, then code.**
+- **D5. `p-chart`.** A thin Chart.js wrapper, or a documented "use Chart.js directly".
+  **Decided: no wrapper — the mapping doc tells an app to use Chart.js directly.**
+
+## Phase 3 — capabilities in existing components
+
+Ordered by usage count in the surveyed app. Each item is new public API: its own section in the
+plan, `AGENTS.md` and the showcase in the same change.
+
+- `gog-checkbox` **group mode** — `[value]` with an array model (38 imports, 156 bindings); `binary`
+  is the current behaviour.
+- `DialogService.open(Component, config)` overload, an injectable dialog ref and config inside the
+  opened component, `onClose` as an Observable (107 calls, 42 + 32 files on `DynamicDialogRef` /
+  `DynamicDialogConfig`); check declarative `gog-dialog` against `visible`/`onHide`/`onShow`.
+- `ToastService` — `clear(key?)`, `sticky`; the `add`/`warn` aliases are D1's question.
+- `gog-accordion` **declarative panels** (`gog-accordion-panel` / header / content) beside
+  `items[]`; single-open mode with `[(value)]: string | null`; own `id` per panel.
+- `gog-datepicker` **month and year views**.
+- `gog-table`, in order: global filter (35), cell editing (54), column resize (62), row expansion
+  (30), row context menu (16, `gog-context-menu` exists), row grouping (12), one lazy-load event
+  `{first, rows, sortField, sortOrder, filters}` (11), a sort-icon directive for custom headers,
+  frozen columns, CSV export. Most of this depends on D4.
+- An input group that wraps a button or a select, not only an inputfield.
+
+## Phase 4 — new components
+
+| Priority | Component                                                             | Usage in the surveyed app |
+| -------- | --------------------------------------------------------------------- | ------------------------- |
+| P0       | inline `gog-badge` (or an inline mode of `gogBadge`)                  | 17 imports, 22 tags       |
+| P0       | a confirm service over `DialogService` + the confirmation dialog      | 42 files, ~53 calls       |
+| P1       | number input with locale formatting (decimal/currency, fraction digits, grouping, prefix/suffix) | 18 imports |
+| P1       | picklist                                                              | 14                        |
+| P1       | confirm popup (anchored to an element, on `gog-popover`)              | 6                         |
+| P1       | menubar, tiered menu, split button                                    | 4 / 2 / 3                 |
+| P1       | tree, tree table, tree select                                         | 2 / 3 / 2                 |
+| P1       | panel menu                                                            | 1                         |
+| P2       | splitter, listbox                                                     | 4 / 4                     |
+| P2       | colour picker, knob, dock, data view, drag-and-drop                   | ≤ 2 each — recipe in docs, not components |
+
+`p-togglebutton` needs no component: `gog-button`'s `ariaPressed` or a one-option
+`gog-button-toggle-group` covers it — documentation.
+
+## Phase 5 — migration tooling
+
+- **`ng g @guildofgleks/ui:migrate-primeng`** — `--components`, `--path`, `--dry-run`; templates
+  parsed with `@angular/compiler`'s `parseTemplate`, TypeScript through its AST, never regex;
+  anything it cannot convert gets a `TODO(gog-migrate)` comment and a line in a generated report.
+  Order of rules: button + tooltip (~1700 sites, simple) → divider/tag/chip/skeleton/badge/
+  spinner/progressbar/toggleswitch → card/panel/fieldset/tabs/accordion → inputs with float label,
+  icon field, input group → select/multiselect/datepicker/autocomplete → dialog/toast/confirm
+  (TypeScript) → table last.
+- **`@guildofgleks/ui/primeng-compat`** (if D1 goes that way) — `ConfirmationService`,
+  `MessageService`, `DialogService`/`DynamicDialogRef`/`DynamicDialogConfig` with PrimeNG's
+  signatures over gog, so ~120 TypeScript files change only an import on day one. A new entry
+  point triggers `check:install` and needs a `SMOKE` page.
+- **`ng-update` migrations** for the library's own future breaking changes
+  (`"ng-update": { "migrations": … }`), so 22.0.0's alias removals arrive as a migration.
+- **A PrimeNG → gog mapping** in the docs (selector, inputs, outputs, templates, and what is
+  ignored). Already-equivalent pairs: fieldset → `gog-panel` collapsible, message → `gog-alert`,
+  selectbutton → `gog-button-toggle`, scrollpanel → `gog-scroll`, progressspinner → `gog-spinner`,
+  toggleswitch → `gog-toggle`, inputmask → `gogMask`, overlaybadge → `gogBadge`, password →
+  `gog-inputfield type="password"`, iconfield/inputicon → `iconStart`/`iconEnd`, inputgroup addon
+  → `gogInputAddonStart`/`End`. The lab page for it goes into `docs/lab-after-publish.md`, not
+  into the lab.
+- **Documented, stable styling hooks** — the surveyed app has 1840 `.p-*` selectors in 147 files.
+  The token contract is the answer for most of them; the doc says which token replaces which kind
+  of override.
+- **A theme generator from a PrimeNG `definePreset(Aura, …)`** to `--gog-*` CSS, including a
+  surface palette from zinc/slate/gray — after 0.7 and 1.5 settle what the preset is.
+
+## Already verified by the reporter
+
+Both libraries build in one app; `gog-` classes do not collide with the app's. Two pages were
+converted by hand (an accordion page and a table page with dynamic columns) — the friction they
+hit is what 1.x and the accordion/checkbox items above record.
