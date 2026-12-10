@@ -364,7 +364,10 @@ so it is easy to finish a whole release without touching it — and an agent rea
 table will confidently write code against API that no longer exists, or miss the input that
 solves the user's problem. Treat "I added/renamed/retyped an input" as "I edit AGENTS.md",
 in the same change. Its header carries the version it was last verified against; move that
-marker when you update it.
+marker to the version being worked on when you update it — `check:release` fails a publish whose
+marker names another version. `npm run check:agents-api` (a CI step) fails on any public input,
+model or output that the file names nowhere; it cannot see a wrong type or default, so those stay
+yours to read.
 
 11. **Once step 8 passes, record the change in `projects/gleks/ui/CHANGELOG.md`** under the
     in-progress version heading at the top (Added/Changed/Fixed sections, matching the

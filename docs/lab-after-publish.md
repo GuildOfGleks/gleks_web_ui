@@ -94,6 +94,13 @@ delete the section too.
 - **Comparison page**: re-measure this library's column; the scheduler is a new entry point, so
   the whole-library figure moves.
 
+## 21.21.0
+
+- **Five inputs the API tables may not list** (CHANGELOG 21.21.0, _Fixed_ — `AGENTS.md` lacked
+  them, and the lab's tables were written from it): `name` and `autocomplete` on the Inputfield
+  page, `name` on the Textarea page, `openCalendarLabel` on the Datepicker page,
+  `gogSchedulerEventTypeOf` on the Scheduler page. Check each table against the installed `.d.ts`.
+
 ---
 
 ## Checking your work

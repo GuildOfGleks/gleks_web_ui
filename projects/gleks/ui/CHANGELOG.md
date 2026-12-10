@@ -5,6 +5,18 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
+## [21.21.0] - planned
+
+### Fixed
+
+- **`AGENTS.md` named five inputs nowhere**: `gog-inputfield`'s `name` and `autocomplete` — the
+  two a password manager reads, so a login form built from the reference had no way to learn them —
+  `gog-textarea`'s `name`, `gog-datepicker`'s `openCalendarLabel`, and `gog-scheduler`'s
+  `gogSchedulerEventTypeOf`. All five existed and worked; only the reference was silent.
+- **`AGENTS.md`'s version line no longer says the version it ships in is unreleased.** 21.20.0's
+  copy read "21.20.0 (in progress — the released version is 21.19.0)", which tells an agent that
+  API it can import has not shipped.
+
 ## [21.20.0] - 08.11.2026
 
 ### Added

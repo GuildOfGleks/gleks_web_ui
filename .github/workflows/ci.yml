@@ -170,6 +170,11 @@ jobs:
       - name: Every root export on a subpath
         run: npm run check:subpaths
 
+      # Every public input, model and output is named in AGENTS.md, which ships in the package and
+      # is what an agent reads to write code against it; a missing row fails nothing else.
+      - name: AGENTS.md names every public input and output
+        run: npm run check:agents-api
+
       - name: Test @gleks/ui
         run: npm run test:lib
 

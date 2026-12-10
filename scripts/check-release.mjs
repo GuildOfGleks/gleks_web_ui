@@ -2,7 +2,7 @@
 /**
  * Refuses to publish a tarball whose changelog does not describe the version being published.
  *
- * Two rules, both about the last manual step of a release:
+ * Three rules, all about the last manual step of a release:
  *
  *   A. version match  `CHANGELOG.md`'s top heading names the same version as `package.json`.
  *                     A bump without an entry ships notes that stop one release short, and the
@@ -13,6 +13,12 @@
  *                     whoever adds the entry and swapped for the date by whoever cuts the
  *                     release; the swap is the very last thing in a long list, and it is the one
  *                     with no consequence anywhere else, so nothing catches it.
+ *
+ *   C. AGENTS.md      `AGENTS.md`'s "as of **`x.y.z`**" marker names the version being published.
+ *                     That file ships too, and an agent trusts it as the API reference for the
+ *                     version it installed. 21.20.0 went to npm saying "21.20.0 (in progress — the
+ *                     released version is 21.19.0)", which tells a reader that shipped API has not
+ *                     shipped; a consumer reported it on 2026-12-08.
  *
  * Rule B exists because it has already been missed twice in a row: 21.5.0 and 21.5.1 both went to
  * npm with `## [<version>] - planned` inside them, which is how a live release ends up telling a
@@ -34,6 +40,7 @@ import { readFileSync } from 'node:fs';
 
 const PACKAGE = 'projects/gleks/ui/package.json';
 const CHANGELOG = 'projects/gleks/ui/CHANGELOG.md';
+const AGENTS = 'projects/gleks/ui/AGENTS.md';
 
 const { version } = JSON.parse(readFileSync(PACKAGE, 'utf8'));
 const changelog = readFileSync(CHANGELOG, 'utf8');
@@ -67,6 +74,19 @@ if (headingDate.trim() === 'planned') {
   problems.push(
     `The [${headingVersion}] heading's date is \`${headingDate.trim()}\`, which is not DD.MM.YYYY.\n` +
       '    Every other entry in the file uses that shape, and the releases page parses it.',
+  );
+}
+
+const marker = /as of \*\*`([^`]+)`\*\*/.exec(readFileSync(AGENTS, 'utf8'));
+if (!marker) {
+  problems.push(
+    `${AGENTS} has no "as of **\`x.y.z\`**" version marker.\n` +
+      '    Its header says which version the reference was verified against; restore it.',
+  );
+} else if (marker[1] !== version) {
+  problems.push(
+    `${AGENTS} says it is "as of ${marker[1]}", but ${PACKAGE} is at ${version}.\n` +
+      '    Move the marker once the reference has been checked against this version.',
   );
 }
 

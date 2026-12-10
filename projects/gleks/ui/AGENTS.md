@@ -5,8 +5,8 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.20.0`** (in progress — the
-released version is 21.19.0; see `CHANGELOG.md` for what 21.20.0 adds). 21.7.0 removed the three
+Everything below reflects the library's actual source as of **`21.21.0`** — the version of the
+package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
 version can be migrated — and `CHANGELOG.md` has the rest. `README.md` covers the same ground at a
@@ -16,10 +16,12 @@ defaults.
 
 > **Maintainers:** this file ships inside the npm package and is the API reference an agent reads
 > while writing code against it, so a stale table here becomes wrong code in someone else's app —
-> silently, because nothing fails a build. **Any change to an input, output, slot, type, service
+> silently, unless it is a missing name. **Any change to an input, output, slot, type, service
 > method or default updates this file in the same change**, and moves the version marker in the
-> paragraph above. See `.github/instructions/gleks-ui-library.instructions.md`, definition of
-> done, step 9.
+> paragraph above to the version being worked on. Two checks hold the floor: `check:agents-api`
+> fails on a public input, model or output named nowhere here, and `check:release` on a marker
+> that is not the version being published. Neither can tell a wrong description from a right one.
+> See `.github/instructions/gleks-ui-library.instructions.md`, definition of done, step 10.
 
 ## Quick facts
 
@@ -784,6 +786,8 @@ toggles) — this is a real ARIA distinction, not cosmetic.
 | ----------------------------------------- | ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `label`, `placeholder`                    | `string`               | `''`                                |                                                                                                   |
 | `type`                                    | `GogInputType`         | `'text'`                            | `text`/`password`/`email`/`number`/`search`/`tel`/`url`/`date`/`time`/`datetime-local`            |
+| `name`                                    | `string`               | `''`                                | native attribute on the inner `<input>` — browsers and password managers key autofill by it       |
+| `autocomplete`                            | `string`               | `''` → see notes                    | native attribute; unset is `'current-password'` on `type="password"`, `'off'` otherwise           |
 | `readonly`                                | `boolean`              | `false`                             | value stays focusable and submitted, edits blocked; hides the clear button and stepper            |
 | `maxlength`, `minlength`                  | `number \| null`       | `null`                              | native attributes                                                                                 |
 | `pattern`                                 | `string`               | `''`                                | native attribute, regex source                                                                    |
@@ -898,6 +902,7 @@ Types: `GogMask`, `GogMaskTokens`, `GogMaskValue`, `GogMaskState`.
 | `maxlength`, `minlength`                                                 | `number \| null`                                                              | `null`                                         |
 | `spellcheck`                                                             | `boolean \| null`                                                             | `null`                                         |
 | `inputId`                                                                | `string`                                                                      | `''` → generated, same as inputfield           |
+| `name`                                                                   | `string`                                                                      | `''`; native attribute on the `<textarea>`     |
 | `resize`                                                                 | `GogTextareaResize \| undefined` (`'vertical'\|'horizontal'\|'both'\|'none'`) | `'vertical'`; via `GOG_CONFIG.textarea.resize` |
 | `errorMessage`, `errorDisplay`, `disabled`, `size`, `fullWidth`          |                                                                               | same shape as inputfield                       |
 | `clearable`, `clearAriaLabel`, `floatLabel`, `floatLabelShowPlaceholder` |                                                                               | same shape as inputfield                       |
@@ -1276,6 +1281,7 @@ schedule or a month of appointments wants `gog-scheduler` (`@guildofgleks/ui/sch
 | `errorMessage`, `errorDisplay`, `size`                |                                              | `''`, `'manual'`, `'md'`      |                                                                              |
 | `floatLabel`, `floatLabelShowPlaceholder`             |                                              | `'none'`, `false`             |                                                                              |
 | `appendToBody`, `dropdownDirection`, `dropdownZIndex` |                                              | `false`, `'auto'`, `null`     |                                                                              |
+| `openCalendarLabel`                                   | `string \| undefined`                        | `'Open calendar'`             | the field's calendar button; via `GOG_CONFIG.labels.openCalendar`            |
 
 Model: `value: Date | GogDateRange | null` (`GogDateRange = { start: Date | null; end: Date | null }`).
 CVA: yes. Output: `gogDateSelect: GogDatepickerValue` (since 21.15.0) — a selection made in the
@@ -1984,7 +1990,9 @@ resource columns.
 ```
 
 **The slot** `gogSchedulerEvent` fills each event's button; the button — colour, name, keyboard —
-stays the scheduler's, so put text and icons in it, not controls. Its context
+stays the scheduler's, so put text and icons in it, not controls. Bind `gogSchedulerEventTypeOf` to
+the same array as `events` to type `let-` variables as your own event type — it is never read at
+runtime (see _The custom-content slot pattern_). Its context
 (`GogSchedulerEventContext<T>`): `$implicit`/`event`, `title`, `start`, `end` (instants), `allDay`,
 `time` (the range on the scheduler's clock and locale, `''` for all-day — use it rather than
 `start.getHours()`, which reads the browser's zone) and `view`.
