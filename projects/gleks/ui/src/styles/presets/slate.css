@@ -13,6 +13,8 @@
  *   <html data-theme="slate">
  */
 
+:root[data-gog-theme='slate'],
+[data-gog-theme='slate'],
 :root[data-theme='slate'],
 [data-theme='slate'] {
   color-scheme: light;

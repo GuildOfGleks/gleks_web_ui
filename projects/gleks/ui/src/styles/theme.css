@@ -27,6 +27,13 @@
  *   :root[data-theme='mine'], [data-theme='mine'] { --gog-accent-color: #ff4edb; }
  *
  * Both selectors, so the theme works at the root and on any subtree.
+ *
+ * ── Two attributes ───────────────────────────────────────────────────────────────
+ * Every palette here and in the presets is declared for `data-gog-theme` as well, listed first in
+ * each selector group: an app whose own themes already use `data-theme` sets
+ * `GOG_CONFIG.theme.attribute: 'data-gog-theme'` and the two sit on `<html>` side by side. A theme
+ * added to the library declares both pairs; a check that reads `[data-theme='x'] {` keeps finding
+ * the last line of the group.
  */
 
 :root {
@@ -219,6 +226,8 @@
   --gog-spinner-overlay-bg: rgba(247, 243, 235, 0.85);
 }
 
+:root[data-gog-theme='light'],
+[data-gog-theme='light'],
 :root[data-theme='light'],
 [data-theme='light'] {
   color-scheme: light;
@@ -261,6 +270,8 @@
   --gog-elevation-highlight-alpha: 0;
 }
 
+:root[data-gog-theme='dark'],
+[data-gog-theme='dark'],
 :root[data-theme='dark'],
 [data-theme='dark'] {
   color-scheme: dark;
@@ -311,6 +322,7 @@
  * Re-declared on every theme scope so each one re-derives from its own palette and
  * metrics. Everything here reads another token; nothing here is a bare literal.
  */
+[data-gog-theme],
 :root,
 [data-theme] {
   /* ── Derived foundation tokens ─────────────────────────────────────────────── */
@@ -2530,6 +2542,7 @@
  * flat but fully legible.
  */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
+  [data-gog-theme],
   :root,
   [data-theme] {
     --gog-accordion-hover-bg: color-mix(in srgb, var(--gog-accent-dim) 10%, transparent);

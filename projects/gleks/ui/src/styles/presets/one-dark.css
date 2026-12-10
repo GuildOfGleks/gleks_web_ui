@@ -11,6 +11,8 @@
  *   <html data-theme="one-dark">
  */
 
+:root[data-gog-theme='one-dark'],
+[data-gog-theme='one-dark'],
 :root[data-theme='one-dark'],
 [data-theme='one-dark'] {
   color-scheme: dark;

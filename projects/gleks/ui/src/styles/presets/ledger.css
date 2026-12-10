@@ -11,6 +11,8 @@
  *   <html data-theme="ledger">
  */
 
+:root[data-gog-theme='ledger'],
+[data-gog-theme='ledger'],
 :root[data-theme='ledger'],
 [data-theme='ledger'] {
   color-scheme: light;

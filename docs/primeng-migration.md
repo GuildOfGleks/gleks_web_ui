@@ -46,6 +46,15 @@ Each item was checked against the source on 2026-12-10.
 
 ### Phase 0, as it went
 
+- **0.5 — done, as a second attribute rather than a configurable root.** A configurable root
+  element was the obvious reading and would not have worked: the palettes are CSS selectors on
+  `[data-theme='x']`, so a theme on `<app-root>` (the reporter's workaround) leaves overlays
+  appended to `<body>` unthemed, and the reporter's app writes its own `data-theme` on `<html>`
+  _and_ `<body>`. So `theme.css` and all eleven preset files declare every palette for
+  `data-gog-theme` too (28 selector lines, each placed first in its group so the checks' regexes
+  still find `[data-theme='x'] {`), and `GOG_CONFIG.theme.attribute` points `ThemeService` at it.
+  Every colour and geometry check passed unchanged.
+
 - **0.3 — done** (`docs/icon-entry-point.md`). The 27 glyphs components draw stay eager in
   `shared`; the other 109 moved to a new `@guildofgleks/ui/icons` entry point that `gog-icon`
   imports on first use, with SSR waiting for it and hydration keeping the server's glyph.

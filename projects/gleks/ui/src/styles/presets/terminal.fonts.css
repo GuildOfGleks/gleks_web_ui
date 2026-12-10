@@ -12,6 +12,8 @@
 
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
+:root[data-gog-theme='terminal'],
+[data-gog-theme='terminal'],
 :root[data-theme='terminal'],
 [data-theme='terminal'] {
   --gog-font-heading: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

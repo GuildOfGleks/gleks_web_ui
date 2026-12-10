@@ -371,7 +371,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `paginator`    | `showPageSizeSelect`, `pageSizeOptions`                                               | `gog-paginator`, and through it `gog-table`'s built-in pagination.                                                                                                                                                                                                                                                                                                                                                                         |
 | `scheduler`    | `monthEventLimit`, `moreEventsAction`, `readonly`                                     | `gog-scheduler` (since 21.20.0). Its `locale`, `firstDayOfWeek` and `timeZone` come from `datepicker`.                                                                                                                                                                                                                                                                                                                                     |
 | `toast`        | `position`, `duration`                                                                | `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`               | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`, `attribute`  | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
 | `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, `DialogService`, `ToastService`.                                                                                                                                                                                                                                      |
 
 Anything visual does **not** belong here — override the `--gog-*` token instead.
@@ -496,6 +496,14 @@ provideGogConfig({
 
 Resolution order at startup: existing `data-theme` on the document → persisted value →
 OS setting (if `followSystem`) → `defaultTheme` → `'light'`.
+
+**`theme.attribute: 'data-gog-theme'`** (since 21.21.0, type `GogThemeAttribute`) — for an app
+whose own themes already live in `data-theme`, as a PrimeNG or hand-rolled theme switcher's often
+do. `ThemeService` then reads and writes `data-gog-theme` on `<html>` and never touches
+`data-theme`; `theme.css` and every preset declare each palette for both attributes, so nothing
+else changes. Do not scope a library theme to `<app-root data-theme="…">` instead: overlays
+appended to `<body>` (`appendToBody`, dialogs, toasts) would fall outside it. A custom theme an
+app declares itself must use the attribute it chose — `[data-gog-theme='mine']`.
 
 ### `ToastService`
 

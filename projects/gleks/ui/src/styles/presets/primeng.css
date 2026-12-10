@@ -12,6 +12,8 @@
  *   <html data-theme="primeng">
  */
 
+:root[data-gog-theme='primeng'],
+[data-gog-theme='primeng'],
 :root[data-theme='primeng'],
 [data-theme='primeng'] {
   color-scheme: light;

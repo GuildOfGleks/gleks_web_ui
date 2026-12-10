@@ -247,6 +247,11 @@ provideGogConfig({
 });
 ```
 
+**If your app already uses `data-theme` for themes of its own**, move the library to the second
+attribute every palette answers to — `theme: { attribute: 'data-gog-theme' }` — and the two live
+on `<html>` side by side. A theme you declare yourself then needs that selector:
+`[data-gog-theme='mine']`.
+
 A theme only declares what it changes — the derived layer re-resolves against whatever is in
 scope, so a theme restyles every component without listing any of them. **Eleven declarations
 are a whole visual identity**, not a recolour:

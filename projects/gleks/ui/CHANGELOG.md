@@ -17,6 +17,13 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `<a gogButton routerLink>`. Production builds are unchanged.
 - **`@guildofgleks/ui/icons`**, a new entry point holding `ICON_DEFS`, every built-in glyph. The
   root and `@guildofgleks/ui/icon` still export `ICON_DEFS`, re-exported from it.
+- **`GOG_CONFIG.theme.attribute`** (`GogThemeAttribute`: `'data-theme' | 'data-gog-theme'`), for an
+  app whose own themes already use `data-theme`. `ThemeService` owned that attribute on `<html>`,
+  so `setTheme('primeng')` overwrote the app's value and broke its styles, and the only workaround
+  — the library's theme on `<app-root>` — left overlays appended to `<body>` unthemed. With
+  `attribute: 'data-gog-theme'` the service reads and writes that attribute instead, and
+  `theme.css` and every preset now declare each palette for both, so the two sit on `<html>` side
+  by side. The default is unchanged.
 
 ### Changed
 

@@ -111,6 +111,10 @@ delete the section too.
   which keeps the lab's own Icon page eager — fine there, but say so in the example's comment.
   The FAQ and the comparison page's entry-point count gain `/icons`; re-measure this library's
   column, since the whole-library figure is unchanged but an icon-using app's initial one drops.
+- **`GOG_CONFIG.theme.attribute`** (CHANGELOG 21.21.0, _Added_): the Theming page and the Global
+  Config table gain the key and the "your app already uses `data-theme`" case;
+  `theme-starter.css` must be regenerated (its selector groups now carry `data-gog-theme` too), and
+  the theme generator's exported CSS should offer both selectors.
 
 ---
 

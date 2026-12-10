@@ -467,8 +467,23 @@ export interface GogGlobalConfig {
     /** Theme names `toggleTheme()` alternates between, and `followSystem` maps the OS setting to. */
     lightTheme?: string;
     darkTheme?: string;
+    /**
+     * The attribute on `<html>` that `ThemeService` reads and writes. `'data-theme'` by default.
+     *
+     * `'data-gog-theme'` is for an app that already uses `data-theme` for its own themes: the
+     * library's palettes answer to both attributes (`theme.css` and every preset declare each
+     * selector twice), so the two can sit on `<html>` side by side — the app's `data-theme` left
+     * alone, the library's theme in `data-gog-theme`. Overlays appended to `<body>` keep the
+     * palette, which scoping a theme to `<app-root>` instead would not do. Set one attribute per
+     * element: with both naming a library theme on the same element, the later block in the
+     * stylesheet wins.
+     */
+    attribute?: GogThemeAttribute;
   };
 }
+
+/** The attributes the library's palettes are keyed on. See `GOG_CONFIG.theme.attribute`. */
+export type GogThemeAttribute = 'data-theme' | 'data-gog-theme';
 
 /**
  * Resolves to `{}` — every field falls through to its component's own hardcoded default —
