@@ -48,7 +48,10 @@ import { fileURLToPath } from 'node:url';
 import { measureGlyph } from './svg-ink.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// The roster and the core glyphs live in `shared`; every other glyph in the `/icons` entry point,
+// whose `ICON_DEFS` reads the core ones back by reference (docs/icon-entry-point.md).
 const iconsPath = path.join(root, 'projects/gleks/ui/shared/icons.ts');
+const cataloguePath = path.join(root, 'projects/gleks/ui/icons/icon-defs.ts');
 
 /** Units of the 24-grid a glyph's ink centre may sit from the box centre. See the header. */
 const TOLERANCE = 1;
@@ -65,6 +68,7 @@ const TOLERANCE = 1;
 const OFF_CENTRE = new Map();
 
 const source = await fs.readFile(iconsPath, 'utf8');
+const catalogueSource = await fs.readFile(cataloguePath, 'utf8');
 
 // The union is the roster; ICON_DEFS is the payload. Reading both and comparing is what keeps a
 // glyph from going unmeasured because the payload regex did not match its quoting.
@@ -74,7 +78,9 @@ const unionBlock = source.slice(
 );
 const names = [...unionBlock.matchAll(/\|\s*'([a-z0-9-]+)'/g)].map((m) => m[1]);
 
-const defsBlock = source.slice(source.indexOf('export const ICON_DEFS'));
+const defsBlock =
+  source.slice(source.indexOf('export const CORE_ICON_DEFS')) +
+  catalogueSource.slice(catalogueSource.indexOf('export const ICON_DEFS'));
 const defs = new Map(
   [...defsBlock.matchAll(/^\s*'?([a-z0-9-]+)'?:\s*`(<svg[\s\S]*?)`,/gm)].map((m) => [m[1], m[2]]),
 );

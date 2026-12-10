@@ -47,7 +47,15 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,7 +85,9 @@ const LABELS = {
 /**
  * One page per public entry point. `imports` are named per module path; `components` is what the
  * template uses (an unused entry in `imports: []` is a compiler warning); `template` is the page;
- * `expectHtml` must appear in its prerendered HTML; `interact` runs against the live page.
+ * `expectHtml` must appear in its prerendered HTML; `interact` runs against the live page;
+ * `notInitial` is text that must be in a lazy chunk and in no initial one, for code loaded by a
+ * dynamic import from initial code, which `minLazyBytes` cannot see.
  * Entry points in `INTERNAL` are not public and get no page.
  */
 const INTERNAL = new Set([
@@ -147,6 +157,21 @@ const SMOKE = {
     async interact(page) {
       await page.click('.gog-scheduler__event');
       await page.waitForSelector('.gog-scheduler__event:focus', { timeout: 5000 });
+    },
+  },
+  // A built-in no library component renders comes from `/icons`, loaded by `gog-icon` with a
+  // dynamic import (docs/icon-entry-point.md). The page imports only `/icon`: the glyph must still
+  // be in the prerendered HTML (the server waits for the chunk), survive hydration with no console
+  // error, and the glyph's markup must sit in a lazy chunk and in no initial one. The page's own
+  // chunk is tiny and says nothing: the catalogue is imported from `gog-icon`, which is initial.
+  [`${PACKAGE}/icons`]: {
+    imports: { [`${PACKAGE}/icon`]: ['IconComponent'] },
+    components: ['IconComponent'],
+    template: `<gog-icon id="lazy-glyph" name="home" /><gog-icon name="check" />`,
+    expectHtml: ['lucide-house', 'lucide-check'],
+    notInitial: ['lucide-house'],
+    async interact(page) {
+      await page.waitForSelector('#lazy-glyph svg.lucide-house', { timeout: 5000 });
     },
   },
   // The directive on a native input and the field's own mask, typed into after hydration: the
@@ -656,7 +681,13 @@ async function main() {
     const pages = writeApp(appDir, covered);
 
     step('Building and prerendering the app');
-    const build = run('npx', ['ng', 'build'], { cwd: appDir, timeoutMs: 600_000, allowFail: true });
+    // `--verbose`, because the CLI lists only the 15 largest lazy chunks otherwise ("...and 3 more
+    // lazy chunks files"), and a small page past the 15th looked like a page with no lazy chunk.
+    const build = run('npx', ['ng', 'build', '--verbose'], {
+      cwd: appDir,
+      timeoutMs: 600_000,
+      allowFail: true,
+    });
     writeFileSync(path.join(scratch, 'build.log'), build.output);
     if (build.status !== 0) {
       problems.push(
@@ -684,7 +715,33 @@ async function main() {
       notes.push(`lazy load for ${page.specifier}: ${bytes ?? '?'} bytes`);
       if (bytes === undefined) {
         problems.push(`[not-lazy] no lazy chunk named ep-${page.slug} in the build output`);
-      } else if (page.smoke.minLazyBytes && bytes < page.smoke.minLazyBytes) {
+      }
+      // Code a page loads with a dynamic import from the *initial* bundle is not in the page's
+      // chunk graph at all, so its weight cannot prove it lazy. `notInitial` names text that must
+      // be in some lazy chunk and in no initial one.
+      for (const marker of page.smoke.notInitial ?? []) {
+        const js = readdirSync(browserDir).filter((name) => name.endsWith('.js'));
+        const inInitial = js.filter(
+          (name) =>
+            !lazy.byFile.has(name) &&
+            readFileSync(path.join(browserDir, name), 'utf8').includes(marker),
+        );
+        const inLazy = js.some(
+          (name) =>
+            lazy.byFile.has(name) &&
+            readFileSync(path.join(browserDir, name), 'utf8').includes(marker),
+        );
+        if (inInitial.length > 0) {
+          problems.push(
+            `[not-lazy] "${marker}" (${page.specifier}) is in the initial bundle: ${inInitial.join(', ')}`,
+          );
+        } else if (!inLazy) {
+          problems.push(
+            `[not-lazy] "${marker}" (${page.specifier}) is in no chunk of the build at all`,
+          );
+        }
+      }
+      if (bytes !== undefined && page.smoke.minLazyBytes && bytes < page.smoke.minLazyBytes) {
         problems.push(
           `[not-lazy] ${page.specifier}'s lazy chunks come to ${bytes} bytes, under ${page.smoke.minLazyBytes} — ` +
             `its code landed in the initial bundle (a root that re-exports it drags it there)`,

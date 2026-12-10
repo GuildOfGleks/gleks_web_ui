@@ -27,6 +27,7 @@ export * from '@guildofgleks/ui/ripple';
 export * from '@guildofgleks/ui/toggle';
 export * from '@guildofgleks/ui/radio-group';
 export * from '@guildofgleks/ui/icon';
+export * from '@guildofgleks/ui/icons';
 export * from '@guildofgleks/ui/toast';
 export * from '@guildofgleks/ui/mask';
 export * from '@guildofgleks/ui/inputfield';

@@ -416,7 +416,9 @@ so losing it costs a user nothing. Everywhere else the rule is the opposite — 
 drops the animation, never the information.** A chevron still turns to show a panel is open, a
 toggle still moves; only the tween between the two states goes away.
 
-Icons work the same way — 136 Lucide glyphs ship with the package, and your own register by name:
+Icons work the same way — 136 Lucide glyphs ship with the package, and your own register by name.
+The 27 that components draw themselves come with them; the rest load the first time one is named,
+so they cost an app nothing until then (`@guildofgleks/ui/icons`, see `AGENTS.md`):
 
 ```ts
 provideGogIcons({ cart: '<svg viewBox="0 0 24 24">…</svg>' });
@@ -545,4 +547,4 @@ Apache-2.0 © Roman Malitskyi
 Built-in icons are [Lucide](https://lucide.dev) glyphs, inlined so the package keeps zero runtime
 dependencies. Lucide is ISC licensed; portions are held by Cole Bemis 2013–2022 as part of
 Feather (MIT), all others by Lucide Contributors 2022 — full notice in
-`shared/icons.ts`.
+`shared/icons.ts` and `icons/icon-defs.ts`.

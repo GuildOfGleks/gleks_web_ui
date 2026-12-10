@@ -46,7 +46,8 @@ defaults.
   component's folder: `/button`, `/select`, `/toast`, `/avatar` (with `gog-avatar-group`), `/tabs`
   (with `gog-tab`), and so on. App-wide pieces have theirs: `/config` (`provideGogConfig`,
   `GOG_CONFIG`, `GogSize` and the other shared types), `/icon` (also `provideGogIcons` and the icon
-  registry), `/toast` (also `ToastService`), `/theme` (`ThemeService`), `/date` (the date helpers),
+  registry), `/icons` (`ICON_DEFS`, every built-in glyph — loaded lazily by `gog-icon`, see
+  [`gog-icon`](#gog-icon)), `/toast` (also `ToastService`), `/theme` (`ThemeService`), `/date` (the date helpers),
   `/dropdown` (the dropdown base classes), `/tokens` (`GOG_TOKEN_GROUPS`), `/ripple`, `/mask`
   (`gogMask` and `formatMask`). **The root
   re-exports all of them**, so `import { ButtonComponent } from '@guildofgleks/ui'` and
@@ -1388,6 +1389,22 @@ almost nothing needs. If you want a filled variant of something else, register i
 
 `Object.keys(ICON_DEFS)` is the runtime list, if you need to enumerate them (an icon picker, a
 gallery). Do not hand-copy the names into an array — that is what goes stale.
+
+**Most glyphs load on first use** (since 21.21.0). The 27 that library components draw themselves
+— chevrons, `close`, `check`, the statuses, the sort arrows, the password eye — ship with every
+component. The other 109 live in `@guildofgleks/ui/icons`, which `gog-icon` imports the first time
+it is asked for one of them, so an app that never names one never downloads them (about 5.5 kB
+over the wire). What that means in practice:
+
+- **Server rendering is unaffected.** The server waits for the glyphs, the HTML carries the
+  `<svg>`, and hydration keeps it on screen while the client fetches the chunk.
+- **Without SSR, such an icon appears one chunk request after the first render.** To draw every
+  built-in immediately, register them eagerly — `provideGogIcons(ICON_DEFS)` with `ICON_DEFS`
+  imported from `@guildofgleks/ui/icons`. Any static import of `ICON_DEFS` makes the set eager.
+- **In unit tests**, `await fixture.whenStable()` waits for the chunk like any pending work; a
+  synchronous `detectChanges()` alone sees such an icon empty.
+- **An unknown name** is reported (the dev-mode warning) once the catalogue has arrived and does
+  not have it.
 
 ```html
 <gog-icon name="calendar" />

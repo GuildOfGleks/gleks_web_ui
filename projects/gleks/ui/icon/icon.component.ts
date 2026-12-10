@@ -1,7 +1,10 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
+  PLATFORM_ID,
+  PendingTasks,
   TemplateRef,
   computed,
   input,
@@ -10,7 +13,14 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { GOG_ICONS, GogIconName, ICON_DEFS } from '@guildofgleks/ui/shared';
+import {
+  CORE_ICON_DEFS,
+  GOG_ICONS,
+  GogBuiltinIconName,
+  GogIconName,
+} from '@guildofgleks/ui/shared';
+
+import { catalogue, loadCatalogue } from './icon-catalogue';
 
 export type { GogIconName, GogBuiltinIconName } from '@guildofgleks/ui/shared';
 
@@ -19,6 +29,10 @@ export type { GogIconName, GogBuiltinIconName } from '@guildofgleks/ui/shared';
  * per row. Module-level because the point is one message per name per page, not per component.
  */
 const warnedNames = new Set<string>();
+
+function isCoreName(name: string): name is keyof typeof CORE_ICON_DEFS {
+  return Object.prototype.hasOwnProperty.call(CORE_ICON_DEFS, name);
+}
 
 @Component({
   selector: 'gog-icon',
@@ -43,8 +57,21 @@ const warnedNames = new Set<string>();
 })
 export class IconComponent {
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly pendingTasks = inject(PendingTasks);
   /** App-registered icons; overrides a built-in of the same name. See `provideGogIcons`. */
   private readonly registered = inject(GOG_ICONS);
+
+  /**
+   * The `<svg>` the server rendered into this host, read once at construction, before Angular
+   * touches the DOM. While the catalogue chunk is still on its way, hydration draws this — the same
+   * markup the server produced — so the DOM matches the server's and the icon never blinks out.
+   * `null` for an icon created on the client, whose host starts empty.
+   */
+  private readonly serverMarkup: string | null = isPlatformBrowser(inject(PLATFORM_ID))
+    ? (inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.querySelector(
+        ':scope > span > svg',
+      )?.outerHTML ?? null)
+    : null;
 
   /** A built-in name, or one registered through `provideGogIcons(...)`. */
   readonly name = input<GogIconName>('close');
@@ -59,15 +86,24 @@ export class IconComponent {
   /**
    * The markup to render, or `null` when the name resolves to nothing.
    *
+   * Registered names first, then the core glyphs (eager, in `shared`), then the catalogue, which
+   * loads on the first name that needs it. Until it arrives the icon draws what the server drew,
+   * or nothing. The server waits for it (`PendingTasks`), so server-rendered HTML always carries
+   * the glyph.
+   *
    * An unknown name renders **nothing** and warns in dev mode — it never throws. An icon is
    * decoration: taking an app down mid-render over a typo in a glyph name would be a far worse
-   * failure than the missing glyph, and the warning is what gets the typo fixed.
+   * failure than the missing glyph, and the warning is what gets the typo fixed. A name counts as
+   * unknown only once the catalogue has been looked through.
    */
   protected readonly iconSvg = computed(() => {
     const name = this.name();
-    const markup = this.registered[name] ?? ICON_DEFS[name as keyof typeof ICON_DEFS];
+    const markup =
+      this.registered[name] ?? (isCoreName(name) ? CORE_ICON_DEFS[name] : this.fromCatalogue(name));
 
-    if (!markup) {
+    if (markup === undefined) return this.serverMarkup && this.trust(this.serverMarkup);
+
+    if (markup === null) {
       if (isDevMode() && !warnedNames.has(name)) {
         warnedNames.add(name);
         console.warn(
@@ -77,6 +113,29 @@ export class IconComponent {
       return null;
     }
 
-    return this.sanitizer.bypassSecurityTrustHtml(markup);
+    return this.trust(markup);
   });
+
+  /** The glyph, `null` if the catalogue has no such name, `undefined` while it is still loading. */
+  private fromCatalogue(name: string): string | null | undefined {
+    const loaded = catalogue();
+    if (loaded) return loaded[name as GogBuiltinIconName] ?? null;
+    this.request();
+    return undefined;
+  }
+
+  private requested = false;
+
+  private request(): void {
+    if (this.requested) return;
+    this.requested = true;
+    // Registered synchronously, so a server render (and `whenStable`) cannot settle before it.
+    // Nothing here writes a signal: the catalogue signal is set later, when the import resolves.
+    const done = this.pendingTasks.add();
+    void loadCatalogue().finally(done);
+  }
+
+  private trust(markup: string) {
+    return this.sanitizer.bypassSecurityTrustHtml(markup);
+  }
 }

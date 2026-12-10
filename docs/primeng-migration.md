@@ -46,6 +46,11 @@ Each item was checked against the source on 2026-12-10.
 
 ### Phase 0, as it went
 
+- **0.3 — done** (`docs/icon-entry-point.md`). The 27 glyphs components draw stay eager in
+  `shared`; the other 109 moved to a new `@guildofgleks/ui/icons` entry point that `gog-icon`
+  imports on first use, with SSR waiting for it and hydration keeping the server's glyph.
+  `check:icon-core` gates the split; `check:install` passed with a new `/icons` page.
+
 - **0.1 — done.** The marker reads "as of `21.21.0` — the version of the package this file shipped
   in", with no "in progress" clause to go stale. `check:release` gained rule C: it fails a publish
   whose `AGENTS.md` marker is not the version in `package.json`, so the 21.20.0 mistake cannot ship

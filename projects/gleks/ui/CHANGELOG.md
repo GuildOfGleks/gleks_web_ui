@@ -15,6 +15,25 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   — and navigates on click with no link semantics. `gog-button` now warns, once per instance and
   with the element, when its host carries `href`, `routerLink` or `tabindex`, and names
   `<a gogButton routerLink>`. Production builds are unchanged.
+- **`@guildofgleks/ui/icons`**, a new entry point holding `ICON_DEFS`, every built-in glyph. The
+  root and `@guildofgleks/ui/icon` still export `ICON_DEFS`, re-exported from it.
+
+### Changed
+
+- **Built-in icons no longer all land in an app's initial bundle.** Any component that drew one
+  icon used to carry all 136 glyphs — 51 KB raw, 7.2 KB gzipped — because `gog-icon` read them from
+  `@guildofgleks/ui/shared`, which every component loads. Now the 27 glyphs library components draw
+  themselves stay there, and the other 109 load from `@guildofgleks/ui/icons` the first time an icon
+  names one. Measured in a clean SSR app: 111.6 → 107.7 kB initial transfer. Nothing to change in
+  an app; what it can notice:
+  - without server rendering, such an icon appears one chunk request after the first render —
+    `provideGogIcons(ICON_DEFS)` with `ICON_DEFS` imported from `@guildofgleks/ui/icons` draws all
+    of them immediately, as before;
+  - with server rendering, nothing: the server waits for the glyphs and hydration keeps the
+    server's `<svg>` until the chunk arrives;
+  - in a unit test, such an icon is empty after a bare `detectChanges()` and drawn after
+    `await fixture.whenStable()`;
+  - the dev-mode "No icon named …" warning comes once the catalogue has been looked through.
 
 ### Fixed
 

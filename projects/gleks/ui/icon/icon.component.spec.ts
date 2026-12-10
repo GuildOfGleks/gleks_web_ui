@@ -3,7 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { IconComponent } from './icon.component';
-import { GOG_ICONS, ICON_DEFS, provideGogIcons } from '@guildofgleks/ui/shared';
+import { CORE_ICON_DEFS, GOG_ICONS, provideGogIcons } from '@guildofgleks/ui/shared';
+import { ICON_DEFS } from '@guildofgleks/ui/icons';
+
+import { catalogue, resetCatalogue } from './icon-catalogue';
 
 const CART = '<svg viewBox="0 0 24 24" data-icon="cart"><path d="M1 1" /></svg>';
 const STAR = '<svg viewBox="0 0 24 24" data-icon="star"><path d="M2 2" /></svg>';
@@ -35,6 +38,42 @@ describe('IconComponent', () => {
 
     expect(svg()).toBeTruthy();
     expect(svg()?.querySelector('path')).toBeTruthy();
+  });
+
+  describe('two sets: core eager, the rest from @guildofgleks/ui/icons', () => {
+    beforeEach(() => resetCatalogue());
+
+    it('draws a core glyph on the first render, without loading the catalogue', () => {
+      const f = TestBed.createComponent(IconComponent);
+      f.componentRef.setInput('name', 'chevron-down');
+      f.detectChanges();
+
+      expect(f.nativeElement.querySelector('svg')).toBeTruthy();
+      expect(catalogue()).toBeNull();
+    });
+
+    it('draws a catalogue glyph once the chunk arrives, and whenStable waits for it', async () => {
+      const f = TestBed.createComponent(IconComponent);
+      f.componentRef.setInput('name', 'home');
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('svg')).toBeNull();
+
+      await f.whenStable();
+
+      expect(f.nativeElement.querySelector('svg')).toBeTruthy();
+      expect(catalogue()).not.toBeNull();
+    });
+
+    it('splits the 136 glyphs into the two sets with nothing lost', () => {
+      const core = Object.keys(CORE_ICON_DEFS);
+      expect(core.length).toBeGreaterThan(0);
+      for (const name of core) {
+        expect(ICON_DEFS[name as keyof typeof ICON_DEFS], name).toBe(
+          CORE_ICON_DEFS[name as keyof typeof CORE_ICON_DEFS],
+        );
+      }
+      expect(Object.keys(ICON_DEFS).length).toBe(136);
+    });
   });
 
   describe('registry', () => {

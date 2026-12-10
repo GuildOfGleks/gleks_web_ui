@@ -105,6 +105,12 @@ delete the section too.
   link semantics. Make it `<a gogButton variant="primary" routerLink="/general/theme-generator">`.
   The Button page should mention the warning beside its `[gogButton]` section (CHANGELOG 21.21.0,
   _Added_).
+- **Icons load lazily** (CHANGELOG 21.21.0, _Changed_; `docs/icon-entry-point.md`): the Icon page
+  says the 27/109 split, the `@guildofgleks/ui/icons` subpath, `provideGogIcons(ICON_DEFS)` for an
+  eager set, and `whenStable()` in tests. The gallery example imports `ICON_DEFS` from the root,
+  which keeps the lab's own Icon page eager — fine there, but say so in the example's comment.
+  The FAQ and the comparison page's entry-point count gain `/icons`; re-measure this library's
+  column, since the whole-library figure is unchanged but an icon-using app's initial one drops.
 
 ---
 
