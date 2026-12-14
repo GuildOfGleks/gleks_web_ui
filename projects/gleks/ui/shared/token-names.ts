@@ -738,6 +738,7 @@ export type GogTokenName =
   | '--gog-dialog-shadow'
   | '--gog-dialog-title-font-size'
   | '--gog-dialog-title-line-height'
+  | '--gog-dialog-z'
   | '--gog-disabled-opacity'
   | '--gog-divider-block-spacing'
   | '--gog-divider-color'
@@ -2088,7 +2089,6 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-toast-max-width',
       '--gog-toast-min-width',
       '--gog-toast-stack-padding',
-      '--gog-toast-z-index',
     ],
   },
   {
@@ -2096,9 +2096,11 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     layer: 'foundation',
     tokens: [
       '--gog-badge-z',
+      '--gog-dialog-z',
       '--gog-dropdown-z',
       '--gog-spinner-overlay-z',
       '--gog-toast-base-z',
+      '--gog-toast-z-index',
       '--gog-tooltip-z',
       '--gog-z-base',
     ],

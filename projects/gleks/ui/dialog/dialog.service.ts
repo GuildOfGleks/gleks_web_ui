@@ -1,6 +1,17 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, TemplateRef, inject, isDevMode, signal, Type } from '@angular/core';
-import { GogIconName } from '@guildofgleks/ui/shared';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import {
+  Injectable,
+  PLATFORM_ID,
+  TemplateRef,
+  inject,
+  isDevMode,
+  signal,
+  Type,
+} from '@angular/core';
+import { GogIconName, resolveNumberToken } from '@guildofgleks/ui/shared';
+
+/** `--gog-dialog-z` at the default `--gog-z-base` of 0, for a server render or an unstyled page. */
+const DEFAULT_DIALOG_Z = 1000;
 
 export interface DialogConfig<TData = unknown> {
   title?: string;
@@ -26,7 +37,11 @@ export interface DialogConfig<TData = unknown> {
    * then to `'Close dialog'`.
    */
   closeAriaLabel?: string;
-  /** z-index of the dialog backdrop. Dropdowns inside get zIndex+10. Default: 1000 */
+  /**
+   * z-index of the dialog backdrop, absolute. Dropdowns inside get zIndex+10, tooltips +20.
+   * Unset, the dialog stacks one above the last one opened, counting from `--gog-dialog-z` —
+   * `calc(var(--gog-z-base) + 1000)`, so 1000 for the first dialog unless the app moved the base.
+   */
   zIndex?: number;
 }
 
@@ -49,7 +64,9 @@ export class DialogService {
   private readonly document = inject(DOCUMENT);
   readonly dialogs = signal<OpenDialog[]>([]);
   private nextId = 0;
-  private nextZIndex = 1000;
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  /** How many stacking steps above `--gog-dialog-z` the next dialog opens. */
+  private nextStackStep = 0;
   private modalDialogCount = 0;
   private bodyOverflowBeforeLock: string | null = null;
   private focusedBeforeOpen: HTMLElement | null = null;
@@ -71,8 +88,11 @@ export class DialogService {
       );
     }
     const id = ++this.nextId;
-    const zIndex = config.zIndex ?? this.nextZIndex++;
-    this.nextZIndex = Math.max(this.nextZIndex, zIndex + 1);
+    // Read on every open rather than once: the base is a token, so an app may set it after
+    // bootstrap (a theme switch, a micro-frontend shell) and the next dialog should follow it.
+    const base = this.dialogZBase();
+    const zIndex = config.zIndex ?? base + this.nextStackStep++;
+    this.nextStackStep = Math.max(this.nextStackStep, zIndex - base + 1);
 
     let resolveAfterClosed!: (result: TResult | undefined) => void;
 
@@ -139,6 +159,17 @@ export class DialogService {
     this.dialogs.update((list) =>
       list.map((dialog) => (dialog.id === dialogId ? { ...dialog, offsetX, offsetY } : dialog)),
     );
+  }
+
+  /**
+   * Where the dialog layer starts: `--gog-dialog-z`, which follows `--gog-z-base` like every
+   * other overlay layer. Read off `<body>`, where an app's base on `:root` has been inherited and
+   * where the measuring probe can be appended.
+   */
+  private dialogZBase(): number {
+    const body = this.document.body;
+    if (!this.isBrowser || !body) return DEFAULT_DIALOG_Z;
+    return resolveNumberToken(body, '--gog-dialog-z', DEFAULT_DIALOG_Z);
   }
 
   private lockBodyScroll(): void {

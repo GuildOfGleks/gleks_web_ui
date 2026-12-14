@@ -22,7 +22,7 @@ deprecated alias, and the alias goes in 22.0.0.
 | Phase | What                                                        | State        |
 | ----- | ----------------------------------------------------------- | ------------ |
 | 0     | Fixes a consumer hits today                                 | done         |
-| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.2 done |
+| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.3 done |
 | 2     | Decisions the owner takes before phases 3–5 start           | decided      |
 | 3     | Missing capabilities in existing components                 | planned      |
 | 4     | New components                                              | planned      |
@@ -150,6 +150,17 @@ Not defects, but places where the library answers the same question two ways.
     and a subtree scoped with `data-gog-theme` lost its theme on every overlay. `scopedOverlayTheme`
     and both overlay classes now take the configured attribute. Four new specs, each failing
     against the old function.
+
+- **1.3 — done (2026-12-14), and the token already existed.** `--gog-z-base` has moved the
+  badge, dropdown, menu, popover, tooltip and spinner layers for several minors; what the checklist hit is
+  that two layers ignored it. `DialogService` counted from a literal 1000 and the toast container
+  sat at a literal 9999, so raising the base above PrimeNG's 1000–1100 put the page's own
+  dropdowns over an open gog modal — and `AGENTS.md` claimed dialogs were at `+300`. Now
+  `--gog-dialog-z` (`base + 1000`, new) is where the dialog stack starts, read on each open, and
+  `--gog-toast-z-index` is `base + 9999`. Verified in Chrome on the showcase's Dialog page: at
+  base 0 the values are unchanged (1000 / 300 / 9999); at 2000 a second dialog stands at 3001 over
+  dropdowns at 2300, toasts at 11999. README and `AGENTS.md` give `--gog-z-base: 2000` as the
+  PrimeNG recipe.
 
 ## Phase 2 — decisions before new work
 

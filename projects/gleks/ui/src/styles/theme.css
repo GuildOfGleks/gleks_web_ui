@@ -187,7 +187,6 @@
 
   /* ── Toast stack ──────────────────────────────────────────────────────────── */
   --gog-toast-min-width: 280px;
-  --gog-toast-z-index: 9999;
   --gog-toast-enter-distance: 110%;
 
   /* ── Overlay stacking ─────────────────────────────────────────────────────────
@@ -396,8 +395,13 @@
   --gog-toast-base-z: calc(var(--gog-z-base) + 100);
   --gog-dropdown-z: calc(var(--gog-z-base) + 300);
   --gog-tooltip-z: calc(var(--gog-z-base) + 400);
+  /* Where DialogService starts its stack: each dialog opens one above the last, and hands its own
+     value +10 / +20 to the dropdowns and tooltips inside it. */
+  --gog-dialog-z: calc(var(--gog-z-base) + 1000);
   /* Above everything, including a dialog it may be covering. */
   --gog-spinner-overlay-z: calc(var(--gog-z-base) + 8000);
+  /* The toast stack, above even the spinner overlay: a message about the work it is blocking. */
+  --gog-toast-z-index: calc(var(--gog-z-base) + 9999);
 
   /* ── Spacing & geometry ─────────────────────────────────────────────────────── */
   --gog-space-4: calc(4px * var(--gog-density));

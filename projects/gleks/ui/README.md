@@ -463,6 +463,10 @@ per kind:
   and into `<body>` with `appendToBody`, or `GOG_CONFIG.dropdown.appendToBody` for the whole app.
   Set it when a field sits inside `gog-scroll` or any `overflow: hidden` box.
 
+**Stacking against your own layers, or another library's**, is one token: `--gog-z-base` on
+`:root` moves every gog overlay — dropdowns, menus, tooltips, dialogs, the toast stack — and keeps
+their order. `--gog-z-base: 2000` puts all of them above PrimeNG's, which start at 1000–1100.
+
 Whatever lands in `<body>` takes a scoped theme and writing direction along from where it was
 opened — the theme attribute being the one `ThemeService` owns (`GOG_CONFIG.theme.attribute`).
 

@@ -27,6 +27,13 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Changed
 
+- **Dialogs and the toast stack follow `--gog-z-base`.** Every other overlay layer was already
+  `calc(var(--gog-z-base) + n)`; `DialogService` counted from a fixed 1000 and the toast container
+  sat at a fixed 9999, so an app that raised the base above another library's overlays found its
+  own dropdowns painting over an open modal. Dialogs now count from the new `--gog-dialog-z`
+  (`calc(var(--gog-z-base) + 1000)`, read when each opens) and `--gog-toast-z-index` is
+  `calc(var(--gog-z-base) + 9999)`. At the default base of 0 every value is what it was; an
+  explicit `DialogConfig.zIndex` is still absolute.
 - **Every component class is prefixed `Gog`**, as the library's directives, types and tokens
   already were: `GogButtonComponent`, `GogTableComponent`, `GogDialogComponent` — all 46. Write
   the new names; the selectors, inputs and behaviour are unchanged, since each old name is the same

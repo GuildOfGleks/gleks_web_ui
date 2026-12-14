@@ -264,9 +264,14 @@ Full model is in `README.md`'s Theming section; short version:
 - **Weight is `--gog-font-weight-medium | semibold | bold | heavy`** (500/600/700/900). Every
   component weight reads one of them, so a lighter or heavier house style is four declarations.
 
-- **`--gog-z-base` moves the whole stacking order.** Badge `+1`, toast `+100`, dropdowns, dialogs
-  and menus `+300`, tooltip `+400`, the blocking spinner overlay `+8000`. Set the base to lift
-  the library above your own chrome without disturbing its internal order.
+- **`--gog-z-base` moves the whole stacking order.** Badge `+1`; dropdowns, menus and popovers
+  `+300`; tooltip `+400`; dialogs from `+1000` (`--gog-dialog-z`, one step up per dialog opened,
+  and `+10`/`+20` for the dropdowns and tooltips inside one); the blocking spinner overlay `+8000`;
+  the toast stack `+9999` (`--gog-toast-z-index`). Set the base to lift the library above your
+  own chrome, or another component library's overlays, without disturbing its internal order —
+  beside PrimeNG, whose layers start at 1000–1100 and climb as overlays open, `--gog-z-base: 2000`
+  on `:root` keeps every gog layer above them. Since 21.21.0 the dialogs and the toast stack
+  follow the base too; before, they sat at a fixed 1000 and 9999, under a raised dropdown layer.
 
 - **`--gog-density` is the character layer for spacing** (since 21.7.0, `docs/themes.md`
   iteration 6). It multiplies the ten-step scale `--gog-space-4` … `--gog-space-48`, named

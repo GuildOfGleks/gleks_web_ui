@@ -119,6 +119,10 @@ delete the section too.
   it (CHANGELOG 21.21.0, _Fixed_). Wherever the lab explains where overlays render (FAQ, the
   Select/Menu/Popover pages), match README's rewritten _Overlays and the viewport_: always-`<body>`
   for menu, context menu, popover and tooltip; in place with `appendToBody` for the four dropdowns.
+- **Dialogs and toasts follow `--gog-z-base`; new `--gog-dialog-z`** (CHANGELOG 21.21.0, _Changed_):
+  the token reference gains the row, and wherever the lab lists the stacking ladder (Theming,
+  the token reference's comments) it adds dialogs at `+1000` and toasts at `+9999`, plus the
+  PrimeNG recipe (`--gog-z-base: 2000`) on the Theming page. Regenerate `theme-starter.css`.
 - **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
   `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
   files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of
