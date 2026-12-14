@@ -86,6 +86,8 @@ export class CheckboxPage {
     { id: 'digest', name: 'Weekly digest' },
   ];
   protected readonly selected = signal<readonly string[]>(['security']);
+  /** Group mode: one array control shared by three checkboxes, each with its own `value`. */
+  protected readonly topicIds = new FormControl<string[]>(['digest'], { nonNullable: true });
 
   protected readonly allSelected = computed(() => this.selected().length === this.topics.length);
   /** What `indeterminate` is for: some but not all. It is never both with `checked`. */

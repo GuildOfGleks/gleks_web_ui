@@ -132,6 +132,10 @@ delete the section too.
   presets, `angular.json`'s lab styles (`node_modules/@guildofgleks/ui/styles/presets/`), and the
   binding recipe (`followSystem` + `lightTheme`/`darkTheme`, or `setTheme()` beside an app's
   own dark-class toggle) where the Theming page talks about PrimeNG.
+- **`gog-checkbox` group mode** (CHANGELOG 21.21.0, _Added_; `docs/checkbox-group.md`): the
+  Checkbox page's API table gains `value`, and a live example of several checkboxes on one
+  array control (the showcase's Behaviour section has the shape). The PrimeNG mapping, once it
+  exists, maps `p-checkbox [value]` straight to it.
 - **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
   `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
   files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of

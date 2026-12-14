@@ -13,6 +13,11 @@ export const CHECKBOX_API: readonly DocApi[] = [
       { name: 'disabled', type: 'boolean', default: 'false' },
       { name: 'fullWidth', type: 'boolean', default: 'false' },
       {
+        name: 'value',
+        type: 'unknown',
+        default: 'unset — binary; set, a member of an array group',
+      },
+      {
         name: 'size',
         type: 'GogSize | undefined',
         default: "'md'",

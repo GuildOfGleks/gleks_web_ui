@@ -28,7 +28,12 @@ export const PAGINATOR_API: readonly DocApi[] = [
       { name: 'showFirstPage', type: 'boolean', default: 'false' },
       { name: 'showLastPage', type: 'boolean', default: 'false' },
       { name: 'siblingCount', type: 'number', default: '2' },
-      { name: 'size', type: 'GogSize', default: "'sm'" },
+      {
+        name: 'size',
+        type: 'GogSize | undefined',
+        default: "'sm'",
+        config: 'GOG_CONFIG.paginator.size',
+      },
       { name: 'disabled', type: 'boolean', default: 'false' },
       {
         name: 'ariaLabel',

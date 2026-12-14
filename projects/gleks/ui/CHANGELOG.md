@@ -9,6 +9,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`gog-checkbox` group mode — `value`.** Several checkboxes bound to one array-valued control,
+  each adding or removing its own `value`: `<gog-checkbox [value]="tag.id" formControlName="tagIds" />`.
+  Without `value` the checkbox is the boolean one it always was. Each press builds on the control's
+  live value, so two checkboxes pressed in turn both land in the array — Reactive Forms does not
+  tell a control's other accessors about a change one of them reported. Membership compares like
+  `gog-select`; a non-array control warns in dev mode.
 - **`primeng-dark`, a tenth preset** (`styles/presets/primeng-dark.css`): PrimeNG Aura in dark mode,
   zinc surfaces and the blue-400 accent under a dark label, with `primeng`'s character layer
   unchanged, so the two are one UI in two tones. It binds to an app's dark mode through

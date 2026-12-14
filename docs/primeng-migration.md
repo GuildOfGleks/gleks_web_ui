@@ -19,14 +19,14 @@ deprecated alias, and the alias goes in 22.0.0.
 
 ## Status
 
-| Phase | What                                                        | State   |
-| ----- | ----------------------------------------------------------- | ------- |
-| 0     | Fixes a consumer hits today                                 | done    |
-| 1     | Consistency gaps in shipped components (no new component)   | done    |
-| 2     | Decisions the owner takes before phases 3–5 start           | decided |
-| 3     | Missing capabilities in existing components                 | planned |
-| 4     | New components                                              | planned |
-| 5     | Migration tooling (schematic, compat entry point, docs map) | planned |
+| Phase | What                                                        | State       |
+| ----- | ----------------------------------------------------------- | ----------- |
+| 0     | Fixes a consumer hits today                                 | done        |
+| 1     | Consistency gaps in shipped components (no new component)   | done        |
+| 2     | Decisions the owner takes before phases 3–5 start           | decided     |
+| 3     | Missing capabilities in existing components                 | in progress |
+| 4     | New components                                              | planned     |
+| 5     | Migration tooling (schematic, compat entry point, docs map) | planned     |
 
 ---
 
@@ -232,7 +232,7 @@ Ordered by usage count in the surveyed app. Each item is new public API: its own
 plan, `AGENTS.md` and the showcase in the same change.
 
 - `gog-checkbox` **group mode** — `[value]` with an array model (38 imports, 156 bindings); `binary`
-  is the current behaviour.
+  is the current behaviour. **Done (2026-12-14)** — `docs/checkbox-group.md`.
 - `DialogService.open(Component, config)` overload, an injectable dialog ref and config inside the
   opened component, `onClose` as an Observable (107 calls, 42 + 32 files on `DynamicDialogRef` /
   `DynamicDialogConfig`); check declarative `gog-dialog` against `visible`/`onHide`/`onShow`.

@@ -52,7 +52,12 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'showColumnBorders', type: 'boolean', default: 'false' },
       { name: 'stickyHeader', type: 'boolean', default: 'false' },
       { name: 'maxHeight', type: 'string | null', default: 'null' },
-      { name: 'size', type: 'GogSize', default: "'lg'" },
+      {
+        name: 'size',
+        type: 'GogSize | undefined',
+        default: "'lg'",
+        config: 'GOG_CONFIG.table.size',
+      },
       { name: 'virtualize', type: 'boolean', default: 'false' },
     ],
     outputs: [

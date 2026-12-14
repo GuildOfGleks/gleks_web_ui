@@ -1102,6 +1102,7 @@ text — Escape only closes the panel — and the typed text is read from `gogSe
 | `label`, `ariaLabel`                     | `string`               | `''`    |
 | `size`                                   | `GogSize \| undefined` | `'md'`  |
 | `indeterminate`, `disabled`, `fullWidth` | `boolean`              | `false` |
+| `value`                                  | `unknown`              | unset   |
 
 Model: `checked: boolean`. CVA: yes. Slot: `<ng-template gogCheckboxIcon>` for a custom tick
 icon (the checked glyph only — the indeterminate dash is drawn by the stylesheet).
@@ -1114,6 +1115,23 @@ its children rather than from its own presses — `[checked]="allSelected()"` pl
 ```html
 <gog-checkbox label="I agree to the terms" formControlName="agree" />
 ```
+
+**Group mode — several checkboxes, one array** (since 21.21.0). Give each checkbox a `value` and
+bind them all to the same array-valued control; each adds or removes its own value. The form value
+is the array, `checked` mirrors membership. This is PrimeNG's `<p-checkbox [value]>` with an array
+model; without `value` the checkbox stays binary, as before.
+
+```html
+@for (tag of tags; track tag.id) {
+<gog-checkbox [label]="tag.name" [value]="tag.id" formControlName="tagIds" />
+}
+```
+
+Membership compares like `gog-select`: primitives as strings (`'1'` matches `1`), objects by
+identity — bind ids rather than freshly built objects. A press emits a new array (pressed values
+appended), never a mutated one. A control holding something other than an array or `null` renders
+every box unchecked and warns in dev mode. Without a form, bind `[checked]`/`(checkedChange)` per
+box as for any checkbox.
 
 #### `gog-toggle`
 

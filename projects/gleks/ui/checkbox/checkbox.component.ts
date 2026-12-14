@@ -7,6 +7,7 @@ import {
   contentChild,
   inject,
   input,
+  isDevMode,
   model,
   signal,
   booleanAttribute,
@@ -18,6 +19,7 @@ import {
   GOG_CHECKABLE_CONTROL_SIZE_MAP,
   GOG_CONFIG,
   GogSize,
+  isSameOptionValue,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
 
@@ -60,6 +62,13 @@ export class GogCheckboxComponent implements ControlValueAccessor {
   readonly indeterminate = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly fullWidth = input(false, { transform: booleanAttribute });
+  /**
+   * This checkbox's member of an array-valued group. Set, the form value is an array and checking
+   * adds `value` to it, unchecking removes it — several checkboxes bound to one control, anywhere
+   * in the template. Unset (the default), the checkbox is binary and its form value a boolean.
+   * Membership uses the same equality as `gog-select`: primitives as strings, objects by identity.
+   */
+  readonly value = input<unknown>(undefined);
   /** Projected `gogCheckboxIcon` template, replacing the built-in tick. */
   protected readonly checkIconSlot = contentChild(GogCheckboxIconDirective);
 
@@ -96,11 +105,11 @@ export class GogCheckboxComponent implements ControlValueAccessor {
     }
   }
 
-  writeValue(val: boolean): void {
-    this.checked.set(val ?? false);
+  writeValue(val: unknown): void {
+    this.checked.set(this.inGroup() ? this.isMemberOf(val) : ((val as boolean | null) ?? false));
   }
 
-  registerOnChange(fn: (val: boolean) => void): void {
+  registerOnChange(fn: (val: unknown) => void): void {
     this.onCheckedChange = fn;
   }
 
@@ -125,7 +134,7 @@ export class GogCheckboxComponent implements ControlValueAccessor {
      */
     input.indeterminate = this.indeterminate();
     this.checked.set(next);
-    this.onCheckedChange(next);
+    this.onCheckedChange(this.inGroup() ? this.nextGroupValue(next) : next);
     this.onTouched();
   }
 
@@ -134,7 +143,44 @@ export class GogCheckboxComponent implements ControlValueAccessor {
     this.onTouched();
   }
 
-  private onCheckedChange: (val: boolean) => void = () => {};
+  private inGroup(): boolean {
+    return this.value() !== undefined;
+  }
+
+  private isMemberOf(group: unknown): boolean {
+    if (group == null) return false;
+    if (!Array.isArray(group)) {
+      this.warnNotAnArray(group);
+      return false;
+    }
+    return group.some((item) => isSameOptionValue(item, this.value()));
+  }
+
+  /**
+   * The group's array after this press, built from the control's **live** value. Reactive Forms
+   * does not write a change reported by one accessor back to the other accessors of the same
+   * control, so a sibling's earlier press is only visible here, never in anything this instance
+   * was last told. Without a control there is no group array to read, and the result starts empty.
+   */
+  private nextGroupValue(checked: boolean): unknown[] {
+    const live: unknown = this.ngControl?.value;
+    const current = Array.isArray(live) ? live : [];
+    const own = this.value();
+    const without = current.filter((item) => !isSameOptionValue(item, own));
+    return checked ? [...without, own] : without;
+  }
+
+  private warned = false;
+  private warnNotAnArray(found: unknown): void {
+    if (this.warned || !isDevMode()) return;
+    this.warned = true;
+    console.warn(
+      `[gog-checkbox] has a \`value\`, so its form control should hold an array of the checked values, ` +
+        `but it holds ${JSON.stringify(found)}. Bind a FormControl<T[]>, or drop \`value\` for a boolean checkbox.`,
+    );
+  }
+
+  private onCheckedChange: (val: unknown) => void = () => {};
 
   private onTouched: () => void = () => {};
 }

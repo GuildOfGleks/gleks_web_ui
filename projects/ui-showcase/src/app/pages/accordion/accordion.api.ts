@@ -16,7 +16,12 @@ export const ACCORDION_API: readonly DocApi[] = [
     type: GogAccordionComponent,
     inputs: [
       { name: 'items', type: 'readonly GogAccordionItem[]', default: '[]' },
-      { name: 'size', type: 'GogSize', default: "'lg'" },
+      {
+        name: 'size',
+        type: 'GogSize | undefined',
+        default: "'lg'",
+        config: 'GOG_CONFIG.accordion.size',
+      },
       {
         name: 'ripple',
         type: 'boolean | undefined',
