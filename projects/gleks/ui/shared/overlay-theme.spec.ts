@@ -76,4 +76,34 @@ describe('scopedOverlayTheme', () => {
     // so an empty string is falsy and nothing is copied.
     expect(scopedOverlayTheme(tree(''), root)).toBe('');
   });
+
+  describe('with GOG_CONFIG.theme.attribute set to data-gog-theme', () => {
+    it("reads data-gog-theme and passes over the app's own data-theme", () => {
+      // An app that needs the setting writes its own data-theme on <html> and <body>; the body
+      // one is the nearest [data-theme] to every trigger, and it is not a library theme.
+      const appBody = document.createElement('div');
+      appBody.setAttribute('data-theme', 'app-dark');
+      const trigger = document.createElement('button');
+      appBody.appendChild(trigger);
+      root.appendChild(appBody);
+
+      expect(scopedOverlayTheme(trigger, root, 'data-gog-theme')).toBeNull();
+    });
+
+    it('returns a data-gog-theme scope', () => {
+      const scope = document.createElement('div');
+      scope.setAttribute('data-gog-theme', 'slate');
+      scope.setAttribute('data-theme', 'app-dark');
+      const trigger = document.createElement('button');
+      scope.appendChild(trigger);
+      root.appendChild(scope);
+
+      expect(scopedOverlayTheme(trigger, root, 'data-gog-theme')).toBe('slate');
+    });
+
+    it('returns null when data-gog-theme is on the document root', () => {
+      root.setAttribute('data-gog-theme', 'primeng');
+      expect(scopedOverlayTheme(tree(null), root, 'data-gog-theme')).toBeNull();
+    });
+  });
 });

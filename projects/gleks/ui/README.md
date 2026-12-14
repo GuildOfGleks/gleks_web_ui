@@ -452,9 +452,19 @@ against the scroller. Two rules keep it simple:
 - **A spinner overlay covers whatever contains it**, which is often what you want inside a card.
   For a genuinely full-screen one, render it at the root too.
 
-The dropdown panels (`gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-datepicker`) and
-`gog-menu` avoid the whole question by rendering into `<body>` — `appendToBody` for the
-dropdowns, always for the menu.
+The overlays anchored to a trigger avoid the question by rendering into `<body>`, under one rule
+per kind:
+
+- **`gog-menu`, `gog-context-menu`, `gog-popover` and `gogTooltip` always do**, and have no
+  input for it: none of them can be placed in position from where it is declared (a menu's host
+  has no box of its own), so there is no in-place mode to choose.
+- **The four field dropdowns — `gog-select`, `gog-multiselect`, `gog-autocomplete`,
+  `gog-datepicker` — render in place by default**, where they inherit the field's size tokens,
+  and into `<body>` with `appendToBody`, or `GOG_CONFIG.dropdown.appendToBody` for the whole app.
+  Set it when a field sits inside `gog-scroll` or any `overflow: hidden` box.
+
+Whatever lands in `<body>` takes a scoped theme and writing direction along from where it was
+opened — the theme attribute being the one `ThemeService` owns (`GOG_CONFIG.theme.attribute`).
 
 ## Components
 

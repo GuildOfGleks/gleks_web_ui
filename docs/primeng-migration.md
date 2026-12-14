@@ -19,14 +19,14 @@ deprecated alias, and the alias goes in 22.0.0.
 
 ## Status
 
-| Phase | What                                                        | State    |
-| ----- | ----------------------------------------------------------- | -------- |
-| 0     | Fixes a consumer hits today                                 | done     |
-| 1     | Consistency gaps in shipped components (no new component)   | 1.1 done |
-| 2     | Decisions the owner takes before phases 3–5 start           | decided  |
-| 3     | Missing capabilities in existing components                 | planned  |
-| 4     | New components                                              | planned  |
-| 5     | Migration tooling (schematic, compat entry point, docs map) | planned  |
+| Phase | What                                                        | State        |
+| ----- | ----------------------------------------------------------- | ------------ |
+| 0     | Fixes a consumer hits today                                 | done         |
+| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.2 done |
+| 2     | Decisions the owner takes before phases 3–5 start           | decided      |
+| 3     | Missing capabilities in existing components                 | planned      |
+| 4     | New components                                              | planned      |
+| 5     | Migration tooling (schematic, compat entry point, docs map) | planned      |
 
 ---
 
@@ -129,6 +129,27 @@ Not defects, but places where the library answers the same question two ways.
     `GOG_DEPRECATIONS` lists 46 entries, removal 22.0.0.
   - The lab is untouched (it builds against 21.20.0); its ~2270 occurrences are a
     `docs/lab-after-publish.md` entry.
+
+- **1.2 — closed without a new input; one defect fixed instead (2026-12-14).** The survey
+  disproved the premise that tooltip, popover and menu "decide for themselves": the overlays
+  fall into exactly two kinds, each with one rule. `gog-menu` (and `gog-context-menu` on it),
+  `gog-popover` and `gogTooltip` **always** render into `<body>`, because none has a working
+  in-place mode — the menu's host is `display: contents`, and `gog-scroll`'s `contain` retargets
+  `position: fixed` (`menu.component.ts` records why the menu lost its inline mode). The four
+  field dropdowns render **in place by default** and into `<body>` with `appendToBody` or
+  `GOG_CONFIG.dropdown.appendToBody`, and the input means the same on all four. A PrimeNG-shaped
+  `appendTo: 'body' | 'self' | element` on every overlay would offer `'self'` to four components
+  that cannot honour it, and an element target has no case a `<body>` portal does not cover
+  (the library's dialog is not a top-layer `<dialog>`). Default inline → body for the dropdowns
+  would be a behaviour change, which the 21 line does not allow. So the answer is documentation:
+  README's _Overlays and the viewport_ states both rules; the schematic (phase 5) maps
+  `appendTo="body"` to `appendToBody` and drops it on the always-portaled four.
+  - **The defect the survey found:** every portal read a scoped theme from `data-theme` regardless
+    of 0.5's `GOG_CONFIG.theme.attribute`. In exactly the app 0.5 was built for — its own
+    `data-theme` on `<html>` and `<body>` — each overlay copied the app's value off `<body>`,
+    and a subtree scoped with `data-gog-theme` lost its theme on every overlay. `scopedOverlayTheme`
+    and both overlay classes now take the configured attribute. Four new specs, each failing
+    against the old function.
 
 ## Phase 2 — decisions before new work
 

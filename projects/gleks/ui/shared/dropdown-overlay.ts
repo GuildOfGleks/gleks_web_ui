@@ -1,5 +1,6 @@
 import { ApplicationRef, EmbeddedViewRef, TemplateRef } from '@angular/core';
 
+import type { GogThemeAttribute } from './config';
 import { scopedOverlayDirection } from './overlay-direction';
 import { scopedOverlayTheme } from './overlay-theme';
 
@@ -20,6 +21,8 @@ export class GogDropdownOverlay {
   constructor(
     private readonly appRef: ApplicationRef,
     private readonly document: Document,
+    /** The theme attribute `ThemeService` owns (`GOG_CONFIG.theme.attribute`). */
+    private readonly themeAttribute: GogThemeAttribute = 'data-theme',
   ) {}
 
   /** The `<body>` child holding the rendered panel, or null while detached. */
@@ -39,9 +42,13 @@ export class GogDropdownOverlay {
 
     // Only for a genuinely scoped theme — see `scopedOverlayTheme` for why copying it when the
     // theme sits on `<html>` breaks live-edited themes.
-    const theme = scopedOverlayTheme(themeSource, this.document.documentElement);
+    const theme = scopedOverlayTheme(
+      themeSource,
+      this.document.documentElement,
+      this.themeAttribute,
+    );
     if (theme) {
-      this.hostEl.setAttribute('data-theme', theme);
+      this.hostEl.setAttribute(this.themeAttribute, theme);
     }
 
     // Same reasoning for the writing direction — see `scopedOverlayDirection`.

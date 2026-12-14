@@ -1,5 +1,9 @@
 import { ComponentRef, ViewContainerRef } from '@angular/core';
-import { scopedOverlayDirection, scopedOverlayTheme } from '@guildofgleks/ui/shared';
+import {
+  type GogThemeAttribute,
+  scopedOverlayDirection,
+  scopedOverlayTheme,
+} from '@guildofgleks/ui/shared';
 
 import { GogTooltipBubbleComponent } from './tooltip-bubble.component';
 
@@ -20,6 +24,8 @@ export class GogTooltipOverlay {
   constructor(
     private readonly viewContainerRef: ViewContainerRef,
     private readonly document: Document,
+    /** The theme attribute `ThemeService` owns (`GOG_CONFIG.theme.attribute`). */
+    private readonly themeAttribute: GogThemeAttribute = 'data-theme',
   ) {}
 
   get isAttached(): boolean {
@@ -37,9 +43,13 @@ export class GogTooltipOverlay {
     const el = this.componentRef.location.nativeElement as HTMLElement;
 
     // Only for a genuinely scoped theme — see `scopedOverlayTheme`.
-    const theme = scopedOverlayTheme(themeSource, this.document.documentElement);
+    const theme = scopedOverlayTheme(
+      themeSource,
+      this.document.documentElement,
+      this.themeAttribute,
+    );
     if (theme) {
-      el.setAttribute('data-theme', theme);
+      el.setAttribute(this.themeAttribute, theme);
     }
 
     // Same for a scoped writing direction — see `scopedOverlayDirection`.

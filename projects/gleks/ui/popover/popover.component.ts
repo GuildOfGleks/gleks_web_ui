@@ -22,6 +22,7 @@ import {
 } from '@angular/core';
 
 import {
+  GOG_CONFIG,
   GOG_FOCUSABLE,
   gogAriaTarget,
   type GogDropdownDirection,
@@ -84,7 +85,11 @@ export class GogPopoverComponent {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
-  private readonly overlay = new GogDropdownOverlay(inject(ApplicationRef), this.document);
+  private readonly overlay = new GogDropdownOverlay(
+    inject(ApplicationRef),
+    this.document,
+    inject(GOG_CONFIG).theme?.attribute,
+  );
   private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTpl');
 
   private readonly openState = signal(false);

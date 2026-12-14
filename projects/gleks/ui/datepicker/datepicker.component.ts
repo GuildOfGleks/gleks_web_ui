@@ -196,7 +196,11 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly globalConfig = inject(GOG_CONFIG);
-  private readonly overlay = new GogDropdownOverlay(inject(ApplicationRef), this.document);
+  private readonly overlay = new GogDropdownOverlay(
+    inject(ApplicationRef),
+    this.document,
+    this.globalConfig.theme?.attribute,
+  );
 
   protected readonly panelTemplate = viewChild<TemplateRef<unknown>>('panelTpl');
 

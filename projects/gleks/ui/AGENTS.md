@@ -508,7 +508,10 @@ do. `ThemeService` then reads and writes `data-gog-theme` on `<html>` and never 
 `data-theme`; `theme.css` and every preset declare each palette for both attributes, so nothing
 else changes. Do not scope a library theme to `<app-root data-theme="…">` instead: overlays
 appended to `<body>` (`appendToBody`, dialogs, toasts) would fall outside it. A custom theme an
-app declares itself must use the attribute it chose — `[data-gog-theme='mine']`.
+app declares itself must use the attribute it chose — `[data-gog-theme='mine']`. A theme scoped to
+a subtree (`<section data-gog-theme="slate">`) reaches the dropdown panels, menus, popovers and
+tooltips opened inside it, which render into `<body>`: they carry that attribute across, and an
+app's own `data-theme` on `<body>` is not mistaken for a scope (fixed in 21.21.0).
 
 ### `ToastService`
 

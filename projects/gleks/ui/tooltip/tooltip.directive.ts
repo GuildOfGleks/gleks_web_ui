@@ -85,7 +85,11 @@ export class GogTooltipDirective {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   private readonly uid = `gog-tooltip-${++nextUid}`;
-  private readonly overlay = new GogTooltipOverlay(this.viewContainerRef, this.document);
+  private readonly overlay = new GogTooltipOverlay(
+    this.viewContainerRef,
+    this.document,
+    this.globalConfig.theme?.attribute,
+  );
 
   private readonly isVisible = signal(false);
   /**

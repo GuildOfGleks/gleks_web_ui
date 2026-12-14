@@ -143,7 +143,11 @@ export class GogMenuComponent {
   private readonly appRef = inject(ApplicationRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-  private readonly overlay = new GogDropdownOverlay(this.appRef, this.document);
+  private readonly overlay = new GogDropdownOverlay(
+    this.appRef,
+    this.document,
+    inject(GOG_CONFIG).theme?.attribute,
+  );
 
   private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTpl');
 

@@ -386,7 +386,11 @@ export abstract class GogDropdownBase<TValue, TOption = GogDropdownOption>
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   /** `protected` so subclasses can resolve their own inputs against the same config object. */
   protected readonly globalConfig = inject(GOG_CONFIG);
-  private readonly overlay = new GogDropdownOverlay(this.appRef, this.document);
+  private readonly overlay = new GogDropdownOverlay(
+    this.appRef,
+    this.document,
+    this.globalConfig.theme?.attribute,
+  );
 
   /** Set from `(focus)`/`(blur)` on the trigger — see `onFocusIn`/`onFocusOut`. */
   protected readonly isFocused = signal(false);

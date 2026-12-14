@@ -1256,3 +1256,50 @@ describe('GogSelectComponent — gogDropdownChevron', () => {
     expect(arrow.querySelector('gog-icon')?.innerHTML).toContain('m6 9 6 6 6-6');
   });
 });
+
+describe('GogSelectComponent — GOG_CONFIG.theme.attribute on a portaled panel', () => {
+  let fixture: ComponentFixture<DefaultSelect>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [GogSelectComponent],
+      providers: [{ provide: GOG_CONFIG, useValue: { theme: { attribute: 'data-gog-theme' } } }],
+    }).compileComponents();
+    fixture = TestBed.createComponent(GogSelectComponent) as ComponentFixture<DefaultSelect>;
+    fixture.componentRef.setInput('options', [{ id: 'a', name: 'Alpha' }]);
+    fixture.componentRef.setInput('appendToBody', true);
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    document.body.removeAttribute('data-theme');
+  });
+
+  async function open(): Promise<HTMLElement> {
+    fixture.detectChanges();
+    await fixture.whenStable();
+    (fixture.nativeElement.querySelector('.gog-select__control') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    return document.body.querySelector('.gog-overlay-host') as HTMLElement;
+  }
+
+  it("ignores the app's own data-theme, which is not the library's under this setting", async () => {
+    // The case the setting exists for: an app writes its own `data-theme` on `<html>` and
+    // `<body>`. Reading it made every portal copy the app's value as if `<body>` were a scope.
+    document.body.setAttribute('data-theme', 'app-dark');
+    document.body.appendChild(fixture.nativeElement);
+
+    const host = await open();
+    expect(host.hasAttribute('data-theme')).toBe(false);
+    expect(host.hasAttribute('data-gog-theme')).toBe(false);
+  });
+
+  it('carries a data-gog-theme scope across, under the same attribute', async () => {
+    fixture.nativeElement.setAttribute('data-gog-theme', 'slate');
+
+    const host = await open();
+    expect(host.getAttribute('data-gog-theme')).toBe('slate');
+    expect(host.hasAttribute('data-theme')).toBe(false);
+  });
+});

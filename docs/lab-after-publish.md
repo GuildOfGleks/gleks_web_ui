@@ -115,6 +115,10 @@ delete the section too.
   Config table gain the key and the "your app already uses `data-theme`" case;
   `theme-starter.css` must be regenerated (its selector groups now carry `data-gog-theme` too), and
   the theme generator's exported CSS should offer both selectors.
+  Say on the same page that a subtree scoped with `data-gog-theme` reaches the overlays opened in
+  it (CHANGELOG 21.21.0, _Fixed_). Wherever the lab explains where overlays render (FAQ, the
+  Select/Menu/Popover pages), match README's rewritten _Overlays and the viewport_: always-`<body>`
+  for menu, context menu, popover and tooltip; in place with `appendToBody` for the four dropdowns.
 - **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
   `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
   files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of

@@ -48,6 +48,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Fixed
 
+- **Overlays rendered into `<body>` follow `GOG_CONFIG.theme.attribute`.** Dropdown panels, menus,
+  popovers and tooltips carry a scoped theme across from where they open, and read it from
+  `data-theme` whatever the setting said. With `attribute: 'data-gog-theme'` — set by an app that
+  writes its own `data-theme` on `<html>` and `<body>` — every overlay copied the app's value off
+  `<body>` as if it were a scoped library theme, and a subtree scoped with `data-gog-theme` lost
+  its theme on every overlay. They now read and write the configured attribute.
 - **`gog-tabs`, `gog-toast` and the press ripple no longer throw where `window.matchMedia` does not
   exist** — jsdom, which most app test suites run in, does not implement it, so switching tabs,
   closing a toast or pressing a rippled control in a consumer's unit test raised
