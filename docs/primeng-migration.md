@@ -288,7 +288,10 @@ plan, `AGENTS.md` and the showcase in the same change.
   (TypeScript) → table last.
 - **`@guildofgleks/ui/primeng-compat`** (if D1 goes that way) — `ConfirmationService`,
   `MessageService`, `DialogService`/`DynamicDialogRef`/`DynamicDialogConfig` with PrimeNG's
-  signatures over gog, so ~120 TypeScript files change only an import on day one. A new entry
+  signatures over gog, so ~120 TypeScript files change only an import on day one. The core hooks
+  it needs exist since phase 3: `DialogConfig.providers` to inject `DynamicDialogRef` /
+  `DynamicDialogConfig` into content, `dismissAll(group)` under `clear(key)`, `isSticky` under
+  `sticky`. A new entry
   point triggers `check:install` and needs a `SMOKE` page.
 - **`ng-update` migrations** for the library's own future breaking changes
   (`"ng-update": { "migrations": … }`), so 22.0.0's alias removals arrive as a migration.

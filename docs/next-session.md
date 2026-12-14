@@ -1,32 +1,49 @@
 # Where to start
 
-**21.16.0 is released and the lab is caught up with it** (2026-10-04). It is the release the 21
-line is stable from: semantic versioning from here (README, _Versioning_), `GOG_DEPRECATIONS`
-empty. A change that would remove or rename public API now waits for 22.0.0 behind a deprecation.
+**Branch `primeng-migration`, 21.21.0 open (planned), last session 2026-12-14.** The work is
+`docs/primeng-migration.md` — consumer feedback from an app review plus a PrimeNG migration
+checklist, turned into six phases. Its status table is the authority; this file says where to pick
+up and what is easy to miss.
 
-**21.17.0 is released and the lab is caught up with it** (2026-10-04): `gog-avatar` and
-`gog-avatar-group` have a lab page, the Badge page documents the two badge changes, and the
-comparison page's own column was re-measured against 21.17.0 (131.9 KB gzipped for the whole
-library; Material and PrimeNG still at their 2026-09-13 figures).
+## Done on the branch
 
-**21.18.0 is released and the lab is caught up with it** (2026-10-04): five components in one
-minor — `gog-breadcrumbs`, `gog-stepper`, `gog-file-upload`, `gog-rating`, `gog-empty-state` — each
-with a lab page, and the comparison re-measured (142.2 KB gzipped for the whole library, 1.08×
-smaller than four Material components; the gap keeps narrowing as the catalogue grows, and the page
-says so).
+- **Phase 0** (fixes) and **phase 1** (consistency gaps) — done; **phase 2** (owner decisions
+  D1–D5) — decided. D1 is the one that shapes everything after it: PrimeNG's vocabulary does not
+  go into core components; it goes into the migration schematic and a
+  `@guildofgleks/ui/primeng-compat` entry point (phase 5).
+- **Phase 3, four items** (2026-12-14), each with its own plan:
+  - `gog-checkbox` group mode — `[value]` with an array control (`docs/checkbox-group.md`).
+  - `DialogConfig.injector` / `providers` (`docs/dialog-service-migration.md`).
+  - **The declarative dialog `<gog-dialog [(open)]>`, and the outlet renamed
+    `<gog-dynamic-dialog />`** — same plan. **A breaking rename in a minor**, the owner's
+    knowing decision: all three consumers run the package in test environments only. The
+    CHANGELOG says so under _Changed_. `check:install` passed after it.
+  - `ToastConfig.group` / `dismissAll(group?)` — the core half of PrimeNG's `clear(key)`.
 
-**21.19.0 is released and the lab is caught up with it** (2026-10-05): it emptied the backlog's
-Gaps and rough edges, and the lab documents each item — `gogTableEmpty` and `ariaLabel` on the
-Table page, `valueFormat`, the radio group's accessors, the chip's avatar fallback, the skeleton's
-`progressbar` role, the dev-mode name warning on four pages, and the 136-icon gallery grouped as
-`AGENTS.md` groups it. Every lab table, progress bar, tablist and scroll region carries a name, so
-the site's console has no name warning at any width. The comparison was re-measured (148.3 KB
-gzipped, 1.04× smaller than four Material components).
+## What is left, in order
 
-**The lab's console is clean** (2026-10-05): no warning, error or 404 on any of its 52 routes, at
-1280 and 390px wide, in dev mode. Keep it that way — an example that demonstrates a failure
-(a broken image, an unknown icon) does it without a network error or a library warning: an
-undecodable data URL for the image, a code snippet quoting the warning for the icon.
+1. **Phase 3, the rest** — `gog-accordion` declarative panels (`gog-accordion-panel` / header /
+   content, single-open `[(value)]`), `gog-datepicker` month and year views, an input group that
+   wraps a button or a select. Each is new public API: a short plan section first, then code,
+   showcase, `AGENTS.md`, CHANGELOG.
+2. **`gog-table`'s list** (global filter, cell editing, column resize, row expansion, …) — waits
+   for **D4**, which needs its own plan document before any code.
+3. **Phase 4** — new components, P0 first: an inline `gog-badge` and a confirm service over
+   `DialogService`.
+4. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
+   `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
+   PrimeNG → gog mapping page.
+
+## Easy to miss
+
+- **The lab must rename its dialog outlet in the same commit that moves it to 21.21.0** —
+  `<gog-dialog />` in its `app.html` and the theme generator's page would otherwise become a
+  closed declarative dialog and every dialog on the site would vanish. It is the first entry of
+  21.21.0's section in `docs/lab-after-publish.md`.
+- **Running `prettier --write docs/*.md` reformats nine unrelated plan documents.** Name the files.
+- **`check:install` compares exports, not selectors** — a tag rename is invisible to it.
+- **The specimen page needs every component at least twice** (`specimen-page.spec.ts`); a new
+  component fails the showcase tests until it appears there.
 
 **Deferred by the owner on 2026-10-05:**
 
