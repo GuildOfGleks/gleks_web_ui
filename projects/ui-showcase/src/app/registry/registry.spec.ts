@@ -1,3 +1,5 @@
+import * as root from '@guildofgleks/ui';
+
 import { ENTRY_POINTS, exportName, registryByGroup } from './registry';
 import { UNITS } from './units';
 
@@ -60,6 +62,16 @@ describe('showcase registry', () => {
   it('keeps NOT_DOCUMENTED to names that are still exported', () => {
     const exported = compiledExports();
     for (const name of Object.keys(NOT_DOCUMENTED)) expect(exported.has(name), name).toBe(true);
+  });
+
+  it('names every part by its current export, never a deprecated alias of the same class', () => {
+    // `ButtonComponent` and `GogButtonComponent` are one class; the namespace lists the alias
+    // first, and the Button page's import line once read `import { ButtonComponent, … }`.
+    const deprecated = new Set(root.GOG_DEPRECATIONS.map((entry) => entry.name));
+    const aliased = UNITS.flatMap((unit) => unit.parts.map((part) => exportName(part.type))).filter(
+      (name) => deprecated.has(name),
+    );
+    expect(aliased).toEqual([]);
   });
 
   it('imports each unit from the entry point it names', () => {
