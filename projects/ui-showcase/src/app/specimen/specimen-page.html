@@ -515,6 +515,18 @@
       >
         <gog-icon name="help" /> Leave policy
       </button>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="leaveOpen.set(true)">
+        <gog-icon name="calendar" /> Request leave
+      </button>
+      <gog-dialog-window [(open)]="leaveOpen" title="Request leave" width="24rem">
+        <p class="specimen__muted">Leave is booked at least two weeks ahead.</p>
+        <div class="specimen__inline">
+          <button type="button" gogButton variant="ghost" (click)="leaveOpen.set(false)">
+            Cancel
+          </button>
+          <button type="button" gogButton (click)="requestLeave()">Send request</button>
+        </div>
+      </gog-dialog-window>
       <ul
         class="specimen__away"
         aria-label="Away this week"
@@ -1018,6 +1030,18 @@
       >
         <gog-icon name="truck" /> Carrier status
       </button>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="issueOpen.set(true)">
+        <gog-icon name="warning" /> Report a delivery issue
+      </button>
+      <gog-dialog-window [(open)]="issueOpen" title="Report a delivery issue" width="24rem">
+        <p class="specimen__muted">The carrier desk answers within the hour.</p>
+        <div class="specimen__inline">
+          <button type="button" gogButton variant="ghost" (click)="issueOpen.set(false)">
+            Cancel
+          </button>
+          <button type="button" gogButton (click)="reportIssue()">Report</button>
+        </div>
+      </gog-dialog-window>
       <gog-popover #carriers ariaLabel="Carrier status">
         <ul class="specimen__muted">
           <li>DHL — on time</li>

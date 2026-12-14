@@ -88,6 +88,56 @@
       <button type="button" gogButton variant="outline" (click)="stacked()">Open a stack</button>
     </div>
 
+    <h3>gog-dialog-window: a dialog declared in the template</h3>
+    <p class="dialog-page__note">
+      The same outlet, opened by <code>[(open)]</code> instead of a service call. The content is
+      this page's own markup: it binds to the page's signals and injects from the page's injector.
+      Escape, the close button and the backdrop set <code>open</code> back to <code>false</code>;
+      the Rename button inside does it by hand.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="windowOpen.set(true)">
+        Open gog-dialog-window
+      </button>
+      <code
+        >open: {{ windowOpen() }} · {{ windowEvents().join(' · ') || 'no openChange yet' }}</code
+      >
+    </div>
+    <gog-dialog-window
+      [(open)]="windowOpen"
+      (openChange)="windowChanged($event)"
+      title="Rename project"
+      width="24rem"
+    >
+      <p class="dialog-window-demo__text">
+        Current name: <strong class="dialog-window-demo__name">{{ windowName() }}</strong>
+      </p>
+      <div class="dialog-page__row">
+        <button
+          type="button"
+          gogButton
+          variant="outline"
+          (click)="windowName.set(windowName() + '!')"
+        >
+          Append !
+        </button>
+        <button type="button" gogButton (click)="windowOpen.set(false)">Rename</button>
+      </div>
+    </gog-dialog-window>
+
+    <p class="dialog-page__note">
+      <code>[modal]="false"</code>: the page stays usable while it is open, and the toggle below
+      reaches the page — press it again to close.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="notesOpen.set(!notesOpen())">
+        {{ notesOpen() ? 'Close' : 'Open' }} non-modal gog-dialog-window
+      </button>
+    </div>
+    <gog-dialog-window [(open)]="notesOpen" title="Notes" [modal]="false" width="20rem">
+      <p class="dialog-window-demo__text">A non-modal window: no dim, no focus trap.</p>
+    </gog-dialog-window>
+
     <h3>injector: what the content can inject</h3>
     <p class="dialog-page__note">
       This page provides a <code>PageScopeService</code> in its own <code>providers</code>, as a

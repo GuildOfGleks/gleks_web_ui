@@ -3000,6 +3000,42 @@ It has no inputs of its own — everything is driven through `DialogService` (se
 dialog has a title or close button), a focus trap for modal dialogs, `Escape` to close (when
 `closable !== false`), and click-outside-to-close on a modal dialog's backdrop.
 
+#### `gog-dialog-window`
+
+A dialog **declared in the template that owns it**, opened and closed by `[(open)]` (since
+21.21.0) — PrimeNG's `<p-dialog [(visible)]>`. It renders through the same `<gog-dialog />`
+outlet as `DialogService.open()`, so stacking, the focus trap, Escape, scroll lock and focus return
+are one implementation; the outlet must be in the app as for any dialog.
+
+| Input                            | Type                        | Default                                              |
+| -------------------------------- | --------------------------- | ---------------------------------------------------- |
+| `open`                           | `boolean` (model)           | `false`                                              |
+| `title`, `ariaLabelledBy`        | `string \| undefined`       | unset — `ariaLabelledBy` wins; one of them is needed |
+| `modal`, `closable`, `draggable` | `boolean`                   | `true`                                               |
+| `role`                           | `'dialog' \| 'alertdialog'` | `'dialog'`                                           |
+| `width`, `maxWidth`              | `string \| undefined`       | `'auto'`, `'90vw'`                                   |
+| `closeIconName`                  | `GogIconName \| undefined`  | `'close'`                                            |
+| `closeAriaLabel`                 | `string \| undefined`       | `GOG_CONFIG.labels.closeDialog`, then English        |
+
+Output: `openChange` (via the model). Escape, the close button and a backdrop press set `open` to
+`false`; setting it `false` yourself closes the dialog, and so does destroying the component.
+
+```html
+<gog-dialog-window [(open)]="editing" title="Edit project" width="28rem">
+  <app-project-form [project]="project()" (saved)="editing.set(false)" />
+</gog-dialog-window>
+```
+
+- **The content is yours, not the dialog's.** Its bindings, change detection and injector are the
+  declaring template's — a lazy route's services resolve, and there is no `DIALOG_DATA` or
+  `DIALOG_REF` to inject: read your own signals, and close by setting `open`.
+- **The content is created with the declaring template**, like any `<ng-content>`, and only
+  moved into the dialog while it is open — it is not lazy. Wrap a heavy body in `@if (open())`.
+- **The options are read when the dialog opens.** A `title` changed while it is open shows on the
+  next opening.
+- **`DialogService.open()` is still the path** for a dialog opened from code — a confirmation, a
+  result to await, content reused across pages.
+
 #### `gog-toast` / `gog-toast-container`
 
 Same pattern — place **one** `<gog-toast-container />`, typically in the root component:

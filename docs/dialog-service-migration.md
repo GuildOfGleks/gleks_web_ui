@@ -35,22 +35,34 @@ source, the checklist splits in three.
 
 Both are additive and default to today's behaviour.
 
-## Open: a declarative dialog
+## The declarative dialog: `gog-dialog-window`
 
-PrimeNG's `<p-dialog [(visible)]="show" header="…">…content…</p-dialog>` has no equivalent here.
-Every gog dialog's content is a component passed to the service, so a migrated template has to
-move its markup into a new component. The survey counts service calls, not `<p-dialog>` tags, so
-the size of this is unknown. The options are a new component (`gog-dialog-panel` or similar,
-rendering through the same outlet so stacking, focus and scroll lock stay one implementation), or
-a `TemplateRef` accepted as `component` by `DialogService.open()`, which a small directive could
-wrap. **Needs the owner's call, and a count of `<p-dialog>` in the surveyed app.**
+PrimeNG's `<p-dialog [(visible)]="show" header="…">…</p-dialog>` had no equivalent: every gog
+dialog's content was a component passed to the service. Three options were put to the owner — a
+new declarative component, a `TemplateRef` accepted by `open()`, or leaving the extraction to
+the schematic — and **the owner chose the component (2026-12-14)**.
+
+- **One implementation underneath.** The window wraps its `<ng-content>` in an `<ng-template>`
+  and opens it through `DialogService.open()` inside a small internal component that stamps the
+  template. Stacking, focus trap, Escape, scroll lock and focus return stay the outlet's.
+- **The content belongs to the declaring template.** Projected nodes are created in that template,
+  so their bindings, change detection and injector are the consumer's — which also makes the
+  lazy-route case work with no `injector` to pass. There is no `DIALOG_REF`: closing is
+  `open.set(false)`.
+- **`open` is a model.** Escape, the close button and the backdrop close the dialog through the
+  service; the window hears it on `afterClosed` and sets `open` to `false`. Setting it `false`
+  closes the handle; destroying the component does too.
+- **Named `gog-dialog-window`**: `gog-dialog` is the outlet, and "panel" already names
+  `gog-panel` and the outlet's own `.gog-dialog__panel`.
+- **Known limits, documented**: the content is eager (as `<ng-content>` always is), and the
+  options are read at opening. No footer slot — actions go in the content, as in a service dialog.
 
 ## Status
 
-| Step                                                       | State                 |
-| ---------------------------------------------------------- | --------------------- |
-| `DialogConfig.injector` and `providers`                    | done                  |
-| Specs: lazy-route service, extra token, library tokens win | done                  |
-| Showcase, `AGENTS.md`, CHANGELOG, `lab-after-publish.md`   | done                  |
-| `primeng-compat`'s `DialogService` / ref / config          | phase 5               |
-| Declarative dialog                                         | waiting for the owner |
+| Step                                                       | State   |
+| ---------------------------------------------------------- | ------- |
+| `DialogConfig.injector` and `providers`                    | done    |
+| Specs: lazy-route service, extra token, library tokens win | done    |
+| Showcase, `AGENTS.md`, CHANGELOG, `lab-after-publish.md`   | done    |
+| `primeng-compat`'s `DialogService` / ref / config          | phase 5 |
+| Declarative dialog (`gog-dialog-window`)                   | done    |

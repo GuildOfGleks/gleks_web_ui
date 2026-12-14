@@ -13,6 +13,7 @@ import {
   type ConfirmDialogData,
   type DialogConfig,
   DialogService,
+  GogDialogWindowComponent,
 } from '@guildofgleks/ui/dialog';
 
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -40,7 +41,15 @@ interface ConfigRow {
 
 @Component({
   selector: 'app-dialog-page',
-  imports: [GogButtonDirective, GogIconComponent, DocCell, DocMatrix, DocPage, DocSection],
+  imports: [
+    GogButtonDirective,
+    GogDialogWindowComponent,
+    GogIconComponent,
+    DocCell,
+    DocMatrix,
+    DocPage,
+    DocSection,
+  ],
   templateUrl: './dialog-page.html',
   styleUrl: './dialog-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -136,6 +145,16 @@ export class DialogPage {
       this.dialogs.open<void>({ title: 'Release notes', component: LongDialog, width: '32rem' })
         .afterClosed,
     );
+  }
+
+  /** `gog-dialog-window`: open state and a field the projected content binds to. */
+  protected readonly windowOpen = signal(false);
+  protected readonly windowName = signal('Atlas');
+  protected readonly windowEvents = signal<readonly string[]>([]);
+  protected readonly notesOpen = signal(false);
+
+  protected windowChanged(open: boolean): void {
+    this.windowEvents.update((list) => [...list.slice(-3), `openChange(${open})`]);
   }
 
   /** `withInjector`: the page's injector as the content's parent, so its providers resolve. */

@@ -89,6 +89,7 @@ import {
   GogConfirmationDialogComponent,
   type ConfirmDialogData,
   DialogService,
+  GogDialogWindowComponent,
 } from '@guildofgleks/ui/dialog';
 import {
   GogColumn,
@@ -132,6 +133,7 @@ import {
     DecimalPipe,
     GogAccordionComponent,
     GogAlertComponent,
+    GogDialogWindowComponent,
     GogAutocompleteComponent,
     GogButtonComponent,
     GogButtonToggleGroupComponent,
@@ -228,6 +230,9 @@ export class SpecimenPage {
   protected readonly size = signal<GogSize>('md');
   protected readonly disabled = signal(false);
   protected readonly busy = signal(false);
+  /** The two declared dialogs, one per scene. */
+  protected readonly leaveOpen = signal(false);
+  protected readonly issueOpen = signal(false);
 
   // Account settings.
   protected readonly countries = COUNTRIES;
@@ -454,6 +459,16 @@ export class SpecimenPage {
       confirmText: 'Refund',
       cancelText: 'Cancel',
     });
+  }
+
+  protected requestLeave(): void {
+    this.leaveOpen.set(false);
+    this.toasts.success('Leave request sent.');
+  }
+
+  protected reportIssue(): void {
+    this.issueOpen.set(false);
+    this.toasts.info('Issue reported to the carrier desk.');
   }
 
   /** Named by the confirmation's own heading, so the question is not shown twice. */

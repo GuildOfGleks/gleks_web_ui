@@ -82,6 +82,7 @@ import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/d
 import {
   GogConfirmationDialogComponent,
   GogDialogComponent,
+  GogDialogWindowComponent,
   DialogService,
 } from '@guildofgleks/ui/dialog';
 import {
@@ -503,7 +504,12 @@ export const UNITS: readonly GogUnit[] = [
     name: 'Dialog',
     group: 'overlay',
     entry: 'dialog',
-    parts: [svc(DialogService), cmp(GogDialogComponent), cmp(GogConfirmationDialogComponent)],
+    parts: [
+      svc(DialogService),
+      cmp(GogDialogComponent),
+      cmp(GogDialogWindowComponent),
+      cmp(GogConfirmationDialogComponent),
+    ],
   },
   {
     id: 'toast',

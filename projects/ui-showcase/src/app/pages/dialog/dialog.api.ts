@@ -1,10 +1,42 @@
-import { GogConfirmationDialogComponent, GogDialogComponent } from '@guildofgleks/ui/dialog';
+import {
+  GogConfirmationDialogComponent,
+  GogDialogComponent,
+  GogDialogWindowComponent,
+} from '@guildofgleks/ui/dialog';
 
 import type { DocApi } from '../../doc/doc-api';
 
-/** Neither component has inputs: everything a dialog is comes from `DialogService.open(config)`. */
+/**
+ * The outlet and the confirmation dialog have no inputs: everything they show comes from
+ * `DialogService.open(config)`. `gog-dialog-window` is the declarative path to the same outlet.
+ */
 export const DIALOG_API: readonly DocApi[] = [
   { type: GogDialogComponent, inputs: [], outputs: [] },
+  {
+    type: GogDialogWindowComponent,
+    inputs: [
+      { name: 'open', type: 'boolean (model)', default: 'false' },
+      { name: 'title', type: 'string | undefined', default: 'undefined' },
+      {
+        name: 'ariaLabelledBy',
+        type: 'string | undefined',
+        default: 'undefined — wins over title',
+      },
+      { name: 'modal', type: 'boolean', default: 'true' },
+      { name: 'closable', type: 'boolean', default: 'true' },
+      { name: 'draggable', type: 'boolean', default: 'true' },
+      { name: 'role', type: "'dialog' | 'alertdialog'", default: "'dialog'" },
+      { name: 'width', type: 'string | undefined', default: "undefined — 'auto'" },
+      { name: 'maxWidth', type: 'string | undefined', default: "undefined — '90vw'" },
+      { name: 'closeIconName', type: 'GogIconName | undefined', default: "undefined — 'close'" },
+      {
+        name: 'closeAriaLabel',
+        type: 'string | undefined',
+        default: "GOG_CONFIG.labels.closeDialog, then 'Close dialog'",
+      },
+    ],
+    outputs: [{ name: 'openChange', payload: 'boolean' }],
+  },
   { type: GogConfirmationDialogComponent, inputs: [], outputs: [] },
 ];
 

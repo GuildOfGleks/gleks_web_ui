@@ -238,8 +238,8 @@ plan, `AGENTS.md` and the showcase in the same change.
   `DynamicDialogConfig`); check declarative `gog-dialog` against `visible`/`onHide`/`onShow`.
   **Core half done (2026-12-14)** — `docs/dialog-service-migration.md`: under D1 the PrimeNG call
   shape, ref and config go to `primeng-compat`; the core gained `DialogConfig.injector` and
-  `providers`, which compat needs and which fix content opened from a lazy route. **A declarative
-  dialog is an open decision for the owner.**
+  `providers`, which compat needs and which fix content opened from a lazy route. A declarative
+  dialog, `gog-dialog-window [(open)]`, was chosen by the owner (option 1) and built the same day.
 - `ToastService` — `clear(key?)`, `sticky`; the `add`/`warn` aliases are D1's question.
 - `gog-accordion` **declarative panels** (`gog-accordion-panel` / header / content) beside
   `items[]`; single-open mode with `[(value)]: string | null`; own `id` per panel.
