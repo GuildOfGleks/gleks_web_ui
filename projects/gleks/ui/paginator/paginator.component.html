@@ -1,6 +1,6 @@
 <gog-button
   variant="ghost"
-  [size]="size()"
+  [size]="resolvedSize()"
   [disabled]="disabled() || page() === 1"
   [ariaLabel]="resolvedPreviousLabel()"
   (gogClick)="prev()"
@@ -10,7 +10,7 @@
 @for (item of pageNumbers(); track $index) {
   @if (isNumber(item)) {
     <gog-button
-      [size]="size()"
+      [size]="resolvedSize()"
       [variant]="item === page() ? 'primary' : 'ghost'"
       [disabled]="disabled()"
       [ariaLabel]="pageLabel(item)"
@@ -25,7 +25,7 @@
 
 <gog-button
   variant="ghost"
-  [size]="size()"
+  [size]="resolvedSize()"
   [disabled]="disabled() || page() === resolvedTotalPages()"
   [ariaLabel]="resolvedNextLabel()"
   (gogClick)="next()"
@@ -53,7 +53,7 @@
     [value]="pageSize()"
     [disabled]="disabled()"
     [fullWidth]="false"
-    [size]="size()"
+    [size]="resolvedSize()"
     [ariaLabel]="resolvedRowsPerPageLabel()"
     (valueChange)="onPageSizeChange($event)"
   />

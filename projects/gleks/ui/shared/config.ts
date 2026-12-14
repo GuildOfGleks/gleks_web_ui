@@ -130,8 +130,9 @@ export interface GogGlobalConfig {
    * - `size` applies to `gog-button` and `[gogButton]`, `gog-button-toggle-group`,
    *   `gog-checkbox`, `gog-toggle`, `gog-radio-group`, `gog-inputfield`, `gog-textarea`,
    *   `gog-select`, `gog-multiselect`, `gog-autocomplete` and `gog-datepicker`. Deliberately
-   *   **not** to `gog-table`, `gog-accordion` or `gog-paginator` (whose `size` means row/layout
-   *   density and whose defaults differ), nor to `gog-spinner`, `gog-skeleton`, `gog-tag` or
+   *   **not** to `gog-table`, `gog-accordion` or `gog-paginator`, whose `size` means row/layout
+   *   density and whose defaults differ — each has its own key (`table.size`, `accordion.size`,
+   *   `paginator.size`) — nor to `gog-spinner`, `gog-skeleton`, `gog-tag` or
    *   `gog-chip` (sized to fit whatever they sit next to, not to a form's density).
    * - `errorDisplay` applies to every control that renders a validation message:
    *   `gog-inputfield`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-autocomplete`,
@@ -244,10 +245,31 @@ export interface GogGlobalConfig {
    * of the app uses `20, 50, 100`.
    */
   paginator?: {
+    /**
+     * The paginator's size, including the one `gog-table` renders for its own pagination.
+     * `'sm'` by default. Its own key rather than `control.size`: a paginator sits under a table,
+     * and its density follows the table's rather than a form's.
+     */
+    size?: GogSize;
     /** Whether the rows-per-page select renders at all. **Off by default.** */
     showPageSizeSelect?: boolean;
     /** The choices it offers. Defaults to `[10, 20, 30, 40, 50]`. */
     pageSizeOptions?: readonly number[];
+  };
+  /** Applies to `gog-table`. */
+  table?: {
+    /**
+     * Row density: `'lg'` (the default), `'md'` compact, `'sm'` dense — set once by an app whose
+     * tables are all dense, which is the usual case for a data-heavy one. Not `control.size`: a
+     * table's `'lg'` default is not a form control's `'md'`. Its pagination follows
+     * `paginator.size`, not this.
+     */
+    size?: GogSize;
+  };
+  /** Applies to `gog-accordion`. */
+  accordion?: {
+    /** Header and body density, `'lg'` by default. Its own key for the reason `table.size` is. */
+    size?: GogSize;
   };
   /** Applies to `gog-autocomplete`. */
   autocomplete?: {

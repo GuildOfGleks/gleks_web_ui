@@ -23,6 +23,7 @@ import {
   GOG_CONFIG,
   GogSize,
   handleRovingFocusKeydown,
+  resolveConfigured,
   resolveRipple,
 } from '@guildofgleks/ui/shared';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
@@ -104,9 +105,14 @@ export class GogAccordionComponent {
    * `--gog-accordion-*` chain bottoms out at, so it has no modifier rule of its own.
    */
   protected readonly sizeClass = computed(() =>
-    this.size() === 'lg' ? '' : `gog-accordion--${this.size()}`,
+    this.resolvedSize() === 'lg' ? '' : `gog-accordion--${this.resolvedSize()}`,
   );
-  readonly size = input<GogSize>('lg');
+  /** Unset, falls back to `GOG_CONFIG.accordion.size`, then to `'lg'`. */
+  readonly size = input<GogSize | undefined>(undefined);
+  private readonly globalConfig = inject(GOG_CONFIG);
+  protected readonly resolvedSize = computed(() =>
+    resolveConfigured(this.size(), this.globalConfig.accordion?.size, 'lg' as GogSize),
+  );
   /**
    * Press ripple. Unset, falls back to `GOG_CONFIG.ripple.enabled`, then to `false` — so
    * `[ripple]="false"` opts one instance out of an app that turned it on everywhere.
@@ -115,7 +121,7 @@ export class GogAccordionComponent {
     transform: configurableBooleanAttribute,
   });
   /** Declared after the input it reads: field initialisers run in source order. */
-  protected readonly rippleEnabled = resolveRipple(this.ripple, inject(GOG_CONFIG));
+  protected readonly rippleEnabled = resolveRipple(this.ripple, this.globalConfig);
 
   readonly expandFirst = input(false, { transform: booleanAttribute });
   readonly multi = input(false, { transform: booleanAttribute });

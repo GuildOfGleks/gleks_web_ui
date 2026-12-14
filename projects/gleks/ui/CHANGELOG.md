@@ -9,6 +9,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`GOG_CONFIG.table.size`, `accordion.size` and `paginator.size`** — row and layout density set
+  once for the app. `control.size` deliberately never reached these three, since their defaults
+  differ from a form control's, which left an app with dense tables writing `size="sm"` on every
+  one. Each component's `size` input is now `GogSize | undefined` and resolves instance → config →
+  its own default, which is unchanged. `gog-table`'s built-in pagination follows
+  `paginator.size`; it used to hard-code `'sm'`, the paginator's default anyway.
 - **A dev-mode warning for `<gog-button routerLink>` and `<gog-button href>`.** Both look right and
   half-work: `href` on the custom element does nothing, and Angular's `RouterLink`, finding no
   anchor, puts `tabindex="0"` on the host — a second, nameless tab stop in front of the real button

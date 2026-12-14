@@ -266,7 +266,7 @@
   <app-doc-section
     id="configuration"
     title="Configuration"
-    lead="The total's word, the empty message and the names of the pagination and the selection checkboxes come from GOG_CONFIG.labels; the rows-per-page select from GOG_CONFIG.paginator."
+    lead="Row density comes from GOG_CONFIG.table.size and the pagination's from paginator.size (not control.size: a table's default is 'lg'). The total's word, the empty message and the names of the pagination and the selection checkboxes come from GOG_CONFIG.labels; the rows-per-page select from GOG_CONFIG.paginator."
   >
     <pre class="table-page__config"><code>provideGogConfig({{ scopeConfig | json }})</code></pre>
     <app-doc-matrix rowAxis="where" colAxis="">
@@ -276,7 +276,6 @@
             <app-table-config-scope>
               <gog-table
                 [value]="rows"
-                size="sm"
                 selectionMode="multiple"
                 [pageSize]="3"
                 [showTotal]="true"
@@ -284,14 +283,13 @@
               >
                 <gog-column field="component" header="Komponente" />
               </gog-table>
-              <gog-table [value]="noRows" size="sm" [showRowNumbers]="false">
+              <gog-table [value]="noRows" [showRowNumbers]="false">
                 <gog-column field="component" header="Komponente" />
               </gog-table>
             </app-table-config-scope>
           } @else {
             <gog-table
               [value]="rows"
-              size="sm"
               selectionMode="multiple"
               [pageSize]="3"
               [showTotal]="true"
@@ -299,7 +297,7 @@
             >
               <gog-column field="component" header="Component" />
             </gog-table>
-            <gog-table [value]="noRows" size="sm" [showRowNumbers]="false">
+            <gog-table [value]="noRows" [showRowNumbers]="false">
               <gog-column field="component" header="Component" />
             </gog-table>
           }

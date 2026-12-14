@@ -109,7 +109,8 @@ export class GogPaginatorComponent {
   readonly showLastPage = input(false, { transform: booleanAttribute });
   /** `rangeMode="ellipsis"` only: how many page numbers to keep on each side of the current page. */
   readonly siblingCount = input(2);
-  readonly size = input<GogSize>('sm');
+  /** Unset, falls back to `GOG_CONFIG.paginator.size`, then to `'sm'`. */
+  readonly size = input<GogSize | undefined>(undefined);
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
    * Accessible name of the `<nav>`. Unset, falls back to `GOG_CONFIG.labels.pagination`, then
@@ -118,6 +119,9 @@ export class GogPaginatorComponent {
   readonly ariaLabel = input<string | undefined>(undefined);
 
   private readonly globalConfig = inject(GOG_CONFIG);
+  protected readonly resolvedSize = computed(() =>
+    resolveConfigured(this.size(), this.globalConfig.paginator?.size, 'sm' as GogSize),
+  );
 
   /** Instance input → `GOG_CONFIG.labels` → the built-in English default. */
   protected readonly resolvedAriaLabel = computed(() =>

@@ -8,7 +8,7 @@
     @for (row of skeletonRows(); track row) {
       <div class="gog-accordion__item gog-accordion__item--skeleton">
         <div class="gog-accordion__header gog-accordion__header--skeleton">
-          <gog-skeleton shape="text" [size]="size()" [width]="skeletonWidth(row)" />
+          <gog-skeleton shape="text" [size]="resolvedSize()" [width]="skeletonWidth(row)" />
           <!--
             The chevron gets a placeholder too, so the row's silhouette is the one that arrives.
             Without it the right-hand side is empty while loading and the chevron appears out of

@@ -22,7 +22,7 @@ deprecated alias, and the alias goes in 22.0.0.
 | Phase | What                                                        | State        |
 | ----- | ----------------------------------------------------------- | ------------ |
 | 0     | Fixes a consumer hits today                                 | done         |
-| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.3 done |
+| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.4 done |
 | 2     | Decisions the owner takes before phases 3–5 start           | decided      |
 | 3     | Missing capabilities in existing components                 | planned      |
 | 4     | New components                                              | planned      |
@@ -161,6 +161,15 @@ Not defects, but places where the library answers the same question two ways.
   base 0 the values are unchanged (1000 / 300 / 9999); at 2000 a second dialog stands at 3001 over
   dropdowns at 2300, toasts at 11999. README and `AGENTS.md` give `--gog-z-base: 2000` as the
   PrimeNG recipe.
+
+- **1.4 — done (2026-12-14), as the plan said: three keys, not a wider `control.size`.**
+  `table.size`, `accordion.size` and the existing section's `paginator.size`, each resolving
+  instance → config → the component's own default (`'lg'`, `'lg'`, `'sm'`, unchanged). The
+  table's built-in paginator hard-coded `size="sm"`, which as an instance value would have beaten
+  `paginator.size`; it now passes none, and gets `'sm'` from the same default. 13 specs, one file
+  per component, including that `control.size` reaches none of them. The showcase's Table page
+  shows both keys in its Configuration section (verified in the prerender: `gog-table--sm` and
+  `md` pagination inside the scope, defaults outside).
 
 ## Phase 2 — decisions before new work
 

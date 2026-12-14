@@ -390,8 +390,10 @@ provideGogConfig({
 ```
 
 Keys: `control`, `dropdown`, `floatLabel`, `datepicker`, `autocomplete`, `inputfield`, `textarea`,
-`tooltip`, `scroll`, `button`, `ripple`, `spinner`, `paginator`, `scheduler`, `toast`, `theme`,
-`labels`. An
+`tooltip`, `scroll`, `button`, `ripple`, `spinner`, `table`, `accordion`, `paginator`, `scheduler`,
+`toast`, `theme`, `labels`. `control.size` sizes form controls only; `gog-table`, `gog-accordion` and
+`gog-paginator` take theirs from `table.size`, `accordion.size` and `paginator.size`, because their
+defaults (`'lg'`, `'lg'`, `'sm'`) are not a control's `'md'`. An
 instance's own input always wins, and providing the config again lower in the injector tree layers
 onto the parent rather than replacing it.
 

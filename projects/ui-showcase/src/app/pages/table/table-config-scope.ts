@@ -3,6 +3,8 @@ import { provideGogConfig } from '@guildofgleks/ui';
 
 /** The config the Configuration section renders its content under. Shown verbatim on the page. */
 export const TABLE_SCOPE_CONFIG = {
+  table: { size: 'sm' as const },
+  paginator: { size: 'md' as const },
   labels: {
     total: 'Gesamt',
     tablePagination: 'Tabellenseiten',

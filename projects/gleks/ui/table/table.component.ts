@@ -163,7 +163,7 @@ export class GogTableComponent<T extends object> {
    * Empty for `'lg'`: that is this component's default size and has no modifier rule of its own — every `gog-table--*` chain bottoms out at it.
    */
   protected readonly sizeClass = computed(() =>
-    this.size() === 'lg' ? '' : `gog-table--${this.size()}`,
+    this.resolvedSize() === 'lg' ? '' : `gog-table--${this.resolvedSize()}`,
   );
   readonly value = input<readonly T[]>([]);
   /**
@@ -344,8 +344,14 @@ export class GogTableComponent<T extends object> {
    * `null` leaves the table exactly as it was: viewport at content height, vertical axis inert.
    */
   readonly maxHeight = input<string | null>(null);
-  /** Row density: lg (default) / md (compact) / sm (dense) */
-  readonly size = input<GogSize>('lg');
+  /**
+   * Row density: lg / md (compact) / sm (dense). Unset, falls back to `GOG_CONFIG.table.size`,
+   * then to `'lg'`.
+   */
+  readonly size = input<GogSize | undefined>(undefined);
+  protected readonly resolvedSize = computed(() =>
+    resolveConfigured(this.size(), this.globalConfig.table?.size, 'lg' as GogSize),
+  );
 
   /**
    * Fires when a header cell changes the sort — including the third click that clears it, which
