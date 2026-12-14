@@ -1,0 +1,126 @@
+/*
+ * `primeng-dark` — PrimeNG's Aura theme in dark mode: zinc surfaces, the blue primary at 400.
+ *
+ * The pair of `primeng.css`, as `one-dark` is of `one-light`: the character layer below is
+ * identical to that file's, so switching between the two changes only tone. A separate theme
+ * rather than a `color-scheme` switch inside `primeng`, because every palette here is a
+ * `[data-theme='name']` block and the checks hold each one to WCAG AA on its own.
+ *
+ * Import both after `index.css`:
+ *
+ *   @import '@guildofgleks/ui/styles/index.css';
+ *   @import '@guildofgleks/ui/styles/presets/primeng.css';
+ *   @import '@guildofgleks/ui/styles/presets/primeng-dark.css';
+ *
+ * **Binding it to an app's own dark mode.** The library cannot read a class it does not know, so
+ * the binding is `ThemeService`'s. Following the OS, as PrimeNG's `darkModeSelector: 'system'`:
+ *
+ *   provideGogConfig({ theme: { followSystem: true, lightTheme: 'primeng', darkTheme: 'primeng-dark' } })
+ *
+ * Following a class the app toggles itself (PrimeNG's `darkModeSelector: '.dark-theme'`) — one
+ * call beside the toggle:
+ *
+ *   document.documentElement.classList.toggle('dark-theme', dark);
+ *   themeService.setTheme(dark ? 'primeng-dark' : 'primeng');
+ *
+ * An app that already uses `data-theme` for its own themes sets `theme.attribute: 'data-gog-theme'`
+ * as well.
+ *
+ * **The accent is Aura's dark primary, blue-400, under a dark label** (`#18181b`, 6.98:1), with
+ * 300 and 200 for hover and press — the steps Aura itself takes in dark mode. The statuses are the
+ * same hues at 400, all carrying the dark label, as Aura's dark buttons do.
+ */
+
+:root[data-gog-theme='primeng-dark'],
+[data-gog-theme='primeng-dark'],
+:root[data-theme='primeng-dark'],
+[data-theme='primeng-dark'] {
+  color-scheme: dark;
+
+  /* Palette — Aura's dark surfaces are zinc where its light ones are slate. */
+  --gog-background-color: #09090b;
+  --gog-surface-color: #18181b;
+  --gog-hover-color: #27272a;
+  --gog-border-color: #3f3f46;
+  --gog-text-color: #fafafa;
+  --gog-accent-text-color: #18181b;
+  --gog-muted-text-color: #a1a1aa;
+  --gog-primary-color: #fafafa;
+  --gog-accent-color: #60a5fa;
+  --gog-accent-bright: #93c5fd;
+  --gog-accent-dim: #bfdbfe;
+  --gog-accent-pale: #172554;
+  --gog-secondary-color: #a1a1aa;
+  --gog-success-color: #4ade80;
+  --gog-danger-color: #f87171;
+  --gog-warning-color: #fbbf24;
+  --gog-info-color: #38bdf8;
+  --gog-control-boundary-color: #71717a;
+  /* A dark ground: a tight dark key, a hairline ring for overlays and a faint top catch light. */
+  --gog-elevation-ink: 0 0 0;
+  --gog-elevation-key-alpha: 0.5;
+  --gog-elevation-ambient-alpha: 0.25;
+  --gog-elevation-contact-blur: 3px;
+  --gog-elevation-key-x: 0;
+  --gog-elevation-key-y: 1;
+  --gog-elevation-key-blur: 3;
+  --gog-elevation-ring-width: 1px;
+  --gog-elevation-highlight-ink: 255 255 255;
+  --gog-elevation-highlight-alpha: 0.05;
+  --gog-spinner-overlay-bg: rgba(9, 9, 11, 0.8);
+
+  /* Fonts — one system sans throughout. */
+  --gog-font-heading:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --gog-font-body:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --gog-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Character layer — identical to `primeng.css`'s. */
+  --gog-radius: 6px;
+  --gog-density: 0.95;
+  --gog-control-border-width: 1px;
+  --gog-focus-ring-width: 2px;
+  --gog-focus-ring-offset: 2px;
+  --gog-text-transform: none;
+  --gog-letter-spacing: normal;
+
+  /* Button — medium weight, body font. */
+  --gog-button-font-family: var(--gog-font-body);
+  --gog-button-font-weight: 500;
+
+  /* Field labels — muted grey rather than the accent. */
+  --gog-field-label-color: var(--gog-muted-text-color);
+  --gog-field-label-font-family: var(--gog-font-body);
+  /* Field boundaries need 3:1 (WCAG 1.4.11); the decorative border colour does not give it. */
+  --gog-input-field-border: #71717a;
+  --gog-select-field-border: #71717a;
+  --gog-multiselect-field-border: #71717a;
+  --gog-multiselect-checkbox-border: #71717a;
+
+  /* Checkbox */
+  --gog-checkbox-border-color: #71717a;
+  --gog-checkbox-label-color: var(--gog-text-color);
+
+  /* Accordion — surface header. */
+  --gog-accordion-font-family: var(--gog-font-body);
+  --gog-accordion-header-bg: var(--gog-surface-color);
+  --gog-accordion-hover-bg: var(--gog-hover-color);
+  --gog-accordion-body-bg: var(--gog-surface-color);
+  --gog-accordion-border-color: var(--gog-border-color);
+  --gog-accordion-radius: 6px;
+  --gog-accordion-body-radius: 6px;
+
+  /* Table — neutral row hover. */
+  --gog-table-header-font-family: var(--gog-font-body);
+  --gog-table-border-color: var(--gog-border-color);
+  --gog-table-hover-bg: var(--gog-hover-color);
+
+  /* Slider and spinner — neutral track rather than accent-tinted. */
+  --gog-slider-track-bg: var(--gog-border-color);
+  --gog-spinner-track-color: var(--gog-border-color);
+
+  /* Dialog / toast */
+  --gog-dialog-backdrop-bg: rgba(0, 0, 0, 0.6);
+  --gog-toast-radius: 6px;
+}

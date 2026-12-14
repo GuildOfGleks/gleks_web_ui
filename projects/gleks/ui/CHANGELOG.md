@@ -9,6 +9,11 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`primeng-dark`, a tenth preset** (`styles/presets/primeng-dark.css`): PrimeNG Aura in dark mode,
+  zinc surfaces and the blue-400 accent under a dark label, with `primeng`'s character layer
+  unchanged, so the two are one UI in two tones. It binds to an app's dark mode through
+  `ThemeService` — `followSystem` with `lightTheme`/`darkTheme` for the OS setting, or one
+  `setTheme()` call beside an app's own dark-class toggle; the file's header has both.
 - **`GOG_CONFIG.table.size`, `accordion.size` and `paginator.size`** — row and layout density set
   once for the app. `control.size` deliberately never reached these three, since their defaults
   differ from a form control's, which left an app with dense tables writing `size="sm"` on every

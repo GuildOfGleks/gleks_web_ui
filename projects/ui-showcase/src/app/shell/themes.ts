@@ -8,6 +8,7 @@ export const THEMES: readonly { readonly name: string; readonly label: string }[
   { name: 'ledger', label: 'Ledger' },
   { name: 'material', label: 'Material' },
   { name: 'primeng', label: 'PrimeNG' },
+  { name: 'primeng-dark', label: 'PrimeNG Dark' },
   { name: 'terminal', label: 'Terminal' },
   { name: 'bevel', label: 'Bevel' },
   { name: 'parchment', label: 'Parchment' },

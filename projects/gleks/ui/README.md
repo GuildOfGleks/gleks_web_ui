@@ -278,14 +278,15 @@ The palette half has always worked this way. The **character layer** (`--gog-rad
 lets a theme change the library's _shape_ — square or generous corners, thin borders,
 sentence-case labels, tight or roomy spacing — still without naming a single component.
 
-Nine presets ship alongside the built-in `light` and `dark`, each at `styles/presets/<name>.css`
-and activated by `data-theme="<name>"`. All nine set palette **and** character:
+Ten presets ship alongside the built-in `light` and `dark`, each at `styles/presets/<name>.css`
+and activated by `data-theme="<name>"`. All ten set palette **and** character:
 
 | Preset                  | The identity                                                            |
 | ----------------------- | ----------------------------------------------------------------------- |
 | `slate`                 | soft modern — 12px corners, hairline borders, roomier than the default  |
 | `one-dark`, `one-light` | editor chrome — 4px corners, compact, sentence case; one UI, two tones  |
 | `material`, `primeng`   | Material Design 3 and PrimeNG Aura, including their shape and density   |
+| `primeng-dark`          | Aura in dark mode — `primeng`'s character on zinc, blue-400 accent      |
 | `ledger`                | administrative software — square corners, hard offset shadow, no motion |
 | `terminal`              | green phosphor — monospaced throughout, square, no motion               |
 | `bevel`                 | the early-web desktop — raised buttons, sunken fields, grey and navy    |
@@ -300,6 +301,12 @@ difference, it lives in a separate opt-in file you import _after_ the preset:
 @import '@guildofgleks/ui/styles/presets/parchment.css';
 @import '@guildofgleks/ui/styles/presets/parchment.fonts.css'; /* optional: EB Garamond */
 ```
+
+`primeng` and `primeng-dark` are one UI in two tones, and the dark one follows the app's dark mode
+through `ThemeService` — the OS setting with
+`theme: { followSystem: true, lightTheme: 'primeng', darkTheme: 'primeng-dark' }`, or the app's own
+class with a `setTheme(dark ? 'primeng-dark' : 'primeng')` beside the line that toggles it. The
+preset's header has both.
 
 `terminal.fonts.css` (IBM Plex Mono) is the other one. `material` and `primeng` additionally set
 a few things the character layer has no vocabulary for (a pill button, a table's header font), and

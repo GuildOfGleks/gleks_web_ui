@@ -22,7 +22,7 @@ deprecated alias, and the alias goes in 22.0.0.
 | Phase | What                                                        | State        |
 | ----- | ----------------------------------------------------------- | ------------ |
 | 0     | Fixes a consumer hits today                                 | done         |
-| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.4 done |
+| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.5 done |
 | 2     | Decisions the owner takes before phases 3–5 start           | decided      |
 | 3     | Missing capabilities in existing components                 | planned      |
 | 4     | New components                                              | planned      |
@@ -170,6 +170,23 @@ Not defects, but places where the library answers the same question two ways.
   per component, including that `control.size` reaches none of them. The showcase's Table page
   shows both keys in its Configuration section (verified in the prerender: `gog-table--sm` and
   `md` pagination inside the scope, defaults outside).
+
+- **1.5 — done (2026-12-14): `primeng-dark`, a separate preset, bound through `ThemeService`.**
+  Aura dark: zinc surfaces (Aura's light scheme is slate, its dark one zinc), blue-400 under a
+  `#18181b` label at 6.98:1, 300/200 for hover/press, statuses at 400, boundary zinc-500. A
+  separate file, as `one-dark` is of `one-light`, because each palette is a self-contained
+  `[data-theme]` block the checks hold to AA on its own; the character layer is copied verbatim.
+  "Bind it to `.dark-theme`" cannot be CSS — the library does not know the app's class and ships
+  no Sass — so it is `ThemeService`: `followSystem` with `lightTheme`/`darkTheme`, or a
+  `setTheme()` beside the app's toggle. First run of every colour check passed.
+  - **Found on the way: `check:oklch` had been checking one theme since 0.5.** 0.5 opened every
+    palette group with `:root[data-gog-theme='x']`; the script's pattern read that as a bare
+    `:root`, named every block `root` and merged all eleven into `light` — and reported
+    "passed — 1 theme(s)". 0.5's note said the checks' regexes still matched, which was true of the
+    four that anchor on the `[data-theme='x'] {` twin and false of this one. Fixed, and the script
+    now fails if any `[data-theme='x']` its sources name comes out of the parse without a
+    palette — proven against the old pattern, which it rejects naming eleven themes. All 12
+    themes pass the 228 checks, so nothing slipped through in the meantime.
 
 ## Phase 2 — decisions before new work
 

@@ -120,8 +120,11 @@ const SEVERITIES = ['accent', ...STATUSES];
 function palettes(raw) {
   const out = [];
   const css = stripComments(raw);
+  // Both attributes: since 21.21.0 every palette group opens with `:root[data-gog-theme='x']`, and
+  // a pattern that knew only `data-theme` read that line as a bare `:root` — every theme then
+  // merged into one called `light`, and the check passed on "1 theme(s)" until it was noticed.
   const re =
-    /(?::root(?:\[data-theme=['"]([a-z-]+)['"]\])?|\[data-theme=['"]([a-z-]+)['"]\])[^{]*\{([\s\S]*?)\n\}/g;
+    /(?::root(?:\[data-(?:gog-)?theme=['"]([a-z-]+)['"]\])?|\[data-(?:gog-)?theme=['"]([a-z-]+)['"]\])[^{]*\{([\s\S]*?)\n\}/g;
   let m;
   while ((m = re.exec(css))) {
     const name = m[1] ?? m[2] ?? 'root';
@@ -167,19 +170,39 @@ const hueGap = (a, b) => {
 async function main() {
   const themeCss = readFileSync(path.join(uiSrc, 'styles/theme.css'), 'utf8');
   const blocks = palettes(themeCss);
+  const sources = [themeCss];
   for await (const entry of glob('*.css', {
     cwd: path.join(uiSrc, 'styles/presets'),
     withFileTypes: true,
   })) {
     if (!entry.isFile() || entry.name.includes('.fonts.')) continue;
     const file = path.join(entry.parentPath ?? entry.path, entry.name);
-    blocks.push(...palettes(readFileSync(file, 'utf8')));
+    const content = readFileSync(file, 'utf8');
+    sources.push(content);
+    blocks.push(...palettes(content));
   }
 
   const merged = new Map();
   for (const { name, decls } of blocks) {
     const key = name === 'root' ? 'light' : name;
     merged.set(key, { ...(merged.get(key) ?? {}), ...decls });
+  }
+
+  // Every theme the stylesheets name has to come out of the parse as its own palette. The parse is
+  // a regex over selector groups, and when it once misread them it merged eleven themes into one
+  // and kept passing — so count the names a plain match sees, and fail on any the parse lost.
+  const named = new Set();
+  for (const source of sources) {
+    for (const m of stripComments(source).matchAll(/\[data-theme=['"]([a-z0-9-]+)['"]\]/g)) {
+      named.add(m[1]);
+    }
+  }
+  const lost = [...named].filter((name) => !merged.has(name));
+  if (lost.length) {
+    console.error(
+      `check:oklch read no palette for ${lost.join(', ')} — the selector parse is out of step with the stylesheets.`,
+    );
+    process.exit(1);
   }
 
   const failures = [];

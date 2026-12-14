@@ -127,6 +127,11 @@ delete the section too.
   in the Global Config table, the `size` rows on the Table, Accordion and Paginator pages ("via
   `GOG_CONFIG.…`"), and wherever the lab says `control.size` does not reach these three, say what
   does.
+- **`primeng-dark`, a new preset** (CHANGELOG 21.21.0, _Added_): the Theming page's preset list
+  and its theme switcher, the comparison page's preset count, the theme generator if it lists
+  presets, `angular.json`'s lab styles (`node_modules/@guildofgleks/ui/styles/presets/`), and the
+  binding recipe (`followSystem` + `lightTheme`/`darkTheme`, or `setTheme()` beside an app's
+  own dark-class toggle) where the Theming page talks about PrimeNG.
 - **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
   `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
   files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of

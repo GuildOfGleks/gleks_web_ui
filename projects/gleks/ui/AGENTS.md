@@ -301,8 +301,8 @@ Full model is in `README.md`'s Theming section; short version:
   already do, and a `* { box-sizing: content-box }` in an app is the only thing that undoes it.
 - Theme switch is a `data-theme` attribute, usually on `<html>`, toggled through the
   `ThemeService` (`inject(ThemeService).setTheme('dark')` / `.toggleTheme()` / `.theme` signal).
-  Ships `light` and `dark`, plus nine importable presets at
-  `@guildofgleks/ui/styles/presets/<name>.css`. **All nine set palette and character** (since
+  Ships `light` and `dark`, plus ten importable presets at
+  `@guildofgleks/ui/styles/presets/<name>.css`. **All ten set palette and character** (since
   21.7.0 — before it, three were palette-only, which made them recoloured defaults):
 
   | Preset                 | Radius | Density | Identity                                         |
@@ -311,10 +311,18 @@ Full model is in `README.md`'s Theming section; short version:
   | `one-dark`/`one-light` | 4px    | 0.9     | editor chrome; identical character, two tones    |
   | `material`             | 4px    | 1.1     | Material Design 3, pill buttons                  |
   | `primeng`              | 6px    | 0.95    | PrimeNG Aura                                     |
+  | `primeng-dark`         | 6px    | 0.95    | Aura dark (since 21.21.0); `primeng`'s character |
   | `ledger`               | 0      | 0.9     | administrative — hard offset shadow, no motion   |
   | `terminal`             | 0      | 0.85    | green phosphor, monospaced throughout, no motion |
   | `bevel`                | 0      | 0.9     | early-web desktop — `outset`/`inset` borders     |
   | `parchment`            | 0      | 1.1     | ink on paper — old-style serif, oxblood          |
+
+  **Binding `primeng-dark` to an app's dark mode** — the library cannot read an app's own
+  `.dark-theme` class, so `ThemeService` carries it. PrimeNG's `darkModeSelector: 'system'` is
+  `provideGogConfig({ theme: { followSystem: true, lightTheme: 'primeng', darkTheme: 'primeng-dark' } })`;
+  a class the app toggles is one more line beside the toggle:
+  `inject(ThemeService).setTheme(dark ? 'primeng-dark' : 'primeng')`. Import both files. In an app
+  whose own themes use `data-theme`, add `theme.attribute: 'data-gog-theme'`.
 
   `material`, `primeng` and `bevel` also set a few genuinely per-component things the character
   layer has no vocabulary for (a pill button, a table's header font, a button bevel that has to
