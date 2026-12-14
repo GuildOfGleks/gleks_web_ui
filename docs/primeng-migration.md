@@ -239,7 +239,10 @@ plan, `AGENTS.md` and the showcase in the same change.
   **Core half done (2026-12-14)** — `docs/dialog-service-migration.md`: under D1 the PrimeNG call
   shape, ref and config go to `primeng-compat`; the core gained `DialogConfig.injector` and
   `providers`, which compat needs and which fix content opened from a lazy route. A declarative
-  dialog, `gog-dialog-window [(open)]`, was chosen by the owner (option 1) and built the same day.
+  dialog was chosen by the owner (option 1) and built the same day — first as `gog-dialog-window`, then,
+  by the owner's second decision, **renamed**: the declarative dialog is `<gog-dialog>` and the outlet
+  `<gog-dynamic-dialog />` (PrimeNG's pair), a breaking rename taken knowingly in a minor because
+  all three consumers run the package in test environments only.
 - `ToastService` — `clear(key?)`, `sticky`; the `add`/`warn` aliases are D1's question. **Core half
   done (2026-12-14):** `sticky` already existed as `isSticky`; what was missing under
   `clear(key)` was a way to clear _some_ toasts, so the core gained `ToastConfig.group` and

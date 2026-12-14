@@ -46,7 +46,7 @@ export interface DialogConfig<TData = unknown> {
    */
   zIndex?: number;
   /**
-   * Parent of the injector `component` is created in. Unset, it is the `<gog-dialog />` outlet's,
+   * Parent of the injector `component` is created in. Unset, it is the `<gog-dynamic-dialog />` outlet's,
    * which sits at the app root — so content opened from a lazy route cannot inject what that route
    * provides. Pass `inject(Injector)` from the opener to give the content the opener's scope.
    */
@@ -83,6 +83,19 @@ export class DialogService {
   private modalDialogCount = 0;
   private bodyOverflowBeforeLock: string | null = null;
   private focusedBeforeOpen: HTMLElement | null = null;
+  private outlets = 0;
+  private warnedNoOutlet = false;
+
+  /**
+   * Called by `<gog-dynamic-dialog />`; returns the call that detaches it. Internal — it exists so
+   * `open()` can say, in dev mode, that nothing will render the dialog it just opened.
+   */
+  registerOutlet(): () => void {
+    this.outlets += 1;
+    return () => {
+      this.outlets = Math.max(0, this.outlets - 1);
+    };
+  }
 
   /**
    * `TData` is checked at this call site only — `data` here must match `TData`, but the dialog
@@ -94,6 +107,7 @@ export class DialogService {
    * on trust.
    */
   open<TResult = unknown, TData = unknown>(config: DialogConfig<TData>): DialogHandle<TResult> {
+    this.warnIfNoOutlet();
     if (isDevMode() && !config.title && !config.ariaLabelledBy) {
       console.warn(
         '[gog-dialog] A dialog opened with neither `title` nor `ariaLabelledBy` has no accessible ' +
@@ -179,6 +193,24 @@ export class DialogService {
    * other overlay layer. Read off `<body>`, where an app's base on `:root` has been inherited and
    * where the measuring probe can be appended.
    */
+  /**
+   * Checked a microtask later, so an outlet created in the same pass as the opener still counts.
+   * Until 21.21.0 the outlet was `<gog-dialog />`, a name that now means a declarative dialog —
+   * an app that kept the old tag has no outlet, and nothing else would say so.
+   */
+  private warnIfNoOutlet(): void {
+    if (!isDevMode() || !this.isBrowser || this.warnedNoOutlet) return;
+    queueMicrotask(() => {
+      if (this.outlets > 0 || this.warnedNoOutlet) return;
+      this.warnedNoOutlet = true;
+      console.warn(
+        '[gog-dynamic-dialog] A dialog was opened, but no <gog-dynamic-dialog /> outlet is in the ' +
+          'page, so nothing renders it. Place <gog-dynamic-dialog /> once in the root component. ' +
+          'Before 21.21.0 the outlet was <gog-dialog />, which is now the declarative dialog.',
+      );
+    });
+  }
+
   private dialogZBase(): number {
     const body = this.document.body;
     if (!this.isBrowser || !body) return DEFAULT_DIALOG_Z;

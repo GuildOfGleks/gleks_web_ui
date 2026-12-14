@@ -13,13 +13,13 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   together by `dismissAll(group)`, leaving the rest; with no argument `dismissAll()` removes
   everything, as before. A group is part of the inferred `dedupeKey`, so one message in two
   groups is two toasts; ungrouped toasts keep the key they always had.
-- **`gog-dialog-window` — a dialog declared in the template.** `<gog-dialog-window [(open)]="editing"
-title="…">…</gog-dialog-window>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. It renders
-  through the existing `<gog-dialog />` outlet, so stacking, focus, Escape and scroll lock are
+- **`gog-dialog` — a dialog declared in the template.** `<gog-dialog [(open)]="editing"
+title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. It renders through
+  the `<gog-dynamic-dialog />` outlet (see _Changed_), so stacking, focus, Escape and scroll lock are
   `DialogService`'s; the content keeps the declaring template's bindings and injector. Escape, the
   close button and the backdrop set `open` back to `false`. From `@guildofgleks/ui/dialog`.
 - **`DialogConfig.injector` and `providers`.** A dialog's content was created under the
-  `<gog-dialog />` outlet's injector, at the app root, so a component opened from a lazy route
+  outlet's injector, at the app root, so a component opened from a lazy route
   could not inject anything that route provides. `injector` sets the parent — pass the opener's
   `inject(Injector)` — and `providers` adds the caller's own tokens; `DIALOG_DATA` and
   `DIALOG_REF` are provided after them and cannot be replaced. Both default to what happened
@@ -59,6 +59,17 @@ title="…">…</gog-dialog-window>`, the shape of PrimeNG's `<p-dialog [(visibl
 
 ### Changed
 
+- **Breaking — the dialog outlet is `<gog-dynamic-dialog />`, and `<gog-dialog>` is the new
+  declarative dialog.** The outlet every `DialogService.open()` renders into was `<gog-dialog />`
+  with the class `GogDialogComponent`; it is now `<gog-dynamic-dialog />` and
+  `GogDynamicDialogComponent` (PrimeNG's `p-dynamicDialog`), and both freed names belong to the
+  declarative dialog in _Added_. **Replace `<gog-dialog />` with `<gog-dynamic-dialog />`** and
+  `GogDialogComponent` with `GogDynamicDialogComponent` in the component that hosts it. Left as
+  it was, the tag renders a closed declarative dialog and no outlet, so `DialogService` dialogs
+  stop appearing — `DialogService.open()` warns about it once in dev mode. The deprecated
+  `DialogComponent` alias follows the outlet. A rename in a minor breaks the semver rule this
+  package follows from 21.16.0; it was taken knowingly, by the owner, while every consumer of the
+  package runs it in a test environment only.
 - **Dialogs and the toast stack follow `--gog-z-base`.** Every other overlay layer was already
   `calc(var(--gog-z-base) + n)`; `DialogService` counted from a fixed 1000 and the toast container
   sat at a fixed 9999, so an app that raised the base above another library's overlays found its
@@ -67,9 +78,10 @@ title="…">…</gog-dialog-window>`, the shape of PrimeNG's `<p-dialog [(visibl
   `calc(var(--gog-z-base) + 9999)`. At the default base of 0 every value is what it was; an
   explicit `DialogConfig.zIndex` is still absolute.
 - **Every component class is prefixed `Gog`**, as the library's directives, types and tokens
-  already were: `GogButtonComponent`, `GogTableComponent`, `GogDialogComponent` — all 46. Write
+  already were: `GogButtonComponent`, `GogTableComponent`, `GogSelectComponent` — all 46. Write
   the new names; the selectors, inputs and behaviour are unchanged, since each old name is the same
-  class.
+  class. The one exception is the dialog outlet, `DialogComponent` → `GogDynamicDialogComponent`,
+  renamed above.
 - **Built-in icons no longer all land in an app's initial bundle.** Any component that drew one
   icon used to carry all 136 glyphs — 51 KB raw, 7.2 KB gzipped — because `gog-icon` read them from
   `@guildofgleks/ui/shared`, which every component loads. Now the 27 glyphs library components draw
@@ -117,7 +129,7 @@ title="…">…</gog-dialog-window>`, the shape of PrimeNG's `<p-dialog [(visibl
   `TableComponent`, `DialogComponent` and the rest, removed in 22.0.0. Each still imports from
   the same path and is the same class, now tagged `@deprecated` in the typings and listed in
   `GOG_DEPRECATIONS`. Migrate by renaming the identifier: `ButtonComponent` →
-  `GogButtonComponent`.
+  `GogButtonComponent` — except `DialogComponent`, whose replacement is `GogDynamicDialogComponent`.
 
 ## [21.20.0] - 08.11.2026
 

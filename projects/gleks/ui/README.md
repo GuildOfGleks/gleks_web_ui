@@ -99,17 +99,18 @@ events. Inputs keep their natural names.
 ```ts
 @Component({
   selector: 'app-root',
-  imports: [GogDialogComponent, GogToastContainerComponent],
+  imports: [GogDynamicDialogComponent, GogToastContainerComponent],
   template: `
     <router-outlet />
-    <gog-dialog />
+    <gog-dynamic-dialog />
     <gog-toast-container />
   `,
 })
 export class App {}
 ```
 
-One `<gog-dialog />` hosts every dialog (they stack); one `<gog-toast-container />` hosts all
+One `<gog-dynamic-dialog />` hosts every dialog (they stack) — those opened by `DialogService` and
+every `<gog-dialog [(open)]>` alike; one `<gog-toast-container />` hosts all
 four toast corners.
 
 ## Right-to-left
@@ -445,7 +446,7 @@ provideGogIcons({ cart: '<svg viewBox="0 0 24 24">…</svg>' });
 ## Overlays and the viewport
 
 Three things this library renders cover the **viewport** with `position: fixed`:
-`<gog-dialog />`'s backdrop, `<gog-toast-container />`, and `<gog-spinner [overlay]="true" />`.
+`<gog-dynamic-dialog />`'s backdrop, `<gog-toast-container />`, and `<gog-spinner [overlay]="true" />`.
 
 That is true only while nothing above them establishes a containing block. `contain`,
 `transform`, `filter`, `backdrop-filter` and `will-change` on **any** ancestor silently retarget
@@ -491,7 +492,7 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 | Actions             | `gog-button`, `gog-chip`                                                                                                                                                                                                                           |
 | Data                | `gog-table` (+ `gog-column`), `gog-paginator`, `gog-tag`, `gog-scheduler`                                                                                                                                                                          |
 | Layout & disclosure | `gog-accordion`, `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-stepper`                                                                                               |
-| Overlays            | `gog-dialog` (+ `gog-dialog-window`), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-context-menu`, `gog-popover`                                                         |
+| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-context-menu`, `gog-popover`                                             |
 | Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                            |
 | Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`)                                                                                                                                                                                                    |
 

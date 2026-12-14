@@ -89,7 +89,7 @@ import {
   GogConfirmationDialogComponent,
   type ConfirmDialogData,
   DialogService,
-  GogDialogWindowComponent,
+  GogDialogComponent,
 } from '@guildofgleks/ui/dialog';
 import {
   GogColumn,
@@ -133,7 +133,7 @@ import {
     DecimalPipe,
     GogAccordionComponent,
     GogAlertComponent,
-    GogDialogWindowComponent,
+    GogDialogComponent,
     GogAutocompleteComponent,
     GogButtonComponent,
     GogButtonToggleGroupComponent,

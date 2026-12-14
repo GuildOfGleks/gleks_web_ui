@@ -8,7 +8,7 @@ import {
   GogToastContainerComponent,
   GogToggleComponent,
 } from '@guildofgleks/ui';
-import { GogDialogComponent } from '@guildofgleks/ui/dialog';
+import { GogDynamicDialogComponent } from '@guildofgleks/ui/dialog';
 
 import { registryByGroup } from './registry/registry';
 import { ShowcaseSettings } from './shell/showcase-settings';
@@ -20,7 +20,7 @@ import { THEMES } from './shell/themes';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    GogDialogComponent,
+    GogDynamicDialogComponent,
     GogSelectComponent,
     GogToastContainerComponent,
     GogToggleComponent,

@@ -13,7 +13,7 @@ import {
   type ConfirmDialogData,
   type DialogConfig,
   DialogService,
-  GogDialogWindowComponent,
+  GogDialogComponent,
 } from '@guildofgleks/ui/dialog';
 
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -43,7 +43,7 @@ interface ConfigRow {
   selector: 'app-dialog-page',
   imports: [
     GogButtonDirective,
-    GogDialogWindowComponent,
+    GogDialogComponent,
     GogIconComponent,
     DocCell,
     DocMatrix,
@@ -147,7 +147,7 @@ export class DialogPage {
     );
   }
 
-  /** `gog-dialog-window`: open state and a field the projected content binds to. */
+  /** `gog-dialog`: open state and a field the projected content binds to. */
   protected readonly windowOpen = signal(false);
   protected readonly windowName = signal('Atlas');
   protected readonly windowEvents = signal<readonly string[]>([]);

@@ -24,7 +24,7 @@ source, the checklist splits in three.
 `DialogConfig` gains two optional fields:
 
 - **`injector?: Injector`** — the parent of the content's injector. Unset, it is the
-  `<gog-dialog />` outlet's, as today. The outlet sits at the app root, so a component opened from
+  `<gog-dynamic-dialog />` outlet's, as today. The outlet sits at the app root, so a component opened from
   a lazy route could not inject anything that route provides — `NullInjectorError`, and the usual
   workaround is to move the service to root. Passing `inject(Injector)` from the opener fixes it,
   the same way the CDK's `injector` option does.
@@ -35,7 +35,7 @@ source, the checklist splits in three.
 
 Both are additive and default to today's behaviour.
 
-## The declarative dialog: `gog-dialog-window`
+## The declarative dialog: `gog-dialog`
 
 PrimeNG's `<p-dialog [(visible)]="show" header="…">…</p-dialog>` had no equivalent: every gog
 dialog's content was a component passed to the service. Three options were put to the owner — a
@@ -52,17 +52,32 @@ the schematic — and **the owner chose the component (2026-12-14)**.
 - **`open` is a model.** Escape, the close button and the backdrop close the dialog through the
   service; the window hears it on `afterClosed` and sets `open` to `false`. Setting it `false`
   closes the handle; destroying the component does too.
-- **Named `gog-dialog-window`**: `gog-dialog` is the outlet, and "panel" already names
-  `gog-panel` and the outlet's own `.gog-dialog__panel`.
+- **Named `gog-dialog`, with the outlet renamed `gog-dynamic-dialog`** — the owner's decision,
+  the same day. It first shipped to the branch as `gog-dialog-window`, because `gog-dialog` was
+  the outlet. PrimeNG's pair is `p-dialog` (declarative) and `p-dynamicDialog` (the service's
+  host); taking the same split puts the short name on the thing written most often in templates,
+  and makes a migrated template a prefix change. The selector is kebab-case,
+  `gog-dynamic-dialog`, like every other in the library.
+- **The cost is a breaking rename in a minor**, against the semver rule the package follows from
+  21.16.0. Accepted by the owner because the package's three consumers all run it in test
+  environments only. What softens it: `DialogService.open()` warns once in dev mode when no
+  outlet is mounted, which is exactly what an app that kept `<gog-dialog />` looks like, and the
+  deprecated `DialogComponent` alias follows the outlet.
 - **Known limits, documented**: the content is eager (as `<ng-content>` always is), and the
   options are read at opening. No footer slot — actions go in the content, as in a service dialog.
 
+**`check:install` after the rename (2026-12-14): passed.** `@guildofgleks/ui/dialog` +3 / -0
+exports, the dialog entry point's lazy load 12 360 bytes, initial bundle 107.75 kB. The script's
+dialog page now mounts `<gog-dynamic-dialog />` through the deprecated `DialogComponent` alias.
+It compares exports, not selectors, so the tag rename itself is invisible to it — the dev-mode
+warning and the changelog are what tell a consumer.
+
 ## Status
 
-| Step                                                       | State   |
-| ---------------------------------------------------------- | ------- |
-| `DialogConfig.injector` and `providers`                    | done    |
-| Specs: lazy-route service, extra token, library tokens win | done    |
-| Showcase, `AGENTS.md`, CHANGELOG, `lab-after-publish.md`   | done    |
-| `primeng-compat`'s `DialogService` / ref / config          | phase 5 |
-| Declarative dialog (`gog-dialog-window`)                   | done    |
+| Step                                                                   | State   |
+| ---------------------------------------------------------------------- | ------- |
+| `DialogConfig.injector` and `providers`                                | done    |
+| Specs: lazy-route service, extra token, library tokens win             | done    |
+| Showcase, `AGENTS.md`, CHANGELOG, `lab-after-publish.md`               | done    |
+| `primeng-compat`'s `DialogService` / ref / config                      | phase 5 |
+| Declarative dialog (`gog-dialog`), outlet renamed `gog-dynamic-dialog` | done    |

@@ -172,7 +172,7 @@ otherwise fully themeable component. `gog-dialog`'s body, `gog-select`'s and
   make that capping work at any nesting depth.
 
 This applies to projected/dynamic content too, not just a component's own static markup —
-`gog-dialog`'s body wraps its `*ngComponentOutlet`-rendered content in exactly this pattern.
+`gog-dynamic-dialog`'s body wraps its `*ngComponentOutlet`-rendered content in exactly this pattern.
 
 ## Encapsulation & scope
 

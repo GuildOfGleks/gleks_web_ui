@@ -53,7 +53,7 @@ defaults.
   re-exports all of them**, so `import { GogButtonComponent } from '@guildofgleks/ui'` and
   `from '@guildofgleks/ui/button'` are the same class; either is fine, and neither is deprecated.
 - **Every class is prefixed `Gog`**, components included: `GogButtonComponent`,
-  `GogTableComponent`, `GogDialogComponent` (since 21.21.0), as directives, types and tokens
+  `GogTableComponent`, `GogSelectComponent` (since 21.21.0), as directives, types and tokens
   already were. The unprefixed names that came before (`ButtonComponent`, `TableComponent`, …)
   still import and still work — each is the same class under a second name — but are `@deprecated`
   and go in 22.0.0. Write the `Gog` names in new code; `GOG_DEPRECATIONS` lists all 46 old ones.
@@ -563,8 +563,9 @@ deprecated, until 21.13.0), which is what lets a route that loads them lazily ke
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
 the paginator and select — still land wherever the root does.
 
-Root-provided singleton, imperative dynamic-component dialogs. Requires a `<gog-dialog />`
-placed once in your app (see [gog-dialog](#gog-dialog) below — also **not** automatic).
+Root-provided singleton, imperative dynamic-component dialogs. Requires a `<gog-dynamic-dialog />`
+placed once in your app (see [gog-dynamic-dialog](#gog-dynamic-dialog) below — also **not**
+automatic).
 
 ```ts
 private readonly dialogService = inject(DialogService);
@@ -590,7 +591,7 @@ async confirmDelete(): Promise<void> {
 `DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
 
 **Content opened from a lazy route: pass `injector`** (since 21.21.0). The component is created
-under the `<gog-dialog />` outlet, which sits at the app root, so by default it cannot inject a
+under the `<gog-dynamic-dialog />` outlet, which sits at the app root, so by default it cannot inject a
 service the opening route provides — `NullInjectorError`. `open({ component, injector:
 inject(Injector) })` makes the opener's injector its parent. `providers` adds the caller's own
 tokens to the content's injector; `DIALOG_DATA` and `DIALOG_REF` are provided after them and
@@ -658,7 +659,7 @@ export class EditDialogComponent {
 
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
-**except `gog-table`, `gog-datepicker`/`gog-calendar`, `gog-dialog` with `DialogService`, and
+**except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`, and
 `gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
 `/dialog` and (since 21.20.0) `/scheduler`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
@@ -2780,7 +2781,7 @@ selection yourself (e.g. a `Set` keyed by row id) and render a `gogColumnBody` c
 
 Drop-in replacement for `overflow: auto` — content still scrolls natively (wheel, touch,
 keyboard); only the browser's own scrollbar chrome is replaced with a themeable overlay thumb.
-Used internally by several other components (`gog-dialog`'s body, `gog-select`'s panel,
+Used internally by several other components (a dialog's body, `gog-select`'s panel,
 `gog-tabs`' header row) and equally usable directly in your own markup for any scrollable
 region — the library's official recommendation over a raw `overflow-x`/`overflow-y`.
 
@@ -2829,7 +2830,7 @@ on its own.
 
 ### Overlays
 
-**Overlays and the viewport — the caveat that bites once per project.** `gog-dialog`'s backdrop,
+**Overlays and the viewport — the caveat that bites once per project.** `gog-dynamic-dialog`'s backdrop,
 `gog-toast-container` and `gog-spinner [overlay]` are `position: fixed`, which covers the viewport
 only while no ancestor establishes a containing block. `contain`, `transform`, `filter`,
 `backdrop-filter` or `will-change` anywhere above retargets them to that element's box — and
@@ -2988,27 +2989,32 @@ while open, `aria-controls`. Tokens `--gog-popover-*`; the width is a measure,
 `min(52ch, calc(100vw - 32px))`, and the height caps at `--gog-popover-max-height` and the room
 beside the trigger, scrolling inside.
 
-#### `gog-dialog`
+#### `gog-dynamic-dialog`
 
-A **single** `<gog-dialog />` renders **every** dialog `DialogService.open(...)` creates —
-place it once, typically in your root app component's template, not per-page and not per-dialog
-call:
+A **single** `<gog-dynamic-dialog />` renders **every** dialog — each `DialogService.open(...)`
+and each open `<gog-dialog>` — place it once, typically in your root app component's template,
+not per-page and not per-dialog call:
 
 ```html
 <!-- app.html -->
 <router-outlet />
-<gog-dialog />
+<gog-dynamic-dialog />
 ```
+
+**Renamed in 21.21.0: this outlet was `<gog-dialog />`**, and `GogDialogComponent` was its class.
+Both names now belong to the declarative dialog below; the outlet is `GogDynamicDialogComponent`
+(PrimeNG's `p-dynamicDialog`). An app that still writes `<gog-dialog />` gets a closed declarative
+dialog and no outlet — `DialogService.open()` warns about it once in dev mode.
 
 It has no inputs of its own — everything is driven through `DialogService` (see
 [Services](#services) above). Supports nesting, dragging (when `draggable !== false` and the
 dialog has a title or close button), a focus trap for modal dialogs, `Escape` to close (when
 `closable !== false`), and click-outside-to-close on a modal dialog's backdrop.
 
-#### `gog-dialog-window`
+#### `gog-dialog`
 
 A dialog **declared in the template that owns it**, opened and closed by `[(open)]` (since
-21.21.0) — PrimeNG's `<p-dialog [(visible)]>`. It renders through the same `<gog-dialog />`
+21.21.0) — PrimeNG's `<p-dialog [(visible)]>`. It renders through the same `<gog-dynamic-dialog />`
 outlet as `DialogService.open()`, so stacking, the focus trap, Escape, scroll lock and focus return
 are one implementation; the outlet must be in the app as for any dialog.
 
@@ -3026,9 +3032,9 @@ Output: `openChange` (via the model). Escape, the close button and a backdrop pr
 `false`; setting it `false` yourself closes the dialog, and so does destroying the component.
 
 ```html
-<gog-dialog-window [(open)]="editing" title="Edit project" width="28rem">
+<gog-dialog [(open)]="editing" title="Edit project" width="28rem">
   <app-project-form [project]="project()" (saved)="editing.set(false)" />
-</gog-dialog-window>
+</gog-dialog>
 ```
 
 - **The content is yours, not the dialog's.** Its bindings, change detection and injector are the

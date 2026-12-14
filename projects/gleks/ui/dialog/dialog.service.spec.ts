@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 
 import { DialogService } from './dialog.service';
@@ -63,5 +64,29 @@ describe('DialogService', () => {
     await second.afterClosed.then((result) => expect(result).toBe(true));
     expect(service.dialogs()).toEqual([]);
     expect(document.body.style.overflow).toBe('');
+  });
+
+  describe('the outlet check', () => {
+    const ours = (spy: { mock: { calls: unknown[][] } }) =>
+      spy.mock.calls.filter(([message]) => String(message).includes('no <gog-dynamic-dialog />'));
+
+    it('warns once, in dev mode, when no outlet is registered', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      service.open({ component: DummyDialogComponent, title: 'One' });
+      service.open({ component: DummyDialogComponent, title: 'Two' });
+      await Promise.resolve();
+      expect(ours(warn)).toHaveLength(1);
+      warn.mockRestore();
+    });
+
+    it('stays quiet while an outlet is registered', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const detach = service.registerOutlet();
+      service.open({ component: DummyDialogComponent, title: 'One' });
+      await Promise.resolve();
+      expect(ours(warn)).toHaveLength(0);
+      detach();
+      warn.mockRestore();
+    });
   });
 });

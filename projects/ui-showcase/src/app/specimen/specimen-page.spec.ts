@@ -14,7 +14,7 @@ const DIR = 'projects/ui-showcase/src/app/specimen';
  * `pattern` is counted in the page's TypeScript and must match at least twice.
  */
 const THROUGH_CODE: Readonly<Record<string, { readonly pattern: RegExp; readonly why: string }>> = {
-  GogDialogComponent: {
+  GogDynamicDialogComponent: {
     pattern: /this\.confirm\(/g,
     why: 'the one outlet sits in the shell; the page opens a dialog into it from two places',
   },

@@ -138,10 +138,18 @@ delete the section too.
   exists, maps `p-checkbox [value]` straight to it.
 - **`ToastConfig.group` / `dismissAll(group?)`** (CHANGELOG 21.21.0, _Added_): the Toast page's
   service table and a live example (the showcase's Behaviour section has one).
-- **`gog-dialog-window`** (CHANGELOG 21.21.0, _Added_; `docs/dialog-service-migration.md`): the
-  Dialog page gains its API table and a live `[(open)]` example (the showcase's Behaviour section
-  has one), and the page's opening paragraph — which says every dialog comes from
-  `DialogService` — needs the second path. Add it to the component list wherever the lab has one.
+- **Breaking: the outlet is `<gog-dynamic-dialog />`** (CHANGELOG 21.21.0, _Changed_). **Do this
+  first, in the same commit as the package bump** — the lab's own `app.html` and the theme
+  generator's page both write `<gog-dialog />`, which from 21.21.0 is a closed declarative dialog,
+  so every dialog in the site would stop appearing. Rename the tag and the import
+  (`GogDynamicDialogComponent`), then the Dialog page's setup snippet (`dialog-doc-page.ts`, which
+  still imports `DialogComponent` and says "Mount <gog-dialog />") and every prose mention of the
+  outlet. Grep `gog-dialog\b` across the lab — the `.gog-dialog__*` classes and
+  `--gog-dialog-*` tokens did not change.
+- **`gog-dialog`, the declarative dialog** (CHANGELOG 21.21.0, _Added_;
+  `docs/dialog-service-migration.md`): the Dialog page gains its API table and a live `[(open)]`
+  example (the showcase's Behaviour section has one), and the page's opening paragraph — which says
+  every dialog comes from `DialogService` — needs the second path.
 - **`DialogConfig.injector` and `providers`** (CHANGELOG 21.21.0, _Added_;
   `docs/dialog-service-migration.md`): the Dialog page's config table gains both rows (and its
   `zIndex` row reads `--gog-dialog-z`), plus the lazy-route case — the showcase's Behaviour section

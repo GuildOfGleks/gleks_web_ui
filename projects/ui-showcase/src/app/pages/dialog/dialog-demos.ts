@@ -190,7 +190,7 @@ export interface ProbeData {
 
 /**
  * Prints the accessibility-relevant attributes of the panel it renders in, and the name of the
- * panel's close button, as the browser has them. The panel belongs to `gog-dialog`, so the page
+ * panel's close button, as the browser has them. The panel belongs to `gog-dynamic-dialog`, so the page
  * cannot read it with `app-doc-attrs` from where it stands.
  */
 @Component({

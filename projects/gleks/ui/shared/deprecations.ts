@@ -161,7 +161,7 @@ export const GOG_DEPRECATIONS: readonly GogDeprecation[] = [
   {
     kind: 'symbol',
     name: 'DialogComponent',
-    replacement: 'use `GogDialogComponent`.',
+    replacement: 'use `GogDynamicDialogComponent`.',
     since: '21.21.0',
     sinceDate: '2026-12-14',
     removedIn: '22.0.0',

@@ -1,19 +1,19 @@
 import {
   GogConfirmationDialogComponent,
   GogDialogComponent,
-  GogDialogWindowComponent,
+  GogDynamicDialogComponent,
 } from '@guildofgleks/ui/dialog';
 
 import type { DocApi } from '../../doc/doc-api';
 
 /**
  * The outlet and the confirmation dialog have no inputs: everything they show comes from
- * `DialogService.open(config)`. `gog-dialog-window` is the declarative path to the same outlet.
+ * `DialogService.open(config)` or a `gog-dialog`, the declarative path to the same outlet.
  */
 export const DIALOG_API: readonly DocApi[] = [
-  { type: GogDialogComponent, inputs: [], outputs: [] },
+  { type: GogDynamicDialogComponent, inputs: [], outputs: [] },
   {
-    type: GogDialogWindowComponent,
+    type: GogDialogComponent,
     inputs: [
       { name: 'open', type: 'boolean (model)', default: 'false' },
       { name: 'title', type: 'string | undefined', default: 'undefined' },
@@ -75,7 +75,8 @@ export const DIALOG_CONFIG_ROWS: readonly {
   {
     name: 'injector',
     type: 'Injector',
-    default: "the <gog-dialog /> outlet's — pass inject(Injector) for the opener's providers",
+    default:
+      "the <gog-dynamic-dialog /> outlet's — pass inject(Injector) for the opener's providers",
   },
   {
     name: 'providers',

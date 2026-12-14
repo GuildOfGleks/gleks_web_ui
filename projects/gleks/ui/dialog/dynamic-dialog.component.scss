@@ -1,5 +1,5 @@
 /* Every value resolves to a `--gog-dialog-*` token declared in styles/theme.css.
-   `--gog-dialog-offset-x/-y` are the exception: dialog.component.html sets them
+   `--gog-dialog-offset-x/-y` are the exception: dynamic-dialog.component.html sets them
    per-instance while a dialog is being dragged. */
 :host {
   display: contents;

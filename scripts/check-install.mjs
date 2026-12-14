@@ -139,7 +139,7 @@ const SMOKE = {
       data: { title: 'Check', description: 'Opened from the dialog entry point.', confirmText: 'Yes' },
     });
   }`,
-    template: `<gog-button id="open" (gogClick)="open()">Open</gog-button><gog-dialog />`,
+    template: `<gog-button id="open" (gogClick)="open()">Open</gog-button><gog-dynamic-dialog />`,
     expectHtml: [],
     minLazyBytes: 1024,
     async interact(page) {

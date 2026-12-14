@@ -88,7 +88,7 @@
       <button type="button" gogButton variant="outline" (click)="stacked()">Open a stack</button>
     </div>
 
-    <h3>gog-dialog-window: a dialog declared in the template</h3>
+    <h3>gog-dialog: a dialog declared in the template</h3>
     <p class="dialog-page__note">
       The same outlet, opened by <code>[(open)]</code> instead of a service call. The content is
       this page's own markup: it binds to the page's signals and injects from the page's injector.
@@ -97,13 +97,13 @@
     </p>
     <div class="dialog-page__row">
       <button type="button" gogButton variant="outline" (click)="windowOpen.set(true)">
-        Open gog-dialog-window
+        Open gog-dialog
       </button>
       <code
         >open: {{ windowOpen() }} · {{ windowEvents().join(' · ') || 'no openChange yet' }}</code
       >
     </div>
-    <gog-dialog-window
+    <gog-dialog
       [(open)]="windowOpen"
       (openChange)="windowChanged($event)"
       title="Rename project"
@@ -123,7 +123,7 @@
         </button>
         <button type="button" gogButton (click)="windowOpen.set(false)">Rename</button>
       </div>
-    </gog-dialog-window>
+    </gog-dialog>
 
     <p class="dialog-page__note">
       <code>[modal]="false"</code>: the page stays usable while it is open, and the toggle below
@@ -131,21 +131,21 @@
     </p>
     <div class="dialog-page__row">
       <button type="button" gogButton variant="outline" (click)="notesOpen.set(!notesOpen())">
-        {{ notesOpen() ? 'Close' : 'Open' }} non-modal gog-dialog-window
+        {{ notesOpen() ? 'Close' : 'Open' }} non-modal gog-dialog
       </button>
     </div>
-    <gog-dialog-window [(open)]="notesOpen" title="Notes" [modal]="false" width="20rem">
+    <gog-dialog [(open)]="notesOpen" title="Notes" [modal]="false" width="20rem">
       <p class="dialog-window-demo__text">A non-modal window: no dim, no focus trap.</p>
-    </gog-dialog-window>
+    </gog-dialog>
 
     <h3>injector: what the content can inject</h3>
     <p class="dialog-page__note">
       This page provides a <code>PageScopeService</code> in its own <code>providers</code>, as a
       lazy route would. The content of a dialog is created under the
-      <code>&lt;gog-dialog /&gt;</code> outlet at the app root, so it cannot see that service —
-      unless <code>open()</code> is given the opener's injector. <code>providers</code> adds tokens
-      of the caller's own beside <code>DIALOG_DATA</code> and <code>DIALOG_REF</code>, which always
-      win.
+      <code>&lt;gog-dynamic-dialog /&gt;</code> outlet at the app root, so it cannot see that
+      service — unless <code>open()</code> is given the opener's injector.
+      <code>providers</code> adds tokens of the caller's own beside <code>DIALOG_DATA</code> and
+      <code>DIALOG_REF</code>, which always win.
     </p>
     <div class="dialog-page__row">
       <button type="button" gogButton variant="outline" (click)="scoped(false)">
