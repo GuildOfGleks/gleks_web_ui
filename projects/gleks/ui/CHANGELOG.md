@@ -9,6 +9,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`DialogConfig.injector` and `providers`.** A dialog's content was created under the
+  `<gog-dialog />` outlet's injector, at the app root, so a component opened from a lazy route
+  could not inject anything that route provides. `injector` sets the parent — pass the opener's
+  `inject(Injector)` — and `providers` adds the caller's own tokens; `DIALOG_DATA` and
+  `DIALOG_REF` are provided after them and cannot be replaced. Both default to what happened
+  before.
 - **`gog-checkbox` group mode — `value`.** Several checkboxes bound to one array-valued control,
   each adding or removing its own `value`: `<gog-checkbox [value]="tag.id" formControlName="tagIds" />`.
   Without `value` the checkbox is the boolean one it always was. Each press builds on the control's

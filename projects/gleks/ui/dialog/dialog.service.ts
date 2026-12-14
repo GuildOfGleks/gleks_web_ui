@@ -1,7 +1,9 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   Injectable,
+  Injector,
   PLATFORM_ID,
+  StaticProvider,
   TemplateRef,
   inject,
   isDevMode,
@@ -43,6 +45,17 @@ export interface DialogConfig<TData = unknown> {
    * `calc(var(--gog-z-base) + 1000)`, so 1000 for the first dialog unless the app moved the base.
    */
   zIndex?: number;
+  /**
+   * Parent of the injector `component` is created in. Unset, it is the `<gog-dialog />` outlet's,
+   * which sits at the app root — so content opened from a lazy route cannot inject what that route
+   * provides. Pass `inject(Injector)` from the opener to give the content the opener's scope.
+   */
+  injector?: Injector;
+  /**
+   * Extra providers for `component`'s injector. `DIALOG_DATA` and `DIALOG_REF` are provided after
+   * these and always win, so the dialog's own contract cannot be replaced by accident.
+   */
+  providers?: StaticProvider[];
 }
 
 export interface DialogHandle<TResult = unknown> {

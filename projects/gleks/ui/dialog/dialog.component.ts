@@ -71,8 +71,9 @@ export class GogDialogComponent {
       this.injectorCache.set(
         dialog,
         Injector.create({
-          parent: this.parentInjector,
+          parent: dialog.config.injector ?? this.parentInjector,
           providers: [
+            ...(dialog.config.providers ?? []),
             { provide: DIALOG_DATA, useValue: dialog.config.data },
             {
               provide: DIALOG_REF,

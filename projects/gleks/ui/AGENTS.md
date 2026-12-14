@@ -582,7 +582,14 @@ async confirmDelete(): Promise<void> {
 }
 ```
 
-`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex? }`.
+`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
+
+**Content opened from a lazy route: pass `injector`** (since 21.21.0). The component is created
+under the `<gog-dialog />` outlet, which sits at the app root, so by default it cannot inject a
+service the opening route provides — `NullInjectorError`. `open({ component, injector:
+inject(Injector) })` makes the opener's injector its parent. `providers` adds the caller's own
+tokens to the content's injector; `DIALOG_DATA` and `DIALOG_REF` are provided after them and
+always win.
 
 **Every dialog needs a name: `title`, or `ariaLabelledBy`** (since 21.15.0) — the id of a heading
 inside your component, which wins over `title` when both are set. With neither the panel is an

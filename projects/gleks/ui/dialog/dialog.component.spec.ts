@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, Injectable, InjectionToken, Injector, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
@@ -23,6 +23,23 @@ class DialogContentComponent {}
 class InjectingContentComponent {
   readonly data = inject<{ label: string }>(DIALOG_DATA);
   readonly ref = inject<DialogRef>(DIALOG_REF);
+}
+
+/** A service only a feature scope provides — what a lazy route's `providers` look like. */
+@Injectable()
+class FeatureService {
+  readonly name = 'feature';
+}
+const EXTRA = new InjectionToken<string>('EXTRA');
+
+@Component({
+  standalone: true,
+  template: `<p class="scoped">{{ feature?.name }} / {{ extra }} / {{ data }}</p>`,
+})
+class ScopedContentComponent {
+  readonly feature = inject(FeatureService, { optional: true });
+  readonly extra = inject(EXTRA, { optional: true });
+  readonly data = inject(DIALOG_DATA);
 }
 
 /** No focusable child at all — the focus trap has nowhere to send Tab. */
@@ -189,6 +206,40 @@ describe('GogDialogComponent', () => {
   });
 
   describe('what the projected component can inject', () => {
+    async function scopedText(): Promise<string> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      return (fixture.nativeElement.querySelector('.scoped') as HTMLElement)
+        .textContent!.replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    it("cannot reach a lazy route's services through the outlet's injector", async () => {
+      dialogService.open({ component: ScopedContentComponent, data: 'd' });
+      expect(await scopedText()).toBe('/ / d');
+    });
+
+    it("takes the opener's injector as its parent, so a feature-scoped service resolves", async () => {
+      const featureScope = Injector.create({
+        parent: TestBed.inject(Injector),
+        providers: [{ provide: FeatureService }],
+      });
+      dialogService.open({ component: ScopedContentComponent, data: 'd', injector: featureScope });
+      expect(await scopedText()).toBe('feature / / d');
+    });
+
+    it("adds the caller's providers, but never lets them replace DIALOG_DATA", async () => {
+      dialogService.open({
+        component: ScopedContentComponent,
+        data: 'real',
+        providers: [
+          { provide: EXTRA, useValue: 'extra' },
+          { provide: DIALOG_DATA, useValue: 'forged' },
+        ],
+      });
+      expect(await scopedText()).toBe('/ extra / real');
+    });
+
     it('provides DIALOG_DATA and a DIALOG_REF that closes with a result', async () => {
       const handle = dialogService.open<string>({
         component: InjectingContentComponent,

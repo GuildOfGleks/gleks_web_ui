@@ -35,5 +35,19 @@ export const DIALOG_CONFIG_ROWS: readonly {
     type: 'string',
     default: "GOG_CONFIG.labels.closeDialog, then 'Close dialog'",
   },
-  { name: 'zIndex', type: 'number', default: '1000, then one higher per dialog' },
+  {
+    name: 'zIndex',
+    type: 'number',
+    default: '--gog-dialog-z (1000 + --gog-z-base), then one higher per dialog',
+  },
+  {
+    name: 'injector',
+    type: 'Injector',
+    default: "the <gog-dialog /> outlet's — pass inject(Injector) for the opener's providers",
+  },
+  {
+    name: 'providers',
+    type: 'StaticProvider[]',
+    default: '[] — DIALOG_DATA and DIALOG_REF are provided after them and win',
+  },
 ];

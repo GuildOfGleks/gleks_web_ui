@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   inject,
   signal,
   type TemplateRef,
@@ -21,11 +22,13 @@ import { DIALOG_CONFIG_ROWS } from './dialog.api';
 import {
   DialogAttrsProbe,
   LongDialog,
+  PageScopeService,
   type ProbeData,
   type RenameData,
   type RenameResult,
   RenameDialog,
   type StackData,
+  ScopeDialog,
   StackDialog,
 } from './dialog-demos';
 
@@ -41,9 +44,11 @@ interface ConfigRow {
   templateUrl: './dialog-page.html',
   styleUrl: './dialog-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [PageScopeService],
 })
 export class DialogPage {
   private readonly dialogs = inject(DialogService);
+  private readonly injector = inject(Injector);
   private readonly closeTemplate = viewChild.required<TemplateRef<unknown>>('closeTemplate');
 
   protected readonly configRows = DIALOG_CONFIG_ROWS;
@@ -131,6 +136,16 @@ export class DialogPage {
       this.dialogs.open<void>({ title: 'Release notes', component: LongDialog, width: '32rem' })
         .afterClosed,
     );
+  }
+
+  /** `withInjector`: the page's injector as the content's parent, so its providers resolve. */
+  protected scoped(withInjector: boolean): void {
+    this.dialogs.open({
+      title: withInjector ? 'injector: inject(Injector)' : 'injector unset',
+      component: ScopeDialog,
+      width: '28rem',
+      injector: withInjector ? this.injector : undefined,
+    });
   }
 
   protected stacked(): void {

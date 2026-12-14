@@ -88,6 +88,24 @@
       <button type="button" gogButton variant="outline" (click)="stacked()">Open a stack</button>
     </div>
 
+    <h3>injector: what the content can inject</h3>
+    <p class="dialog-page__note">
+      This page provides a <code>PageScopeService</code> in its own <code>providers</code>, as a
+      lazy route would. The content of a dialog is created under the
+      <code>&lt;gog-dialog /&gt;</code> outlet at the app root, so it cannot see that service —
+      unless <code>open()</code> is given the opener's injector. <code>providers</code> adds tokens
+      of the caller's own beside <code>DIALOG_DATA</code> and <code>DIALOG_REF</code>, which always
+      win.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="scoped(false)">
+        Open without injector
+      </button>
+      <button type="button" gogButton variant="outline" (click)="scoped(true)">
+        Open with injector: inject(Injector)
+      </button>
+    </div>
+
     <h3>dismissing</h3>
     <p class="dialog-page__note">
       Escape, the close button, and a press that both starts and ends on the backdrop — a drag that

@@ -136,6 +136,11 @@ delete the section too.
   Checkbox page's API table gains `value`, and a live example of several checkboxes on one
   array control (the showcase's Behaviour section has the shape). The PrimeNG mapping, once it
   exists, maps `p-checkbox [value]` straight to it.
+- **`DialogConfig.injector` and `providers`** (CHANGELOG 21.21.0, _Added_;
+  `docs/dialog-service-migration.md`): the Dialog page's config table gains both rows (and its
+  `zIndex` row reads `--gog-dialog-z`), plus the lazy-route case — the showcase's Behaviour section
+  has a live version. If the lab has a lazily-routed page that opens a dialog, check whether it
+  worked around this.
 - **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
   `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
   files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of

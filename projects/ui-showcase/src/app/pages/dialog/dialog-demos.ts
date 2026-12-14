@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injectable,
   inject,
   signal,
 } from '@angular/core';
@@ -118,6 +119,40 @@ export class StackDialog {
       width: '26rem',
     });
   }
+}
+
+/**
+ * Provided in the Dialog page's own `providers`, never in root — the shape of a service a lazy
+ * route provides. A dialog's content sees it only when `open()` is given the page's injector.
+ */
+@Injectable()
+export class PageScopeService {
+  readonly scope = 'the Dialog page';
+}
+
+/** Says whether the page-scoped service reached it. */
+@Component({
+  selector: 'app-scope-dialog',
+  imports: [GogButtonComponent],
+  template: `
+    <p class="scope-dialog__result">
+      @if (scoped) {
+        PageScopeService resolved — provided by {{ scoped.scope }}.
+      } @else {
+        PageScopeService did not resolve: the content's injector descends from the outlet's, at the
+        app root, and the page's providers are not above it.
+      }
+    </p>
+    <div class="demo-dialog__actions">
+      <gog-button (gogClick)="ref.close()">Done</gog-button>
+    </div>
+  `,
+  styleUrl: './dialog-demos.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ScopeDialog {
+  protected readonly ref = inject(DIALOG_REF);
+  protected readonly scoped = inject(PageScopeService, { optional: true });
 }
 
 /** Enough text to pass `--gog-dialog-body-max-height`, so the body scrolls under a fixed header. */
