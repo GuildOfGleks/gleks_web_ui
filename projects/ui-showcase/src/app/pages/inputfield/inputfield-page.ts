@@ -204,6 +204,10 @@ export class InputfieldPage {
     { name: 'value unset', value: '' },
     { name: 'value="Ada Lovelace"', value: 'Ada Lovelace' },
   ];
+  protected readonly floatAddonStates: readonly FloatState[] = [
+    { name: 'value unset', value: '' },
+    { name: 'value="42.00"', value: '42.00' },
+  ];
 
   /** The single column of a matrix whose rows are the only axis. */
   protected readonly controlColumn = ['control'] as const;

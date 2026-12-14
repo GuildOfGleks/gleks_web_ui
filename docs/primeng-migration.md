@@ -19,14 +19,14 @@ deprecated alias, and the alias goes in 22.0.0.
 
 ## Status
 
-| Phase | What                                                        | State        |
-| ----- | ----------------------------------------------------------- | ------------ |
-| 0     | Fixes a consumer hits today                                 | done         |
-| 1     | Consistency gaps in shipped components (no new component)   | 1.1–1.5 done |
-| 2     | Decisions the owner takes before phases 3–5 start           | decided      |
-| 3     | Missing capabilities in existing components                 | planned      |
-| 4     | New components                                              | planned      |
-| 5     | Migration tooling (schematic, compat entry point, docs map) | planned      |
+| Phase | What                                                        | State   |
+| ----- | ----------------------------------------------------------- | ------- |
+| 0     | Fixes a consumer hits today                                 | done    |
+| 1     | Consistency gaps in shipped components (no new component)   | done    |
+| 2     | Decisions the owner takes before phases 3–5 start           | decided |
+| 3     | Missing capabilities in existing components                 | planned |
+| 4     | New components                                              | planned |
+| 5     | Migration tooling (schematic, compat entry point, docs map) | planned |
 
 ---
 
@@ -187,6 +187,17 @@ Not defects, but places where the library answers the same question two ways.
     now fails if any `[data-theme='x']` its sources name comes out of the parse without a
     palette — proven against the old pattern, which it rejects naming eleven themes. All 12
     themes pass the 228 checks, so nothing slipped through in the meantime.
+
+- **1.6 — closed: nothing was missing, one thing was unseen (2026-12-14).** All six controls that
+  wrap an input already take `floatLabel` — inputfield, textarea, select, multiselect,
+  autocomplete, datepicker — and multiselect's is on its showcase page. The "input group" is
+  `gog-inputfield` with `gogInputAddonStart`/`End`, whose template offsets the label by the
+  measured addon width; that had no example anywhere, so nobody could tell it worked. The
+  Inputfield page now has a `variant × value, with addons` matrix, looked at in Chrome: the resting
+  label starts after the `€` addon in `in`/`on`/`over` and floats from there. `AGENTS.md` says
+  `floatLabel` is the whole of `p-floatlabel`, addons included. **The number input (phase 4)
+  must ship with `floatLabel`** — it is a field control, and this rule now has a precedent per
+  control.
 
 ## Phase 2 — decisions before new work
 
