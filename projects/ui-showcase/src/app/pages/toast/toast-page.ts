@@ -204,6 +204,21 @@ export class ToastPage {
     this.lastEvent.set(`show() returned ${id.slice(0, 8)}…`);
   }
 
+  protected upload(): void {
+    for (const file of ['a.png', 'b.png']) {
+      this.toasts.success(`${file} uploaded`, { group: 'upload', isSticky: true });
+    }
+    this.toasts.error('c.png is over 10 MB', { group: 'upload', isSticky: true });
+  }
+
+  protected unrelated(): void {
+    this.toasts.info('Report ready', { isSticky: true });
+  }
+
+  protected dismissUploads(): void {
+    this.toasts.dismissAll('upload');
+  }
+
   protected deduped(): void {
     this.dedupeCount += 1;
     this.toasts.info(`Saving draft… (${this.dedupeCount})`, { dedupeKey: 'draft' });

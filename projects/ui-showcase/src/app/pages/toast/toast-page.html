@@ -118,6 +118,24 @@
       </button>
     </div>
 
+    <h3>group, and dismissAll(group)</h3>
+    <p class="toast-page__note">
+      Toasts shown with the same <code>group</code> can be cleared together without touching the
+      rest — an upload's progress and its failures, cleared when the user leaves the page.
+      <code>dismissAll()</code> with no argument still clears everything.
+    </p>
+    <div class="toast-page__row">
+      <button type="button" gogButton variant="outline" size="sm" (click)="upload()">
+        Upload three files
+      </button>
+      <button type="button" gogButton variant="outline" size="sm" (click)="unrelated()">
+        Show an unrelated toast
+      </button>
+      <button type="button" gogButton variant="outline" size="sm" (click)="dismissUploads()">
+        dismissAll('upload')
+      </button>
+    </div>
+
     <h3>dedupeKey</h3>
     <p class="toast-page__note">
       A <code>show()</code> whose <code>dedupeKey</code> matches a toast still open replaces it in

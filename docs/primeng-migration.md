@@ -240,7 +240,13 @@ plan, `AGENTS.md` and the showcase in the same change.
   shape, ref and config go to `primeng-compat`; the core gained `DialogConfig.injector` and
   `providers`, which compat needs and which fix content opened from a lazy route. A declarative
   dialog, `gog-dialog-window [(open)]`, was chosen by the owner (option 1) and built the same day.
-- `ToastService` — `clear(key?)`, `sticky`; the `add`/`warn` aliases are D1's question.
+- `ToastService` — `clear(key?)`, `sticky`; the `add`/`warn` aliases are D1's question. **Core half
+  done (2026-12-14):** `sticky` already existed as `isSticky`; what was missing under
+  `clear(key)` was a way to clear _some_ toasts, so the core gained `ToastConfig.group` and
+  `dismissAll(group?)` — named `group`, not `key`, beside `dedupeKey`. Under D1, `add`, `warn`,
+  `sticky` and `clear` are `primeng-compat`'s `MessageService`. Not done: a container rendering
+  only one key's toasts (PrimeNG's `<p-toast key>`) — per-toast `position` covers the usual reason
+  for a second container; revisit if the survey finds keyed containers.
 - `gog-accordion` **declarative panels** (`gog-accordion-panel` / header / content) beside
   `items[]`; single-open mode with `[(value)]: string | null`; own `id` per panel.
 - `gog-datepicker` **month and year views**.

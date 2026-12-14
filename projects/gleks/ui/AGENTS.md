@@ -544,10 +544,15 @@ this.toast.error('Could not save', {
   isSticky: true,
   actions: [{ label: 'Retry', onClick: () => this.save() }],
 });
-// also: .warning(msg, config?), .info(msg, config?), .show(config), .dismiss(id), .dismissAll()
+// also: .warning(msg, config?), .info(msg, config?), .show(config), .dismiss(id), .dismissAll(group?)
 ```
 
-`ToastConfig`: `{ message, type?, iconName?, iconTemplate?, actions?, dedupeKey?, isSticky?, duration?, position? }`.
+`ToastConfig`: `{ message, type?, iconName?, iconTemplate?, actions?, dedupeKey?, isSticky?, duration?, position?, group? }`.
+
+**`group` clears a set of toasts together** (since 21.21.0): `show({ …, group: 'upload' })`, then
+`dismissAll('upload')` removes those and leaves the rest; `dismissAll()` with no argument still
+removes everything. It is PrimeNG's `MessageService.clear(key)` — `key` there, `group` here, since
+`dedupeKey` already names something else. A sticky toast is `isSticky: true`.
 Repeated calls with the same (explicit or inferred) `dedupeKey` replace the existing toast in
 place instead of stacking a duplicate.
 

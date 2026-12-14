@@ -136,6 +136,8 @@ delete the section too.
   Checkbox page's API table gains `value`, and a live example of several checkboxes on one
   array control (the showcase's Behaviour section has the shape). The PrimeNG mapping, once it
   exists, maps `p-checkbox [value]` straight to it.
+- **`ToastConfig.group` / `dismissAll(group?)`** (CHANGELOG 21.21.0, _Added_): the Toast page's
+  service table and a live example (the showcase's Behaviour section has one).
 - **`gog-dialog-window`** (CHANGELOG 21.21.0, _Added_; `docs/dialog-service-migration.md`): the
   Dialog page gains its API table and a live `[(open)]` example (the showcase's Behaviour section
   has one), and the page's opening paragraph — which says every dialog comes from

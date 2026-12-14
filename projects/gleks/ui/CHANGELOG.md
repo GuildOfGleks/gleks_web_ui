@@ -9,6 +9,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`ToastConfig.group` and `dismissAll(group?)`.** Toasts shown with the same `group` are cleared
+  together by `dismissAll(group)`, leaving the rest; with no argument `dismissAll()` removes
+  everything, as before. A group is part of the inferred `dedupeKey`, so one message in two
+  groups is two toasts; ungrouped toasts keep the key they always had.
 - **`gog-dialog-window` — a dialog declared in the template.** `<gog-dialog-window [(open)]="editing"
 title="…">…</gog-dialog-window>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. It renders
   through the existing `<gog-dialog />` outlet, so stacking, focus, Escape and scroll lock are
