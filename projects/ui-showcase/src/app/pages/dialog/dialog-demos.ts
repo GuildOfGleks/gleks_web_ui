@@ -6,9 +6,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ButtonComponent, InputfieldComponent, SelectComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogInputfieldComponent, GogSelectComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   type ConfirmDialogData,
   DIALOG_DATA,
   DIALOG_REF,
@@ -33,7 +33,7 @@ export interface RenameResult {
  */
 @Component({
   selector: 'app-rename-dialog',
-  imports: [ButtonComponent, InputfieldComponent, SelectComponent],
+  imports: [GogButtonComponent, GogInputfieldComponent, GogSelectComponent],
   template: `
     <gog-inputfield label="Name" [(value)]="name" />
     <gog-select label="Folder" [options]="folders" [appendToBody]="true" [(value)]="folder" />
@@ -69,7 +69,7 @@ export class RenameDialog {
 
   protected confirmDelete(): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       role: 'alertdialog',
       data: {
         title: `Delete "${this.name()}"?`,
@@ -91,7 +91,7 @@ export interface StackData {
 /** Opens another of itself on top, or closes every open dialog through `DialogService.closeAll`. */
 @Component({
   selector: 'app-stack-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     <p>
       Dialog {{ data.depth }}. Each new one opens above the last with a higher z-index and its own
@@ -123,7 +123,7 @@ export class StackDialog {
 /** Enough text to pass `--gog-dialog-body-max-height`, so the body scrolls under a fixed header. */
 @Component({
   selector: 'app-long-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     @for (paragraph of paragraphs; track paragraph) {
       <p>
@@ -160,7 +160,7 @@ export interface ProbeData {
  */
 @Component({
   selector: 'app-dialog-attrs-probe',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     @if (data?.headingId; as headingId) {
       <h3 [id]="headingId">Archive project</h3>

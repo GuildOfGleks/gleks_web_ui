@@ -1,15 +1,15 @@
 import {
   GogTabContentDirective,
   GogTabHeaderDirective,
-  TabComponent,
-  TabsComponent,
+  GogTabComponent,
+  GogTabsComponent,
 } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const TABS_API: readonly DocApi[] = [
   {
-    type: TabsComponent,
+    type: GogTabsComponent,
     inputs: [
       { name: 'activeIndex', type: 'number (model)', default: '0' },
       { name: 'align', type: 'GogTabsAlign', default: "'start'" },
@@ -36,7 +36,7 @@ export const TABS_API: readonly DocApi[] = [
     ],
   },
   {
-    type: TabComponent,
+    type: GogTabComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'iconName', type: 'GogIconName | null', default: 'null' },

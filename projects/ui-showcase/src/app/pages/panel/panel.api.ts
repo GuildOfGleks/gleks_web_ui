@@ -1,11 +1,15 @@
-import { GogPanelFooterDirective, GogPanelHeaderDirective, PanelComponent } from '@guildofgleks/ui';
+import {
+  GogPanelFooterDirective,
+  GogPanelHeaderDirective,
+  GogPanelComponent,
+} from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 /** The two directives mark where projected content goes and declare nothing a template binds. */
 export const PANEL_API: readonly DocApi[] = [
   {
-    type: PanelComponent,
+    type: GogPanelComponent,
     inputs: [
       { name: 'variant', type: 'GogSurfaceVariant', default: "'elevated'" },
       { name: 'size', type: 'GogSize', default: "'lg'" },

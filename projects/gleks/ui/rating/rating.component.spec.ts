@@ -3,10 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { RatingComponent } from './rating.component';
+import { GogRatingComponent } from './rating.component';
 
 @Component({
-  imports: [RatingComponent, ReactiveFormsModule],
+  imports: [GogRatingComponent, ReactiveFormsModule],
   template: `
     <gog-rating
       label="Your rating"
@@ -46,7 +46,7 @@ async function render(providers: unknown[] = []) {
   return { fixture, root, radios, stars, fills, settle };
 }
 
-describe('RatingComponent', () => {
+describe('GogRatingComponent', () => {
   it('is a radio group named by its label, one radio per star, each named in words', async () => {
     const { root, radios } = await render();
     const group = root.querySelector('[role="radiogroup"]')!;

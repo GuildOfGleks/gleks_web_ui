@@ -16,7 +16,7 @@ export interface DialogConfig<TData = unknown> {
   /**
    * Id of the element inside `component` that names the dialog — its own heading, when the dialog
    * has no `title` to show. Wins over `title`. A dialog with neither has no accessible name, and
-   * dev mode warns. For `ConfirmationDialogComponent`, pass the same id as `data.titleId`.
+   * dev mode warns. For `GogConfirmationDialogComponent`, pass the same id as `data.titleId`.
    */
   ariaLabelledBy?: string;
   /** ARIA role for the dialog panel. Use 'alertdialog' for confirmation prompts. Default: 'dialog' */

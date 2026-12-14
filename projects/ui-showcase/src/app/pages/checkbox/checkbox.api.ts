@@ -1,10 +1,10 @@
-import { CheckboxComponent, GogCheckboxIconDirective } from '@guildofgleks/ui';
+import { GogCheckboxComponent, GogCheckboxIconDirective } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const CHECKBOX_API: readonly DocApi[] = [
   {
-    type: CheckboxComponent,
+    type: GogCheckboxComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

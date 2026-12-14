@@ -2,7 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  AutocompleteComponent,
+  GogAutocompleteComponent,
   GogDropdownOptionDirective,
   type GogDropdownOption,
   type GogFloatLabelVariant,
@@ -75,7 +75,7 @@ const PAGE_SIZE = 20;
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    AutocompleteComponent,
+    GogAutocompleteComponent,
     GogDropdownOptionDirective,
     DocAttrs,
     DocCell,

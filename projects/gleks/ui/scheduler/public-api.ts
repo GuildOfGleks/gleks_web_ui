@@ -9,7 +9,7 @@
  * The code here imports the rest of the library by its subpaths (`@guildofgleks/ui/button`, …), and
  * nothing in the root or `shared` imports it back -- `check:layering` rule D.
  */
-export { SchedulerComponent } from './scheduler.component';
+export { GogSchedulerComponent, SchedulerComponent } from './scheduler.component';
 export type {
   GogSchedulerEventChange,
   GogSchedulerEventClick,

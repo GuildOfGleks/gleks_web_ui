@@ -77,7 +77,7 @@ function clamp(value: number, min: number, max: number): number {
   styleUrl: './scroll.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScrollComponent {
+export class GogScrollComponent {
   /** Which axes get an overlay thumb. Native scrolling on the other axis is unaffected. */
   readonly axis = input<GogScrollAxis>('vertical');
   /** Unset, falls back to `GOG_CONFIG.scroll.size`, then to `'normal'`. */
@@ -552,3 +552,8 @@ export class ScrollComponent {
     state.end = atEnd;
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogScrollComponent`. Removed in 22.0.0. */
+export const ScrollComponent = GogScrollComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogScrollComponent`. Removed in 22.0.0. */
+export type ScrollComponent = GogScrollComponent;

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   GogButtonDirective,
   GogMenuItemDirective,
   GogMenuTriggerDirective,
-  IconComponent,
-  MenuComponent,
+  GogIconComponent,
+  GogMenuComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -16,12 +16,12 @@ import { DocSection } from '../../doc/doc-section';
 @Component({
   selector: 'app-menu-page',
   imports: [
-    ButtonComponent,
+    GogButtonComponent,
     GogButtonDirective,
     GogMenuItemDirective,
     GogMenuTriggerDirective,
-    IconComponent,
-    MenuComponent,
+    GogIconComponent,
+    GogMenuComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

@@ -1,10 +1,10 @@
-import { CalendarComponent, DatepickerComponent } from '@guildofgleks/ui/datepicker';
+import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/datepicker';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const DATEPICKER_API: readonly DocApi[] = [
   {
-    type: DatepickerComponent,
+    type: GogDatepickerComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },
@@ -168,7 +168,7 @@ export const DATEPICKER_API: readonly DocApi[] = [
     ],
   },
   {
-    type: CalendarComponent,
+    type: GogCalendarComponent,
     inputs: [
       { name: 'value', type: 'GogDatepickerValue (model)', default: 'null' },
       { name: 'selectionMode', type: 'GogDateSelectionMode', default: "'single'" },

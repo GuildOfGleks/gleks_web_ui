@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ScrollComponent } from './scroll.component';
+import { GogScrollComponent } from './scroll.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
 /** jsdom never lays elements out, so scroll/client metrics are stubbed per test as needed. */
@@ -23,7 +23,7 @@ function mockMetrics(
 /**
  * Waits for the component's coalesced measurement to land.
  *
- * `ScrollComponent.scheduleMeasure()` collapses a burst of scroll/resize events into one
+ * `GogScrollComponent.scheduleMeasure()` collapses a burst of scroll/resize events into one
  * `requestAnimationFrame`. A test that dispatches a scroll and then awaits a *single* frame is
  * racing: `dispatchScroll()` schedules frame A immediately, and if A fires while
  * `whenStable()` is still awaiting, the effect that also calls `scheduleMeasure()` can register
@@ -36,17 +36,17 @@ async function settleMeasure(fixture: { whenStable(): Promise<unknown> }): Promi
   await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
-describe('ScrollComponent', () => {
-  let component: ScrollComponent;
-  let fixture: ComponentFixture<ScrollComponent>;
+describe('GogScrollComponent', () => {
+  let component: GogScrollComponent;
+  let fixture: ComponentFixture<GogScrollComponent>;
   let viewport: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ScrollComponent],
+      imports: [GogScrollComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ScrollComponent);
+    fixture = TestBed.createComponent(GogScrollComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
 
@@ -243,7 +243,7 @@ describe('ScrollComponent', () => {
 
   it('projects content into the viewport', async () => {
     @Component({
-      imports: [ScrollComponent],
+      imports: [GogScrollComponent],
       template: `<gog-scroll><p class="projected">Hello</p></gog-scroll>`,
     })
     class HostComponent {}
@@ -342,11 +342,11 @@ describe('ScrollComponent', () => {
       // fixture), so a differently-provided one has to start from a clean slate.
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ScrollComponent],
+        imports: [GogScrollComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { scroll: { showTrack: false } } }],
       }).compileComponents();
 
-      const configFixture = TestBed.createComponent(ScrollComponent);
+      const configFixture = TestBed.createComponent(GogScrollComponent);
       await configFixture.whenStable();
       const configViewport = configFixture.nativeElement.querySelector(
         '.gog-scroll__viewport',
@@ -454,13 +454,13 @@ describe('ScrollComponent', () => {
       // fixture), so a differently-provided one has to start from a clean slate.
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ScrollComponent],
+        imports: [GogScrollComponent],
         providers: [
           { provide: GOG_CONFIG, useValue: { scroll: { overscrollBehavior: 'contain' } } },
         ],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(ScrollComponent);
+      const providedFixture = TestBed.createComponent(GogScrollComponent);
       const providedComponent = providedFixture.componentInstance;
       await providedFixture.whenStable();
 
@@ -584,10 +584,10 @@ describe('ScrollComponent', () => {
     it('reads GOG_CONFIG when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ScrollComponent],
+        imports: [GogScrollComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { scroll: { horizontalWheel: true } } }],
       }).compileComponents();
-      fixture = TestBed.createComponent(ScrollComponent);
+      fixture = TestBed.createComponent(GogScrollComponent);
       await fixture.whenStable();
       viewport = fixture.nativeElement.querySelector('.gog-scroll__viewport') as HTMLElement;
       horizontalOnly();

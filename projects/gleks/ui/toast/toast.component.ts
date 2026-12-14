@@ -12,9 +12,9 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { Toast, ToastAction } from './toast-service';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GOG_CONFIG, resolveConfigured } from '@guildofgleks/ui/shared';
 
 /** Built-in default, used when `GOG_CONFIG.labels.closeToast` is unset. */
@@ -22,7 +22,7 @@ const DEFAULT_CLOSE_LABEL = 'Close toast';
 
 @Component({
   selector: 'gog-toast',
-  imports: [ButtonComponent, IconComponent],
+  imports: [GogButtonComponent, GogIconComponent],
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +35,7 @@ const DEFAULT_CLOSE_LABEL = 'Close toast';
    * announce every toast twice, once per region.
    */
 })
-export class ToastComponent implements OnDestroy {
+export class GogToastComponent implements OnDestroy {
   readonly toast = input.required<Toast>();
   /** Whether this toast is the active, front-of-queue toast — only the front toast counts down. */
   readonly isFront = input<boolean>(true);
@@ -177,3 +177,8 @@ export class ToastComponent implements OnDestroy {
     );
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToastComponent`. Removed in 22.0.0. */
+export const ToastComponent = GogToastComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToastComponent`. Removed in 22.0.0. */
+export type ToastComponent = GogToastComponent;

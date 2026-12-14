@@ -2,8 +2,8 @@ import { Component, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-dialog.component';
-import { DialogComponent } from './dialog.component';
+import { GogConfirmationDialogComponent } from './confirmation-dialog/confirmation-dialog.component';
+import { GogDialogComponent } from './dialog.component';
 import { DIALOG_DATA, DIALOG_REF, type DialogRef } from './dialog.tokens';
 import { DialogService } from './dialog.service';
 
@@ -29,18 +29,18 @@ class InjectingContentComponent {
 @Component({ standalone: true, template: `<p class="static-text">Nothing to focus</p>` })
 class StaticContentComponent {}
 
-describe('DialogComponent', () => {
-  let component: DialogComponent;
-  let fixture: ComponentFixture<DialogComponent>;
+describe('GogDialogComponent', () => {
+  let component: GogDialogComponent;
+  let fixture: ComponentFixture<GogDialogComponent>;
   let dialogService: DialogService;
   let getBoundingClientRectSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DialogComponent],
+      imports: [GogDialogComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DialogComponent);
+    fixture = TestBed.createComponent(GogDialogComponent);
     component = fixture.componentInstance;
     dialogService = TestBed.inject(DialogService);
     await fixture.whenStable();
@@ -135,7 +135,7 @@ describe('DialogComponent', () => {
 
     it('names a confirmation dialog by its own heading through data.titleId', async () => {
       dialogService.open({
-        component: ConfirmationDialogComponent,
+        component: GogConfirmationDialogComponent,
         ariaLabelledBy: 'delete-question',
         data: {
           title: 'Delete this file?',

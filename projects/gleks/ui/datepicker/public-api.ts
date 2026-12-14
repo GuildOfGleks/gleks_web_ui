@@ -9,6 +9,6 @@
  * The code here imports the rest of the library from `@guildofgleks/ui` and never the reverse --
  * `check:layering` rule D.
  */
-export { CalendarComponent } from './calendar/calendar.component';
+export { GogCalendarComponent, CalendarComponent } from './calendar/calendar.component';
 export type { GogCalendarDay, GogDatepickerValue } from './calendar/calendar.component';
-export { DatepickerComponent } from './datepicker.component';
+export { GogDatepickerComponent, DatepickerComponent } from './datepicker.component';

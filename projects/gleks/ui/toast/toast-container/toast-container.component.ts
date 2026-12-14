@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ToastComponent } from '../toast.component';
+import { GogToastComponent } from '../toast.component';
 import { Toast, ToastPosition, ToastService } from '../toast-service';
 
 const POSITIONS: ToastPosition[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
@@ -27,12 +27,12 @@ interface ToastAnnouncement {
  */
 @Component({
   selector: 'gog-toast-container',
-  imports: [ToastComponent],
+  imports: [GogToastComponent],
   templateUrl: './toast-container.component.html',
   styleUrl: './toast-container.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ToastContainerComponent {
+export class GogToastContainerComponent {
   private readonly toastService = inject(ToastService);
   readonly maxVisiblePerPosition = input(5);
 
@@ -92,3 +92,8 @@ export class ToastContainerComponent {
 function toAnnouncement(toast: Toast): ToastAnnouncement {
   return { key: `${toast.id}:${toast.revision}`, message: toast.message };
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToastContainerComponent`. Removed in 22.0.0. */
+export const ToastContainerComponent = GogToastContainerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToastContainerComponent`. Removed in 22.0.0. */
+export type ToastContainerComponent = GogToastContainerComponent;

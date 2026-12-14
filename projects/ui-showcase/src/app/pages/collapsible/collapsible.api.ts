@@ -1,5 +1,5 @@
 import {
-  CollapsibleComponent,
+  GogCollapsibleComponent,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
 } from '@guildofgleks/ui';
@@ -8,7 +8,7 @@ import type { DocApi } from '../../doc/doc-api';
 
 export const COLLAPSIBLE_API: readonly DocApi[] = [
   {
-    type: CollapsibleComponent,
+    type: GogCollapsibleComponent,
     inputs: [
       { name: 'open', type: 'boolean (model)', default: 'false' },
       { name: 'disabled', type: 'boolean', default: 'false' },

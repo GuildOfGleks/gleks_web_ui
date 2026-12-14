@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ScrollComponent,
+  GogScrollComponent,
   type GogScrollAxis,
   type GogScrollMetrics,
   type GogScrollSize,
@@ -38,7 +38,7 @@ const PARAGRAPHS = [
   selector: 'app-scroll-page',
   imports: [
     JsonPipe,
-    ScrollComponent,
+    GogScrollComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

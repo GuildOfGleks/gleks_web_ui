@@ -17,7 +17,7 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 
 import { NgTemplateOutlet } from '@angular/common';
 
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -99,7 +99,7 @@ export class GogButtonToggleOptionDirective<TOption = unknown> {
  */
 @Component({
   selector: 'gog-button-toggle-group',
-  imports: [GogRippleDirective, IconComponent, NgTemplateOutlet],
+  imports: [GogRippleDirective, GogIconComponent, NgTemplateOutlet],
   templateUrl: './button-toggle.component.html',
   styleUrl: './button-toggle.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,7 +111,7 @@ export class GogButtonToggleOptionDirective<TOption = unknown> {
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
   },
 })
-export class ButtonToggleGroupComponent<
+export class GogButtonToggleGroupComponent<
   TOption = unknown,
   TValue = unknown,
 > implements ControlValueAccessor {
@@ -309,3 +309,11 @@ export class ButtonToggleGroupComponent<
     this.onTouched();
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogButtonToggleGroupComponent`. Removed in 22.0.0. */
+export const ButtonToggleGroupComponent = GogButtonToggleGroupComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogButtonToggleGroupComponent`. Removed in 22.0.0. */
+export type ButtonToggleGroupComponent<
+  TOption = unknown,
+  TValue = unknown,
+> = GogButtonToggleGroupComponent<TOption, TValue>;

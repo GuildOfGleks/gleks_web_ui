@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { ButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogTooltipDirective } from './tooltip.directive';
 
 @Component({
@@ -345,7 +345,7 @@ describe('GogTooltipDirective with GOG_CONFIG', () => {
 // description whenever the tooltip was closed, and it wrote onto a gog-button's roleless host.
 describe('GogTooltipDirective — aria-describedby', () => {
   @Component({
-    imports: [GogTooltipDirective, ButtonComponent],
+    imports: [GogTooltipDirective, GogButtonComponent],
     template: `
       <span id="own-hint">Own hint</span>
       <button class="native" gogTooltip="Tip" aria-describedby="own-hint">Native</button>

@@ -2,9 +2,9 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import { AutocompleteComponent } from './autocomplete.component';
-import { MultiselectComponent } from '@guildofgleks/ui/multiselect';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogAutocompleteComponent } from './autocomplete.component';
+import { GogMultiselectComponent } from '@guildofgleks/ui/multiselect';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import type { GogDropdownOption } from '@guildofgleks/ui/shared/dropdown';
 
@@ -15,9 +15,9 @@ const OPTIONS: GogDropdownOption[] = [
   { id: 4, name: 'Gamma' },
 ];
 
-type DefaultAutocomplete = AutocompleteComponent<GogDropdownOption, string | number | null>;
+type DefaultAutocomplete = GogAutocompleteComponent<GogDropdownOption, string | number | null>;
 
-describe('AutocompleteComponent', () => {
+describe('GogAutocompleteComponent', () => {
   let fixture: ComponentFixture<DefaultAutocomplete>;
   let component: DefaultAutocomplete;
 
@@ -46,10 +46,10 @@ describe('AutocompleteComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AutocompleteComponent],
+      imports: [GogAutocompleteComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent<DefaultAutocomplete>(AutocompleteComponent);
+    fixture = TestBed.createComponent<DefaultAutocomplete>(GogAutocompleteComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('options', OPTIONS);
     await fixture.whenStable();
@@ -143,11 +143,11 @@ describe('AutocompleteComponent', () => {
       Object.keys((type as { ɵcmp: { inputs: Record<string, unknown> } }).ɵcmp.inputs);
 
     for (const name of panelFilter) {
-      expect(inputsOf(AutocompleteComponent)).not.toContain(name);
-      expect(inputsOf(SelectComponent)).toContain(name);
-      expect(inputsOf(MultiselectComponent)).toContain(name);
+      expect(inputsOf(GogAutocompleteComponent)).not.toContain(name);
+      expect(inputsOf(GogSelectComponent)).toContain(name);
+      expect(inputsOf(GogMultiselectComponent)).toContain(name);
     }
-    expect(inputsOf(AutocompleteComponent)).toContain('filterMatch');
+    expect(inputsOf(GogAutocompleteComponent)).toContain('filterMatch');
   });
 
   it('should filter locally, case-insensitively', () => {
@@ -604,16 +604,16 @@ describe('AutocompleteComponent', () => {
   });
 });
 
-describe('AutocompleteComponent — GOG_CONFIG', () => {
+describe('GogAutocompleteComponent — GOG_CONFIG', () => {
   it('should take the debounce and minLength from the global config', async () => {
     await TestBed.configureTestingModule({
-      imports: [AutocompleteComponent],
+      imports: [GogAutocompleteComponent],
       providers: [
         { provide: GOG_CONFIG, useValue: { autocomplete: { searchDebounce: 50, minLength: 2 } } },
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent<DefaultAutocomplete>(AutocompleteComponent);
+    const fixture = TestBed.createComponent<DefaultAutocomplete>(GogAutocompleteComponent);
     fixture.componentRef.setInput('options', OPTIONS);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -640,11 +640,11 @@ describe('AutocompleteComponent — GOG_CONFIG', () => {
 
   it('should take openOnFocus from the global config', async () => {
     await TestBed.configureTestingModule({
-      imports: [AutocompleteComponent],
+      imports: [GogAutocompleteComponent],
       providers: [{ provide: GOG_CONFIG, useValue: { autocomplete: { openOnFocus: false } } }],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent<DefaultAutocomplete>(AutocompleteComponent);
+    const fixture = TestBed.createComponent<DefaultAutocomplete>(GogAutocompleteComponent);
     fixture.componentRef.setInput('options', OPTIONS);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -658,7 +658,7 @@ describe('AutocompleteComponent — GOG_CONFIG', () => {
 });
 
 @Component({
-  imports: [AutocompleteComponent, ReactiveFormsModule],
+  imports: [GogAutocompleteComponent, ReactiveFormsModule],
   template: `<gog-autocomplete [formControl]="control" [options]="options()" label="Tag" />`,
 })
 class ReactiveHost {
@@ -666,7 +666,7 @@ class ReactiveHost {
   readonly options = signal(OPTIONS);
 }
 
-describe('AutocompleteComponent — Reactive Forms', () => {
+describe('GogAutocompleteComponent — Reactive Forms', () => {
   let fixture: ComponentFixture<ReactiveHost>;
   let hostComponent: ReactiveHost;
 

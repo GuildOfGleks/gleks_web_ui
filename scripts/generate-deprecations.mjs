@@ -67,7 +67,11 @@ function collectSymbols(files) {
     }
   }
 
-  return entries.sort((a, b) => a.name.localeCompare(b.name));
+  // A renamed class keeps its old name as a value and a type (`export const ButtonComponent = …`
+  // and `export type ButtonComponent = …`), each tagged so an editor strikes through either use.
+  // It is one deprecated name, so it is one entry.
+  const unique = new Map(entries.map((entry) => [entry.name, entry]));
+  return [...unique.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function renderManifest(entries) {

@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { gogResetUnnamedWarnings } from '@guildofgleks/ui/shared';
-import { ProgressbarComponent } from './progressbar.component';
+import { GogProgressbarComponent } from './progressbar.component';
 
-describe('ProgressbarComponent', () => {
-  let component: ProgressbarComponent;
-  let fixture: ComponentFixture<ProgressbarComponent>;
+describe('GogProgressbarComponent', () => {
+  let component: GogProgressbarComponent;
+  let fixture: ComponentFixture<GogProgressbarComponent>;
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -17,10 +17,10 @@ describe('ProgressbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ProgressbarComponent],
+      imports: [GogProgressbarComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ProgressbarComponent);
+    fixture = TestBed.createComponent(GogProgressbarComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
     fixture.detectChanges();
@@ -168,7 +168,7 @@ describe('ProgressbarComponent', () => {
   it('warns once in dev mode when it has no name, and not when it has one', async () => {
     gogResetUnnamedWarnings();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const unnamed = TestBed.createComponent(ProgressbarComponent);
+    const unnamed = TestBed.createComponent(GogProgressbarComponent);
     unnamed.detectChanges();
     await unnamed.whenStable();
     expect(warn).toHaveBeenCalledOnce();
@@ -176,7 +176,7 @@ describe('ProgressbarComponent', () => {
 
     gogResetUnnamedWarnings();
     warn.mockClear();
-    const named = TestBed.createComponent(ProgressbarComponent);
+    const named = TestBed.createComponent(GogProgressbarComponent);
     named.componentRef.setInput('ariaLabel', 'Upload');
     named.detectChanges();
     await named.whenStable();

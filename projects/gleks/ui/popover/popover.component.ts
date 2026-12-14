@@ -34,7 +34,7 @@ import {
   resolveNumberToken,
   scopedOverlayDirection,
 } from '@guildofgleks/ui/shared';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 /** Fallback for `--gog-popover-panel-gap` before layout, matching the token's default at density 1. */
 const DEFAULT_PANEL_GAP = 4;
@@ -64,12 +64,12 @@ const ESTIMATED_SIZE = { width: 280, height: 200 };
  */
 @Component({
   selector: 'gog-popover',
-  imports: [ScrollComponent],
+  imports: [GogScrollComponent],
   templateUrl: './popover.component.html',
   styleUrl: './popover.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PopoverComponent {
+export class GogPopoverComponent {
   /** `'auto'` opens above the trigger when there is no room below. */
   readonly direction = input<GogDropdownDirection>('auto');
   /** The dialog's name. Without one, give the panel's first heading an id and pass `ariaLabelledby`. */
@@ -268,7 +268,7 @@ export class PopoverComponent {
   host: { '(click)': 'onClick($event)' },
 })
 export class GogPopoverTriggerDirective {
-  readonly popover = input.required<PopoverComponent>({ alias: 'gogPopoverTrigger' });
+  readonly popover = input.required<GogPopoverComponent>({ alias: 'gogPopoverTrigger' });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isOpen = computed(() => this.popover().isOpenFrom(this.host));
@@ -289,3 +289,8 @@ export class GogPopoverTriggerDirective {
     this.popover().toggle(this.host);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPopoverComponent`. Removed in 22.0.0. */
+export const PopoverComponent = GogPopoverComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPopoverComponent`. Removed in 22.0.0. */
+export type PopoverComponent = GogPopoverComponent;

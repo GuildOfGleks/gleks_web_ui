@@ -10,7 +10,7 @@
  * a `contentQueries` function that runs lazily — so every build, test and browser stayed green
  * while a consumer's Vitest run, or any Node script importing the package, crashed on the first
  * import of *any* root export. That is how `gog-card` shipped from 21.6.1 to 21.19.0 with
- * `GogCardLinkDirective` declared below `CardComponent`.
+ * `GogCardLinkDirective` declared below `GogCardComponent`.
  *
  * The check imports each `fesm2022/*.mjs` of `dist/gleks/ui` with `@angular/compiler` loaded (the
  * JIT facade a partial declaration needs outside the linker). `@guildofgleks/ui` and its subpaths

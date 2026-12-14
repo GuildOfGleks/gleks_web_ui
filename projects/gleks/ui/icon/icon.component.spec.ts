@@ -2,7 +2,7 @@ import { Component, Injector, runInInjectionContext } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { IconComponent } from './icon.component';
+import { GogIconComponent } from './icon.component';
 import { CORE_ICON_DEFS, GOG_ICONS, provideGogIcons } from '@guildofgleks/ui/shared';
 import { ICON_DEFS } from '@guildofgleks/ui/icons';
 
@@ -11,19 +11,19 @@ import { catalogue, resetCatalogue } from './icon-catalogue';
 const CART = '<svg viewBox="0 0 24 24" data-icon="cart"><path d="M1 1" /></svg>';
 const STAR = '<svg viewBox="0 0 24 24" data-icon="star"><path d="M2 2" /></svg>';
 
-describe('IconComponent', () => {
-  let fixture: ComponentFixture<IconComponent>;
+describe('GogIconComponent', () => {
+  let fixture: ComponentFixture<GogIconComponent>;
 
   const svg = () => fixture.nativeElement.querySelector('svg') as SVGElement | null;
 
   async function create(providers: unknown[] = []) {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [IconComponent],
+      imports: [GogIconComponent],
       providers: providers as never[],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(IconComponent);
+    fixture = TestBed.createComponent(GogIconComponent);
     return fixture;
   }
 
@@ -44,7 +44,7 @@ describe('IconComponent', () => {
     beforeEach(() => resetCatalogue());
 
     it('draws a core glyph on the first render, without loading the catalogue', () => {
-      const f = TestBed.createComponent(IconComponent);
+      const f = TestBed.createComponent(GogIconComponent);
       f.componentRef.setInput('name', 'chevron-down');
       f.detectChanges();
 
@@ -53,7 +53,7 @@ describe('IconComponent', () => {
     });
 
     it('draws a catalogue glyph once the chunk arrives, and whenStable waits for it', async () => {
-      const f = TestBed.createComponent(IconComponent);
+      const f = TestBed.createComponent(GogIconComponent);
       f.componentRef.setInput('name', 'home');
       f.detectChanges();
       expect(f.nativeElement.querySelector('svg')).toBeNull();
@@ -136,7 +136,7 @@ describe('IconComponent', () => {
       fixture.componentRef.setInput('name', name);
       await fixture.whenStable();
 
-      const second = TestBed.createComponent(IconComponent);
+      const second = TestBed.createComponent(GogIconComponent);
       second.componentRef.setInput('name', name);
       await second.whenStable();
 
@@ -149,7 +149,7 @@ describe('IconComponent', () => {
   describe('template input', () => {
     /** The per-instance escape hatch, kept for one-offs — see `provideGogIcons`'s doc comment. */
     @Component({
-      imports: [IconComponent],
+      imports: [GogIconComponent],
       template: `
         <ng-template #custom><span class="from-template">x</span></ng-template>
         <gog-icon name="check" [template]="custom" />
@@ -206,7 +206,7 @@ describe('IconComponent', () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
       for (const name of names) {
-        const f = TestBed.createComponent(IconComponent);
+        const f = TestBed.createComponent(GogIconComponent);
         f.componentRef.setInput('name', name);
         await f.whenStable();
 

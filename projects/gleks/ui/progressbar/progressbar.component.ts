@@ -57,7 +57,7 @@ function clamp(value: number): number {
     '[attr.aria-label]': 'ariaLabel() || null',
   },
 })
-export class ProgressbarComponent {
+export class GogProgressbarComponent {
   protected readonly MIN = MIN;
   protected readonly MAX = MAX;
 
@@ -119,3 +119,8 @@ export class ProgressbarComponent {
       .join(' '),
   );
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogProgressbarComponent`. Removed in 22.0.0. */
+export const ProgressbarComponent = GogProgressbarComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogProgressbarComponent`. Removed in 22.0.0. */
+export type ProgressbarComponent = GogProgressbarComponent;

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   GogBadgeDirective,
   GogButtonDirective,
   type GogBadgePosition,
@@ -21,7 +21,7 @@ interface Content {
 @Component({
   selector: 'app-badge-page',
   imports: [
-    ButtonComponent,
+    GogButtonComponent,
     GogBadgeDirective,
     GogButtonDirective,
     DocAttrs,

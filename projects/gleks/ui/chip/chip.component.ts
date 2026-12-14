@@ -10,8 +10,8 @@ import {
   booleanAttribute,
 } from '@angular/core';
 
-import { AvatarComponent } from '@guildofgleks/ui/avatar';
-import { type GogIconName, IconComponent } from '@guildofgleks/ui/icon';
+import { GogAvatarComponent } from '@guildofgleks/ui/avatar';
+import { type GogIconName, GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -23,7 +23,7 @@ import { GogRippleDirective } from '@guildofgleks/ui/ripple';
 
 @Component({
   selector: 'gog-chip',
-  imports: [AvatarComponent, GogRippleDirective, IconComponent],
+  imports: [GogAvatarComponent, GogRippleDirective, GogIconComponent],
   templateUrl: './chip.component.html',
   styleUrl: './chip.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,7 +31,7 @@ import { GogRippleDirective } from '@guildofgleks/ui/ripple';
     '[class]': 'hostClasses()',
   },
 })
-export class ChipComponent {
+export class GogChipComponent {
   readonly size = input<GogSize>('md');
   readonly shape = input<GogTagShape>('rounded');
   readonly disabled = input(false, { transform: booleanAttribute });
@@ -163,3 +163,8 @@ export class ChipComponent {
     this.gogRemove.emit();
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogChipComponent`. Removed in 22.0.0. */
+export const ChipComponent = GogChipComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogChipComponent`. Removed in 22.0.0. */
+export type ChipComponent = GogChipComponent;

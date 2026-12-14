@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import {
-  ButtonComponent,
-  SpinnerComponent,
-  SpinnerOverlayComponent,
+  GogButtonComponent,
+  GogSpinnerComponent,
+  GogSpinnerOverlayComponent,
   type GogSize,
   type GogSpinnerVariant,
 } from '@guildofgleks/ui';
@@ -16,9 +16,9 @@ import { SpinnerConfigScope } from './spinner-config-scope';
 @Component({
   selector: 'app-spinner-page',
   imports: [
-    ButtonComponent,
-    SpinnerComponent,
-    SpinnerOverlayComponent,
+    GogButtonComponent,
+    GogSpinnerComponent,
+    GogSpinnerOverlayComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

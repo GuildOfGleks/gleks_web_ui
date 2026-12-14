@@ -2,10 +2,10 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { ButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogButtonDirective } from '@guildofgleks/ui/button';
-import { ChipComponent } from '@guildofgleks/ui/chip';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogChipComponent } from '@guildofgleks/ui/chip';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 
 /**
  * The `ripple` input's precedence, which is the same three-step chain every configurable input in
@@ -18,7 +18,7 @@ import { SelectComponent } from '@guildofgleks/ui/select';
  * and paying for itself. Whether a wave then appears is `ripple.directive.spec.ts`'s business.
  */
 @Component({
-  imports: [ButtonComponent, ChipComponent, GogButtonDirective, SelectComponent],
+  imports: [GogButtonComponent, GogChipComponent, GogButtonDirective, GogSelectComponent],
   template: `
     <gog-button [ripple]="buttonRipple()">Save</gog-button>
     <a gogButton href="#" [ripple]="linkRipple()">Docs</a>

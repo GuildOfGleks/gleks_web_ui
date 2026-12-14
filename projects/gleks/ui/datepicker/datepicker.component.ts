@@ -22,8 +22,8 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 
 import { NgTemplateOutlet } from '@angular/common';
 
-import { CalendarComponent, type GogDatepickerValue } from './calendar/calendar.component';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogCalendarComponent, type GogDatepickerValue } from './calendar/calendar.component';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -86,7 +86,7 @@ export type { GogDateRange, GogDatepickerValue };
  */
 @Component({
   selector: 'gog-datepicker',
-  imports: [CalendarComponent, IconComponent, NgTemplateOutlet],
+  imports: [GogCalendarComponent, GogIconComponent, NgTemplateOutlet],
   templateUrl: './datepicker.component.html',
   styleUrl: './datepicker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,9 +94,9 @@ export type { GogDateRange, GogDatepickerValue };
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class DatepickerComponent implements ControlValueAccessor, DoCheck {
+export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   private static nextUid = 0;
-  protected readonly uid = ++DatepickerComponent.nextUid;
+  protected readonly uid = ++GogDatepickerComponent.nextUid;
 
   readonly inputId = input('');
   readonly label = input('');
@@ -580,3 +580,8 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
     this.directionState.set(placement.direction);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDatepickerComponent`. Removed in 22.0.0. */
+export const DatepickerComponent = GogDatepickerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDatepickerComponent`. Removed in 22.0.0. */
+export type DatepickerComponent = GogDatepickerComponent;

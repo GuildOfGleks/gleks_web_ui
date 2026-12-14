@@ -39,7 +39,7 @@
     the select sizes to its content instead of stretching the paginator row.
 
     A plain `@if`, not `@defer`, and that was measured rather than assumed: `@defer` does move
-    `SelectComponent` out of this component's static `dependencies` and into
+    `GogSelectComponent` out of this component's static `dependencies` and into
     `deferBlockDependencies`, but ng-packagr flattens the whole library into one FESM, so the
     deferred reference compiles to `Promise.resolve().then(() => select_component)` — a binding in
     the *same module*, not a dynamic `import()`. With no import boundary there is nothing for a

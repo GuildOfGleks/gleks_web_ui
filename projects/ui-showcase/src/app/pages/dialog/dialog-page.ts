@@ -6,9 +6,9 @@ import {
   type TemplateRef,
   viewChild,
 } from '@angular/core';
-import { GogButtonDirective, IconComponent } from '@guildofgleks/ui';
+import { GogButtonDirective, GogIconComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   type ConfirmDialogData,
   type DialogConfig,
   DialogService,
@@ -37,7 +37,7 @@ interface ConfigRow {
 
 @Component({
   selector: 'app-dialog-page',
-  imports: [GogButtonDirective, IconComponent, DocCell, DocMatrix, DocPage, DocSection],
+  imports: [GogButtonDirective, GogIconComponent, DocCell, DocMatrix, DocPage, DocSection],
   templateUrl: './dialog-page.html',
   styleUrl: './dialog-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -87,7 +87,7 @@ export class DialogPage {
   protected confirm(row: ConfigRow): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
       ...row.config,
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       data: {
         title: 'Archive this project?',
         description: `Opened with ${row.name}. Archived projects stay readable and can be restored.`,
@@ -101,7 +101,7 @@ export class DialogPage {
   protected closeIcon(kind: 'name' | 'template'): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
       title: kind === 'name' ? "closeIconName: 'arrow-left'" : 'closeIconTemplate',
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       ...(kind === 'name'
         ? { closeIconName: 'arrow-left' }
         : { closeIconTemplate: this.closeTemplate() }),

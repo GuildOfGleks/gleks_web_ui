@@ -1,10 +1,10 @@
-import { AutocompleteComponent } from '@guildofgleks/ui';
+import { GogAutocompleteComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const AUTOCOMPLETE_API: readonly DocApi[] = [
   {
-    type: AutocompleteComponent,
+    type: GogAutocompleteComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

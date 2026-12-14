@@ -2,9 +2,9 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { CheckboxComponent } from '@guildofgleks/ui/checkbox';
-import { InputfieldComponent } from '@guildofgleks/ui/inputfield';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogCheckboxComponent } from '@guildofgleks/ui/checkbox';
+import { GogInputfieldComponent } from '@guildofgleks/ui/inputfield';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 import { provideGogConfig } from '@guildofgleks/ui/shared';
 
 /**
@@ -13,7 +13,7 @@ import { provideGogConfig } from '@guildofgleks/ui/shared';
  * compile, so this file not building is the regression.
  */
 @Component({
-  imports: [CheckboxComponent, InputfieldComponent, SelectComponent],
+  imports: [GogCheckboxComponent, GogInputfieldComponent, GogSelectComponent],
   template: `
     <gog-checkbox class="bare" label="Bare" disabled />
     <gog-select class="bare" label="Bare" [options]="options" fullWidth disabled />

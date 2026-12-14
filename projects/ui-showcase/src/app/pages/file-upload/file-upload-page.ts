@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { FileUploadComponent, type GogFileRejection, type GogSize } from '@guildofgleks/ui';
+import { GogFileUploadComponent, type GogFileRejection, type GogSize } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -18,7 +18,7 @@ interface Labelled<T> {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    FileUploadComponent,
+    GogFileUploadComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

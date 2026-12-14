@@ -14,19 +14,19 @@ const DIR = 'projects/ui-showcase/src/app/specimen';
  * `pattern` is counted in the page's TypeScript and must match at least twice.
  */
 const THROUGH_CODE: Readonly<Record<string, { readonly pattern: RegExp; readonly why: string }>> = {
-  DialogComponent: {
+  GogDialogComponent: {
     pattern: /this\.confirm\(/g,
     why: 'the one outlet sits in the shell; the page opens a dialog into it from two places',
   },
-  ConfirmationDialogComponent: {
+  GogConfirmationDialogComponent: {
     pattern: /this\.confirm\(/g,
     why: 'opened through DialogService, never written in a template',
   },
-  ToastContainerComponent: {
+  GogToastContainerComponent: {
     pattern: /this\.toasts\.\w+\(/g,
     why: 'the one outlet sits in the shell; the page fires toasts into it',
   },
-  ToastComponent: {
+  GogToastComponent: {
     pattern: /this\.toasts\.\w+\(/g,
     why: 'the container renders one per ToastService entry',
   },

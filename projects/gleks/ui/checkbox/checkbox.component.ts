@@ -12,7 +12,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   GOG_CHECKABLE_CONTROL_PADDING,
   GOG_CHECKABLE_CONTROL_SIZE_MAP,
@@ -38,7 +38,7 @@ export class GogCheckboxIconDirective {
 
 @Component({
   selector: 'gog-checkbox',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './checkbox.component.html',
   styleUrl: './checkbox.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,7 +52,7 @@ export class GogCheckboxIconDirective {
     '[class.gog-host--full-width]': 'fullWidth()',
   },
 })
-export class CheckboxComponent implements ControlValueAccessor {
+export class GogCheckboxComponent implements ControlValueAccessor {
   readonly label = input('');
   readonly ariaLabel = input('');
   /** Unset, falls back to `GOG_CONFIG.control.size`, then to `'md'`. */
@@ -138,3 +138,8 @@ export class CheckboxComponent implements ControlValueAccessor {
 
   private onTouched: () => void = () => {};
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCheckboxComponent`. Removed in 22.0.0. */
+export const CheckboxComponent = GogCheckboxComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCheckboxComponent`. Removed in 22.0.0. */
+export type CheckboxComponent = GogCheckboxComponent;

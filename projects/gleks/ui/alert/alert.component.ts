@@ -15,8 +15,8 @@ import {
   booleanAttribute,
 } from '@angular/core';
 
-import { ButtonComponent } from '@guildofgleks/ui/button';
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import { GOG_CONFIG, GogAlertLive, GogSeverity, resolveConfigured } from '@guildofgleks/ui/shared';
 
 /**
@@ -70,7 +70,7 @@ const ASSERTIVE_SEVERITIES: readonly GogSeverity[] = ['danger', 'warning'];
  */
 @Component({
   selector: 'gog-alert',
-  imports: [ButtonComponent, IconComponent],
+  imports: [GogButtonComponent, GogIconComponent],
   templateUrl: './alert.component.html',
   styleUrl: './alert.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,7 +78,7 @@ const ASSERTIVE_SEVERITIES: readonly GogSeverity[] = ['danger', 'warning'];
     '[class]': 'hostClasses()',
   },
 })
-export class AlertComponent {
+export class GogAlertComponent {
   /**
    * What the message *means*. Shared with `gog-button`, `gog-progressbar` and `gogBadge`, so an
    * alert matches the rest of an app for free. `'accent'` is the library's own colour and claims
@@ -169,3 +169,8 @@ export class AlertComponent {
     this.dismissed.emit();
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAlertComponent`. Removed in 22.0.0. */
+export const AlertComponent = GogAlertComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAlertComponent`. Removed in 22.0.0. */
+export type AlertComponent = GogAlertComponent;

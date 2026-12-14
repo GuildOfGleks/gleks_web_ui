@@ -22,9 +22,9 @@ import {
 } from '@guildofgleks/ui/shared';
 import { GogDropdownBase, type GogDropdownOption } from '@guildofgleks/ui/shared/dropdown';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
-import { SpinnerComponent } from '@guildofgleks/ui/spinner';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 
 /** Built-in defaults, used when neither the instance input nor `GOG_CONFIG` supplies one. */
 const DEFAULT_SEARCH_DEBOUNCE = 300;
@@ -54,7 +54,13 @@ const DEFAULT_OPEN_ON_FOCUS = true;
  */
 @Component({
   selector: 'gog-autocomplete',
-  imports: [GogRippleDirective, IconComponent, NgTemplateOutlet, ScrollComponent, SpinnerComponent],
+  imports: [
+    GogRippleDirective,
+    GogIconComponent,
+    NgTemplateOutlet,
+    GogScrollComponent,
+    GogSpinnerComponent,
+  ],
   templateUrl: './autocomplete.component.html',
   styleUrl: './autocomplete.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -70,7 +76,7 @@ const DEFAULT_OPEN_ON_FOCUS = true;
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
 })
-export class AutocompleteComponent<
+export class GogAutocompleteComponent<
   TOption = GogDropdownOption,
   TValue = string | number | null,
 > extends GogDropdownBase<TValue, TOption> {
@@ -498,3 +504,11 @@ export class AutocompleteComponent<
     }
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAutocompleteComponent`. Removed in 22.0.0. */
+export const AutocompleteComponent = GogAutocompleteComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAutocompleteComponent`. Removed in 22.0.0. */
+export type AutocompleteComponent<
+  TOption = GogDropdownOption,
+  TValue = string | number | null,
+> = GogAutocompleteComponent<TOption, TValue>;

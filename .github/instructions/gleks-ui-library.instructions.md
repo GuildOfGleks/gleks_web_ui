@@ -107,7 +107,11 @@ export * from '@guildofgleks/ui/tag';
 ## Naming conventions
 
 - File: `<name>.component.ts` / `.html` / `.scss` / `.spec.ts`.
-- Class: `PascalCase` + `Component` suffix (`ButtonComponent`).
+- Class: `Gog` + `PascalCase` + `Component` suffix (`GogButtonComponent`) — the same `Gog` prefix
+  as directives, types and tokens. The unprefixed names (`ButtonComponent`) are deprecated aliases
+  kept until 22.0.0, each declared below its class as an `export const` plus an `export type`, both
+  tagged: a re-export alias (`export { GogX as X }`) loses its JSDoc when ng-packagr bundles the
+  typings, so a consumer's editor would never strike it through. A new component has no alias.
 - Selector: `gog-<name>` (kebab-case, `gog` prefix — non-negotiable).
 - Public TypeScript types are prefixed `Gog` and live in `shared/types.ts`
   (`GogSize`, `GogVariant`).

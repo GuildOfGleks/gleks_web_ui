@@ -8,8 +8,8 @@ import {
   type GogSize,
 } from '@guildofgleks/ui';
 import {
-  CalendarComponent,
-  DatepickerComponent,
+  GogCalendarComponent,
+  GogDatepickerComponent,
   type GogDatepickerValue,
 } from '@guildofgleks/ui/datepicker';
 
@@ -44,8 +44,8 @@ const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    CalendarComponent,
-    DatepickerComponent,
+    GogCalendarComponent,
+    GogDatepickerComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

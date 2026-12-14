@@ -1,10 +1,10 @@
-import { SelectComponent } from '@guildofgleks/ui';
+import { GogSelectComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const SELECT_API: readonly DocApi[] = [
   {
-    type: SelectComponent,
+    type: GogSelectComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

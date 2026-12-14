@@ -66,15 +66,15 @@ reset is untouched either way, and a single class of specificity means your own 
 **2. Import components where you use them** — each is standalone:
 
 ```ts
-import { ButtonComponent } from '@guildofgleks/ui';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogButtonComponent } from '@guildofgleks/ui';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 // Both paths work: every component also has its own entry point ('@guildofgleks/ui/select'), and
 // the root only re-exports them, so a component used behind a lazy route ships with that route
 // either way (since 21.20.0). Four are on their own entry point only, not the root:
 // '@guildofgleks/ui/table', '/datepicker', '/dialog' and '/scheduler'.
 
 @Component({
-  imports: [ButtonComponent, SelectComponent],
+  imports: [GogButtonComponent, GogSelectComponent],
   template: `
     <gog-select label="Region" [options]="regions" [(value)]="region" />
     <gog-button (gogClick)="save()">Save</gog-button>
@@ -99,7 +99,7 @@ events. Inputs keep their natural names.
 ```ts
 @Component({
   selector: 'app-root',
-  imports: [DialogComponent, ToastContainerComponent],
+  imports: [GogDialogComponent, GogToastContainerComponent],
   template: `
     <router-outlet />
     <gog-dialog />
@@ -457,6 +457,10 @@ The dropdown panels (`gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-d
 dropdowns, always for the menu.
 
 ## Components
+
+Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogButtonComponent`,
+`gog-button-toggle-group` is `GogButtonToggleGroupComponent`. The names without `Gog` that
+21.20.0 and earlier exported still work, deprecated until 22.0.0 (_Versioning_ below).
 
 | Group               | Components                                                                                                                                                                                                                                         |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

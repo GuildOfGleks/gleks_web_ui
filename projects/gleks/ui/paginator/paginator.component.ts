@@ -17,8 +17,8 @@ import {
   GogSize,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { ButtonComponent } from '@guildofgleks/ui/button';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 
 /** Built-in defaults, used when neither the instance input nor `GOG_CONFIG.labels` supplies one. */
 const DEFAULT_PAGE_SIZE = 10;
@@ -38,7 +38,7 @@ const DEFAULT_LABELS = {
 
 @Component({
   selector: 'gog-paginator',
-  imports: [ButtonComponent, SelectComponent],
+  imports: [GogButtonComponent, GogSelectComponent],
   templateUrl: './paginator.component.html',
   styleUrl: './paginator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +53,7 @@ const DEFAULT_LABELS = {
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class PaginatorComponent {
+export class GogPaginatorComponent {
   /** 1-based current page. Two-way bindable: `[(page)]="myPageSignal"`. */
   readonly page = model(1);
   /**
@@ -285,3 +285,8 @@ export class PaginatorComponent {
     if (size !== null) this.pageSize.set(size);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPaginatorComponent`. Removed in 22.0.0. */
+export const PaginatorComponent = GogPaginatorComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPaginatorComponent`. Removed in 22.0.0. */
+export type PaginatorComponent = GogPaginatorComponent;

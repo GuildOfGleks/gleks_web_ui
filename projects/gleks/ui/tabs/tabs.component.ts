@@ -22,8 +22,8 @@ import {
 } from '@angular/core';
 
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -35,12 +35,12 @@ import {
   resolveRipple,
 } from '@guildofgleks/ui/shared';
 import { GOG_TABS_STATE, type GogTabsState } from './tabs-state';
-import { TabComponent } from './tab.component';
+import { GogTabComponent } from './tab.component';
 
 /** Context handed to a `gogTabHeader` template. */
 export interface GogTabHeaderContext {
   /** The `gog-tab` this header belongs to. */
-  $implicit: TabComponent;
+  $implicit: GogTabComponent;
   active: boolean;
   disabled: boolean;
   index: number;
@@ -88,20 +88,20 @@ export class GogTabHeaderDirective {
  */
 @Component({
   selector: 'gog-tabs',
-  imports: [GogRippleDirective, IconComponent, NgTemplateOutlet, ScrollComponent],
+  imports: [GogRippleDirective, GogIconComponent, NgTemplateOutlet, GogScrollComponent],
   templateUrl: './tabs.component.html',
   styleUrl: './tabs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     // forwardRef because the class is not yet defined when this decorator is evaluated.
-    { provide: GOG_TABS_STATE, useExisting: forwardRef(() => TabsComponent) },
+    { provide: GOG_TABS_STATE, useExisting: forwardRef(() => GogTabsComponent) },
   ],
   host: {
     '[class]': 'hostClasses()',
   },
 })
-export class TabsComponent implements GogTabsState {
-  readonly tabs = contentChildren(TabComponent);
+export class GogTabsComponent implements GogTabsState {
+  readonly tabs = contentChildren(GogTabComponent);
 
   /**
    * Two-way bindable index of the visible tab: `[(activeIndex)]="signal"`.
@@ -178,7 +178,7 @@ export class TabsComponent implements GogTabsState {
   });
 
   /** Read by each `gog-tab` through `GOG_TABS_STATE`; see `tabs-state.ts`. */
-  readonly activeTab = computed<TabComponent | null>(() => {
+  readonly activeTab = computed<GogTabComponent | null>(() => {
     const index = this.resolvedIndex();
     return index === -1 ? null : (this.tabs()[index] ?? null);
   });
@@ -254,7 +254,7 @@ export class TabsComponent implements GogTabsState {
     this.gogTabChange.emit(index);
   }
 
-  protected headerContext(tab: TabComponent, index: number): GogTabHeaderContext {
+  protected headerContext(tab: GogTabComponent, index: number): GogTabHeaderContext {
     return {
       $implicit: tab,
       active: index === this.resolvedIndex(),
@@ -283,3 +283,8 @@ export class TabsComponent implements GogTabsState {
     }
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTabsComponent`. Removed in 22.0.0. */
+export const TabsComponent = GogTabsComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTabsComponent`. Removed in 22.0.0. */
+export type TabsComponent = GogTabsComponent;

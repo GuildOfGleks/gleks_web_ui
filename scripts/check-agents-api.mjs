@@ -46,11 +46,11 @@ const ts = require('typescript');
 /** `Class.member` → why `AGENTS.md` does not name it. */
 const ALLOWED = new Map([
   [
-    'ToastComponent.isFront',
+    'GogToastComponent.isFront',
     'set by gog-toast-container on the toast it stacks in front; an app renders the container, never a bare gog-toast',
   ],
   [
-    'ToastComponent.dismissed',
+    'GogToastComponent.dismissed',
     'heard by gog-toast-container to remove the toast; an app dismisses through ToastService',
   ],
 ]);

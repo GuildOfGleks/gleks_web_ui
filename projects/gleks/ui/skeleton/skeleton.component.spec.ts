@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SkeletonComponent } from './skeleton.component';
+import { GogSkeletonComponent } from './skeleton.component';
 
-describe('SkeletonComponent', () => {
-  let component: SkeletonComponent;
-  let fixture: ComponentFixture<SkeletonComponent>;
+describe('GogSkeletonComponent', () => {
+  let component: GogSkeletonComponent;
+  let fixture: ComponentFixture<GogSkeletonComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SkeletonComponent],
+      imports: [GogSkeletonComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SkeletonComponent);
+    fixture = TestBed.createComponent(GogSkeletonComponent);
     component = fixture.componentInstance;
   });
 

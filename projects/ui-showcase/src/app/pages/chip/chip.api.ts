@@ -1,10 +1,10 @@
-import { ChipComponent } from '@guildofgleks/ui';
+import { GogChipComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const CHIP_API: readonly DocApi[] = [
   {
-    type: ChipComponent,
+    type: GogChipComponent,
     inputs: [
       { name: 'size', type: 'GogSize', default: "'md'" },
       { name: 'shape', type: 'GogTagShape', default: "'rounded'" },

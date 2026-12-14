@@ -98,14 +98,16 @@ const INTERNAL = new Set([
 ]);
 const SMOKE = {
   [PACKAGE]: {
-    imports: { [PACKAGE]: ['ButtonComponent', 'IconComponent'] },
-    components: ['ButtonComponent', 'IconComponent'],
+    // `ButtonComponent` is the deprecated alias of `GogButtonComponent` (until 22.0.0): a
+    // consumer's compiler must still resolve it to the component through the published typings.
+    imports: { [PACKAGE]: ['ButtonComponent', 'GogIconComponent'] },
+    components: ['ButtonComponent', 'GogIconComponent'],
     template: `<gog-button>Root</gog-button><gog-icon name="check" />`,
     expectHtml: [],
   },
   [`${PACKAGE}/table`]: {
-    imports: { [`${PACKAGE}/table`]: ['GogColumn', 'TableComponent'] },
-    components: ['GogColumn', 'TableComponent'],
+    imports: { [`${PACKAGE}/table`]: ['GogColumn', 'GogTableComponent'] },
+    components: ['GogColumn', 'GogTableComponent'],
     fields: `protected readonly rows = [{ name: 'a' }, { name: 'b' }, { name: 'c' }];`,
     template: `<gog-table [value]="rows" [showTotal]="true" [pageSize]="2">
       <gog-column field="name" header="Name" />
@@ -114,23 +116,26 @@ const SMOKE = {
     minLazyBytes: 2048,
   },
   [`${PACKAGE}/datepicker`]: {
-    imports: { [`${PACKAGE}/datepicker`]: ['CalendarComponent', 'DatepickerComponent'] },
-    components: ['CalendarComponent', 'DatepickerComponent'],
+    imports: { [`${PACKAGE}/datepicker`]: ['GogCalendarComponent', 'GogDatepickerComponent'] },
+    components: ['GogCalendarComponent', 'GogDatepickerComponent'],
     template: `<gog-calendar /><gog-datepicker label="When" />`,
     expectHtml: [LABELS.today],
     minLazyBytes: 2048,
   },
   [`${PACKAGE}/dialog`]: {
     imports: {
-      [PACKAGE]: ['ButtonComponent'],
-      [`${PACKAGE}/dialog`]: ['ConfirmationDialogComponent', 'DialogComponent', 'DialogService'],
+      [PACKAGE]: ['GogButtonComponent'],
+      // `DialogComponent` is the deprecated alias, kept here on purpose beside the root page's
+      // `ButtonComponent`: one alias through the root's `export *`, one through a subpath's
+      // named re-export, both resolved by a consumer's AOT compiler from the published typings.
+      [`${PACKAGE}/dialog`]: ['GogConfirmationDialogComponent', 'DialogComponent', 'DialogService'],
     },
-    components: ['ButtonComponent', 'DialogComponent'],
+    components: ['GogButtonComponent', 'DialogComponent'],
     inject: `private readonly dialogs = inject(DialogService);`,
     fields: `protected open(): void {
     this.dialogs.open({
       title: 'Check',
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       data: { title: 'Check', description: 'Opened from the dialog entry point.', confirmText: 'Yes' },
     });
   }`,
@@ -145,8 +150,8 @@ const SMOKE = {
   // A fixed week in a fixed zone: the page is prerendered at build time and hydrated later, so a
   // scheduler drawn around "now" in the machine's zone would hydrate a different week.
   [`${PACKAGE}/scheduler`]: {
-    imports: { [`${PACKAGE}/scheduler`]: ['SchedulerComponent'] },
-    components: ['SchedulerComponent'],
+    imports: { [`${PACKAGE}/scheduler`]: ['GogSchedulerComponent'] },
+    components: ['GogSchedulerComponent'],
     fields: `protected readonly day = new Date(Date.UTC(2026, 0, 14, 12));
   protected readonly events = [
     { title: 'Check event', start: new Date(Date.UTC(2026, 0, 14, 9)), end: new Date(Date.UTC(2026, 0, 14, 10)) },
@@ -165,8 +170,8 @@ const SMOKE = {
   // error, and the glyph's markup must sit in a lazy chunk and in no initial one. The page's own
   // chunk is tiny and says nothing: the catalogue is imported from `gog-icon`, which is initial.
   [`${PACKAGE}/icons`]: {
-    imports: { [`${PACKAGE}/icon`]: ['IconComponent'] },
-    components: ['IconComponent'],
+    imports: { [`${PACKAGE}/icon`]: ['GogIconComponent'] },
+    components: ['GogIconComponent'],
     template: `<gog-icon id="lazy-glyph" name="home" /><gog-icon name="check" />`,
     expectHtml: ['lucide-house', 'lucide-check'],
     notInitial: ['lucide-house'],
@@ -179,9 +184,9 @@ const SMOKE = {
   [`${PACKAGE}/mask`]: {
     imports: {
       [`${PACKAGE}/mask`]: ['GogMaskDirective', 'formatMask'],
-      [`${PACKAGE}/inputfield`]: ['InputfieldComponent'],
+      [`${PACKAGE}/inputfield`]: ['GogInputfieldComponent'],
     },
-    components: ['GogMaskDirective', 'InputfieldComponent'],
+    components: ['GogMaskDirective', 'GogInputfieldComponent'],
     fields: `protected readonly formatted = formatMask('380501234567', '+00 (000) 000-00-00');`,
     template: `<p>{{ formatted }}</p>
     <input id="native" aria-label="Phone" gogMask="+00 (000) 000-00-00" />

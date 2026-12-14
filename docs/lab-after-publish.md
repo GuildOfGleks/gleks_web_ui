@@ -115,6 +115,14 @@ delete the section too.
   Config table gain the key and the "your app already uses `data-theme`" case;
   `theme-starter.css` must be regenerated (its selector groups now carry `data-gog-theme` too), and
   the theme generator's exported CSS should offer both selectors.
+- **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
+  `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
+  files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of
+  the 46 names is the whole job (`ui-showcase` was done that way; the script's name list is in
+  `docs/primeng-migration.md`, 1.1). The old names keep compiling until 22.0.0, so nothing breaks
+  before it is done. Then: the API pages' "Import" lines, the FAQ and the getting-started snippets,
+  and the deprecations surface (`GOG_DEPRECATIONS` is no longer empty — any page that says
+  "nothing is deprecated" is now wrong).
 
 ---
 

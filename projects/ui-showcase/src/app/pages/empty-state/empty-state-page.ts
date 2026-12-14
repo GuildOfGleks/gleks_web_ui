@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
   GogButtonDirective,
-  CardComponent,
-  EmptyStateComponent,
+  GogCardComponent,
+  GogEmptyStateComponent,
   GogCardHeaderDirective,
   GogEmptyStateActionsDirective,
   GogEmptyStateMediaDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
   type GogSize,
 } from '@guildofgleks/ui';
 
@@ -21,12 +21,12 @@ const INVOICES = ['INV-1041 Acme', 'INV-1042 Globex', 'INV-1043 Initech', 'INV-1
   selector: 'app-empty-state-page',
   imports: [
     GogButtonDirective,
-    CardComponent,
-    EmptyStateComponent,
+    GogCardComponent,
+    GogEmptyStateComponent,
     GogCardHeaderDirective,
     GogEmptyStateActionsDirective,
     GogEmptyStateMediaDirective,
-    InputfieldComponent,
+    GogInputfieldComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

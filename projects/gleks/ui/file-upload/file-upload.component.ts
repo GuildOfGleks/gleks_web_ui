@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   GOG_CONFIG,
   type GogErrorDisplay,
@@ -88,7 +88,7 @@ let nextUid = 0;
  */
 @Component({
   selector: 'gog-file-upload',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './file-upload.component.html',
   styleUrl: './file-upload.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,7 +96,7 @@ let nextUid = 0;
     '[class]': 'hostClasses()',
   },
 })
-export class FileUploadComponent implements ControlValueAccessor, DoCheck {
+export class GogFileUploadComponent implements ControlValueAccessor, DoCheck {
   /** The chosen files, two-way. Also what an attached form control holds. */
   readonly value = model<File[]>([]);
   /** Off: a new file replaces the one there. */
@@ -305,3 +305,8 @@ export class FileUploadComponent implements ControlValueAccessor, DoCheck {
     return Array.from(event.dataTransfer?.types ?? []).includes('Files');
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogFileUploadComponent`. Removed in 22.0.0. */
+export const FileUploadComponent = GogFileUploadComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogFileUploadComponent`. Removed in 22.0.0. */
+export type FileUploadComponent = GogFileUploadComponent;

@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   GogButtonDirective,
   GogTooltipDirective,
   type GogTooltipPosition,
@@ -17,7 +17,7 @@ import { TOOLTIP_SCOPE_CONFIG, TooltipConfigScope } from './tooltip-config-scope
   selector: 'app-tooltip-page',
   imports: [
     JsonPipe,
-    ButtonComponent,
+    GogButtonComponent,
     GogButtonDirective,
     GogTooltipDirective,
     DocAttrs,

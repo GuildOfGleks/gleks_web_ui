@@ -23,10 +23,10 @@ import {
   type GogDropdownOption,
   GogFilterableDropdownBase,
 } from '@guildofgleks/ui/shared/dropdown';
-import { ButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import { GogTooltipDirective } from '@guildofgleks/ui/tooltip';
 
 /** Height of the select-all/clear row, included in the panel height estimate. */
@@ -51,11 +51,11 @@ export class GogMultiselectClearIconDirective {
 @Component({
   selector: 'gog-multiselect',
   imports: [
-    ButtonComponent,
+    GogButtonComponent,
     GogRippleDirective,
-    IconComponent,
+    GogIconComponent,
     NgTemplateOutlet,
-    ScrollComponent,
+    GogScrollComponent,
     GogTooltipDirective,
   ],
   templateUrl: './multiselect.component.html',
@@ -66,7 +66,7 @@ export class GogMultiselectClearIconDirective {
     '[style.--gog-multiselect-min-width]': 'minWidth()',
   },
 })
-export class MultiselectComponent<
+export class GogMultiselectComponent<
   TOption = GogDropdownOption,
   TValue = string | number,
 > extends GogFilterableDropdownBase<TValue[], TOption> {
@@ -261,3 +261,11 @@ function measureWith(font: string): (text: string) => number {
   ctx.font = font;
   return (text: string) => ctx.measureText(text).width;
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogMultiselectComponent`. Removed in 22.0.0. */
+export const MultiselectComponent = GogMultiselectComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogMultiselectComponent`. Removed in 22.0.0. */
+export type MultiselectComponent<
+  TOption = GogDropdownOption,
+  TValue = string | number,
+> = GogMultiselectComponent<TOption, TValue>;

@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import {
-  TableComponent,
+  GogTableComponent,
   type GogTableRowClickEvent,
   type GogTableSelectionMode,
   type GogTableSortEvent,
@@ -15,8 +15,8 @@ import {
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
 } from './column';
-import { PaginatorComponent } from '@guildofgleks/ui/paginator';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogPaginatorComponent } from '@guildofgleks/ui/paginator';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import { type GogGlobalConfig, provideGogConfig } from '@guildofgleks/ui/shared';
 
 interface Row {
@@ -32,7 +32,7 @@ const DEFAULT_ROWS: Row[] = [
 
 @Component({
   standalone: true,
-  imports: [TableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
+  imports: [GogTableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
   template: `
     <gog-table
       [value]="rows()"
@@ -61,16 +61,16 @@ class TableHostComponent {
   readonly emptyPlaceholder = input('-');
 }
 
-describe('TableComponent', () => {
-  let component: TableComponent<object>;
-  let fixture: ComponentFixture<TableComponent<object>>;
+describe('GogTableComponent', () => {
+  let component: GogTableComponent<object>;
+  let fixture: ComponentFixture<GogTableComponent<object>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TableComponent],
+      imports: [GogTableComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TableComponent);
+    fixture = TestBed.createComponent(GogTableComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -144,9 +144,9 @@ describe('TableComponent', () => {
   describe('maxHeight', () => {
     /** `axis` is a signal input, so it is read off the instance — it never lands in the DOM. */
     function scroller(): { axis: string; maxHeight: string } {
-      const debugEl = fixture.debugElement.query(By.directive(ScrollComponent));
+      const debugEl = fixture.debugElement.query(By.directive(GogScrollComponent));
       return {
-        axis: (debugEl.componentInstance as ScrollComponent).axis(),
+        axis: (debugEl.componentInstance as GogScrollComponent).axis(),
         maxHeight: (debugEl.nativeElement as HTMLElement).style.maxHeight,
       };
     }
@@ -281,10 +281,10 @@ describe('TableComponent', () => {
   });
 });
 
-describe('TableComponent with a custom column comparator', () => {
+describe('GogTableComponent with a custom column comparator', () => {
   @Component({
     standalone: true,
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table [value]="rows">
         <gog-column field="name" [sortable]="true" [comparator]="reverseAlpha"></gog-column>
@@ -305,8 +305,8 @@ describe('TableComponent with a custom column comparator', () => {
     hostFixture.detectChanges();
     await hostFixture.whenStable();
 
-    const table = hostFixture.debugElement.query(By.directive(TableComponent))
-      .componentInstance as TableComponent<{ name: string }>;
+    const table = hostFixture.debugElement.query(By.directive(GogTableComponent))
+      .componentInstance as GogTableComponent<{ name: string }>;
     table.toggleSort(table.columns()[0]);
     await hostFixture.whenStable();
 
@@ -314,7 +314,7 @@ describe('TableComponent with a custom column comparator', () => {
   });
 });
 
-describe('TableComponent with projected columns and templates', () => {
+describe('GogTableComponent with projected columns and templates', () => {
   let hostFixture: ComponentFixture<TableHostComponent>;
 
   beforeEach(async () => {
@@ -438,8 +438,8 @@ describe('TableComponent with projected columns and templates', () => {
     });
 
     it('clamps the current page back when the data set shrinks', async () => {
-      const table = hostFixture.debugElement.query(By.directive(TableComponent))
-        .componentInstance as TableComponent<Row>;
+      const table = hostFixture.debugElement.query(By.directive(GogTableComponent))
+        .componentInstance as GogTableComponent<Row>;
       table.currentPage.set(2);
       await hostFixture.whenStable();
       expect(table.currentPage()).toBe(2);
@@ -458,7 +458,7 @@ describe('TableComponent with projected columns and templates', () => {
  */
 @Component({
   standalone: true,
-  imports: [TableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
+  imports: [GogTableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
   template: `
     <gog-table [value]="rows">
       <gog-column field="id" header="ID">
@@ -484,7 +484,7 @@ class ScopedTemplateHostComponent {
   readonly rows: Row[] = [{ id: 7, name: 'Delta' }];
 }
 
-describe('TableComponent — column-scoped templates', () => {
+describe('GogTableComponent — column-scoped templates', () => {
   let fixture: ComponentFixture<ScopedTemplateHostComponent>;
 
   beforeEach(async () => {
@@ -514,7 +514,7 @@ describe('TableComponent — column-scoped templates', () => {
   });
 });
 
-describe('TableComponent — outputs, lazy mode and selection', () => {
+describe('GogTableComponent — outputs, lazy mode and selection', () => {
   interface Person {
     id: number;
     name: string;
@@ -526,7 +526,7 @@ describe('TableComponent — outputs, lazy mode and selection', () => {
   ];
 
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table
         [value]="rows()"
@@ -1064,7 +1064,7 @@ describe('TableComponent — outputs, lazy mode and selection', () => {
   });
 });
 
-describe('TableComponent — page size', () => {
+describe('GogTableComponent — page size', () => {
   interface Person {
     id: number;
     name: string;
@@ -1076,7 +1076,7 @@ describe('TableComponent — page size', () => {
   }));
 
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table
         [value]="ROWS"
@@ -1131,7 +1131,7 @@ describe('TableComponent — page size', () => {
   it('writes a size chosen in the paginator back through the table model', async () => {
     // The point of `pageSize` being a `model` rather than an `input`: no intermediate signal
     // between the select and whatever the consumer bound.
-    const paginator = fixture.debugElement.query(By.directive(PaginatorComponent));
+    const paginator = fixture.debugElement.query(By.directive(GogPaginatorComponent));
     paginator.componentInstance.pageSize.set(20);
     await settle();
 
@@ -1180,7 +1180,7 @@ describe('TableComponent — page size', () => {
     host.options.set([5, 15]);
     await settle();
 
-    const paginator = fixture.debugElement.query(By.directive(PaginatorComponent));
+    const paginator = fixture.debugElement.query(By.directive(GogPaginatorComponent));
     expect(paginator.componentInstance.pageSizeOptions()).toEqual([5, 15]);
   });
 });
@@ -1193,8 +1193,8 @@ describe('TableComponent — page size', () => {
  * browser, which is the frame worth covering — the corrections that follow are `GogVariableWindow`'s
  * own specs.
  */
-describe('TableComponent — virtualize', () => {
-  let fixture: ComponentFixture<TableComponent<object>>;
+describe('GogTableComponent — virtualize', () => {
+  let fixture: ComponentFixture<GogTableComponent<object>>;
 
   const manyRows = Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Row ${i}` }));
 
@@ -1220,8 +1220,8 @@ describe('TableComponent — virtualize', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TableComponent] }).compileComponents();
-    fixture = TestBed.createComponent(TableComponent);
+    await TestBed.configureTestingModule({ imports: [GogTableComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogTableComponent);
     await fixture.whenStable();
   });
 
@@ -1445,13 +1445,13 @@ describe('TableComponent — virtualize', () => {
 });
 
 // The server has no window to measure; it used to seed a viewport of 0 and prerender every row.
-describe('TableComponent — virtualize on the server', () => {
+describe('GogTableComponent — virtualize on the server', () => {
   it('prerenders a window, not the whole list', async () => {
     await TestBed.configureTestingModule({
-      imports: [TableComponent],
+      imports: [GogTableComponent],
       providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
     }).compileComponents();
-    const fixture = TestBed.createComponent(TableComponent);
+    const fixture = TestBed.createComponent(GogTableComponent);
     fixture.componentRef.setInput(
       'value',
       Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Row ${i}` })),
@@ -1467,9 +1467,9 @@ describe('TableComponent — virtualize on the server', () => {
   });
 });
 
-describe('TableComponent — the sort input', () => {
+describe('GogTableComponent — the sort input', () => {
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table
         [value]="rows"
@@ -1503,8 +1503,8 @@ describe('TableComponent — the sort input', () => {
       (r) => r.querySelectorAll('td')[2].textContent?.trim(),
     );
   const table = () =>
-    fixture.debugElement.query(By.directive(TableComponent))
-      .componentInstance as TableComponent<Row>;
+    fixture.debugElement.query(By.directive(GogTableComponent))
+      .componentInstance as GogTableComponent<Row>;
   const settle = async () => {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -1552,9 +1552,9 @@ describe('TableComponent — the sort input', () => {
   });
 });
 
-describe('TableComponent — the empty message', () => {
+describe('GogTableComponent — the empty message', () => {
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table [value]="[]" [emptyMessage]="message()">
         <gog-column field="id" header="ID" />
@@ -1591,9 +1591,9 @@ describe('TableComponent — the empty message', () => {
   });
 });
 
-describe('TableComponent — ariaLabel', () => {
+describe('GogTableComponent — ariaLabel', () => {
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table [value]="rows" ariaLabel="Orders">
         <gog-column field="id" header="ID" />
@@ -1616,9 +1616,9 @@ describe('TableComponent — ariaLabel', () => {
   });
 });
 
-describe('TableComponent — gogTableEmpty', () => {
+describe('GogTableComponent — gogTableEmpty', () => {
   @Component({
-    imports: [TableComponent, GogColumn, GogTableEmptyDirective],
+    imports: [GogTableComponent, GogColumn, GogTableEmptyDirective],
     template: `
       <gog-table [value]="rows()">
         <gog-column field="id" header="ID" />

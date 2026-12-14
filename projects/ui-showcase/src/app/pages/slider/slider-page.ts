@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SliderComponent, type GogSliderRange } from '@guildofgleks/ui';
+import { GogSliderComponent, type GogSliderRange } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -22,7 +22,7 @@ interface VisualState {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    SliderComponent,
+    GogSliderComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

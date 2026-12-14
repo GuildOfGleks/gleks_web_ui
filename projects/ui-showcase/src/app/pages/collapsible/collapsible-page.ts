@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  CollapsibleComponent,
+  GogCollapsibleComponent,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
-  IconComponent,
-  SelectComponent,
+  GogIconComponent,
+  GogSelectComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -27,11 +27,11 @@ interface A11yRow {
 @Component({
   selector: 'app-collapsible-page',
   imports: [
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,
-    IconComponent,
-    SelectComponent,
+    GogIconComponent,
+    GogSelectComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

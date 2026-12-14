@@ -26,8 +26,8 @@ import {
   resolveRipple,
 } from '@guildofgleks/ui/shared';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { SkeletonComponent } from '@guildofgleks/ui/skeleton';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
 
 /** Cycled by `skeletonWidth()` — see there for why these are fixed rather than random. */
 const SKELETON_WIDTHS = ['62%', '45%', '71%', '53%'] as const;
@@ -79,7 +79,7 @@ export class GogAccordionChevronDirective {
 
 @Component({
   selector: 'gog-accordion',
-  imports: [GogRippleDirective, NgTemplateOutlet, IconComponent, SkeletonComponent],
+  imports: [GogRippleDirective, NgTemplateOutlet, GogIconComponent, GogSkeletonComponent],
   templateUrl: './accordion.component.html',
   styleUrl: './accordion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,7 +94,7 @@ export class GogAccordionChevronDirective {
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
 })
-export class AccordionComponent {
+export class GogAccordionComponent {
   private static nextUid = 0;
   readonly items = input<readonly GogAccordionItem[]>([]);
 
@@ -151,7 +151,7 @@ export class AccordionComponent {
    * aria-controls/aria-labelledby wiring) when several accordions render on the same
    * page and their items happen to share `id` values (e.g. ids coming straight from a DB).
    */
-  protected readonly uid = `gog-acc-${AccordionComponent.nextUid++}`;
+  protected readonly uid = `gog-acc-${GogAccordionComponent.nextUid++}`;
   private readonly host = inject(ElementRef<HTMLElement>);
   /**
    * Tracks whether the expandFirst auto-open has already run, independently of
@@ -276,3 +276,8 @@ function toMs(duration: string): number {
   if (!Number.isFinite(value)) return 0;
   return duration.trim().endsWith('ms') ? value : value * 1000;
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAccordionComponent`. Removed in 22.0.0. */
+export const AccordionComponent = GogAccordionComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAccordionComponent`. Removed in 22.0.0. */
+export type AccordionComponent = GogAccordionComponent;

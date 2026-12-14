@@ -11,9 +11,9 @@ import {
 } from '@angular/core';
 import {
   GogButtonDirective,
-  IconComponent,
+  GogIconComponent,
   type Toast,
-  ToastComponent,
+  GogToastComponent,
   type ToastPosition,
   ToastService,
   type ToastType,
@@ -37,8 +37,8 @@ const NO_ACTION = (): void => undefined;
   selector: 'app-toast-page',
   imports: [
     GogButtonDirective,
-    IconComponent,
-    ToastComponent,
+    GogIconComponent,
+    GogToastComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

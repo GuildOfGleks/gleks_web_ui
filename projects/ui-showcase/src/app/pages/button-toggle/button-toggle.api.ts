@@ -1,10 +1,10 @@
-import { ButtonToggleGroupComponent, GogButtonToggleOptionDirective } from '@guildofgleks/ui';
+import { GogButtonToggleGroupComponent, GogButtonToggleOptionDirective } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const BUTTON_TOGGLE_API: readonly DocApi[] = [
   {
-    type: ButtonToggleGroupComponent,
+    type: GogButtonToggleGroupComponent,
     inputs: [
       { name: 'options', type: 'readonly TOption[]', default: '[]' },
       { name: 'optionLabel', type: 'GogOptionAccessor<TOption, string>', default: "'name'" },

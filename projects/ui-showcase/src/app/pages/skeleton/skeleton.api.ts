@@ -1,10 +1,10 @@
-import { SkeletonComponent } from '@guildofgleks/ui';
+import { GogSkeletonComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const SKELETON_API: readonly DocApi[] = [
   {
-    type: SkeletonComponent,
+    type: GogSkeletonComponent,
     inputs: [
       { name: 'shape', type: 'GogSkeletonShape', default: "'text'" },
       { name: 'size', type: 'GogSize', default: "'md'" },

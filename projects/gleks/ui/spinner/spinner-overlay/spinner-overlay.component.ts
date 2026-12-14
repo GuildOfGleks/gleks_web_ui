@@ -13,11 +13,11 @@ import {
 } from '@angular/core';
 
 import { GogSize, GogSpinnerVariant } from '@guildofgleks/ui/shared';
-import { SpinnerComponent } from '../spinner.component';
+import { GogSpinnerComponent } from '../spinner.component';
 
 @Component({
   selector: 'gog-spinner-overlay',
-  imports: [SpinnerComponent],
+  imports: [GogSpinnerComponent],
   templateUrl: './spinner-overlay.component.html',
   styleUrl: './spinner-overlay.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -26,7 +26,7 @@ import { SpinnerComponent } from '../spinner.component';
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
 })
-export class SpinnerOverlayComponent {
+export class GogSpinnerOverlayComponent {
   readonly loading = input(false, { transform: booleanAttribute });
   readonly size = input<GogSize>('md');
   readonly ariaLabel = input('Loading');
@@ -76,3 +76,8 @@ export class SpinnerOverlayComponent {
     });
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSpinnerOverlayComponent`. Removed in 22.0.0. */
+export const SpinnerOverlayComponent = GogSpinnerOverlayComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSpinnerOverlayComponent`. Removed in 22.0.0. */
+export type SpinnerOverlayComponent = GogSpinnerOverlayComponent;

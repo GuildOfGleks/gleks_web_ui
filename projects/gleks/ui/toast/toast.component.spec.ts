@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ToastComponent } from './toast.component';
+import { GogToastComponent } from './toast.component';
 
-describe('ToastComponent', () => {
-  let component: ToastComponent;
-  let fixture: ComponentFixture<ToastComponent>;
+describe('GogToastComponent', () => {
+  let component: GogToastComponent;
+  let fixture: ComponentFixture<GogToastComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ToastComponent],
+      imports: [GogToastComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ToastComponent);
+    fixture = TestBed.createComponent(GogToastComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('toast', {
       id: 'toast-1',
@@ -150,7 +150,7 @@ describe('ToastComponent', () => {
     });
     try {
       const dismissedSpy = vi.fn();
-      const queuedFixture = TestBed.createComponent(ToastComponent);
+      const queuedFixture = TestBed.createComponent(GogToastComponent);
       queuedFixture.componentInstance.dismissed.subscribe(dismissedSpy);
       queuedFixture.componentRef.setInput('toast', {
         id: 'toast-queued',

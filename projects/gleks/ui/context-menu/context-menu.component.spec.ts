@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GogMenuItemDirective } from '@guildofgleks/ui/menu';
 import {
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuContentDirective,
   GogContextMenuTriggerDirective,
 } from './context-menu.component';
@@ -14,7 +14,7 @@ interface File {
 
 @Component({
   imports: [
-    ContextMenuComponent,
+    GogContextMenuComponent,
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
     GogMenuItemDirective,
@@ -56,7 +56,7 @@ class ContextHost {
   };
 }
 
-describe('ContextMenuComponent', () => {
+describe('GogContextMenuComponent', () => {
   let fixture: ComponentFixture<ContextHost>;
 
   const menu = () => document.querySelector<HTMLElement>('.gog-menu');

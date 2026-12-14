@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TagComponent } from './tag.component';
+import { GogTagComponent } from './tag.component';
 
-describe('TagComponent', () => {
-  let component: TagComponent;
-  let fixture: ComponentFixture<TagComponent>;
+describe('GogTagComponent', () => {
+  let component: GogTagComponent;
+  let fixture: ComponentFixture<GogTagComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TagComponent],
+      imports: [GogTagComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TagComponent);
+    fixture = TestBed.createComponent(GogTagComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

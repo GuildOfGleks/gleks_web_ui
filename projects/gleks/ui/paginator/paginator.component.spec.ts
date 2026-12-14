@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PaginatorComponent } from './paginator.component';
+import { GogPaginatorComponent } from './paginator.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
-describe('PaginatorComponent', () => {
-  let component: PaginatorComponent;
-  let fixture: ComponentFixture<PaginatorComponent>;
+describe('GogPaginatorComponent', () => {
+  let component: GogPaginatorComponent;
+  let fixture: ComponentFixture<GogPaginatorComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PaginatorComponent],
+      imports: [GogPaginatorComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PaginatorComponent);
+    fixture = TestBed.createComponent(GogPaginatorComponent);
     component = fixture.componentInstance;
   });
 
@@ -263,18 +263,18 @@ describe('PaginatorComponent', () => {
     async function configured(labels: Record<string, unknown>) {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [PaginatorComponent],
+        imports: [GogPaginatorComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { labels } }],
       }).compileComponents();
 
-      const f = TestBed.createComponent(PaginatorComponent);
+      const f = TestBed.createComponent(GogPaginatorComponent);
       f.componentRef.setInput('totalPages', 5);
       await f.whenStable();
       f.detectChanges();
       return f;
     }
 
-    const buttonLabels = (f: ComponentFixture<PaginatorComponent>) =>
+    const buttonLabels = (f: ComponentFixture<GogPaginatorComponent>) =>
       [...f.nativeElement.querySelectorAll('button[aria-label]')].map((b) =>
         (b as HTMLElement).getAttribute('aria-label'),
       );
@@ -327,18 +327,18 @@ describe('PaginatorComponent', () => {
     async function make(providers: unknown[] = []) {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [PaginatorComponent],
+        imports: [GogPaginatorComponent],
         providers: providers as never[],
       }).compileComponents();
-      const f = TestBed.createComponent(PaginatorComponent);
+      const f = TestBed.createComponent(GogPaginatorComponent);
       await f.whenStable();
       f.detectChanges();
       return f;
     }
 
-    const select = (f: ComponentFixture<PaginatorComponent>) =>
+    const select = (f: ComponentFixture<GogPaginatorComponent>) =>
       f.nativeElement.querySelector('gog-select') as HTMLElement | null;
-    const pageButtons = (f: ComponentFixture<PaginatorComponent>) =>
+    const pageButtons = (f: ComponentFixture<GogPaginatorComponent>) =>
       [...f.nativeElement.querySelectorAll('button')]
         .map((b) => (b as HTMLElement).textContent?.trim())
         .filter((t) => t && /^\d+$/.test(t));

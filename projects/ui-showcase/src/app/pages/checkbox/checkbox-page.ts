@@ -2,9 +2,9 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  CheckboxComponent,
+  GogCheckboxComponent,
   GogCheckboxIconDirective,
-  IconComponent,
+  GogIconComponent,
   type GogSize,
 } from '@guildofgleks/ui';
 
@@ -31,9 +31,9 @@ interface Topic {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    CheckboxComponent,
+    GogCheckboxComponent,
     GogCheckboxIconDirective,
-    IconComponent,
+    GogIconComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

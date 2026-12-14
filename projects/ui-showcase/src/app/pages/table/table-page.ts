@@ -8,9 +8,9 @@ import {
   signal,
 } from '@angular/core';
 import {
-  CheckboxComponent,
-  EmptyStateComponent,
-  TagComponent,
+  GogCheckboxComponent,
+  GogEmptyStateComponent,
+  GogTagComponent,
   type GogSize,
 } from '@guildofgleks/ui';
 import {
@@ -18,7 +18,7 @@ import {
   GogColumnBodyDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
-  TableComponent,
+  GogTableComponent,
   type GogTableRowClickEvent,
   type GogTableSortEvent,
 } from '@guildofgleks/ui/table';
@@ -52,14 +52,14 @@ interface A11yRow {
   selector: 'app-table-page',
   imports: [
     JsonPipe,
-    CheckboxComponent,
-    TagComponent,
+    GogCheckboxComponent,
+    GogTagComponent,
     GogColumn,
     GogColumnBodyDirective,
     GogColumnHeaderDirective,
     GogTableEmptyDirective,
-    EmptyStateComponent,
-    TableComponent,
+    GogEmptyStateComponent,
+    GogTableComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

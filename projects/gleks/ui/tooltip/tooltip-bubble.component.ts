@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, computed, input } from '@angular/core';
 
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import { GogTooltipSide } from '@guildofgleks/ui/shared';
 
 /**
@@ -18,7 +18,7 @@ import { GogTooltipSide } from '@guildofgleks/ui/shared';
  */
 @Component({
   selector: 'gog-tooltip-bubble',
-  imports: [NgTemplateOutlet, ScrollComponent],
+  imports: [NgTemplateOutlet, GogScrollComponent],
   templateUrl: './tooltip-bubble.component.html',
   styleUrl: './tooltip-bubble.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

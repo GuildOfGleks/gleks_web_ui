@@ -27,6 +27,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Changed
 
+- **Every component class is prefixed `Gog`**, as the library's directives, types and tokens
+  already were: `GogButtonComponent`, `GogTableComponent`, `GogDialogComponent` — all 46. Write
+  the new names; the selectors, inputs and behaviour are unchanged, since each old name is the same
+  class.
 - **Built-in icons no longer all land in an app's initial bundle.** Any component that drew one
   icon used to carry all 136 glyphs — 51 KB raw, 7.2 KB gzipped — because `gog-icon` read them from
   `@guildofgleks/ui/shared`, which every component loads. Now the 27 glyphs library components draw
@@ -61,6 +65,14 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`AGENTS.md`'s version line no longer says the version it ships in is unreleased.** 21.20.0's
   copy read "21.20.0 (in progress — the released version is 21.19.0)", which tells an agent that
   API it can import has not shipped.
+
+### Deprecated
+
+- **The 46 component class names without the `Gog` prefix** — `ButtonComponent`,
+  `TableComponent`, `DialogComponent` and the rest, removed in 22.0.0. Each still imports from
+  the same path and is the same class, now tagged `@deprecated` in the typings and listed in
+  `GOG_DEPRECATIONS`. Migrate by renaming the identifier: `ButtonComponent` →
+  `GogButtonComponent`.
 
 ## [21.20.0] - 08.11.2026
 

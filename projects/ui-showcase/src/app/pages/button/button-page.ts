@@ -2,12 +2,12 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   GogButtonDirective,
   type GogSeverity,
   type GogSize,
   type GogVariant,
-  IconComponent,
+  GogIconComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -38,9 +38,9 @@ interface Scenario {
   imports: [
     JsonPipe,
     RouterLink,
-    ButtonComponent,
+    GogButtonComponent,
     GogButtonDirective,
-    IconComponent,
+    GogIconComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

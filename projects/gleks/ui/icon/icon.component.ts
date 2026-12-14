@@ -55,7 +55,7 @@ function isCoreName(name: string): name is keyof typeof CORE_ICON_DEFS {
     '[attr.aria-label]': 'ariaHidden() ? null : ariaLabel()',
   },
 })
-export class IconComponent {
+export class GogIconComponent {
   private readonly sanitizer = inject(DomSanitizer);
   private readonly pendingTasks = inject(PendingTasks);
   /** App-registered icons; overrides a built-in of the same name. See `provideGogIcons`. */
@@ -139,3 +139,8 @@ export class IconComponent {
     return this.sanitizer.bypassSecurityTrustHtml(markup);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogIconComponent`. Removed in 22.0.0. */
+export const IconComponent = GogIconComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogIconComponent`. Removed in 22.0.0. */
+export type IconComponent = GogIconComponent;

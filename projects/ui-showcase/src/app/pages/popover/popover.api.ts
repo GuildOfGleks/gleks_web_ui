@@ -1,10 +1,10 @@
-import { GogPopoverTriggerDirective, PopoverComponent } from '@guildofgleks/ui';
+import { GogPopoverTriggerDirective, GogPopoverComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const POPOVER_API: readonly DocApi[] = [
   {
-    type: PopoverComponent,
+    type: GogPopoverComponent,
     inputs: [
       { name: 'direction', type: 'GogDropdownDirection', default: "'auto'" },
       { name: 'ariaLabel', type: 'string', default: "''" },
@@ -17,7 +17,7 @@ export const POPOVER_API: readonly DocApi[] = [
   },
   {
     type: GogPopoverTriggerDirective,
-    inputs: [{ name: 'gogPopoverTrigger', type: 'PopoverComponent (required)', default: '—' }],
+    inputs: [{ name: 'gogPopoverTrigger', type: 'GogPopoverComponent (required)', default: '—' }],
     outputs: [],
   },
 ];

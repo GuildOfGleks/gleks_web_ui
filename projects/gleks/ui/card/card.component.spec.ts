@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import {
-  CardComponent,
+  GogCardComponent,
   GogCardFooterDirective,
   GogCardHeaderDirective,
   GogCardLinkDirective,
@@ -12,7 +12,7 @@ import { GogSize, GogSurfaceVariant } from '@guildofgleks/ui/shared';
 
 @Component({
   imports: [
-    CardComponent,
+    GogCardComponent,
     GogCardFooterDirective,
     GogCardHeaderDirective,
     GogCardLinkDirective,
@@ -51,7 +51,7 @@ class CardHostComponent {
 
 /** No heading at all — there is nothing for the card to name itself with. */
 @Component({
-  imports: [CardComponent],
+  imports: [GogCardComponent],
   template: `<gog-card><p>Just a surface</p></gog-card>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -59,13 +59,13 @@ class HeadlessCardHostComponent {}
 
 /** The consumer said what the heading's id is; the card must use theirs, not mint one. */
 @Component({
-  imports: [CardComponent, GogCardHeaderDirective],
+  imports: [GogCardComponent, GogCardHeaderDirective],
   template: `<gog-card><h3 gogCardHeader id="chosen-by-me">Ada</h3></gog-card>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class OwnHeaderIdHostComponent {}
 
-describe('CardComponent', () => {
+describe('GogCardComponent', () => {
   let fixture: ComponentFixture<CardHostComponent>;
   let host: CardHostComponent;
 

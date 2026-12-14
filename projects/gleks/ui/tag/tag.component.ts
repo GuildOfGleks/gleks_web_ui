@@ -10,7 +10,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import { GogSize, GogTagShape, GogTagVariant } from '@guildofgleks/ui/shared';
 
 /**
@@ -27,7 +27,7 @@ export class GogTagIconDirective {
 
 @Component({
   selector: 'gog-tag',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './tag.component.html',
   styleUrl: './tag.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +35,7 @@ export class GogTagIconDirective {
     '[class]': 'hostClasses()',
   },
 })
-export class TagComponent {
+export class GogTagComponent {
   readonly variant = input<GogTagVariant>('info');
   readonly size = input<GogSize>('md');
   readonly shape = input<GogTagShape>('rounded');
@@ -59,3 +59,8 @@ export class TagComponent {
       .join(' '),
   );
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTagComponent`. Removed in 22.0.0. */
+export const TagComponent = GogTagComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTagComponent`. Removed in 22.0.0. */
+export type TagComponent = GogTagComponent;

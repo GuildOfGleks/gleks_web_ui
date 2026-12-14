@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ToastService } from '../toast-service';
-import { ToastContainerComponent } from './toast-container.component';
+import { GogToastContainerComponent } from './toast-container.component';
 
-describe('ToastContainerComponent', () => {
-  let component: ToastContainerComponent;
-  let fixture: ComponentFixture<ToastContainerComponent>;
+describe('GogToastContainerComponent', () => {
+  let component: GogToastContainerComponent;
+  let fixture: ComponentFixture<GogToastContainerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ToastContainerComponent],
+      imports: [GogToastContainerComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ToastContainerComponent);
+    fixture = TestBed.createComponent(GogToastContainerComponent);
     component = fixture.componentInstance;
     TestBed.inject(ToastService).toasts.set([
       {

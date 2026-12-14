@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RatingComponent, type GogSize } from '@guildofgleks/ui';
+import { GogRatingComponent, type GogSize } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -16,7 +16,7 @@ interface Labelled<T> {
   selector: 'app-rating-page',
   imports: [
     ReactiveFormsModule,
-    RatingComponent,
+    GogRatingComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

@@ -1,10 +1,10 @@
-import { FileUploadComponent } from '@guildofgleks/ui';
+import { GogFileUploadComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const FILE_UPLOAD_API: readonly DocApi[] = [
   {
-    type: FileUploadComponent,
+    type: GogFileUploadComponent,
     inputs: [
       { name: 'value', type: 'File[] (model)', default: '[]' },
       { name: 'multiple', type: 'boolean', default: 'false' },

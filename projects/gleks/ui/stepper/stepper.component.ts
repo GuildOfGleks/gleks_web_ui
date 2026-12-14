@@ -9,7 +9,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GOG_CONFIG, GogOrientation, GogSize, resolveConfigured } from '@guildofgleks/ui/shared';
 
 /** One step of a `gog-stepper`. */
@@ -48,7 +48,7 @@ const DEFAULT_LABELS = {
  */
 @Component({
   selector: 'gog-stepper',
-  imports: [IconComponent, NgTemplateOutlet],
+  imports: [GogIconComponent, NgTemplateOutlet],
   templateUrl: './stepper.component.html',
   styleUrl: './stepper.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,7 +56,7 @@ const DEFAULT_LABELS = {
     '[class]': 'hostClasses()',
   },
 })
-export class StepperComponent {
+export class GogStepperComponent {
   readonly steps = input<readonly GogStep[]>([]);
   /** The current step, two-way. A press on a reachable step sets it. */
   readonly activeIndex = model(0);
@@ -110,3 +110,8 @@ export class StepperComponent {
     if (this.reachable()[index]) this.activeIndex.set(index);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogStepperComponent`. Removed in 22.0.0. */
+export const StepperComponent = GogStepperComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogStepperComponent`. Removed in 22.0.0. */
+export type StepperComponent = GogStepperComponent;

@@ -1,10 +1,10 @@
-import { GogMultiselectClearIconDirective, MultiselectComponent } from '@guildofgleks/ui';
+import { GogMultiselectClearIconDirective, GogMultiselectComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const MULTISELECT_API: readonly DocApi[] = [
   {
-    type: MultiselectComponent,
+    type: GogMultiselectComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

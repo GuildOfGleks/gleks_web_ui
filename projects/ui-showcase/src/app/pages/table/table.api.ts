@@ -3,14 +3,14 @@ import {
   GogColumnBodyDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
-  TableComponent,
+  GogTableComponent,
 } from '@guildofgleks/ui/table';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const TABLE_API: readonly DocApi[] = [
   {
-    type: TableComponent,
+    type: GogTableComponent,
     inputs: [
       { name: 'value', type: 'readonly T[]', default: '[]' },
       { name: 'fullWidth', type: 'boolean', default: 'true' },

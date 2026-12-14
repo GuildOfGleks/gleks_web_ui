@@ -21,11 +21,11 @@ import {
   booleanAttribute,
 } from '@angular/core';
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
-import { CheckboxComponent } from '@guildofgleks/ui/checkbox';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { PaginatorComponent } from '@guildofgleks/ui/paginator';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
-import { SpinnerComponent } from '@guildofgleks/ui/spinner';
+import { GogCheckboxComponent } from '@guildofgleks/ui/checkbox';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogPaginatorComponent } from '@guildofgleks/ui/paginator';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 
 import {
   configurableBooleanAttribute,
@@ -135,12 +135,12 @@ export interface GogTableRowClickEvent<T> {
 @Component({
   selector: 'gog-table',
   imports: [
-    SpinnerComponent,
-    PaginatorComponent,
+    GogSpinnerComponent,
+    GogPaginatorComponent,
     NgTemplateOutlet,
-    IconComponent,
-    ScrollComponent,
-    CheckboxComponent,
+    GogIconComponent,
+    GogScrollComponent,
+    GogCheckboxComponent,
   ],
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss',
@@ -157,7 +157,7 @@ export interface GogTableRowClickEvent<T> {
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
 })
-export class TableComponent<T extends object> {
+export class GogTableComponent<T extends object> {
   /**
    * The single size modifier, replacing one `[class.gog-table--<size>]` binding per size.
    * Empty for `'lg'`: that is this component's default size and has no modifier rule of its own — every `gog-table--*` chain bottoms out at it.
@@ -1100,3 +1100,8 @@ export class TableComponent<T extends object> {
   /** CSS grid-area for the pagination block */
   readonly paginatorGridArea = computed(() => this.paginatorPosition());
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTableComponent`. Removed in 22.0.0. */
+export const TableComponent = GogTableComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTableComponent`. Removed in 22.0.0. */
+export type TableComponent<T extends object = object> = GogTableComponent<T>;

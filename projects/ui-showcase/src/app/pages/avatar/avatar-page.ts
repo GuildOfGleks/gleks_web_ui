@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  AvatarComponent,
-  AvatarGroupComponent,
+  GogAvatarComponent,
+  GogAvatarGroupComponent,
   GogBadgeDirective,
-  SkeletonComponent,
+  GogSkeletonComponent,
   type GogAvatarShape,
   type GogSize,
 } from '@guildofgleks/ui';
@@ -33,10 +33,10 @@ interface Fallback {
 @Component({
   selector: 'app-avatar-page',
   imports: [
-    AvatarComponent,
-    AvatarGroupComponent,
+    GogAvatarComponent,
+    GogAvatarGroupComponent,
     GogBadgeDirective,
-    SkeletonComponent,
+    GogSkeletonComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

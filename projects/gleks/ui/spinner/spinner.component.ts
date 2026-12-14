@@ -27,7 +27,7 @@ const DEFAULT_VARIANT: GogSpinnerVariant = 'runic';
     '[attr.aria-label]': 'ariaLabel() || null',
   },
 })
-export class SpinnerComponent {
+export class GogSpinnerComponent {
   private readonly globalConfig = inject(GOG_CONFIG);
 
   readonly size = input<GogSize>('md');
@@ -66,3 +66,8 @@ export class SpinnerComponent {
     resolveConfigured(this.variant(), this.globalConfig.spinner?.variant, DEFAULT_VARIANT),
   );
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSpinnerComponent`. Removed in 22.0.0. */
+export const SpinnerComponent = GogSpinnerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSpinnerComponent`. Removed in 22.0.0. */
+export type SpinnerComponent = GogSpinnerComponent;

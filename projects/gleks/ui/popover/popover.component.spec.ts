@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GogPopoverTriggerDirective, PopoverComponent } from './popover.component';
+import { GogPopoverTriggerDirective, GogPopoverComponent } from './popover.component';
 
 @Component({
-  imports: [PopoverComponent, GogPopoverTriggerDirective],
+  imports: [GogPopoverComponent, GogPopoverTriggerDirective],
   template: `
     <button id="trigger" type="button" [gogPopoverTrigger]="pop">Details</button>
     <button id="outside" type="button">Elsewhere</button>
@@ -18,7 +18,7 @@ class PopoverHost {
   closed = 0;
 }
 
-describe('PopoverComponent', () => {
+describe('GogPopoverComponent', () => {
   let fixture: ComponentFixture<PopoverHost>;
 
   const trigger = () => document.getElementById('trigger') as HTMLButtonElement;

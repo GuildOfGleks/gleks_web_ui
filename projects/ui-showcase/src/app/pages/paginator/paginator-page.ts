@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { PaginatorComponent, type GogSize } from '@guildofgleks/ui';
+import { GogPaginatorComponent, type GogSize } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -29,7 +29,7 @@ const PEOPLE = Array.from({ length: 47 }, (_, index) => `Person ${index + 1}`);
   selector: 'app-paginator-page',
   imports: [
     JsonPipe,
-    PaginatorComponent,
+    GogPaginatorComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

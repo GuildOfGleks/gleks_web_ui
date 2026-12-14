@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CalendarComponent, type GogDatepickerValue } from './calendar.component';
+import { GogCalendarComponent, type GogDatepickerValue } from './calendar.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import { type GogDateRange, isSameDay } from '@guildofgleks/ui/shared/date';
 
 /** A fixed month with no ambiguity: June 2026 starts on a Monday and has 30 days. */
 const JUNE_2026 = new Date(2026, 5, 15);
 
-describe('CalendarComponent', () => {
-  let fixture: ComponentFixture<CalendarComponent>;
-  let component: CalendarComponent;
+describe('GogCalendarComponent', () => {
+  let fixture: ComponentFixture<GogCalendarComponent>;
+  let component: GogCalendarComponent;
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -33,8 +33,8 @@ describe('CalendarComponent', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [CalendarComponent] }).compileComponents();
-    fixture = TestBed.createComponent(CalendarComponent);
+    await TestBed.configureTestingModule({ imports: [GogCalendarComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogCalendarComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('locale', 'en-US');
     fixture.componentRef.setInput('firstDayOfWeek', 1);
@@ -590,10 +590,10 @@ describe('CalendarComponent', () => {
     it('takes the zone from the config when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [CalendarComponent],
+        imports: [GogCalendarComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { datepicker: { timeZone: 'Asia/Tokyo' } } }],
       }).compileComponents();
-      fixture = TestBed.createComponent(CalendarComponent);
+      fixture = TestBed.createComponent(GogCalendarComponent);
       fixture.componentRef.setInput('value', INSTANT);
       await fixture.whenStable();
       fixture.detectChanges();
@@ -610,18 +610,18 @@ describe('CalendarComponent', () => {
     async function configured(datepicker: Record<string, unknown>) {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [CalendarComponent],
+        imports: [GogCalendarComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { datepicker } }],
       }).compileComponents();
 
-      const configuredFixture = TestBed.createComponent(CalendarComponent);
+      const configuredFixture = TestBed.createComponent(GogCalendarComponent);
       configuredFixture.componentRef.setInput('value', new Date(2026, 7, 13));
       await configuredFixture.whenStable();
       configuredFixture.detectChanges();
       return configuredFixture;
     }
 
-    const weekdayRow = (f: ComponentFixture<CalendarComponent>) =>
+    const weekdayRow = (f: ComponentFixture<GogCalendarComponent>) =>
       [...f.nativeElement.querySelectorAll('.gog-calendar__weekday')].map((el) =>
         (el as HTMLElement).textContent?.trim(),
       );

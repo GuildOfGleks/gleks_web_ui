@@ -1,5 +1,5 @@
 import {
-  EmptyStateComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
   GogEmptyStateMediaDirective,
 } from '@guildofgleks/ui';
@@ -8,7 +8,7 @@ import type { DocApi } from '../../doc/doc-api';
 
 export const EMPTY_STATE_API: readonly DocApi[] = [
   {
-    type: EmptyStateComponent,
+    type: GogEmptyStateComponent,
     inputs: [
       { name: 'heading', type: 'string', default: "''" },
       {

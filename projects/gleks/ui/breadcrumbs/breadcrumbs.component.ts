@@ -18,7 +18,7 @@ import {
   signal,
 } from '@angular/core';
 
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import {
   GOG_CONFIG,
   type GogOptionAccessor,
@@ -145,7 +145,7 @@ interface Entry<T> {
  */
 @Component({
   selector: 'gog-breadcrumbs',
-  imports: [IconComponent, NgTemplateOutlet],
+  imports: [GogIconComponent, NgTemplateOutlet],
   templateUrl: './breadcrumbs.component.html',
   styleUrl: './breadcrumbs.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -153,7 +153,7 @@ interface Entry<T> {
     '[class]': 'hostClasses()',
   },
 })
-export class BreadcrumbsComponent<T = unknown> {
+export class GogBreadcrumbsComponent<T = unknown> {
   /**
    * The trail, first item to current page, as data. Each item is read through the accessors below,
    * so your own objects work as they are. Empty, the trail is your `*gogBreadcrumb` elements.
@@ -293,3 +293,8 @@ export class BreadcrumbsComponent<T = unknown> {
     );
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogBreadcrumbsComponent`. Removed in 22.0.0. */
+export const BreadcrumbsComponent = GogBreadcrumbsComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogBreadcrumbsComponent`. Removed in 22.0.0. */
+export type BreadcrumbsComponent<T = unknown> = GogBreadcrumbsComponent<T>;

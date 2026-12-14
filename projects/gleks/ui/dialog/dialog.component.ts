@@ -10,8 +10,8 @@ import { NgComponentOutlet } from '@angular/common';
 import { DIALOG_DATA, DIALOG_REF } from './dialog.tokens';
 import { GOG_CONFIG, resolveConfigured } from '@guildofgleks/ui/shared';
 import { DialogService, OpenDialog } from './dialog.service';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 /** Built-in default, used when neither `DialogConfig` nor `GOG_CONFIG.labels` supplies one. */
 const DEFAULT_CLOSE_LABEL = 'Close dialog';
@@ -29,12 +29,12 @@ const DEFAULT_CLOSE_LABEL = 'Close dialog';
  */
 @Component({
   selector: 'gog-dialog',
-  imports: [NgComponentOutlet, IconComponent, ScrollComponent],
+  imports: [NgComponentOutlet, GogIconComponent, GogScrollComponent],
   templateUrl: './dialog.component.html',
   styleUrl: './dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DialogComponent {
+export class GogDialogComponent {
   protected readonly dialogService = inject(DialogService);
   private readonly globalConfig = inject(GOG_CONFIG);
   private readonly parentInjector = inject(Injector);
@@ -239,3 +239,8 @@ export class DialogComponent {
     return rect.width > 0 && rect.height > 0;
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDialogComponent`. Removed in 22.0.0. */
+export const DialogComponent = GogDialogComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDialogComponent`. Removed in 22.0.0. */
+export type DialogComponent = GogDialogComponent;

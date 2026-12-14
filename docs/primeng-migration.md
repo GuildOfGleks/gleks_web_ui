@@ -19,14 +19,14 @@ deprecated alias, and the alias goes in 22.0.0.
 
 ## Status
 
-| Phase | What                                                        | State   |
-| ----- | ----------------------------------------------------------- | ------- |
-| 0     | Fixes a consumer hits today                                 | done    |
-| 1     | Consistency gaps in shipped components (no new component)   | planned |
-| 2     | Decisions the owner takes before phases 3–5 start           | decided |
-| 3     | Missing capabilities in existing components                 | planned |
-| 4     | New components                                              | planned |
-| 5     | Migration tooling (schematic, compat entry point, docs map) | planned |
+| Phase | What                                                        | State    |
+| ----- | ----------------------------------------------------------- | -------- |
+| 0     | Fixes a consumer hits today                                 | done     |
+| 1     | Consistency gaps in shipped components (no new component)   | 1.1 done |
+| 2     | Decisions the owner takes before phases 3–5 start           | decided  |
+| 3     | Missing capabilities in existing components                 | planned  |
+| 4     | New components                                              | planned  |
+| 5     | Migration tooling (schematic, compat entry point, docs map) | planned  |
 
 ---
 
@@ -102,6 +102,33 @@ Not defects, but places where the library answers the same question two ways.
 | 1.4 | **`GOG_CONFIG` size for `gog-table`, `gog-accordion`, `gog-paginator`.** Their `size` is excluded from `control.size` on purpose (it means row/layout density there), so this is per-component keys, not widening `control.size`.                                                                                                                          | checklist §3 |
 | 1.5 | **A dark `primeng` preset** under `color-scheme: dark`, and a documented way to bind it to an app's own dark selector (`.dark-theme`).                                                                                                                                                                                                                     | checklist §3 |
 | 1.6 | `floatLabel` on every field control that wraps an input (the checklist names inputgroup, multiselect, and the future number input).                                                                                                                                                                                                                        | checklist §2 |
+
+### Phase 1, as it went
+
+- **1.1 — done (2026-12-14), all 46 in one commit, not in batches.** The plan counted 45; the
+  real number is 46 unprefixed classes, plus `GogTooltipBubbleComponent`, which already had the
+  prefix. Batches would have meant a library half-renamed across commits for no gain: the change
+  is one word-bounded substitution over the library and `ui-showcase` (1235 sites in 202 files),
+  and the old names keep working throughout. The 46 are: Accordion, Alert, Autocomplete, Avatar,
+  AvatarGroup, Breadcrumbs, Button, ButtonToggleGroup, Calendar, Card, Checkbox, Chip,
+  Collapsible, ConfirmationDialog, ContextMenu, Datepicker, Dialog, Divider, EmptyState,
+  FileUpload, Icon, Inputfield, Menu, Multiselect, Paginator, Panel, Popover, Progressbar,
+  RadioGroup, Rating, Scheduler, Scroll, Select, Skeleton, Slider, Spinner, SpinnerOverlay,
+  Stepper, Tab, Table, Tabs, Tag, Textarea, Toast, ToastContainer, Toggle — each `+ Component`.
+  - **The alias form was the decision, and the obvious one fails silently.**
+    `export { GogButtonComponent as ButtonComponent }` with a JSDoc tag on the specifier works in
+    the source, but ng-packagr's bundled typings drop the comment, so a consumer's editor never
+    strikes the old name through — a deprecation nobody can see. Each old name is therefore an
+    `export const` plus an `export type` (generic for the eight generic classes), both tagged;
+    the bundled `.d.ts` keeps both comments. Verified that a consumer's AOT compiler resolves the
+    `declare const` to the component: a showcase page importing `ButtonComponent` from the dist
+    typings rendered all its `gog-button` hosts. `check:install` keeps one deprecated alias on
+    two pages (`ButtonComponent` through the root, `DialogComponent` through a named
+    re-export) so a published tarball proves it too.
+  - `generate-deprecations.mjs` dedupes by name, since each alias carries two tags;
+    `GOG_DEPRECATIONS` lists 46 entries, removal 22.0.0.
+  - The lab is untouched (it builds against 21.20.0); its ~2270 occurrences are a
+    `docs/lab-after-publish.md` entry.
 
 ## Phase 2 — decisions before new work
 

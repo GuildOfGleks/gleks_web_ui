@@ -1,5 +1,5 @@
 import {
-  AccordionComponent,
+  GogAccordionComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
@@ -13,7 +13,7 @@ import type { DocApi } from '../../doc/doc-api';
  */
 export const ACCORDION_API: readonly DocApi[] = [
   {
-    type: AccordionComponent,
+    type: GogAccordionComponent,
     inputs: [
       { name: 'items', type: 'readonly GogAccordionItem[]', default: '[]' },
       { name: 'size', type: 'GogSize', default: "'lg'" },

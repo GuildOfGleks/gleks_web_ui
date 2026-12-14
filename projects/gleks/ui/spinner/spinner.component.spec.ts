@@ -1,31 +1,31 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SpinnerComponent } from './spinner.component';
+import { GogSpinnerComponent } from './spinner.component';
 
 @Component({
-  imports: [SpinnerComponent],
+  imports: [GogSpinnerComponent],
   template: `<gog-spinner variant="custom"><div class="my-custom-loader"></div></gog-spinner>`,
 })
 class CustomSpinnerHostComponent {}
 
 /** The shape `gog-button` uses: a spinner its host has already hidden. */
 @Component({
-  imports: [SpinnerComponent],
+  imports: [GogSpinnerComponent],
   template: `<gog-spinner aria-hidden="true" />`,
 })
 class HiddenSpinnerHostComponent {}
 
-describe('SpinnerComponent', () => {
-  let component: SpinnerComponent;
-  let fixture: ComponentFixture<SpinnerComponent>;
+describe('GogSpinnerComponent', () => {
+  let component: GogSpinnerComponent;
+  let fixture: ComponentFixture<GogSpinnerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SpinnerComponent, CustomSpinnerHostComponent],
+      imports: [GogSpinnerComponent, CustomSpinnerHostComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SpinnerComponent);
+    fixture = TestBed.createComponent(GogSpinnerComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

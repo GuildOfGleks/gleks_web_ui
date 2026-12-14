@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import {
-  SkeletonComponent,
+  GogSkeletonComponent,
   type GogSize,
   type GogSkeletonAnimation,
   type GogSkeletonShape,
@@ -13,7 +13,7 @@ import { DocSection } from '../../doc/doc-section';
 
 @Component({
   selector: 'app-skeleton-page',
-  imports: [SkeletonComponent, DocAttrs, DocCell, DocMatrix, DocPage, DocSection],
+  imports: [GogSkeletonComponent, DocAttrs, DocCell, DocMatrix, DocPage, DocSection],
   templateUrl: './skeleton-page.html',
   styleUrl: './skeleton-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

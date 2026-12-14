@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import { GogSize } from '@guildofgleks/ui/shared';
 
 /** An illustration in place of the icon — an `<img>`, an `<svg>`. Decorative; say it in words. */
@@ -47,7 +47,7 @@ export type GogEmptyStateHeadingLevel = 2 | 3 | 4 | 5 | 6;
  */
 @Component({
   selector: 'gog-empty-state',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './empty-state.component.html',
   styleUrl: './empty-state.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,7 +55,7 @@ export type GogEmptyStateHeadingLevel = 2 | 3 | 4 | 5 | 6;
     '[class]': 'hostClasses()',
   },
 })
-export class EmptyStateComponent {
+export class GogEmptyStateComponent {
   readonly heading = input('');
   /**
    * Unset, the title is styled text. A number makes it a real heading at that level — set it when
@@ -96,3 +96,8 @@ export class EmptyStateComponent {
     });
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogEmptyStateComponent`. Removed in 22.0.0. */
+export const EmptyStateComponent = GogEmptyStateComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogEmptyStateComponent`. Removed in 22.0.0. */
+export type EmptyStateComponent = GogEmptyStateComponent;

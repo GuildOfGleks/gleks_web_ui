@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   GOG_CONFIG,
   type GogErrorDisplay,
@@ -49,7 +49,7 @@ interface Star {
  */
 @Component({
   selector: 'gog-rating',
-  imports: [IconComponent, NgTemplateOutlet],
+  imports: [GogIconComponent, NgTemplateOutlet],
   templateUrl: './rating.component.html',
   styleUrl: './rating.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -57,7 +57,7 @@ interface Star {
     '[class]': 'hostClasses()',
   },
 })
-export class RatingComponent implements ControlValueAccessor, DoCheck {
+export class GogRatingComponent implements ControlValueAccessor, DoCheck {
   /** The score, two-way. `null` is not rated. Also what an attached form control holds. */
   readonly value = model<number | null>(null);
   /** How many stars. */
@@ -189,3 +189,8 @@ export class RatingComponent implements ControlValueAccessor, DoCheck {
     if (!this.isDisabled()) this.hovered.set(star);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogRatingComponent`. Removed in 22.0.0. */
+export const RatingComponent = GogRatingComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogRatingComponent`. Removed in 22.0.0. */
+export type RatingComponent = GogRatingComponent;

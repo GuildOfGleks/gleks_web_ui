@@ -34,7 +34,7 @@ import {
   nextGogControlId,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import {
   type GogMask,
   type GogMaskTokens,
@@ -101,7 +101,7 @@ export class GogInputAddonEndDirective {}
 
 @Component({
   selector: 'gog-inputfield',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './inputfield.component.html',
   styleUrl: './inputfield.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,7 +113,7 @@ export class GogInputAddonEndDirective {}
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class InputfieldComponent implements ControlValueAccessor, DoCheck {
+export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
   readonly label = input('');
   readonly placeholder = input('');
   /** See `GogInputType` for why this is a subset of the native `type` list. */
@@ -649,3 +649,8 @@ function trackWidth(
     onCleanup(() => observer.disconnect());
   });
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogInputfieldComponent`. Removed in 22.0.0. */
+export const InputfieldComponent = GogInputfieldComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogInputfieldComponent`. Removed in 22.0.0. */
+export type InputfieldComponent = GogInputfieldComponent;

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { vi } from 'vitest';
 
-import { SelectComponent } from './select.component';
+import { GogSelectComponent } from './select.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import {
   GogDropdownChevronDirective,
@@ -11,11 +11,11 @@ import {
 } from '@guildofgleks/ui/shared/dropdown';
 
 /**
- * `SelectComponent` is generic over its option and value types. A template infers both from the
+ * `GogSelectComponent` is generic over its option and value types. A template infers both from the
  * bindings, but `TestBed.createComponent` has nothing to infer from and lands on `unknown`, so
  * these specs pin the defaults explicitly.
  */
-type DefaultSelect = SelectComponent<GogDropdownOption, string | number | null>;
+type DefaultSelect = GogSelectComponent<GogDropdownOption, string | number | null>;
 
 function stubRect(target: Element, rect: Partial<DOMRect>): void {
   vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({
@@ -44,16 +44,16 @@ async function scrollPage(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
 }
 
-describe('SelectComponent', () => {
+describe('GogSelectComponent', () => {
   let component: DefaultSelect;
   let fixture: ComponentFixture<DefaultSelect>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SelectComponent],
+      imports: [GogSelectComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SelectComponent) as ComponentFixture<DefaultSelect>;
+    fixture = TestBed.createComponent(GogSelectComponent) as ComponentFixture<DefaultSelect>;
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -734,7 +734,7 @@ describe('SelectComponent', () => {
     // over explicitly or the panel renders behind the dialog that opened it.
     it('carries an inherited --gog-dropdown-z onto the appended panel', async () => {
       @Component({
-        imports: [SelectComponent],
+        imports: [GogSelectComponent],
         template: `
           <div [style.--gog-dropdown-z]="1500">
             <gog-select [options]="options" [appendToBody]="true" />
@@ -938,11 +938,11 @@ describe('SelectComponent', () => {
     it('reads GOG_CONFIG.dropdown.virtualize when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [SelectComponent],
+        imports: [GogSelectComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { dropdown: { virtualize: true } } }],
       }).compileComponents();
 
-      fixture = TestBed.createComponent(SelectComponent) as ComponentFixture<DefaultSelect>;
+      fixture = TestBed.createComponent(GogSelectComponent) as ComponentFixture<DefaultSelect>;
       await fixture.whenStable();
 
       const host = await openWith(undefined);
@@ -952,7 +952,7 @@ describe('SelectComponent', () => {
 
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
-      imports: [SelectComponent, ReactiveFormsModule],
+      imports: [GogSelectComponent, ReactiveFormsModule],
       template: `
         <gog-select
           [formControl]="control"
@@ -1050,7 +1050,7 @@ describe('SelectComponent', () => {
     // silently change how `errorMessage` behaves unless a consumer opts into 'auto'.
     it('defaults to manual even with a FormControl attached, showing the error immediately', async () => {
       @Component({
-        imports: [SelectComponent, ReactiveFormsModule],
+        imports: [GogSelectComponent, ReactiveFormsModule],
         template: `
           <gog-select
             [formControl]="control"
@@ -1110,11 +1110,11 @@ describe('SelectComponent', () => {
     it('instance floatLabel input wins over GOG_CONFIG.floatLabel.variant', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [SelectComponent],
+        imports: [GogSelectComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'over' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(SelectComponent);
+      const providedFixture = TestBed.createComponent(GogSelectComponent);
       providedFixture.componentRef.setInput('label', 'Region');
       providedFixture.componentRef.setInput('floatLabel', 'in');
       await providedFixture.whenStable();
@@ -1127,11 +1127,11 @@ describe('SelectComponent', () => {
     it('falls back to GOG_CONFIG.floatLabel.variant when the instance input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [SelectComponent],
+        imports: [GogSelectComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'on' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(SelectComponent);
+      const providedFixture = TestBed.createComponent(GogSelectComponent);
       providedFixture.componentRef.setInput('label', 'Region');
       await providedFixture.whenStable();
 
@@ -1201,9 +1201,9 @@ describe('SelectComponent', () => {
 
 // One rule for the slot on every host, the gogAccordionChevron one: the library turns only its own
 // chevron, and a custom template gets `open` to draw the state itself.
-describe('SelectComponent — gogDropdownChevron', () => {
+describe('GogSelectComponent — gogDropdownChevron', () => {
   @Component({
-    imports: [SelectComponent, GogDropdownChevronDirective],
+    imports: [GogSelectComponent, GogDropdownChevronDirective],
     template: `
       <gog-select class="default" [options]="options" />
       <gog-select class="custom" [options]="options">

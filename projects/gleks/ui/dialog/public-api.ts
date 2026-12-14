@@ -9,9 +9,12 @@
  * The code here imports the rest of the library from `@guildofgleks/ui` and never the reverse --
  * `check:layering` rule D.
  */
-export { ConfirmationDialogComponent } from './confirmation-dialog/confirmation-dialog.component';
+export {
+  GogConfirmationDialogComponent,
+  ConfirmationDialogComponent,
+} from './confirmation-dialog/confirmation-dialog.component';
 export type { ConfirmDialogData } from './confirmation-dialog/confirmation-dialog.component';
-export { DialogComponent } from './dialog.component';
+export { GogDialogComponent, DialogComponent } from './dialog.component';
 export { DIALOG_DATA, DIALOG_REF } from './dialog.tokens';
 export type { DialogRef } from './dialog.tokens';
 export { DialogService } from './dialog.service';

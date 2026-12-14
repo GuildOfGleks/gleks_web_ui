@@ -3,10 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 
-import { InputfieldComponent } from '@guildofgleks/ui/inputfield';
-import { MultiselectComponent } from '@guildofgleks/ui/multiselect';
-import { SelectComponent } from '@guildofgleks/ui/select';
-import { TextareaComponent } from '@guildofgleks/ui/textarea';
+import { GogInputfieldComponent } from '@guildofgleks/ui/inputfield';
+import { GogMultiselectComponent } from '@guildofgleks/ui/multiselect';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
+import { GogTextareaComponent } from '@guildofgleks/ui/textarea';
 import { provideGogConfig } from '@guildofgleks/ui/shared';
 
 const OPTIONS = [
@@ -16,7 +16,12 @@ const OPTIONS = [
 
 @Component({
   standalone: true,
-  imports: [InputfieldComponent, TextareaComponent, SelectComponent, MultiselectComponent],
+  imports: [
+    GogInputfieldComponent,
+    GogTextareaComponent,
+    GogSelectComponent,
+    GogMultiselectComponent,
+  ],
   template: `
     <gog-inputfield label="Text" [clearable]="clearable()" [(value)]="text" />
     <gog-textarea label="Notes" [clearable]="clearable()" [(value)]="notes" />

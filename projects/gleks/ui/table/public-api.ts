@@ -17,7 +17,7 @@ export {
   GogTableEmptyDirective,
 } from './column';
 export type { GogColumnBodyContext, GogColumnHeaderContext } from './column';
-export { TableComponent } from './table.component';
+export { GogTableComponent, TableComponent } from './table.component';
 export type {
   GogTableRowClickEvent,
   GogTableSelectionMode,

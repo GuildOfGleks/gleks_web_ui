@@ -23,7 +23,7 @@ import {
   resolveRipple,
 } from '@guildofgleks/ui/shared';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { SpinnerComponent } from '@guildofgleks/ui/spinner';
+import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 
 const DEFAULT_DEBOUNCE = 300;
 /** Built-in default, used when neither the instance input nor `GOG_CONFIG` supplies one. */
@@ -59,7 +59,7 @@ function warnIfUsedAsLink(host: HTMLElement): void {
 
 @Component({
   selector: 'gog-button',
-  imports: [GogRippleDirective, SpinnerComponent],
+  imports: [GogRippleDirective, GogSpinnerComponent],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,7 +69,7 @@ function warnIfUsedAsLink(host: HTMLElement): void {
     '[class.gog-host--full-width]': 'fullWidth()',
   },
 })
-export class ButtonComponent {
+export class GogButtonComponent {
   variant = input<GogVariant>('primary');
   /**
    * What the action means, as opposed to how loudly the button is drawn. `'accent'` — the
@@ -180,7 +180,7 @@ export class ButtonComponent {
     resolveConfigured(this.size(), this.globalConfig.control?.size, DEFAULT_SIZE),
   );
   protected spinnerSize = computed<GogSize>(
-    () => ButtonComponent.SPINNER_SIZE_BY_BUTTON_SIZE[this.resolvedSize()],
+    () => GogButtonComponent.SPINNER_SIZE_BY_BUTTON_SIZE[this.resolvedSize()],
   );
 
   protected readonly resolvedDebounce = computed(() =>
@@ -228,3 +228,8 @@ export class ButtonComponent {
     this.gogClick.emit(event);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogButtonComponent`. Removed in 22.0.0. */
+export const ButtonComponent = GogButtonComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogButtonComponent`. Removed in 22.0.0. */
+export type ButtonComponent = GogButtonComponent;

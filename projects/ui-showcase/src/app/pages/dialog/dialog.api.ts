@@ -1,11 +1,11 @@
-import { ConfirmationDialogComponent, DialogComponent } from '@guildofgleks/ui/dialog';
+import { GogConfirmationDialogComponent, GogDialogComponent } from '@guildofgleks/ui/dialog';
 
 import type { DocApi } from '../../doc/doc-api';
 
 /** Neither component has inputs: everything a dialog is comes from `DialogService.open(config)`. */
 export const DIALOG_API: readonly DocApi[] = [
-  { type: DialogComponent, inputs: [], outputs: [] },
-  { type: ConfirmationDialogComponent, inputs: [], outputs: [] },
+  { type: GogDialogComponent, inputs: [], outputs: [] },
+  { type: GogConfirmationDialogComponent, inputs: [], outputs: [] },
 ];
 
 /** `DialogConfig`, the object `DialogService.open()` takes. Read against `dialog.service.ts`. */

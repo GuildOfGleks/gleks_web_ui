@@ -2,18 +2,18 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import { CheckboxComponent } from './checkbox.component';
+import { GogCheckboxComponent } from './checkbox.component';
 
-describe('CheckboxComponent', () => {
-  let component: CheckboxComponent;
-  let fixture: ComponentFixture<CheckboxComponent>;
+describe('GogCheckboxComponent', () => {
+  let component: GogCheckboxComponent;
+  let fixture: ComponentFixture<GogCheckboxComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CheckboxComponent],
+      imports: [GogCheckboxComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CheckboxComponent);
+    fixture = TestBed.createComponent(GogCheckboxComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -175,7 +175,7 @@ describe('CheckboxComponent', () => {
     // plain-field write never marks the host view dirty, so change detection only picks
     // it up in the dev-mode verification pass and throws NG0100.
     @Component({
-      imports: [CheckboxComponent],
+      imports: [GogCheckboxComponent],
       template: ` <gog-checkbox [(checked)]="agreed" label="I agree" />`,
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -210,7 +210,7 @@ describe('CheckboxComponent', () => {
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
       standalone: true,
-      imports: [CheckboxComponent, ReactiveFormsModule],
+      imports: [GogCheckboxComponent, ReactiveFormsModule],
       template: ` <gog-checkbox [formControl]="control" label="Subscribe" />`,
     })
     class CheckboxFormHostComponent {

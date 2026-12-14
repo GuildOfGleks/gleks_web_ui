@@ -4,7 +4,7 @@ import { InjectionToken, Signal } from '@angular/core';
  * What a `gog-tab` needs from the `gog-tabs` it sits in: which tab is currently showing.
  *
  * A token rather than injecting the component directly, purely to keep the import graph
- * acyclic — `tabs.component.ts` has to import `TabComponent` for its `contentChildren`, so the
+ * acyclic — `tabs.component.ts` has to import `GogTabComponent` for its `contentChildren`, so the
  * tab cannot import the group back. Both sides depend on this file, which depends on neither.
  */
 export interface GogTabsState {

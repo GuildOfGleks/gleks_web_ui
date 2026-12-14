@@ -3,18 +3,18 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, RouterLink } from '@angular/router';
 
-import { ButtonComponent } from './button.component';
+import { GogButtonComponent } from './button.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
 @Component({
-  imports: [ButtonComponent, RouterLink],
+  imports: [GogButtonComponent, RouterLink],
   template: `<gog-button [routerLink]="['/orders']">Orders</gog-button>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class BoundRouterLinkHost {}
 
 @Component({
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     <gog-button routerLink="/orders">Orders</gog-button>
     <gog-button href="/orders">Orders</gog-button>
@@ -25,13 +25,13 @@ class BoundRouterLinkHost {}
 class LinkAttributesHost {}
 
 @Component({
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `<gog-button>Save</gog-button>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class PlainHost {}
 
-describe('ButtonComponent used as a link (dev-mode warning)', () => {
+describe('GogButtonComponent used as a link (dev-mode warning)', () => {
   afterEach(() => vi.mocked(console.warn).mockRestore?.());
 
   it('warns when a bound [routerLink] put a tabindex on the host', async () => {
@@ -69,7 +69,7 @@ describe('ButtonComponent used as a link (dev-mode warning)', () => {
 });
 
 @Component({
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     <form (submit)="onSubmit($event)">
       <gog-button type="submit" [loading]="loading()" [debounce]="200">Save</gog-button>
@@ -87,16 +87,16 @@ class SubmitHost {
   }
 }
 
-describe('ButtonComponent', () => {
-  let component: ButtonComponent;
-  let fixture: ComponentFixture<ButtonComponent>;
+describe('GogButtonComponent', () => {
+  let component: GogButtonComponent;
+  let fixture: ComponentFixture<GogButtonComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ButtonComponent],
+      imports: [GogButtonComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ButtonComponent);
+    fixture = TestBed.createComponent(GogButtonComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -421,11 +421,11 @@ describe('ButtonComponent', () => {
     it('falls back to GOG_CONFIG.button.debounce when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ButtonComponent],
+        imports: [GogButtonComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { button: { debounce: 30 } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(ButtonComponent);
+      const providedFixture = TestBed.createComponent(GogButtonComponent);
       const providedComponent = providedFixture.componentInstance;
       await providedFixture.whenStable();
 

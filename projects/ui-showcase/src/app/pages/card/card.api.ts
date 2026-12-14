@@ -1,5 +1,5 @@
 import {
-  CardComponent,
+  GogCardComponent,
   GogCardFooterDirective,
   GogCardHeaderDirective,
   GogCardLinkDirective,
@@ -14,7 +14,7 @@ import type { DocApi } from '../../doc/doc-api';
  */
 export const CARD_API: readonly DocApi[] = [
   {
-    type: CardComponent,
+    type: GogCardComponent,
     inputs: [
       { name: 'variant', type: 'GogSurfaceVariant', default: "'outlined'" },
       { name: 'size', type: 'GogSize', default: "'md'" },

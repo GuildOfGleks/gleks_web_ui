@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
   type GogFloatLabelVariant,
   type GogInputType,
   type GogSize,
@@ -71,7 +71,7 @@ interface MaskRow {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    InputfieldComponent,
+    GogInputfieldComponent,
     GogInputAddonStartDirective,
     GogInputAddonEndDirective,
     DocAttrs,

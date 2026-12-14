@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 
 import { GOG_FOCUSABLE } from '@guildofgleks/ui/shared';
-import { MenuComponent } from '@guildofgleks/ui/menu';
+import { GogMenuComponent } from '@guildofgleks/ui/menu';
 
 /** What a `gogContextMenuContent` template is handed: the data the menu was opened with. */
 export interface GogContextMenuContext<T> {
@@ -79,12 +79,12 @@ export class GogContextMenuContentDirective<T = unknown> {
  */
 @Component({
   selector: 'gog-context-menu',
-  imports: [MenuComponent, NgTemplateOutlet],
+  imports: [GogMenuComponent, NgTemplateOutlet],
   templateUrl: './context-menu.component.html',
   styleUrl: './context-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ContextMenuComponent<T = unknown> {
+export class GogContextMenuComponent<T = unknown> {
   /** Accessible name of the menu, announced when it opens. */
   readonly ariaLabel = input('');
   /** Fires when the menu opens, with the data it was opened with. */
@@ -93,7 +93,7 @@ export class ContextMenuComponent<T = unknown> {
   readonly gogClosed = output<void>();
 
   protected readonly content = contentChild(GogContextMenuContentDirective);
-  private readonly menu = viewChild.required(MenuComponent);
+  private readonly menu = viewChild.required(GogMenuComponent);
 
   private readonly dataState = signal<T | null>(null);
   /** The data the menu was last opened with. */
@@ -173,7 +173,7 @@ function focusableFor(source: HTMLElement): HTMLElement {
   },
 })
 export class GogContextMenuTriggerDirective<T = unknown> {
-  readonly menu = input.required<ContextMenuComponent<T>>({ alias: 'gogContextMenu' });
+  readonly menu = input.required<GogContextMenuComponent<T>>({ alias: 'gogContextMenu' });
   readonly data = input<T | null>(null, { alias: 'gogContextMenuData' });
   readonly resolve = input<((target: HTMLElement) => T | null | undefined) | null>(null, {
     alias: 'gogContextMenuResolve',
@@ -322,3 +322,8 @@ export class GogContextMenuTriggerDirective<T = unknown> {
     return target instanceof HTMLElement && this.host.contains(target) ? target : this.host;
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogContextMenuComponent`. Removed in 22.0.0. */
+export const ContextMenuComponent = GogContextMenuComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogContextMenuComponent`. Removed in 22.0.0. */
+export type ContextMenuComponent<T = unknown> = GogContextMenuComponent<T>;

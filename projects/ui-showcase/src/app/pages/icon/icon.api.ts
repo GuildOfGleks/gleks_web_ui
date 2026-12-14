@@ -1,10 +1,10 @@
-import { IconComponent } from '@guildofgleks/ui';
+import { GogIconComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const ICON_API: readonly DocApi[] = [
   {
-    type: IconComponent,
+    type: GogIconComponent,
     inputs: [
       { name: 'name', type: 'GogIconName', default: "'close'" },
       { name: 'template', type: 'TemplateRef<unknown> | null', default: 'null' },

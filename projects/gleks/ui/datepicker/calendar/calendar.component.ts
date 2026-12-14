@@ -15,7 +15,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   GOG_CONFIG,
   GogDateSelectionMode,
@@ -96,7 +96,7 @@ const DEFAULT_LABELS = {
  */
 @Component({
   selector: 'gog-calendar',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './calendar.component.html',
   styleUrl: './calendar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -104,7 +104,7 @@ const DEFAULT_LABELS = {
     '[class]': 'hostClasses()',
   },
 })
-export class CalendarComponent {
+export class GogCalendarComponent {
   /** Two-way bindable selection: a `Date` in `'single'` mode, a `GogDateRange` in `'range'`. */
   readonly value = model<GogDatepickerValue>(null);
   readonly selectionMode = input<GogDateSelectionMode>('single');
@@ -656,3 +656,8 @@ function orderedEnd(start: Date | null, end: Date | null): Date | null {
 function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)));
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCalendarComponent`. Removed in 22.0.0. */
+export const CalendarComponent = GogCalendarComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCalendarComponent`. Removed in 22.0.0. */
+export type CalendarComponent = GogCalendarComponent;

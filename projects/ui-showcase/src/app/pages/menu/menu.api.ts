@@ -1,10 +1,10 @@
-import { GogMenuItemDirective, GogMenuTriggerDirective, MenuComponent } from '@guildofgleks/ui';
+import { GogMenuItemDirective, GogMenuTriggerDirective, GogMenuComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const MENU_API: readonly DocApi[] = [
   {
-    type: MenuComponent,
+    type: GogMenuComponent,
     inputs: [
       { name: 'direction', type: 'GogDropdownDirection', default: "'auto'" },
       { name: 'ariaLabel', type: 'string', default: "''" },
@@ -13,7 +13,7 @@ export const MENU_API: readonly DocApi[] = [
   },
   {
     type: GogMenuTriggerDirective,
-    inputs: [{ name: 'gogMenuTrigger', type: 'MenuComponent (required)', default: '—' }],
+    inputs: [{ name: 'gogMenuTrigger', type: 'GogMenuComponent (required)', default: '—' }],
     outputs: [],
   },
   {

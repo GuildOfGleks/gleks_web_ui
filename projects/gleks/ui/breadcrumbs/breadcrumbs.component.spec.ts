@@ -3,14 +3,14 @@ import { TestBed } from '@angular/core/testing';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import {
-  BreadcrumbsComponent,
+  GogBreadcrumbsComponent,
   GogBreadcrumbDirective,
   GogBreadcrumbItemDirective,
   type GogBreadcrumbClick,
 } from './breadcrumbs.component';
 
 @Component({
-  imports: [BreadcrumbsComponent, GogBreadcrumbDirective],
+  imports: [GogBreadcrumbsComponent, GogBreadcrumbDirective],
   template: `
     <gog-breadcrumbs [maxItems]="max()" [itemsBefore]="1" [itemsAfter]="2">
       @for (crumb of trail(); track crumb; let last = $last) {
@@ -47,7 +47,7 @@ async function render(providers: unknown[] = []) {
   return { fixture, root, items, crumbs, more, update };
 }
 
-describe('BreadcrumbsComponent', () => {
+describe('GogBreadcrumbsComponent', () => {
   it('is a named landmark holding an ordered list, one item per crumb', async () => {
     const { root, items } = await render();
     const nav = root.querySelector('nav')!;
@@ -144,7 +144,7 @@ interface Crumb {
 }
 
 @Component({
-  imports: [BreadcrumbsComponent],
+  imports: [GogBreadcrumbsComponent],
   template: `
     <gog-breadcrumbs
       [items]="trail()"
@@ -166,7 +166,7 @@ class DataHost {
   readonly clicked: GogBreadcrumbClick<Crumb>[] = [];
 }
 
-describe('BreadcrumbsComponent with items', () => {
+describe('GogBreadcrumbsComponent with items', () => {
   async function renderData() {
     await TestBed.configureTestingModule({ imports: [DataHost] }).compileComponents();
     const fixture = TestBed.createComponent(DataHost);
@@ -229,7 +229,7 @@ describe('BreadcrumbsComponent with items', () => {
 
   it("draws an item through a gogBreadcrumbItem template, inside the trail's own link", async () => {
     @Component({
-      imports: [BreadcrumbsComponent, GogBreadcrumbItemDirective],
+      imports: [GogBreadcrumbsComponent, GogBreadcrumbItemDirective],
       template: `
         <gog-breadcrumbs [items]="trail" itemLabel="name" itemHref="url">
           <ng-template

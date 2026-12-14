@@ -2,7 +2,7 @@
   <app-doc-section
     id="states"
     title="States"
-    lead="A dialog exists only while DialogService holds it, and one gog-dialog outlet in the app root renders every one, so a page cannot lay them side by side. Each cell opens one, with the library's ConfirmationDialogComponent inside."
+    lead="A dialog exists only while DialogService holds it, and one gog-dialog outlet in the app root renders every one, so a page cannot lay them side by side. Each cell opens one, with the library's GogConfirmationDialogComponent inside."
   >
     <h3>DialogConfig: modal, closable, draggable, role, title</h3>
     <p class="dialog-page__note">
@@ -143,8 +143,8 @@
     <p class="dialog-page__note">
       Without a <code>title</code> the panel has no name, and dev mode warns. When the content
       carries its own heading — the confirmation dialog does — point <code>ariaLabelledBy</code> at
-      it instead of repeating it as a title; for <code>ConfirmationDialogComponent</code> pass the
-      same id as <code>data.titleId</code>.
+      it instead of repeating it as a title; for <code>GogConfirmationDialogComponent</code> pass
+      the same id as <code>data.titleId</code>.
     </p>
     <app-doc-matrix rowAxis="config" colAxis="">
       <ng-template appDocCell [rows]="a11yRows" [cols]="openColumn" let-row>

@@ -1,10 +1,10 @@
-import { PaginatorComponent } from '@guildofgleks/ui';
+import { GogPaginatorComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const PAGINATOR_API: readonly DocApi[] = [
   {
-    type: PaginatorComponent,
+    type: GogPaginatorComponent,
     inputs: [
       { name: 'page', type: 'number (model)', default: '1' },
       { name: 'fullWidth', type: 'boolean', default: 'true' },

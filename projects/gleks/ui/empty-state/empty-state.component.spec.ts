@@ -2,14 +2,14 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import {
-  EmptyStateComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
   GogEmptyStateMediaDirective,
   type GogEmptyStateHeadingLevel,
 } from './empty-state.component';
 
 @Component({
-  imports: [EmptyStateComponent, GogEmptyStateActionsDirective],
+  imports: [GogEmptyStateComponent, GogEmptyStateActionsDirective],
   template: `
     @if (shown()) {
       <gog-empty-state
@@ -33,7 +33,7 @@ class Host {
 }
 
 @Component({
-  imports: [EmptyStateComponent, GogEmptyStateMediaDirective],
+  imports: [GogEmptyStateComponent, GogEmptyStateMediaDirective],
   template: `
     <gog-empty-state heading="Nothing here" iconName="search">
       <svg gogEmptyStateMedia viewBox="0 0 10 10"></svg>
@@ -59,7 +59,7 @@ async function render() {
   return { fixture, root, region };
 }
 
-describe('EmptyStateComponent', () => {
+describe('GogEmptyStateComponent', () => {
   it('mounts its live region empty, then fills it with the title and description only', async () => {
     const { fixture, region } = await render();
     // The region exists from the first render; the text lands in it afterwards.

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  AccordionComponent,
+  GogAccordionComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
-  IconComponent,
-  SelectComponent,
+  GogIconComponent,
+  GogSelectComponent,
   type GogAccordionItem,
   type GogAccordionToggleEvent,
   type GogIconName,
@@ -51,12 +51,12 @@ const FAQ: readonly FaqItem[] = [
 @Component({
   selector: 'app-accordion-page',
   imports: [
-    AccordionComponent,
+    GogAccordionComponent,
     GogAccordionChevronDirective,
     GogAccordionContentDirective,
     GogAccordionHeaderDirective,
-    IconComponent,
-    SelectComponent,
+    GogIconComponent,
+    GogSelectComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

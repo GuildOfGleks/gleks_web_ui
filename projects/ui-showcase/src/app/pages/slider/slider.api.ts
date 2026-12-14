@@ -1,10 +1,10 @@
-import { SliderComponent } from '@guildofgleks/ui';
+import { GogSliderComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const SLIDER_API: readonly DocApi[] = [
   {
-    type: SliderComponent,
+    type: GogSliderComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "'' ('Slider' with no label)" },

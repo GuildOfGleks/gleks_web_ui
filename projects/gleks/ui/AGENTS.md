@@ -38,7 +38,7 @@ defaults.
 - Theming is 100% CSS custom properties (`--gog-*`) — no Sass config, no JS theme objects, no
   build step to restyle anything.
 - Tree-shakeable: `"sideEffects": false` and every component is a separate standalone import, so
-  importing `ButtonComponent` alone does not pull in the rest of the library — measured on the real
+  importing `GogButtonComponent` alone does not pull in the rest of the library — measured on the real
   CLI, a button costs about 10 kB gzip over an empty app and all 31 components about 75 kB.
   **It code-splits by route** (since 21.20.0): a component used only behind a lazy route ships in
   that route's chunk, whether it was imported from the root or from its own entry point.
@@ -50,8 +50,13 @@ defaults.
   [`gog-icon`](#gog-icon)), `/toast` (also `ToastService`), `/theme` (`ThemeService`), `/date` (the date helpers),
   `/dropdown` (the dropdown base classes), `/tokens` (`GOG_TOKEN_GROUPS`), `/ripple`, `/mask`
   (`gogMask` and `formatMask`). **The root
-  re-exports all of them**, so `import { ButtonComponent } from '@guildofgleks/ui'` and
+  re-exports all of them**, so `import { GogButtonComponent } from '@guildofgleks/ui'` and
   `from '@guildofgleks/ui/button'` are the same class; either is fine, and neither is deprecated.
+- **Every class is prefixed `Gog`**, components included: `GogButtonComponent`,
+  `GogTableComponent`, `GogDialogComponent` (since 21.21.0), as directives, types and tokens
+  already were. The unprefixed names that came before (`ButtonComponent`, `TableComponent`, …)
+  still import and still work — each is the same class under a second name — but are `@deprecated`
+  and go in 22.0.0. Write the `Gog` names in new code; `GOG_DEPRECATIONS` lists all 46 old ones.
 - `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/virtual` also
   resolve — they are the package's internal entry points, shared so that `GOG_CONFIG` exists once.
   They are not an API to build an app on.
@@ -83,11 +88,11 @@ Import components where you use them — every one is standalone:
 
 ```ts
 import { Component } from '@angular/core';
-import { ButtonComponent, SelectComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogSelectComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, SelectComponent],
+  imports: [GogButtonComponent, GogSelectComponent],
   template: `
     <gog-select label="Region" [options]="regions" [(value)]="region" />
     <gog-button (gogClick)="save()">Save</gog-button>
@@ -540,7 +545,7 @@ private readonly dialogService = inject(DialogService);
 
 async confirmDelete(): Promise<void> {
   const handle = this.dialogService.open<boolean, ConfirmDialogData>({
-    component: ConfirmationDialogComponent, // or your own component
+    component: GogConfirmationDialogComponent, // or your own component
     role: 'alertdialog',
     // Named by the component's own heading, so the question is not shown twice.
     ariaLabelledBy: 'delete-item-question',
@@ -591,7 +596,7 @@ This checks only the call site. `EditDialogComponent` still reads its data via `
 per-call-site type through one shared token, so the receiving half of the round trip is still on
 trust — this closes only the half that can be closed.
 
-The library ships a ready-made `ConfirmationDialogComponent` for yes/no prompts — pass it as
+The library ships a ready-made `GogConfirmationDialogComponent` for yes/no prompts — pass it as
 `component` with `data: { title, description, confirmText, cancelText, titleId? }`; it resolves the
 dialog's result to `true`/`false`. `titleId` is the id its heading renders with — pass the same
 string as the dialog's `ariaLabelledBy`, as the example above does.
@@ -624,7 +629,7 @@ and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is u
 `gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
 `/dialog` and (since 21.20.0) `/scheduler`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
-exported from — `import { TableComponent } from '@guildofgleks/ui'` does not compile.
+exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
 
 ### Buttons & choices
@@ -1254,7 +1259,7 @@ A score out of a few stars, to give or to show.
 
 #### `gog-datepicker` / `gog-calendar`
 
-**Import from `@guildofgleks/ui/datepicker`** — `DatepickerComponent`, `CalendarComponent`, `GogCalendarDay` and `GogDatepickerValue`; the date
+**Import from `@guildofgleks/ui/datepicker`** — `GogDatepickerComponent`, `GogCalendarComponent`, `GogCalendarDay` and `GogDatepickerValue`; the date
 helpers (`formatDate`, `parseDate`, …) and `GogDateRange` stay in the root. **The root does not export them** (it did,
 deprecated, until 21.13.0), which is what lets a route that loads them lazily keep their code out of
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
@@ -1972,7 +1977,7 @@ description the host had whenever the tooltip was closed.
 
 #### `gog-scheduler<T>`
 
-**Import from `@guildofgleks/ui/scheduler`** (since 21.20.0) — `SchedulerComponent`,
+**Import from `@guildofgleks/ui/scheduler`** (since 21.20.0) — `GogSchedulerComponent`,
 `GogSchedulerEventDirective` and the types below (`GogSchedulerEventChange`,
 `GogSchedulerMoreAction` among them). The root does not export it, so a route that
 loads it lazily keeps it out of the initial bundle.
@@ -2487,7 +2492,7 @@ they never asked to be.
 
 #### `gog-table<T>`
 
-**Import from `@guildofgleks/ui/table`** — `TableComponent`, `GogColumn` and its template directives, `defaultCompare`, and the table's
+**Import from `@guildofgleks/ui/table`** — `GogTableComponent`, `GogColumn` and its template directives, `defaultCompare`, and the table's
 event and context types. **The root does not export them** (it did,
 deprecated, until 21.13.0), which is what lets a route that loads them lazily keep their code out of
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
@@ -2884,7 +2889,7 @@ fileAt = (target: HTMLElement) =>
 
 | `[gogContextMenu]` input | Type                                                        | Default | Notes                                                             |
 | ------------------------ | ----------------------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| `gogContextMenu`         | `ContextMenuComponent<T>` (required)                        |         | the menu this region opens                                        |
+| `gogContextMenu`         | `GogContextMenuComponent<T>` (required)                     |         | the menu this region opens                                        |
 | `gogContextMenuData`     | `T \| null`                                                 | `null`  | one value for the whole region                                    |
 | `gogContextMenuResolve`  | `((target: HTMLElement) => T \| null \| undefined) \| null` | `null`  | data from the clicked element; `null`/`undefined` = no menu there |
 | `gogContextMenuDisabled` | `boolean`                                                   | `false` | leaves the browser's own menu                                     |
@@ -2976,18 +2981,19 @@ Everything the package currently deprecates, as data:
 ```ts
 import { GOG_DEPRECATIONS, type GogDeprecation } from '@guildofgleks/ui';
 
-GOG_DEPRECATIONS; // []
+GOG_DEPRECATIONS; // 46 entries, one per unprefixed component class name
 ```
 
 `kind` is `'symbol'` for an export or input and `'token'` for a `--gog-*` custom property. The
 list is generated from the library's source — tags for symbols, stylesheets for tokens — so it
 matches what actually still resolves in the version you installed.
 
-**As of 21.16.0 the list is empty on both halves** (it was in 21.7.0 too, until 21.15.0 deprecated
-`gog-autocomplete`'s four panel-filter inputs, removed in 21.16.0). Nothing in the TypeScript API is deprecated, and
-the three abbreviated token prefixes that used to fill the token half are gone rather than
-deprecated — see the removal table below. An empty list here means exactly that: nothing to
-migrate away from right now.
+**As of 21.21.0 the symbol half holds the 46 component class names without the `Gog` prefix** —
+`ButtonComponent` for `GogButtonComponent`, and so on: `name` is the old spelling,
+`replacement` the new one, `removedIn` `22.0.0`. Migrating is a rename of the identifier and
+nothing else; the selector, inputs and behaviour are the same class's. The token half is empty:
+the three abbreviated token prefixes that used to fill it are gone rather than deprecated — see the
+removal table below. (From 21.16.0 to 21.20.0 the list was empty on both halves.)
 
 ## Removed in 21.7.0
 

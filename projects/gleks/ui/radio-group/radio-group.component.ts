@@ -51,7 +51,7 @@ export interface GogRadioOption {
     '[class.gog-host--full-width]': 'fullWidth()',
   },
 })
-export class RadioGroupComponent implements ControlValueAccessor, DoCheck {
+export class GogRadioGroupComponent implements ControlValueAccessor, DoCheck {
   protected readonly uid = nextGogControlId('gog-radio-group');
 
   /**
@@ -60,7 +60,7 @@ export class RadioGroupComponent implements ControlValueAccessor, DoCheck {
    * `disabled`, so `{ id, label }` options work with no accessor at all.
    *
    * Not a generic component, unlike `gog-button-toggle-group`: making it one would change the type
-   * `TestBed.createComponent(RadioGroupComponent)` returns in a consumer's own tests, which a minor
+   * `TestBed.createComponent(GogRadioGroupComponent)` returns in a consumer's own tests, which a minor
    * may not do. The accessors' option parameter is `never`, so a function written for your type —
    * `(plan: Plan) => plan.retired` — is accepted as it is.
    */
@@ -189,3 +189,8 @@ export class RadioGroupComponent implements ControlValueAccessor, DoCheck {
     this.onTouched();
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogRadioGroupComponent`. Removed in 22.0.0. */
+export const RadioGroupComponent = GogRadioGroupComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogRadioGroupComponent`. Removed in 22.0.0. */
+export type RadioGroupComponent = GogRadioGroupComponent;

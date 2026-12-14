@@ -40,7 +40,7 @@ import {
   resolveRipple,
   scopedOverlayDirection,
 } from '@guildofgleks/ui/shared';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 /**
  * One command in a `gog-menu`. Put it on the consumer's own `<button>`:
@@ -110,12 +110,12 @@ export class GogMenuItemDirective {
  */
 @Component({
   selector: 'gog-menu',
-  imports: [ScrollComponent],
+  imports: [GogScrollComponent],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MenuComponent {
+export class GogMenuComponent {
   /*
    * There is no `appendToBody` input: the panel is *always* rendered into `<body>`.
    *
@@ -549,7 +549,7 @@ function isDisabledItem(element: HTMLElement | undefined): boolean {
 })
 export class GogMenuTriggerDirective {
   /** The menu this button opens — `<gog-menu #rowMenu>` plus `[gogMenuTrigger]="rowMenu"`. */
-  readonly menu = input.required<MenuComponent>({ alias: 'gogMenuTrigger' });
+  readonly menu = input.required<GogMenuComponent>({ alias: 'gogMenuTrigger' });
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -592,3 +592,8 @@ export class GogMenuTriggerDirective {
     }
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogMenuComponent`. Removed in 22.0.0. */
+export const MenuComponent = GogMenuComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogMenuComponent`. Removed in 22.0.0. */
+export type MenuComponent = GogMenuComponent;

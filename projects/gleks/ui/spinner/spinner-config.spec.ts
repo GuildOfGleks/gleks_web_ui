@@ -2,9 +2,9 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { ButtonComponent } from '@guildofgleks/ui/button';
-import { SpinnerOverlayComponent } from './spinner-overlay/spinner-overlay.component';
-import { SpinnerComponent } from './spinner.component';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
+import { GogSpinnerOverlayComponent } from './spinner-overlay/spinner-overlay.component';
+import { GogSpinnerComponent } from './spinner.component';
 
 /**
  * Stands in for a consumer's house loader — which is why its selector is not `gog-*`. The prefix
@@ -28,7 +28,7 @@ class HouseLoaderComponent {}
  */
 describe('spinner — GOG_CONFIG.spinner', () => {
   @Component({
-    imports: [SpinnerComponent, ButtonComponent, SpinnerOverlayComponent],
+    imports: [GogSpinnerComponent, GogButtonComponent, GogSpinnerOverlayComponent],
     template: `
       <gog-spinner />
       <gog-spinner variant="ring" class="explicit" />
