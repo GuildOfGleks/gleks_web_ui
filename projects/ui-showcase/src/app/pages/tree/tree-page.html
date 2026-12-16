@@ -1,0 +1,140 @@
+<app-doc-page unit="tree">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A tree of your own objects. Name the label, the key and the children; the data stays as it is."
+  >
+    <h3>selectionMode</h3>
+    <p class="tree-page__note">
+      With <code>'none'</code> a click on a row opens it. In the others the arrow opens and the row
+      chooses. With <code>'checkbox'</code> a parent follows its children, and a disabled node stays
+      as it was.
+    </p>
+    <div class="tree-page__grid" id="tree-modes">
+      @for (mode of modes; track mode) {
+        <div>
+          <code>{{ mode }}</code>
+          <gog-tree
+            [ariaLabel]="'Departments, ' + mode"
+            [nodes]="departments"
+            [selectionMode]="mode"
+            [selection]="mode === 'checkbox' ? checked() : chosen()"
+            (selectionChange)="mode === 'checkbox' ? checked.set($event) : chosen.set($event)"
+            [expanded]="[1, 2]"
+          />
+        </div>
+      }
+    </div>
+    <code>chosen: {{ chosen().join(', ') }} · checked: {{ checked().join(', ') }}</code>
+
+    <h3>size</h3>
+    <div class="tree-page__grid">
+      @for (size of sizes; track size) {
+        <gog-tree
+          [ariaLabel]="'Size ' + size"
+          [nodes]="departments"
+          [size]="size"
+          selectionMode="checkbox"
+          [expanded]="[2]"
+        />
+      }
+    </div>
+  </app-doc-section>
+
+  <app-doc-section id="content" title="Content & layout">
+    <h3>a custom row, and a context menu</h3>
+    <p class="tree-page__note">
+      <code>gogTreeNode</code> takes the place of the icon and the label. <code>nodeOf</code> tells
+      a context menu what was clicked: right-click a row.
+    </p>
+    <div class="tree-page__narrow" id="tree-custom">
+      <gog-tree
+        #tree
+        ariaLabel="Departments with people"
+        [nodes]="departments"
+        selectionMode="single"
+        [expanded]="[1]"
+        [gogContextMenu]="menu"
+        [gogContextMenuResolve]="tree.nodeOf"
+      >
+        <ng-template gogTreeNode [gogTreeNodeTypeOf]="departments" let-department let-label="label">
+          {{ label }}
+          <gog-badge [value]="department.people" variant="neutral" />
+        </ng-template>
+      </gog-tree>
+      <gog-context-menu #menu ariaLabel="Department actions">
+        <ng-template
+          gogContextMenuContent
+          let-department
+          [gogContextMenuContentTypeOf]="departments"
+        >
+          <button gogMenuItem type="button" (click)="lastAction.set('rename ' + department?.name)">
+            Rename {{ department?.name }}
+          </button>
+        </ng-template>
+      </gog-context-menu>
+    </div>
+    <code>last action: {{ lastAction() }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="One tab stop: arrows move, open and close, a letter goes to the next label it starts, Space chooses."
+  >
+    <h3>filter, maxHeight</h3>
+    <p class="tree-page__note">
+      The search shows the matches with the way to them, opened. It leaves <code>expanded</code> as
+      it was, and checking a parent then takes only what is in sight.
+    </p>
+    <div class="tree-page__row">
+      <gog-button size="sm" variant="outline" (gogClick)="searchable.expandAll()"
+        >Open all</gog-button
+      >
+      <gog-button size="sm" variant="outline" (gogClick)="searchable.collapseAll()"
+        >Close all</gog-button
+      >
+    </div>
+    <div class="tree-page__narrow" id="tree-filter">
+      <gog-tree
+        #searchable
+        ariaLabel="Departments to search"
+        [nodes]="departments"
+        selectionMode="checkbox"
+        [(selection)]="checked"
+        [(expanded)]="open"
+        filter
+        maxHeight="260px"
+      />
+    </div>
+    <code>expanded: {{ open().join(', ') || 'none' }}</code>
+
+    <h3>loadChildren</h3>
+    <p class="tree-page__note">
+      Asked when a node is first opened; the answer may be a promise or an observable. A node whose
+      children did not come closes, and can be opened again.
+    </p>
+    <div class="tree-page__narrow" id="tree-lazy">
+      <gog-tree
+        ariaLabel="Files"
+        [nodes]="folders"
+        [nodeIcon]="iconOf"
+        [loadChildren]="load"
+        (gogLoadError)="loadError.set($event.node.name)"
+      />
+    </div>
+    <code>failed: {{ loadError() || 'nothing' }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="role='tree' of role='treeitem' rows, each saying its level, its place among its neighbours and whether it is open."
+  >
+    <p class="tree-page__note">
+      The focus stays on the tree and <code>aria-activedescendant</code> names the row. A checkbox
+      is <code>aria-checked</code> on the row, <code>mixed</code> when part of it is checked; a
+      branch being fetched is <code>aria-busy</code>.
+    </p>
+  </app-doc-section>
+</app-doc-page>

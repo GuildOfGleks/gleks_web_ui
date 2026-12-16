@@ -62,6 +62,8 @@ import {
   GogInputGroupComponent,
   GogInputGroupTextDirective,
   GogMenuComponent,
+  GogTreeComponent,
+  GogTreeNodeDirective,
   GogMenubarComponent,
   GogMenubarItemDirective,
   GogSplitButtonComponent,
@@ -516,6 +518,14 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogRowDetailDirective, '[gogRowDetail]'),
       dir(GogTableDirective, 'table[gogTable]'),
     ],
+  },
+
+  {
+    id: 'tree',
+    name: 'Tree',
+    group: 'display',
+    entry: 'root',
+    parts: [cmp(GogTreeComponent), dir(GogTreeNodeDirective, '[gogTreeNode]')],
   },
 
   // Overlays

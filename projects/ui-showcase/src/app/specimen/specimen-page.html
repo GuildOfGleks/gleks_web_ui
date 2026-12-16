@@ -134,6 +134,28 @@
                   ><gog-icon name="star" /> {{ language.name }}</ng-template
                 ></gog-picklist
               >
+              <gog-tree
+                ariaLabel="Access to sections"
+                selectionMode="checkbox"
+                filter
+                [nodes]="sections"
+                [(selection)]="access"
+                [expanded]="[1]"
+                [size]="size()"
+                ><ng-template gogTreeNode let-label="label"
+                  ><gog-icon name="folder" /> {{ label }}</ng-template
+                ></gog-tree
+              >
+              <gog-tree
+                ariaLabel="Start page"
+                selectionMode="single"
+                [nodes]="sections"
+                [selection]="[2]"
+                [size]="size()"
+                ><ng-template gogTreeNode let-label="label"
+                  ><gog-icon name="file" /> {{ label }}</ng-template
+                ></gog-tree
+              >
               <gog-otp
                 label="Code from the SMS"
                 groupSize="3"

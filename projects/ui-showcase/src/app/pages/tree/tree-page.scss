@@ -1,0 +1,29 @@
+.tree-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: var(--gog-space-24);
+  margin-block-end: var(--gog-space-8);
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.tree-page__narrow {
+  max-width: 26rem;
+  margin-block-end: var(--gog-space-8);
+}
+
+.tree-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gog-space-8);
+  margin-block-end: var(--gog-space-8);
+}
+
+.tree-page__note {
+  margin-block: var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}

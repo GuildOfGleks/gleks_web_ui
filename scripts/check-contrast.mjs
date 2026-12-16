@@ -844,6 +844,27 @@ const WASH_PAIRS = [
     4.5,
   ],
   [
+    'tree row hover',
+    '--gog-tree-color',
+    '--gog-tree-row-hover-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'tree row press',
+    '--gog-tree-color',
+    '--gog-tree-row-press-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'tree row selected',
+    '--gog-tree-color',
+    '--gog-tree-row-selected-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
     'picklist option hover',
     '--gog-picklist-color',
     '--gog-picklist-option-hover-bg',

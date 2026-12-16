@@ -1955,6 +1955,21 @@ export type GogTokenName =
   | '--gog-tooltip-shadow'
   | '--gog-tooltip-transition-duration'
   | '--gog-tooltip-z'
+  | '--gog-tree-arrow-color'
+  | '--gog-tree-color'
+  | '--gog-tree-filter-gap'
+  | '--gog-tree-font-family'
+  | '--gog-tree-indent'
+  | '--gog-tree-line-height'
+  | '--gog-tree-row-gap'
+  | '--gog-tree-row-hover-bg'
+  | '--gog-tree-row-padding-x'
+  | '--gog-tree-row-padding-y'
+  | '--gog-tree-row-press-bg'
+  | '--gog-tree-row-selected-bg'
+  | '--gog-tree-selected-bar-color'
+  | '--gog-tree-selected-bar-width'
+  | '--gog-tree-transition-duration'
   | '--gog-warning-color'
   | '--gog-warning-shade'
   | '--gog-warning-text-color'
@@ -3468,6 +3483,27 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-picklist-title-font-size',
       '--gog-picklist-title-font-weight',
       '--gog-picklist-title-line-height',
+    ],
+  },
+  {
+    section: 'Tree',
+    layer: 'component',
+    tokens: [
+      '--gog-tree-arrow-color',
+      '--gog-tree-color',
+      '--gog-tree-filter-gap',
+      '--gog-tree-font-family',
+      '--gog-tree-indent',
+      '--gog-tree-line-height',
+      '--gog-tree-row-gap',
+      '--gog-tree-row-hover-bg',
+      '--gog-tree-row-padding-x',
+      '--gog-tree-row-padding-y',
+      '--gog-tree-row-press-bg',
+      '--gog-tree-row-selected-bg',
+      '--gog-tree-selected-bar-color',
+      '--gog-tree-selected-bar-width',
+      '--gog-tree-transition-duration',
     ],
   },
   {

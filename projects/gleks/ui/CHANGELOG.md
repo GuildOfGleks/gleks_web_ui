@@ -33,6 +33,11 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-tree`**, a tree of your own objects: `selectionMode` with `single`, `multiple` and `checkbox`,
+  where a parent follows its children; `[(selection)]` and `[(expanded)]` as arrays of keys; `filter`;
+  `loadChildren` for branches fetched when opened; a `gogTreeNode` row template, and the whole of it from the
+  keyboard. Importable from `@guildofgleks/ui/tree` too. Tokens: `--gog-tree-*`; label:
+  `GOG_CONFIG.labels.treeSearch`.
 - **Submenus in `gog-menu`**: an item with a `gogMenuTrigger` of its own opens another `gog-menu` beside
   the panel, by hover, click or arrow, to any depth, in `gog-context-menu` too. `open()` takes `'none'` to
   leave the focus where it is, and an item that is a link answers Space. Token: `--gog-menu-arrow-width`.

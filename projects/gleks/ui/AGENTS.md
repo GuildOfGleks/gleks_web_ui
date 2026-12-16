@@ -469,6 +469,7 @@ provideGogConfig({
     ratingValue: (value, max) => (value === null ? 'Nicht bewertet' : `${value} von ${max}`),
     menubarToggle: 'Menü', // the button gog-menubar folds into
     splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
+    treeSearch: (tree) => `Suchen: ${tree}`, // gog-tree's search box
     picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
     picklistTarget: 'Ausgewählt',
     picklistAdd: 'Markierte hinzufügen',
@@ -2465,6 +2466,83 @@ Labels (`GOG_CONFIG.labels`): `today`, `previousPeriod(view)`, `nextPeriod(view)
 hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-color`,
 `-agenda-date-width`, `-agenda-time-width`, `-loading-opacity`, `-resize-size` (the end handle),
 `-drag-shadow`, `-selection-bg` (the stretch dragged across to create).
+
+#### `gog-tree`
+
+Since 21.21.0. A tree of your own objects: name the fields, as on `gog-select`, and change nothing in the
+data.
+
+```html
+<gog-tree
+  ariaLabel="Departments"
+  [nodes]="departments"
+  selectionMode="checkbox"
+  [(selection)]="selectedIds"
+  [(expanded)]="openIds"
+  filter
+/>
+```
+
+| Input                | Type                                                | Default                               | Notes                                                                  |
+| -------------------- | --------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------- |
+| `nodes`              | `readonly TNode[]`                                  | `[]`                                  | the top level; never changed                                           |
+| `nodeLabel`          | `GogOptionAccessor<TNode, string>`                  | `'name'`                              | a path or a function, like the five below                              |
+| `nodeKey`            | `GogOptionAccessor<TNode, unknown>`                 | `'id'`                                | unique in the whole tree; what `selection` and `expanded` hold         |
+| `nodeChildren`       | `GogOptionAccessor<TNode, readonly TNode[]>`        | `'children'`                          |                                                                        |
+| `nodeDisabled`       | `GogOptionAccessor<TNode, boolean>`                 | `'disabled'`                          | cannot be chosen, can still be opened                                  |
+| `nodeIcon`           | `GogOptionAccessor<TNode, GogIconName> \| null`     | `null`                                | an icon before the label                                               |
+| `nodeLeaf`           | `GogOptionAccessor<TNode, boolean>`                 | `'leaf'`                              | with `loadChildren`: known to have none, so no arrow                   |
+| `loadChildren`       | `((node: TNode) => Promise \| Observable) \| null`  | `null`                                | children on first opening, below                                       |
+| `selectionMode`      | `'none' \| 'single' \| 'multiple' \| 'checkbox'`    | `'none'`                              | `'none'`: a click on a row opens it                                    |
+| `selection`          | `readonly TKey[]` (two-way)                         | `[]`                                  | keys, an array in every mode                                           |
+| `expanded`           | `readonly TKey[]` (two-way)                         | `[]`                                  | keys of the open nodes                                                 |
+| `filter`             | `boolean`                                           | `false`                               | a search box; shows the matches, their parents, and what is under them |
+| `filterMatch`        | `((node: TNode, query: string) => boolean) \| null` | `null`                                | unset, the label contains the query                                    |
+| `filterPlaceholder`  | `string`                                            | `'Search...'`                         |                                                                        |
+| `filterEmptyMessage` | `string`                                            | `'No matches'`                        |                                                                        |
+| `ariaLabel`          | `string`                                            | `''`                                  | give it always                                                         |
+| `maxHeight`          | `string`                                            | `''`                                  | any CSS length; past it the tree scrolls inside itself                 |
+| `size`               | `GogSize`                                           | `'md'`, via `GOG_CONFIG.control.size` |                                                                        |
+
+Outputs: `gogNodeClick` (the node; a click or Enter) and `gogLoadError` (`{ node, error }`). Methods:
+`expandAll()`, `collapseAll()`, `reload(key?)`, and `nodeOf(element)`, which is made for a context menu:
+`[gogContextMenuResolve]="tree.nodeOf"`.
+
+**Checkboxes.** A node with children is checked when all of them are, and shows a dash when some are.
+`selection` then holds the key of every checked node, parents included. Reading is looser than writing: a
+parent's key alone means everything under it, and all the leaves mean the parent. Checking a parent skips
+disabled nodes, and during a search the ones it hides. A key with no node in the tree stays in
+`selection`.
+
+**`loadChildren`** is asked of a node whose children are `undefined` or `null` — `[]` says there are none —
+when it is first opened. The answer is kept by key, so it outlives new `nodes`; `reload(key)` forgets it. A
+node whose children failed to come closes, and opening it again asks again:
+
+```ts
+load = (folder: Folder) => this.http.get<Folder[]>(`/api/folders/${folder.id}/children`);
+```
+
+**Custom rows** — `gogTreeNode`, in place of the icon and the label. Its context: the node, `label`, `level`,
+`expanded`, `expandable`, `selected`, `partial`, `disabled`; bind `gogTreeNodeTypeOf` to the same `nodes` to
+type it. A button or a link inside does not select the
+row.
+
+```html
+<gog-tree ariaLabel="Folders" [nodes]="folders">
+  <ng-template gogTreeNode [gogTreeNodeTypeOf]="folders" let-folder let-label="label">
+    {{ label }} <gog-badge [value]="folder.count" variant="neutral" />
+  </ng-template>
+</gog-tree>
+```
+
+**Keyboard**: one tab stop. ArrowUp/ArrowDown, Home and End move; ArrowRight opens a node, then goes into it;
+ArrowLeft closes it, then goes to its parent (the two swap in RTL); `*` opens every node beside this one; a
+letter goes to the next label it starts. Space chooses, Enter chooses and raises `gogNodeClick`. With
+`'multiple'`: Ctrl and Shift with a click, Shift+Space for a range, Ctrl+A for all in sight.
+
+It is not a form control, and has no drag and drop and no `virtualize`.
+
+Tokens: `--gog-tree-*`; the boxes are `--gog-checkbox-*`. Label: `GOG_CONFIG.labels.treeSearch`.
 
 ### Layout & navigation
 

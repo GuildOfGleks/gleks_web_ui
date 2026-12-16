@@ -1858,6 +1858,26 @@
   --gog-picklist-mark-color: var(--gog-accent-color);
   --gog-picklist-mark-width: var(--gog-space-4);
 
+  /* ── Tree ──────────────────────────────────────────────────────────────────
+     Its boxes are drawn with --gog-checkbox-*. */
+  --gog-tree-color: var(--gog-text-color);
+  --gog-tree-font-family: var(--gog-font-body);
+  --gog-tree-line-height: var(--gog-line-height-normal);
+  /* How far each level stands in from the one above. */
+  --gog-tree-indent: var(--gog-space-24);
+  --gog-tree-row-padding-y: var(--gog-space-4);
+  --gog-tree-row-padding-x: var(--gog-space-8);
+  --gog-tree-row-gap: var(--gog-space-8);
+  --gog-tree-filter-gap: var(--gog-space-8);
+  --gog-tree-arrow-color: var(--gog-muted-text-color);
+  --gog-tree-row-hover-bg: var(--gog-hover-color);
+  --gog-tree-row-press-bg: var(--gog-border-color);
+  /* A selected row: a tint, and a bar on its leading edge for whoever cannot tell the tint. */
+  --gog-tree-row-selected-bg: var(--gog-accent-pale);
+  --gog-tree-selected-bar-color: var(--gog-accent-color);
+  --gog-tree-selected-bar-width: var(--gog-space-4);
+  --gog-tree-transition-duration: var(--gog-duration-base);
+
   /* ── Paginator ─────────────────────────────────────────────────────────────── */
   --gog-paginator-gap: var(--gog-space-4);
   --gog-paginator-ellipsis-color: var(--gog-muted-text-color);

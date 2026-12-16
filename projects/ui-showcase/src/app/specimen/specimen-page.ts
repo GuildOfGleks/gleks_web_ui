@@ -61,6 +61,8 @@ import {
   GogInputGroupComponent,
   GogInputGroupTextDirective,
   GogMenuComponent,
+  GogTreeComponent,
+  GogTreeNodeDirective,
   GogMenubarComponent,
   GogMenubarItemDirective,
   GogSplitButtonComponent,
@@ -221,6 +223,8 @@ import {
     GogInputGroupComponent,
     GogInputGroupTextDirective,
     GogMenuComponent,
+    GogTreeComponent,
+    GogTreeNodeDirective,
     GogMenubarComponent,
     GogMenubarItemDirective,
     GogSplitButtonComponent,
@@ -297,6 +301,18 @@ export class SpecimenPage {
   protected readonly bio = signal('Runs the finance team. Prefers spreadsheets to meetings.');
   protected readonly country = signal<string | number | null>('ua');
   protected readonly city = signal<string | number | null>('kyiv');
+  protected readonly sections = [
+    {
+      id: 1,
+      name: 'Catalogue',
+      children: [
+        { id: 11, name: 'Products' },
+        { id: 12, name: 'Prices' },
+      ],
+    },
+    { id: 2, name: 'Orders' },
+  ];
+  protected readonly access = signal<readonly (string | number)[]>([11]);
   protected readonly spoken = signal<(string | number)[]>(['en', 'uk']);
   protected readonly birthday = signal<Date | GogDateRange | null>(new Date(1990, 4, 17));
   protected readonly plan = signal<string | number | null>('team');

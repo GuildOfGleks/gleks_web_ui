@@ -1,0 +1,100 @@
+@if (filter()) {
+  <gog-inputfield
+    class="gog-tree__filter"
+    floatLabel="none"
+    clearable
+    [size]="resolvedSize()"
+    [placeholder]="filterPlaceholder()"
+    [ariaLabel]="searchLabel()"
+    [value]="query()"
+    (valueChange)="query.set($event)"
+  />
+}
+<gog-scroll class="gog-tree__scroll" size="thin" [focusable]="false">
+  <!-- Flat, with each row's level said in ARIA, and one tab stop: the keys move
+       `aria-activedescendant`, so a branch can close over the row they were on. -->
+  <ul
+    #list
+    class="gog-tree__list"
+    role="tree"
+    tabindex="0"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-multiselectable]="
+      selectionMode() === 'multiple' || selectionMode() === 'checkbox' ? 'true' : null
+    "
+    [attr.aria-activedescendant]="activeRow()?.item?.id ?? null"
+    (focus)="onFocus()"
+    (keydown)="onKeydown($event)"
+    (pointerdown)="onPointerdown($event)"
+  >
+    @for (row of rows(); track row.item.key) {
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the keys are the tree's, which holds the focus -->
+      <li
+        class="gog-tree__row"
+        role="treeitem"
+        [id]="row.item.id"
+        [class.gog-tree__row--active]="row === activeRow()"
+        [class.gog-tree__row--selected]="selectionMode() !== 'checkbox' && isSelected(row)"
+        [class.gog-tree__row--inert]="selectionMode() === 'none' && !row.expandable"
+        [class.gog-tree__row--disabled]="row.item.disabled"
+        [style.padding-inline-start]="indentOf(row)"
+        [attr.aria-level]="row.item.level"
+        [attr.aria-posinset]="row.position"
+        [attr.aria-setsize]="row.count"
+        [attr.aria-expanded]="row.expandable ? row.open : null"
+        [attr.aria-selected]="
+          selectionMode() === 'single' || selectionMode() === 'multiple' ? isSelected(row) : null
+        "
+        [attr.aria-checked]="ariaChecked(row)"
+        [attr.aria-disabled]="row.item.disabled ? 'true' : null"
+        [attr.aria-busy]="loading().has(row.item.key) ? 'true' : null"
+        (click)="onRowClick(row, $event)"
+      >
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the sideways arrows open and close a node -->
+        <span class="gog-tree__toggle" aria-hidden="true" (click)="onToggleClick(row, $event)">
+          @if (loading().has(row.item.key)) {
+            <gog-spinner size="xsm" />
+          } @else if (row.expandable) {
+            <gog-icon
+              name="chevron-right"
+              class="gog-tree__arrow"
+              [class.gog-tree__arrow--open]="row.open"
+            />
+          }
+        </span>
+        @if (selectionMode() === 'checkbox') {
+          <span
+            class="gog-tree__mark"
+            [class.gog-tree__mark--on]="stateOf(row) !== 'off'"
+            aria-hidden="true"
+          >
+            @switch (stateOf(row)) {
+              @case ('on') {
+                <gog-icon name="check" />
+              }
+              @case ('partial') {
+                <span class="gog-tree__dash"></span>
+              }
+            }
+          </span>
+        }
+        <span class="gog-tree__content">
+          @if (slot(); as slot) {
+            <ng-container
+              [ngTemplateOutlet]="slot.templateRef"
+              [ngTemplateOutletContext]="contextOf(row)"
+            />
+          } @else {
+            @if (iconOf(row); as icon) {
+              <gog-icon [name]="icon" class="gog-tree__icon" />
+            }
+            <span class="gog-tree__label">{{ row.item.label }}</span>
+          }
+        </span>
+      </li>
+    }
+  </ul>
+  @if (!rows().length && query().trim()) {
+    <p class="gog-tree__empty">{{ filterEmptyMessage() }}</p>
+  }
+</gog-scroll>
