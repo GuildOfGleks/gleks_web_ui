@@ -282,6 +282,8 @@ plan, `AGENTS.md` and the showcase in the same change.
 | P2       | splitter, listbox                                                     | 4 / 4                                     |
 | P2       | colour picker, knob, dock, data view, drag-and-drop                   | ≤ 2 each — recipe in docs, not components |
 
+Shapes proposed for what is not done yet are in `docs/component-proposals.md`; none is approved.
+
 `p-togglebutton` needs no component: `gog-button`'s `ariaPressed` or a one-option
 `gog-button-toggle-group` covers it — documentation.
 

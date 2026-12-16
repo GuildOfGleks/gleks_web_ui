@@ -5,6 +5,14 @@
 checklist, turned into six phases. Its status table is the authority; this file says where to pick
 up and what is easy to miss.
 
+## First thing to do
+
+**Ask the owner about the tree mode of `gog-table`.** The proposal was shown at the end of the last session and
+not answered: entry 1 of `docs/component-proposals.md`. Once approved: a plan document, then code, on
+`shared/tree`. The same file has shapes for what comes after it: the side navigation, the splitter, the listbox.
+
+Everything up to `gog-tree-select` is committed and pushed.
+
 ## Done on the branch
 
 - **Phase 0** (fixes) and **phase 1** (consistency gaps) — done; **phase 2** (owner decisions
@@ -32,11 +40,17 @@ up and what is easy to miss.
    `gog-numberfield` is done (`docs/numberfield.md`). `gog-otp`, the
    owner's request, is done too (`docs/otp.md`). `gog-picklist` is done (`docs/picklist.md`).
    The confirm popup is `ConfirmService`'s `anchor`. The menus are done (`docs/menus.md`).
-   `gog-tree` is done (`docs/tree.md`). So is `gog-tree-select`
-(`docs/tree-select.md`). The tree table is next, on `shared/tree`; then the panel menu.
+   `gog-tree` is done (`docs/tree.md`), and so is `gog-tree-select` (`docs/tree-select.md`). Left: the
+   tree table, the panel menu, then the P2 pair, splitter and listbox, and the recipes
+   (`docs/component-proposals.md`).
 2. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
    `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
    PrimeNG → gog mapping page.
+3. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point. New in
+   21.21.0 so far: input-group, numberfield, otp, picklist, menubar, split-button, tree, tree-select, and the
+   internal `shared/tree`. The script's `SMOKE` table may want pages for them.
+4. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
+   The confirm popup, the menus, the tree and the tree select were run in Chrome 109 and 149.
 
 ## Easy to miss
 

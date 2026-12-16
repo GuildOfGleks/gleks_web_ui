@@ -690,7 +690,8 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
   in 21.17.0 (`docs/avatar.md`). `breadcrumbs` **came off on
   2026-10-04 as well**, into the in-progress 21.18.0 (`docs/breadcrumbs.md`). `stepper` came off
   the same day, into the same 21.18.0 (`docs/stepper.md`). `file upload` too
-  (`docs/file-upload.md`), `rating` (`docs/rating.md`) and `empty state` (`docs/empty-state.md`). **The list is empty.** Each is additive and
+  (`docs/file-upload.md`), `rating` (`docs/rating.md`) and `empty state` (`docs/empty-state.md`). **The list is empty**;
+  what may come next is in `docs/component-proposals.md`. Each is additive and
   independent; none blocks anything else.
 
   **What building the first one taught, and it is not about alerts.** The plan's required question
@@ -788,6 +789,14 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
 ---
 
 ## Rough edges — small, and each has a reason it was left
+
+- **A dropdown may open upwards when it would fit below.** With room for the panel on both sides,
+  `resolveDropdownDirection` takes the larger one, so a field in the lower half of the window opens up
+  over what is above it. Seen on 2026-12-16 with `gog-tree-select`; `gog-select`, `gog-multiselect` and
+  `gog-autocomplete` share the rule. Proposal: down whenever it fits. It changes behaviour, so it is the
+  owner's decision.
+- **The showcase scrolls sideways at 320px on component pages**, because the import line under a page's title does not
+  wrap. The page frame, not the components.
 
 Carried over from `consumer-dx-plan.md`'s backlog, which was the project's second live list until
 2026-08-23. Not defects: each is a known wart with a stated reason for living with it, and the
