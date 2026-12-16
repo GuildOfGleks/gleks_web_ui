@@ -7,6 +7,7 @@ export const TEXTAREA_API: readonly DocApi[] = [
     type: GogTextareaComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
+      { name: 'ariaLabel', type: 'string', default: "''" },
       { name: 'placeholder', type: 'string', default: "''" },
       { name: 'errorMessage', type: 'string', default: "''" },
       {

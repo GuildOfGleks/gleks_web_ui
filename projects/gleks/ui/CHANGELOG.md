@@ -15,6 +15,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   has to be a global one, since the table draws those elements; `rowStyle` needs none.
 - **`gogColumnFilter`** — a template in a `gog-column` that places a filter control under the column's
   title, in a second header row that pins with `stickyHeader` and stays usable while `loading`.
+- **`gog-inputfield` and `gog-textarea` `ariaLabel`** — names a field that has no room for a visible
+  `label`, such as a search box or a column filter, as the dropdowns and the datepicker already could.
+  Ignored when `label` is set.
 - **Three tokens**: `--gog-table-stripe-bg`, `--gog-table-filter-padding-v` and
   `--gog-table-filter-padding-h`.
 - **`gog-accordion-panel` — accordion sections declared in the template**, each with its own title and

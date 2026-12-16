@@ -869,19 +869,13 @@
           >
             <gog-column field="id" header="Order" [sortable]="true">
               <ng-template gogColumnFilter>
-                <gog-inputfield
-                  label="Filter by order"
-                  floatLabel="on"
-                  size="xsm"
-                  [(value)]="orderFilter"
-                />
+                <gog-inputfield ariaLabel="Filter by order" size="xsm" [(value)]="orderFilter" />
               </ng-template>
             </gog-column>
             <gog-column field="customer" header="Customer" [sortable]="true">
               <ng-template gogColumnFilter>
                 <gog-inputfield
-                  label="Filter by customer"
-                  floatLabel="on"
+                  ariaLabel="Filter by customer"
                   size="xsm"
                   [(value)]="customerFilter"
                 />

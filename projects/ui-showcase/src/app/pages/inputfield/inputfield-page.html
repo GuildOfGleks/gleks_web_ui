@@ -353,6 +353,9 @@
             @case ('default') {
               <gog-inputfield label="Name" />
             }
+            @case ('ariaLabel, no label') {
+              <gog-inputfield ariaLabel="Search name" />
+            }
             @case ('[disabled]="true"') {
               <gog-inputfield label="Name" [disabled]="true" />
             }

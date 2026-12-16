@@ -222,6 +222,7 @@ export class InputfieldPage {
 
   protected readonly a11yStates = [
     'default',
+    'ariaLabel, no label',
     '[disabled]="true"',
     '[readonly]="true" value="Ada"',
     'errorMessage="Required"',

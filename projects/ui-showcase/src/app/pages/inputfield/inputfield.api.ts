@@ -11,6 +11,7 @@ export const INPUTFIELD_API: readonly DocApi[] = [
     type: GogInputfieldComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
+      { name: 'ariaLabel', type: 'string', default: "''" },
       { name: 'placeholder', type: 'string', default: "''" },
       { name: 'type', type: 'GogInputType', default: "'text'" },
       { name: 'autocomplete', type: 'string', default: "''" },

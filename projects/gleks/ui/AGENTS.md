@@ -832,7 +832,7 @@ toggles) — this is a real ARIA distinction, not cosmetic.
 
 | Input                                     | Type                   | Default                             | Notes                                                                                             |
 | ----------------------------------------- | ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `label`, `placeholder`                    | `string`               | `''`                                |                                                                                                   |
+| `label`, `ariaLabel`, `placeholder`       | `string`               | `''`                                | `ariaLabel` names a field with no visible `label`; ignored beside one                             |
 | `type`                                    | `GogInputType`         | `'text'`                            | `text`/`password`/`email`/`number`/`search`/`tel`/`url`/`date`/`time`/`datetime-local`            |
 | `name`                                    | `string`               | `''`                                | native attribute on the inner `<input>` — browsers and password managers key autofill by it       |
 | `autocomplete`                            | `string`               | `''` → see notes                    | native attribute; unset is `'current-password'` on `type="password"`, `'off'` otherwise           |
@@ -944,7 +944,7 @@ Types: `GogMask`, `GogMaskTokens`, `GogMaskValue`, `GogMaskState`.
 
 | Input                                                                    | Type                                                                          | Default                                        |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------- |
-| `label`, `placeholder`                                                   | `string`                                                                      | `''`                                           |
+| `label`, `ariaLabel`, `placeholder`                                      | `string`                                                                      | `''`                                           |
 | `rows`                                                                   | `number`                                                                      | `4`                                            |
 | `readonly`                                                               | `boolean`                                                                     | `false`                                        |
 | `maxlength`, `minlength`                                                 | `number \| null`                                                              | `null`                                         |
@@ -2726,7 +2726,7 @@ row and its index on the page. A typed callback (`(row: Order) => string`) is ac
 <gog-table [value]="orders()" striped [rowStyle]="overdueStyle">
   <gog-column field="client" header="Client">
     <ng-template gogColumnFilter>
-      <gog-inputfield label="Filter by client" floatLabel="on" size="sm" [(value)]="client" />
+      <gog-inputfield ariaLabel="Filter by client" size="sm" [(value)]="client" />
     </ng-template>
   </gog-column>
   <gog-column field="total" header="Total" align="end" sortable />

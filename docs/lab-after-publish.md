@@ -145,6 +145,8 @@ delete the section too.
   Table page's API tables gain `striped`, `showHeader`, `rowClass`, `rowStyle`, the column's `align`
   and `cellClass`, and `gogColumnFilter`, with live examples (the showcase's Content section has all
   of them) and the global-class rule beside `rowClass`. Token reference: three new table tokens.
+- **`ariaLabel` on `gog-inputfield` and `gog-textarea`** (CHANGELOG 21.21.0, _Added_): a row in both
+  API tables. Any lab search field named only by its placeholder should take it.
 - **`ToastConfig.group` / `dismissAll(group?)`** (CHANGELOG 21.21.0, _Added_): the Toast page's
   service table and a live example (the showcase's Behaviour section has one).
 - **Breaking: the outlet is `<gog-dynamic-dialog />`** (CHANGELOG 21.21.0, _Changed_). **Do this

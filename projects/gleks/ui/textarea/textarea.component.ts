@@ -54,6 +54,12 @@ const DEFAULT_CLEAR_LABEL = 'Clear';
 })
 export class GogTextareaComponent implements ControlValueAccessor, DoCheck {
   readonly label = input('');
+  /**
+   * Names the field for assistive tech where there is no room for a visible `label`: a search box,
+   * a table's column filter. Ignored when `label` is set. A `placeholder` is not a substitute, as
+   * it goes away once there is text.
+   */
+  readonly ariaLabel = input('');
   readonly placeholder = input('');
   readonly errorMessage = input('');
   /**

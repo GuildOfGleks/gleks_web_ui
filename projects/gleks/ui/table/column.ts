@@ -94,7 +94,7 @@ export class GogColumnHeaderDirective {
  * ```html
  * <gog-column field="client" header="Client">
  *   <ng-template gogColumnFilter>
- *     <gog-inputfield label="Filter by client" floatLabel="on" [(value)]="client" size="sm" />
+ *     <gog-inputfield ariaLabel="Filter by client" [(value)]="client" size="sm" />
  *   </ng-template>
  * </gog-column>
  * ```

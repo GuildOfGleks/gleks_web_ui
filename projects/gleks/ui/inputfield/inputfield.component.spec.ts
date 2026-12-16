@@ -27,6 +27,25 @@ describe('GogInputfieldComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('ariaLabel', () => {
+    const name = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('input')!.getAttribute('aria-label');
+
+    it('names the native field when there is no visible label', async () => {
+      expect(name()).toBeNull();
+      fixture.componentRef.setInput('ariaLabel', 'Search orders');
+      await fixture.whenStable();
+      expect(name()).toBe('Search orders');
+    });
+
+    it('gives way to a visible label, so the two cannot disagree', async () => {
+      fixture.componentRef.setInput('ariaLabel', 'Search orders');
+      fixture.componentRef.setInput('label', 'Orders');
+      await fixture.whenStable();
+      expect(name()).toBeNull();
+    });
+  });
+
   describe('fullWidth', () => {
     it('should not apply the auto-width host class by default', () => {
       expect(fixture.nativeElement.classList.contains('gog-host--auto-width')).toBe(false);

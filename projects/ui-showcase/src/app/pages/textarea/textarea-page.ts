@@ -128,6 +128,7 @@ export class TextareaPage {
 
   protected readonly a11yStates = [
     'default',
+    'ariaLabel, no label',
     '[disabled]="true"',
     '[readonly]="true" value="Notes"',
     'errorMessage="Required"',
