@@ -1,6 +1,6 @@
 /*
  * `@guildofgleks/ui/shared/dropdown` -- internal: the base classes `gog-select`,
- * `gog-multiselect` and `gog-autocomplete` are built on.
+ * `gog-multiselect`, `gog-autocomplete` and `gog-tree-select` are built on.
  *
  * Split from `@guildofgleks/ui/shared` for the reason `shared/date` gives: an app shell imports
  * `shared` eagerly, so anything a lazy page used from it landed in the initial chunk
@@ -10,4 +10,7 @@
  * Internal; the public subset is `@guildofgleks/ui/dropdown`'s named list.
  */
 export * from './dropdown-base';
+export * from './dropdown-field-base';
 export * from './filterable-dropdown-base';
+export type { GogMultiselectSummary } from './fit-labels';
+export * from './label-summary';

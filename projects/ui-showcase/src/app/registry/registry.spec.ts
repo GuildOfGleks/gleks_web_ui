@@ -9,6 +9,8 @@ import { UNITS } from './units';
  */
 const NOT_DOCUMENTED: Readonly<Record<string, string>> = {
   GogDropdownBase: 'abstract base the three dropdowns extend; not used in a template',
+  GogDropdownFieldBase:
+    'abstract base GogDropdownBase and the tree select extend; not used in a template',
   GogFilterableDropdownBase:
     'abstract base select and multiselect extend for the panel search box; not used in a template',
   ThemeService:

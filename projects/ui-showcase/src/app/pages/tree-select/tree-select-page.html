@@ -1,0 +1,144 @@
+<app-doc-page unit="tree-select">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A field that opens a tree of your own objects, and holds the keys of what is chosen."
+  >
+    <h3>selectionMode</h3>
+    <p class="tree-select-page__note">
+      With <code>'single'</code> the value is a key or <code>null</code>, and choosing closes the
+      panel. In the other two it is an array and the panel stays. A node checked whole is named
+      once.
+    </p>
+    <div class="tree-select-page__grid" id="ts-modes">
+      <div>
+        <gog-tree-select label="single" clearable [nodes]="departments" [(value)]="one" />
+        <code>{{ one() | json }}</code>
+      </div>
+      <div>
+        <gog-tree-select
+          label="multiple"
+          selectionMode="multiple"
+          clearable
+          [nodes]="departments"
+          [(value)]="several"
+        />
+        <code>{{ several() | json }}</code>
+      </div>
+      <div>
+        <gog-tree-select
+          label="checkbox"
+          selectionMode="checkbox"
+          clearable
+          filter
+          [nodes]="departments"
+          [(value)]="checked"
+        />
+        <code>{{ checked() | json }}</code>
+      </div>
+      <div>
+        <gog-tree-select
+          label="checkbox, leavesOnly"
+          selectionMode="checkbox"
+          leavesOnly
+          clearable
+          [nodes]="departments"
+          [(value)]="leaves"
+        />
+        <code>{{ leaves() | json }}</code>
+      </div>
+    </div>
+
+    <h3>disabled, errorMessage</h3>
+    <div class="tree-select-page__grid">
+      <gog-tree-select label="Disabled" disabled [nodes]="departments" [value]="3" />
+      <gog-tree-select
+        label="With an error"
+        errorMessage="Choose a department"
+        [nodes]="departments"
+      />
+    </div>
+
+    <h3>size</h3>
+    <div class="tree-select-page__grid">
+      @for (size of sizes; track size) {
+        <gog-tree-select [label]="size" [size]="size" [nodes]="departments" [value]="21" />
+      }
+    </div>
+  </app-doc-section>
+
+  <app-doc-section id="content" title="Content & layout">
+    <h3>a custom row, floatLabel</h3>
+    <div class="tree-select-page__grid" id="ts-custom">
+      <gog-tree-select label="With people" [nodes]="departments">
+        <ng-template gogTreeNode let-label="label" let-level="level">
+          @if (level === 1) {
+            <strong>{{ label }}</strong>
+          } @else {
+            {{ label }}
+          }
+        </ng-template>
+      </gog-tree-select>
+      @for (variant of floats; track variant) {
+        <gog-tree-select
+          [label]="'floatLabel ' + variant"
+          [floatLabel]="variant"
+          [nodes]="departments"
+        />
+      }
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="The panel opens on what is chosen, with the way to it open."
+  >
+    <h3>loadChildren, missingLabel</h3>
+    <p class="tree-select-page__note">
+      The value here is a file in a folder nobody has opened yet, so the field has no node to name.
+      <code>missingLabel</code> names it; once the folder is loaded, the node does. What was loaded
+      stays while the panel is closed.
+    </p>
+    <div class="tree-select-page__grid" id="ts-lazy">
+      <gog-tree-select
+        label="File"
+        leavesOnly
+        [nodes]="folders"
+        [loadChildren]="load"
+        [missingLabel]="nameFile"
+        [(value)]="file"
+        (gogLoadError)="loadError.set($event.node.name)"
+      />
+    </div>
+    <code>{{ file() | json }} · failed: {{ loadError() || 'nothing' }}</code>
+
+    <h3>appendToBody</h3>
+    <div class="tree-select-page__grid" id="ts-body">
+      <gog-tree-select
+        label="In body, downwards"
+        appendToBody
+        dropdownDirection="down"
+        filter
+        [nodes]="departments"
+      />
+      <gog-tree-select
+        label="In body, upwards"
+        appendToBody
+        dropdownDirection="up"
+        [nodes]="departments"
+      />
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A combobox whose popup is a tree: aria-haspopup='tree', and aria-controls names it while it is open."
+  >
+    <p class="tree-select-page__note">
+      Enter or Space opens it, an arrow goes in — to the search box first if there is one — and
+      Escape comes back. Inside, the keys are those of <code>gog-tree</code>.
+    </p>
+  </app-doc-section>
+</app-doc-page>

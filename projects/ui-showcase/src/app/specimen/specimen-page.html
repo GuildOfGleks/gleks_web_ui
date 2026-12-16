@@ -214,6 +214,14 @@
                 [disabled]="disabled()"
                 [(value)]="city"
               />
+              <gog-tree-select
+                label="Home section"
+                clearable
+                [nodes]="sections"
+                [value]="12"
+                [size]="size()"
+                [disabled]="disabled()"
+              />
               <gog-multiselect
                 label="Languages"
                 [options]="languages"
@@ -782,6 +790,14 @@
             </ng-template>
             <ng-template gogDropdownChevron><gog-icon name="filter" /></ng-template>
           </gog-select>
+          <gog-tree-select
+            label="Sections"
+            selectionMode="checkbox"
+            [nodes]="sections"
+            [value]="[11, 2]"
+            [size]="size()"
+            [disabled]="disabled()"
+          />
           <gog-multiselect
             label="Tags"
             [options]="tagOptions"

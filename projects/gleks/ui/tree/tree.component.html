@@ -8,6 +8,7 @@
     [ariaLabel]="searchLabel()"
     [value]="query()"
     (valueChange)="query.set($event)"
+    (keydown.arrowdown)="list.focus(); $event.preventDefault()"
   />
 }
 <gog-scroll class="gog-tree__scroll" size="thin" [focusable]="false">
@@ -17,6 +18,7 @@
     #list
     class="gog-tree__list"
     role="tree"
+    [attr.id]="treeId"
     tabindex="0"
     [attr.aria-label]="ariaLabel() || null"
     [attr.aria-multiselectable]="
@@ -43,14 +45,13 @@
         [attr.aria-setsize]="row.count"
         [attr.aria-expanded]="row.expandable ? row.open : null"
         [attr.aria-selected]="
-          selectionMode() === 'single' || selectionMode() === 'multiple' ? isSelected(row) : null
+          selectionMode() !== 'checkbox' && isSelectable(row) ? isSelected(row) : null
         "
         [attr.aria-checked]="ariaChecked(row)"
         [attr.aria-disabled]="row.item.disabled ? 'true' : null"
         [attr.aria-busy]="loading().has(row.item.key) ? 'true' : null"
         (click)="onRowClick(row, $event)"
       >
-        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the sideways arrows open and close a node -->
         <span class="gog-tree__toggle" aria-hidden="true" (click)="onToggleClick(row, $event)">
           @if (loading().has(row.item.key)) {
             <gog-spinner size="xsm" />
@@ -79,9 +80,9 @@
           </span>
         }
         <span class="gog-tree__content">
-          @if (slot(); as slot) {
+          @if (nodeTemplate(); as template) {
             <ng-container
-              [ngTemplateOutlet]="slot.templateRef"
+              [ngTemplateOutlet]="template"
               [ngTemplateOutletContext]="contextOf(row)"
             />
           } @else {

@@ -64,6 +64,7 @@ import {
   GogMenuComponent,
   GogTreeComponent,
   GogTreeNodeDirective,
+  GogTreeSelectComponent,
   GogMenubarComponent,
   GogMenubarItemDirective,
   GogSplitButtonComponent,
@@ -237,6 +238,13 @@ export const UNITS: readonly GogUnit[] = [
       cmp(GogMultiselectComponent),
       dir(GogMultiselectClearIconDirective, '[gogMultiselectClearIcon]'),
     ],
+  },
+  {
+    id: 'tree-select',
+    name: 'Tree select',
+    group: 'form',
+    entry: 'root',
+    parts: [cmp(GogTreeSelectComponent)],
   },
   {
     id: 'picklist',

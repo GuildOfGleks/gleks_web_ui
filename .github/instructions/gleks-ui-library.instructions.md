@@ -76,7 +76,7 @@ projects/gleks/ui/
   file reached by relative path from another entry point is compiled into that bundle too, and two
   copies of `GOG_CONFIG` are two different `InjectionToken`s that `provideGogConfig` reaches only
   one of. Code a lazy page needs but an app shell does not (date helpers, the dropdown base, the
-  virtual windows) goes into a nested unit — `shared/date`, `shared/dropdown`, `shared/virtual` —
+  virtual windows) goes into a nested unit — `shared/date`, `shared/dropdown`, `shared/tree`, `shared/virtual` —
   because the shell imports `shared` eagerly and the CLI places whatever any page uses of an eager
   module in the initial chunk. `shared` never imports its nested units (rule F).
 - Code in `shared/` never imports the root package or anything outside its own directory.

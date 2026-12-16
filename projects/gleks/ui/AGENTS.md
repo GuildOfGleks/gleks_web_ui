@@ -57,7 +57,7 @@ defaults.
   already were. The unprefixed names that came before (`ButtonComponent`, `TableComponent`, …)
   still import and still work — each is the same class under a second name — but are `@deprecated`
   and go in 22.0.0. Write the `Gog` names in new code; `GOG_DEPRECATIONS` lists all 46 old ones.
-- `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/virtual` also
+- `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/tree`, `/shared/virtual` also
   resolve — they are the package's internal entry points, shared so that `GOG_CONFIG` exists once.
   They are not an API to build an app on.
 - SSR-safe: anything touching `window`/`document` is guarded with `isPlatformBrowser`/
@@ -2483,26 +2483,27 @@ data.
 />
 ```
 
-| Input                | Type                                                | Default                               | Notes                                                                  |
-| -------------------- | --------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------- |
-| `nodes`              | `readonly TNode[]`                                  | `[]`                                  | the top level; never changed                                           |
-| `nodeLabel`          | `GogOptionAccessor<TNode, string>`                  | `'name'`                              | a path or a function, like the five below                              |
-| `nodeKey`            | `GogOptionAccessor<TNode, unknown>`                 | `'id'`                                | unique in the whole tree; what `selection` and `expanded` hold         |
-| `nodeChildren`       | `GogOptionAccessor<TNode, readonly TNode[]>`        | `'children'`                          |                                                                        |
-| `nodeDisabled`       | `GogOptionAccessor<TNode, boolean>`                 | `'disabled'`                          | cannot be chosen, can still be opened                                  |
-| `nodeIcon`           | `GogOptionAccessor<TNode, GogIconName> \| null`     | `null`                                | an icon before the label                                               |
-| `nodeLeaf`           | `GogOptionAccessor<TNode, boolean>`                 | `'leaf'`                              | with `loadChildren`: known to have none, so no arrow                   |
-| `loadChildren`       | `((node: TNode) => Promise \| Observable) \| null`  | `null`                                | children on first opening, below                                       |
-| `selectionMode`      | `'none' \| 'single' \| 'multiple' \| 'checkbox'`    | `'none'`                              | `'none'`: a click on a row opens it                                    |
-| `selection`          | `readonly TKey[]` (two-way)                         | `[]`                                  | keys, an array in every mode                                           |
-| `expanded`           | `readonly TKey[]` (two-way)                         | `[]`                                  | keys of the open nodes                                                 |
-| `filter`             | `boolean`                                           | `false`                               | a search box; shows the matches, their parents, and what is under them |
-| `filterMatch`        | `((node: TNode, query: string) => boolean) \| null` | `null`                                | unset, the label contains the query                                    |
-| `filterPlaceholder`  | `string`                                            | `'Search...'`                         |                                                                        |
-| `filterEmptyMessage` | `string`                                            | `'No matches'`                        |                                                                        |
-| `ariaLabel`          | `string`                                            | `''`                                  | give it always                                                         |
-| `maxHeight`          | `string`                                            | `''`                                  | any CSS length; past it the tree scrolls inside itself                 |
-| `size`               | `GogSize`                                           | `'md'`, via `GOG_CONFIG.control.size` |                                                                        |
+| Input                | Type                                                | Default                               | Notes                                                                         |
+| -------------------- | --------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| `nodes`              | `readonly TNode[]`                                  | `[]`                                  | the top level; never changed                                                  |
+| `nodeLabel`          | `GogOptionAccessor<TNode, string>`                  | `'name'`                              | a path or a function, like the five below                                     |
+| `nodeKey`            | `GogOptionAccessor<TNode, unknown>`                 | `'id'`                                | unique in the whole tree; what `selection` and `expanded` hold                |
+| `nodeChildren`       | `GogOptionAccessor<TNode, readonly TNode[]>`        | `'children'`                          |                                                                               |
+| `nodeDisabled`       | `GogOptionAccessor<TNode, boolean>`                 | `'disabled'`                          | cannot be chosen, can still be opened                                         |
+| `nodeIcon`           | `GogOptionAccessor<TNode, GogIconName> \| null`     | `null`                                | an icon before the label                                                      |
+| `nodeLeaf`           | `GogOptionAccessor<TNode, boolean>`                 | `'leaf'`                              | with `loadChildren`: known to have none, so no arrow                          |
+| `loadChildren`       | `((node: TNode) => Promise \| Observable) \| null`  | `null`                                | children on first opening, below                                              |
+| `selectionMode`      | `'none' \| 'single' \| 'multiple' \| 'checkbox'`    | `'none'`                              | `'none'`: a click on a row opens it                                           |
+| `leavesOnly`         | `boolean`                                           | `false`                               | only nodes without children are in `selection`; a click on any other opens it |
+| `selection`          | `readonly TKey[]` (two-way)                         | `[]`                                  | keys, an array in every mode                                                  |
+| `expanded`           | `readonly TKey[]` (two-way)                         | `[]`                                  | keys of the open nodes                                                        |
+| `filter`             | `boolean`                                           | `false`                               | a search box; shows the matches, their parents, and what is under them        |
+| `filterMatch`        | `((node: TNode, query: string) => boolean) \| null` | `null`                                | unset, the label contains the query                                           |
+| `filterPlaceholder`  | `string`                                            | `'Search...'`                         |                                                                               |
+| `filterEmptyMessage` | `string`                                            | `'No matches'`                        |                                                                               |
+| `ariaLabel`          | `string`                                            | `''`                                  | give it always                                                                |
+| `maxHeight`          | `string`                                            | `''`                                  | any CSS length; past it the tree scrolls inside itself                        |
+| `size`               | `GogSize`                                           | `'md'`, via `GOG_CONFIG.control.size` |                                                                               |
 
 Outputs: `gogNodeClick` (the node; a click or Enter) and `gogLoadError` (`{ node, error }`). Methods:
 `expandAll()`, `collapseAll()`, `reload(key?)`, and `nodeOf(element)`, which is made for a context menu:
@@ -2512,7 +2513,8 @@ Outputs: `gogNodeClick` (the node; a click or Enter) and `gogLoadError` (`{ node
 `selection` then holds the key of every checked node, parents included. Reading is looser than writing: a
 parent's key alone means everything under it, and all the leaves mean the parent. Checking a parent skips
 disabled nodes, and during a search the ones it hides. A key with no node in the tree stays in
-`selection`.
+`selection`. With `leavesOnly` a parent can still be checked, and `selection` holds only the leaves — and the
+key of a checked branch whose children have not been loaded.
 
 **`loadChildren`** is asked of a node whose children are `undefined` or `null` — `[]` says there are none —
 when it is first opened. The answer is kept by key, so it outlives new `nodes`; `reload(key)` forgets it. A
@@ -2543,6 +2545,51 @@ letter goes to the next label it starts. Space chooses, Enter chooses and raises
 It is not a form control, and has no drag and drop and no `virtualize`.
 
 Tokens: `--gog-tree-*`; the boxes are `--gog-checkbox-*`. Label: `GOG_CONFIG.labels.treeSearch`.
+
+#### `gog-tree-select`
+
+Since 21.21.0. A field that opens a `gog-tree` and holds the key, or the keys, of what is chosen there.
+A form control.
+
+```html
+<gog-tree-select
+  label="Departments"
+  [nodes]="departments"
+  selectionMode="checkbox"
+  [(value)]="departmentIds"
+  filter
+  clearable
+/>
+```
+
+From `gog-tree`, with the same meaning and defaults: `nodes`, `nodeLabel`, `nodeKey`, `nodeChildren`,
+`nodeDisabled`, `nodeIcon`, `nodeLeaf`, `loadChildren`, `leavesOnly`, `expanded` (two-way),
+`filterPlaceholder`, `filterEmptyMessage`, `filterMatch`, the `gogTreeNode` slot, `(gogLoadError)` and
+`reload(key?)`. From `gog-select`: `label`, `ariaLabel`, `placeholder`, `clearable`, `clearAriaLabel`,
+`minWidth`, `errorMessage`, `errorDisplay`, `size`, `dropdownDirection`, `dropdownZIndex`,
+`dropdownWidth`, `dropdownMaxHeight`, `appendToBody`, `disabled`, `fullWidth`, `floatLabel`,
+`floatLabelShowPlaceholder`, `filter` (also `GOG_CONFIG.dropdown.filter`) and the `gogDropdownChevron`
+slot. Its own:
+
+| Input           | Type                                   | Default    | Notes                                                                                   |
+| --------------- | -------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
+| `selectionMode` | `'single' \| 'multiple' \| 'checkbox'` | `'single'` | `'single'` closes the panel on a choice; the others keep it open, and a click toggles   |
+| `value`         | `TValue` (two-way)                     | `null`     | `'single'`: a key or `null`. Otherwise an array of keys, `[]` when cleared              |
+| `missingLabel`  | `((key: unknown) => string) \| null`   | `null`     | names a chosen key that has no node, such as one in a branch not loaded; unset, the key |
+
+With checkboxes the field names a node checked whole once, not everything under it; what does not fit is
+`+N`, with the whole list in a tooltip. `value` is what `gog-tree`'s `selection` would be — every checked
+node, parents included — unless `leavesOnly` is set.
+
+The panel opens on what is chosen, with the way to it open. Children brought by `loadChildren` stay while
+it is closed.
+
+**Keyboard**: Enter or Space opens and closes; an arrow goes into the panel, to the search box first if
+there is one, and ArrowDown from there to the tree; then the tree's own keys. Escape closes and goes back to
+the field, Tab goes on past it.
+
+Tokens: `--gog-tree-select-panel-max-height`, `--gog-tree-select-panel-padding`; the field and the panel are
+`--gog-multiselect-*`, the rows `--gog-tree-*`.
 
 ### Layout & navigation
 

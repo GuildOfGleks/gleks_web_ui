@@ -31,6 +31,7 @@ const INTERNAL = new Set([
   `${PACKAGE}/shared`,
   `${PACKAGE}/shared/date`,
   `${PACKAGE}/shared/dropdown`,
+  `${PACKAGE}/shared/tree`,
   `${PACKAGE}/shared/virtual`,
 ]);
 

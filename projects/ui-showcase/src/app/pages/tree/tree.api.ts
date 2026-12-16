@@ -27,6 +27,7 @@ export const TREE_API: readonly DocApi[] = [
         default: 'null',
       },
       { name: 'selectionMode', type: 'GogTreeSelectionMode', default: "'none'" },
+      { name: 'leavesOnly', type: 'boolean', default: 'false' },
       { name: 'selection', type: 'readonly TKey[] (model)', default: '[]' },
       { name: 'expanded', type: 'readonly TKey[] (model)', default: '[]' },
       { name: 'filter', type: 'boolean', default: 'false' },

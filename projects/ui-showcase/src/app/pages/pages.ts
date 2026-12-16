@@ -28,6 +28,7 @@ import { INPUTFIELD_API } from './inputfield/inputfield.api';
 import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
 import { TREE_API } from './tree/tree.api';
+import { TREE_SELECT_API } from './tree-select/tree-select.api';
 import { MENUBAR_API } from './menubar/menubar.api';
 import { SPLIT_BUTTON_API } from './split-button/split-button.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
@@ -302,6 +303,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./menu/menu-page').then((m) => m.MenuPage),
     api: MENU_API,
     tokens: ['Menu'],
+  },
+  'tree-select': {
+    load: () => import('./tree-select/tree-select-page').then((m) => m.TreeSelectPage),
+    api: TREE_SELECT_API,
+    tokens: ['Tree select', 'Multiselect', 'Tree'],
   },
   tree: {
     load: () => import('./tree/tree-page').then((m) => m.TreePage),

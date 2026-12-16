@@ -1967,6 +1967,8 @@ export type GogTokenName =
   | '--gog-tree-row-padding-y'
   | '--gog-tree-row-press-bg'
   | '--gog-tree-row-selected-bg'
+  | '--gog-tree-select-panel-max-height'
+  | '--gog-tree-select-panel-padding'
   | '--gog-tree-selected-bar-color'
   | '--gog-tree-selected-bar-width'
   | '--gog-tree-transition-duration'
@@ -3505,6 +3507,11 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-tree-selected-bar-width',
       '--gog-tree-transition-duration',
     ],
+  },
+  {
+    section: 'Tree select',
+    layer: 'component',
+    tokens: ['--gog-tree-select-panel-max-height', '--gog-tree-select-panel-padding'],
   },
   {
     section: 'Paginator',

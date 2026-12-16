@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import type { GogTreeChildren } from '@guildofgleks/ui/shared/tree';
+
 import {
-  type GogTreeChildren,
   GogTreeComponent,
   GogTreeNodeDirective,
   type GogTreeSelectionMode,
@@ -44,6 +45,7 @@ const DEPTS: Dept[] = [
       ariaLabel="Departments"
       [nodes]="nodes()"
       [selectionMode]="mode()"
+      [leavesOnly]="leavesOnly()"
       [(selection)]="selection"
       [(expanded)]="expanded"
       [loadChildren]="load()"
@@ -56,6 +58,7 @@ const DEPTS: Dept[] = [
 class Host {
   readonly nodes = signal<readonly Dept[]>(DEPTS);
   readonly mode = signal<GogTreeSelectionMode>('none');
+  readonly leavesOnly = signal(false);
   readonly selection = signal<readonly number[]>([]);
   readonly expanded = signal<readonly number[]>([]);
   readonly load = signal<((node: Dept) => GogTreeChildren<Dept>) | null>(null);
@@ -262,6 +265,23 @@ describe('GogTreeComponent', () => {
       await search('');
       expect(checked('Sales')).toBe('mixed');
     });
+  });
+
+  it('keeps parents out of the selection with leavesOnly', async () => {
+    host.leavesOnly.set(true);
+    host.mode.set('multiple');
+    await settle();
+    await click('Sales');
+    expect(host.expanded()).toEqual([2]);
+    await click('North');
+    await click('Support', { shiftKey: true });
+    expect(host.selection()).toEqual([21, 22, 3]);
+    host.mode.set('checkbox');
+    host.selection.set([]);
+    await settle();
+    await click('Sales');
+    expect(host.selection()).toEqual([21, 22]);
+    expect(row('Sales').getAttribute('aria-checked')).toBe('true');
   });
 
   describe('searching', () => {

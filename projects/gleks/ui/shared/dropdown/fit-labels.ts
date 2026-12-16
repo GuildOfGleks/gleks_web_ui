@@ -1,10 +1,6 @@
 /**
- * The trigger's one-line summary of a multiselect's selection.
- *
- * Its own file rather than a member of `multiselect.component.ts`, because `public-api.ts`
- * re-exports that module wholesale — a helper exported there becomes public API nobody decided
- * to support (see docs/backlog.md, "Incidental public exports"). Here it stays
- * internal and still testable.
+ * The one-line summary of what is chosen, in the triggers of `gog-multiselect` and
+ * `gog-tree-select`.
  */
 /** What the trigger shows: the labels that fit on one line, and how many did not. */
 

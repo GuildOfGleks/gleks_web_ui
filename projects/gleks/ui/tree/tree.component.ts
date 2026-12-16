@@ -36,20 +36,19 @@ import {
   readOption,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
+import {
+  GOG_TREE_HOST,
+  type GogTreeCheck,
+  type GogTreeChildren,
+  GogTreeData,
+  type GogTreeHost,
+  type GogTreeItem,
+  gogTreeKey,
+} from '@guildofgleks/ui/shared/tree';
 import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 
 /** What choosing a node does. `'checkbox'` carries a choice down to its children and up to its parents. */
 export type GogTreeSelectionMode = 'none' | 'single' | 'multiple' | 'checkbox';
-
-/** What `loadChildren` answers with: a promise, or an observable, whose first value is taken. */
-export type GogTreeChildren<TNode> =
-  | Promise<readonly TNode[]>
-  | {
-      subscribe(observer: {
-        next: (nodes: readonly TNode[]) => void;
-        error: (error: unknown) => void;
-      }): { unsubscribe(): void };
-    };
 
 /** What a `gogTreeNode` template is given. */
 export interface GogTreeNodeContext<TNode> {
@@ -94,32 +93,13 @@ export class GogTreeNodeDirective<TNode = unknown> {
   }
 }
 
-interface Item<TNode> {
-  readonly node: TNode;
-  readonly value: unknown;
-  readonly key: string;
-  readonly label: string;
-  readonly disabled: boolean;
-  readonly level: number;
-  readonly parent: Item<TNode> | null;
-  readonly children: Item<TNode>[];
-  /** Nobody has said yet whether it has children: opening it asks. */
-  readonly unknown: boolean;
-  readonly id: string;
-}
-
 interface Row<TNode> {
-  readonly item: Item<TNode>;
+  readonly item: GogTreeItem<TNode>;
   readonly expandable: boolean;
   readonly open: boolean;
   readonly position: number;
   readonly count: number;
 }
-
-type CheckState = 'on' | 'partial' | 'off';
-
-/** Forms turn ids into strings, so keys are matched as such. */
-const keyOf = (value: unknown): string => String(value);
 
 /** How long a pause ends a typed word, in ms. */
 const TYPEAHEAD_MS = 500;
@@ -179,6 +159,11 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   readonly loadChildren = input<((node: TNode) => GogTreeChildren<TNode>) | null>(null);
 
   readonly selectionMode = input<GogTreeSelectionMode>('none');
+  /**
+   * Only nodes without children end up in `selection`. A click on any other opens it; in `'checkbox'`
+   * mode it still checks all that is under it.
+   */
+  readonly leavesOnly = input(false, { transform: booleanAttribute });
   /** The keys of what is selected; in `'checkbox'` mode, of every checked node, parents included. */
   readonly selection = model<readonly TKey[]>([]);
   /** The keys of the nodes that are open. */
@@ -207,7 +192,10 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
-  protected readonly slot = contentChild(GogTreeNodeDirective);
+  private readonly nodeSlot = contentChild(GogTreeNodeDirective);
+  protected readonly nodeTemplate = computed(
+    () => this.nodeSlot()?.templateRef ?? this.outer?.nodeTemplate(),
+  );
 
   protected readonly resolvedSize = computed(() =>
     resolveConfigured(this.size(), this.config.control?.size, 'md'),
@@ -226,50 +214,14 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   private typed = '';
   private typedAt = 0;
 
-  /** Children fetched by `loadChildren`, by their parent's key. */
-  private readonly loaded = signal<ReadonlyMap<string, readonly TNode[]>>(new Map());
-  protected readonly loading = signal<ReadonlySet<string>>(new Set());
-  private readonly cancels = new Map<string, () => void>();
+  private readonly outer = inject<GogTreeHost<TNode>>(GOG_TREE_HOST, { optional: true });
+  private readonly data = this.outer?.data ?? new GogTreeData<TNode>(this, this.uid);
+  private readonly items = this.data.items;
+  protected readonly loading = this.data.loading;
+  protected readonly treeId = this.outer?.treeId ?? null;
 
-  private readonly items = computed(() => {
-    const byKey = new Map<string, Item<TNode>>();
-    const loaded = this.loaded();
-    const lazy = this.loadChildren() !== null;
-    const keyAt = this.nodeKey();
-    const labelAt = this.nodeLabel();
-    const childrenAt = this.nodeChildren();
-    const disabledAt = this.nodeDisabled();
-    const leafAt = this.nodeLeaf();
-    const build = (
-      nodes: readonly TNode[],
-      level: number,
-      parent: Item<TNode> | null,
-    ): Item<TNode>[] =>
-      nodes.map((node) => {
-        const value = readOption(node, keyAt);
-        const key = keyOf(value);
-        const children = readOption(node, childrenAt) ?? loaded.get(key);
-        const item: Item<TNode> = {
-          node,
-          value,
-          key,
-          label: String(readOption(node, labelAt) ?? ''),
-          disabled: !!readOption(node, disabledAt),
-          level,
-          parent,
-          children: [],
-          unknown: lazy && !children && !readOption(node, leafAt),
-          id: `${this.uid}-${byKey.size}`,
-        };
-        byKey.set(key, item);
-        if (children) item.children.push(...build(children, level + 1, item));
-        return item;
-      });
-    return { roots: build(this.nodes(), 1, null), byKey };
-  });
-
-  private readonly expandedKeys = computed(() => new Set(this.expanded().map(keyOf)));
-  private readonly selectedKeys = computed(() => new Set(this.selection().map(keyOf)));
+  private readonly expandedKeys = computed(() => new Set(this.expanded().map(gogTreeKey)));
+  private readonly selectedKeys = computed(() => new Set(this.selection().map(gogTreeKey)));
 
   /** What a search leaves — the matches, the way to them and what is under them — or `null`. */
   private readonly found = computed(() => {
@@ -277,9 +229,9 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     if (!query || !this.filter()) return null;
     const match = this.filterMatch();
     const lower = query.toLowerCase();
-    const kept = new Set<Item<TNode>>();
-    const opened = new Set<Item<TNode>>();
-    const visit = (item: Item<TNode>, under: boolean): boolean => {
+    const kept = new Set<GogTreeItem<TNode>>();
+    const opened = new Set<GogTreeItem<TNode>>();
+    const visit = (item: GogTreeItem<TNode>, under: boolean): boolean => {
       const matches = match ? match(item.node, query) : item.label.toLowerCase().includes(lower);
       let below = false;
       for (const child of item.children) below = visit(child, under || matches) || below;
@@ -301,7 +253,7 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     const found = this.found();
     const toggles = this.searchToggles();
     const expanded = this.expandedKeys();
-    const add = (siblings: readonly Item<TNode>[]): void => {
+    const add = (siblings: readonly GogTreeItem<TNode>[]): void => {
       const shown = found ? siblings.filter((item) => found.kept.has(item)) : siblings;
       shown.forEach((item, index) => {
         const expandable = item.children.length > 0 || item.unknown;
@@ -318,26 +270,11 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     return rows;
   });
 
-  /** In `'checkbox'` mode: every node's box, worked out from the leaves up. */
-  private readonly checks = computed(() => {
-    const checks = new Map<string, CheckState>();
-    if (this.selectionMode() !== 'checkbox') return checks;
-    const selected = this.selectedKeys();
-    const visit = (item: Item<TNode>, inherited: boolean): CheckState => {
-      // A checked parent speaks for all that is under it, so children that arrive later are checked.
-      const on = inherited || selected.has(item.key);
-      const below = item.children.map((child) => visit(child, on));
-      let state: CheckState = on ? 'on' : 'off';
-      if (below.length) {
-        if (below.every((child) => child === 'on')) state = 'on';
-        else state = below.some((child) => child !== 'off') ? 'partial' : 'off';
-      }
-      checks.set(item.key, state);
-      return state;
-    };
-    for (const root of this.items().roots) visit(root, false);
-    return checks;
-  });
+  private readonly checks = computed(() =>
+    this.selectionMode() === 'checkbox'
+      ? this.data.checksOf(this.selectedKeys())
+      : new Map<string, GogTreeCheck>(),
+  );
 
   /** The row the keys act from: the one last used, or the nearest parent of it still in sight. */
   protected readonly activeRow = computed(() => {
@@ -351,10 +288,16 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     effect(() => {
       if (!this.loadChildren()) return;
       const waiting = this.rows().filter((row) => row.open && row.item.unknown);
-      untracked(() => waiting.forEach((row) => this.load(row.item)));
+      untracked(() => waiting.forEach((row) => this.data.load(row.item)));
+    });
+    const unlisten = this.data.onLoadError((item, error) => {
+      this.expanded.set(this.expanded().filter((value) => gogTreeKey(value) !== item.key));
+      this.searchToggles.update((toggles) => new Map(toggles).set(item.key, false));
+      this.gogLoadError.emit({ node: item.node, error });
     });
     inject(DestroyRef).onDestroy(() => {
-      for (const cancel of [...this.cancels.values()]) cancel();
+      unlisten();
+      if (!this.outer) this.data.cancel();
     });
     afterNextRender(() =>
       gogWarnIfUnnamed(this.list().nativeElement, 'gog-tree', 'Give it an `ariaLabel`.'),
@@ -391,16 +334,10 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
 
   /** Forgets what `loadChildren` brought for `key`, or for every node; open ones are fetched again. */
   reload(key?: TKey): void {
-    for (const [pending, cancel] of [...this.cancels]) {
-      if (key === undefined || pending === keyOf(key)) cancel();
-    }
-    const loaded = new Map(this.loaded());
-    if (key === undefined) loaded.clear();
-    else loaded.delete(keyOf(key));
-    this.loaded.set(loaded);
+    this.data.forget(key);
   }
 
-  protected stateOf(row: Row<TNode>): CheckState {
+  protected stateOf(row: Row<TNode>): GogTreeCheck {
     return this.checks().get(row.item.key) ?? 'off';
   }
 
@@ -461,7 +398,8 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     const inner = (event.target as Element).closest(GOG_FOCUSABLE);
     if (inner && (event.currentTarget as Element).contains(inner)) return;
     this.activeKey.set(row.item.key);
-    const toggle = event.ctrlKey || event.metaKey || this.pointerType === 'touch';
+    const toggle =
+      event.ctrlKey || event.metaKey || this.pointerType === 'touch' || !!this.outer?.clickToggles;
     this.choose(row, event.shiftKey ? 'range' : toggle ? 'toggle' : 'only');
   }
 
@@ -508,7 +446,7 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
         }
         break;
       case 'Enter':
-        this.choose(row, 'only');
+        this.choose(row, this.outer?.clickToggles ? 'toggle' : 'only');
         break;
       case ' ':
         // Inside a typed word it is a letter of it.
@@ -550,14 +488,14 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
       this.searchToggles.update((toggles) => new Map(toggles).set(key, open));
       return;
     }
-    const others = this.expanded().filter((other) => keyOf(other) !== key);
+    const others = this.expanded().filter((other) => gogTreeKey(other) !== key);
     this.expanded.set(open ? [...others, value as TKey] : others);
   }
 
   /** `activate` is a click or Enter, which also tells the app; Space only chooses. */
   private choose(row: Row<TNode>, how: 'only' | 'toggle' | 'range', activate = true): void {
     const mode = this.selectionMode();
-    if (mode === 'none') {
+    if (!this.isSelectable(row)) {
       if (row.expandable) this.setOpen(row, !row.open);
     } else if (!row.item.disabled) {
       if (mode === 'checkbox') this.toggleCheck(row.item);
@@ -573,14 +511,16 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
 
   private select(rows: readonly Row<TNode>[]): void {
     this.selection.set(
-      rows.filter((row) => !row.item.disabled).map((row) => row.item.value as TKey),
+      rows
+        .filter((row) => !row.item.disabled && this.isSelectable(row))
+        .map((row) => row.item.value as TKey),
     );
   }
 
   private toggleSelected(row: Row<TNode>): void {
     const { key, value } = row.item;
     this.anchor = key;
-    const others = this.selection().filter((other) => keyOf(other) !== key);
+    const others = this.selection().filter((other) => gogTreeKey(other) !== key);
     this.selection.set(this.isSelected(row) ? others : [...others, value as TKey]);
   }
 
@@ -597,9 +537,9 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   }
 
   /** Flips everything under a node that can be flipped: what a search hides is left as it was. */
-  private toggleCheck(item: Item<TNode>): void {
+  private toggleCheck(item: GogTreeItem<TNode>): void {
     const kept = this.found()?.kept;
-    const leavesOf = (from: Item<TNode>): Item<TNode>[] =>
+    const leavesOf = (from: GogTreeItem<TNode>): GogTreeItem<TNode>[] =>
       from.children.length
         ? from.children
             .filter((child) => !child.disabled && (!kept || kept.has(child)))
@@ -610,53 +550,22 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     const leaves = new Set(leavesOf(item));
     const on = ![...leaves].every((leaf) => checks.get(leaf.key) === 'on');
 
-    const visit = (from: Item<TNode>): { on: boolean; keys: TKey[] } => {
+    const visit = (from: GogTreeItem<TNode>): { on: boolean; keys: TKey[] } => {
       const below = from.children.map(visit);
       let checked = leaves.has(from) ? on : checks.get(from.key) === 'on';
       if (below.length) checked = below.every((child) => child.on);
       const keys = below.flatMap((child) => child.keys);
-      return { on: checked, keys: checked ? [from.value as TKey, ...keys] : keys };
+      const own = checked && !(this.leavesOnly() && below.length);
+      return { on: checked, keys: own ? [from.value as TKey, ...keys] : keys };
     };
     // Keys of nodes that are not here, such as children not fetched yet, stay in the selection.
-    const elsewhere = this.selection().filter((value) => !byKey.has(keyOf(value)));
+    const elsewhere = this.selection().filter((value) => !byKey.has(gogTreeKey(value)));
     this.selection.set([...roots.flatMap((root) => visit(root).keys), ...elsewhere]);
   }
 
-  private load(item: Item<TNode>): void {
-    const { key, node } = item;
-    const load = this.loadChildren();
-    if (!load || this.cancels.has(key)) return;
-
-    let live = true;
-    let unsubscribe = (): void => {};
-    const finish = (): boolean => {
-      if (!live) return false;
-      live = false;
-      this.cancels.delete(key);
-      this.loading.update((loading) => new Set([...loading].filter((other) => other !== key)));
-      unsubscribe();
-      return true;
-    };
-    const next = (nodes: readonly TNode[]): void => {
-      if (finish()) this.loaded.update((loaded) => new Map(loaded).set(key, nodes ?? []));
-    };
-    const error = (reason: unknown): void => {
-      if (!finish()) return;
-      this.expanded.set(this.expanded().filter((value) => keyOf(value) !== key));
-      this.searchToggles.update((toggles) => new Map(toggles).set(key, false));
-      this.gogLoadError.emit({ node, error: reason });
-    };
-
-    this.cancels.set(key, finish);
-    this.loading.update((loading) => new Set(loading).add(key));
-    const answer = load(node);
-    if ('subscribe' in answer) {
-      const subscription = answer.subscribe({ next, error });
-      unsubscribe = () => subscription.unsubscribe();
-      // It may have answered before there was anything to unsubscribe from.
-      if (!live) unsubscribe();
-    } else {
-      answer.then(next, error);
-    }
+  /** In `'checkbox'` mode a parent can always be checked: `leavesOnly` is about what is emitted. */
+  protected isSelectable(row: Row<TNode>): boolean {
+    const mode = this.selectionMode();
+    return mode === 'checkbox' || (mode !== 'none' && !(this.leavesOnly() && row.expandable));
   }
 }

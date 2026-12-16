@@ -6,6 +6,7 @@
 export {
   GogDropdownBase,
   GogDropdownChevronDirective,
+  GogDropdownFieldBase,
   GogDropdownOptionDirective,
   GogFilterableDropdownBase,
 } from '@guildofgleks/ui/shared/dropdown';

@@ -158,6 +158,7 @@ delete the section too.
   `filterable` on the Table page with a live example.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
   a link to it from the Context Menu page.
+- **`gog-tree-select`** (CHANGELOG 21.21.0, _Added_): a new page beside the multiselect's, and its two tokens.
 - **`gog-tree`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens and `labels.treeSearch`. The comparison
   page's count grows.
 - **Submenus, `gog-menubar`, `gog-split-button`** (CHANGELOG 21.21.0, _Added_): submenus on the Menu page,

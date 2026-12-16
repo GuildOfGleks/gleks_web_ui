@@ -33,9 +33,13 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-tree-select`**, a form field that opens a `gog-tree`. `value` is a key, or an array of them with
+  `selectionMode` `multiple` and `checkbox`; a node checked whole is named once; `filter`, `loadChildren` and
+  the `gogTreeNode` template are the tree's; `missingLabel` names a chosen key whose node is not loaded.
+  Importable from `@guildofgleks/ui/tree-select` too. Tokens: `--gog-tree-select-*`.
 - **`gog-tree`**, a tree of your own objects: `selectionMode` with `single`, `multiple` and `checkbox`,
   where a parent follows its children; `[(selection)]` and `[(expanded)]` as arrays of keys; `filter`;
-  `loadChildren` for branches fetched when opened; a `gogTreeNode` row template, and the whole of it from the
+  `leavesOnly`; `loadChildren` for branches fetched when opened; a `gogTreeNode` row template, and the whole of it from the
   keyboard. Importable from `@guildofgleks/ui/tree` too. Tokens: `--gog-tree-*`; label:
   `GOG_CONFIG.labels.treeSearch`.
 - **Submenus in `gog-menu`**: an item with a `gogMenuTrigger` of its own opens another `gog-menu` beside
@@ -145,6 +149,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Changed
 
+- **`GogDropdownBase` is two classes now.** The field half — label, size, error, clear button, placement, the
+  panel — is `GogDropdownFieldBase`, which it extends, so a panel need not hold a listbox. No input, default
+  or behaviour of `gog-select`, `gog-multiselect` or `gog-autocomplete` changed.
 - **A loading `gog-table` dims and disables its title row, not its whole `<thead>`**, so a filter row
   stays live. A table with no filters looks as it did.
 - **A `gog-accordion` row is a `<gog-accordion-panel>` element rather than a `<div>`**, with the same

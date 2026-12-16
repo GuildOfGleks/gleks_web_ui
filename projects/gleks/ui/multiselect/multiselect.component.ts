@@ -1,19 +1,15 @@
-import { fitLabels, type GogMultiselectSummary } from './fit-labels';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   Directive,
   TemplateRef,
-  DestroyRef,
   ElementRef,
-  afterNextRender,
   computed,
   contentChild,
   inject,
   input,
   model,
-  signal,
   viewChild,
   booleanAttribute,
 } from '@angular/core';
@@ -22,6 +18,7 @@ import { configurableBooleanAttribute, resolveConfigured } from '@guildofgleks/u
 import {
   type GogDropdownOption,
   GogFilterableDropdownBase,
+  gogLabelSummary,
 } from '@guildofgleks/ui/shared/dropdown';
 import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
@@ -167,29 +164,8 @@ export class GogMultiselectComponent<
   readonly selectedNames = computed(() => this.selectedLabels().join(', '));
 
   private readonly valueRef = viewChild<ElementRef<HTMLElement>>('valueEl');
-  private readonly resizeDestroyRef = inject(DestroyRef);
-  /** Width available to the summary text, tracked so the split recomputes as the field resizes. */
-  private readonly valueWidth = signal(0);
-  private readonly valueFont = signal('');
-
-  /**
-   * Splits the selection into what fits on one line and a `+N` remainder.
-   *
-   * Measured with `canvas.measureText` rather than by rendering candidates and reading back
-   * layout: the greedy fit is O(n) over the labels and costs no reflow, where a DOM-based probe
-   * would thrash layout on every keystroke-sized change.
-   */
-  protected readonly summary = computed<GogMultiselectSummary>(() => {
-    const labels = this.selectedLabels();
-    const width = this.valueWidth();
-    const font = this.valueFont();
-    if (labels.length === 0) return { text: '', hidden: 0 };
-    if (!this.isBrowser || width === 0 || font === '') {
-      return { text: labels.join(', '), hidden: 0 };
-    }
-
-    return fitLabels(labels, width, measureWith(font));
-  });
+  /** What of the selection fits on one line, and how much of it does not. */
+  protected readonly summary = gogLabelSummary(this.selectedLabels, this.valueRef);
   protected readonly hasFloatValue = computed(() => this.value().length > 0);
 
   protected isSelected(option: TOption): boolean {
@@ -225,41 +201,9 @@ export class GogMultiselectComponent<
     this.commitValue([]);
   }
 
-  constructor() {
-    super();
-    // Measured entirely from a ResizeObserver rather than an after-render hook: the field is
-    // usually full width, so the space available to the summary changes when the *container*
-    // resizes — something Angular never renders for. `observe()` also fires once immediately,
-    // which covers the initial measurement, so one mechanism handles both.
-    afterNextRender(() => {
-      const el = this.valueRef()?.nativeElement;
-      if (!el || typeof ResizeObserver === 'undefined') return;
-
-      const read = () => {
-        this.valueWidth.set(el.clientWidth);
-        this.valueFont.set(getComputedStyle(el).font);
-      };
-      const observer = new ResizeObserver(read);
-      observer.observe(el);
-      read();
-      this.resizeDestroyRef.onDestroy(() => observer.disconnect());
-    });
-  }
-
   protected override extraPanelHeight(): number {
     return this.showControls() ? CONTROLS_ROW_HEIGHT : 0;
   }
-}
-
-/** One shared 2D context; creating a canvas per measurement is what makes this approach slow. */
-let measureContext: CanvasRenderingContext2D | null = null;
-
-function measureWith(font: string): (text: string) => number {
-  measureContext ??= document.createElement('canvas').getContext('2d');
-  const ctx = measureContext;
-  if (!ctx) return () => 0;
-  ctx.font = font;
-  return (text: string) => ctx.measureText(text).width;
 }
 
 /** @deprecated since 21.21.0 (2026-12-14) — use `GogMultiselectComponent`. Removed in 22.0.0. */

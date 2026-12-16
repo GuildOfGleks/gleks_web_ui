@@ -50,6 +50,7 @@ export * from '@guildofgleks/ui/scroll';
 export * from '@guildofgleks/ui/spinner';
 export * from '@guildofgleks/ui/tooltip';
 export * from '@guildofgleks/ui/tree';
+export * from '@guildofgleks/ui/tree-select';
 export * from '@guildofgleks/ui/theme';
 export * from '@guildofgleks/ui/config';
 export * from '@guildofgleks/ui/date';

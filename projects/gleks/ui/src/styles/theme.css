@@ -1878,6 +1878,11 @@
   --gog-tree-selected-bar-width: var(--gog-space-4);
   --gog-tree-transition-duration: var(--gog-duration-base);
 
+  /* ── Tree select ───────────────────────────────────────────────────────────
+     Its field and its panel read --gog-multiselect-*, the tree inside --gog-tree-*. */
+  --gog-tree-select-panel-max-height: 320px;
+  --gog-tree-select-panel-padding: var(--gog-space-8);
+
   /* ── Paginator ─────────────────────────────────────────────────────────────── */
   --gog-paginator-gap: var(--gog-space-4);
   --gog-paginator-ellipsis-color: var(--gog-muted-text-color);

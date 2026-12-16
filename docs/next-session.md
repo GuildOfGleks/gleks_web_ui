@@ -32,7 +32,8 @@ up and what is easy to miss.
    `gog-numberfield` is done (`docs/numberfield.md`). `gog-otp`, the
    owner's request, is done too (`docs/otp.md`). `gog-picklist` is done (`docs/picklist.md`).
    The confirm popup is `ConfirmService`'s `anchor`. The menus are done (`docs/menus.md`).
-   `gog-tree` is done (`docs/tree.md`). Tree select and tree table are next; then the panel menu.
+   `gog-tree` is done (`docs/tree.md`). So is `gog-tree-select`
+(`docs/tree-select.md`). The tree table is next, on `shared/tree`; then the panel menu.
 2. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
    `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
    PrimeNG → gog mapping page.

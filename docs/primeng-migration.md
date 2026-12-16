@@ -276,7 +276,8 @@ plan, `AGENTS.md` and the showcase in the same change.
 | P1       | confirm popup — **done**, `anchor` in `docs/confirm.md`               | 6                                         |
 | P1       | menubar, tiered menu, split button — **done**, `docs/menus.md`        | 4 / 2 / 3                                 |
 | P1       | tree — **done**, `docs/tree.md`                                       | 2                                         |
-| P1       | tree table, tree select                                               | 3 / 2                                     |
+| P1       | tree select — **done**, `docs/tree-select.md`                         | 2                                         |
+| P1       | tree table                                                            | 3                                         |
 | P1       | panel menu                                                            | 1                                         |
 | P2       | splitter, listbox                                                     | 4 / 4                                     |
 | P2       | colour picker, knob, dock, data view, drag-and-drop                   | ≤ 2 each — recipe in docs, not components |
