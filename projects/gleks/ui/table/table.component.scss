@@ -203,6 +203,36 @@
   transform: rotate(180deg);
 }
 
+/* A group's heading. The line above it is the last row's. */
+.gog-table__group {
+  padding: var(
+      --gog-table-td-padding-v,
+      var(--gog-table-size-td-padding-v, var(--gog-table-lg-padding-v))
+    )
+    var(--gog-table-padding-h);
+  text-align: start;
+  font-size: var(
+    --gog-table-td-font-size,
+    var(--gog-table-size-td-font-size, var(--gog-table-lg-td-font-size))
+  );
+  font-weight: var(--gog-font-weight-semibold);
+  line-height: var(--gog-table-td-line-height);
+  color: var(--gog-table-text-color);
+  background-color: var(--gog-table-group-bg);
+  border-bottom: var(--gog-table-row-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+/* The cell that spans a group: no one row's, so it takes none of their tints. */
+.gog-table__td.gog-table__td--group {
+  vertical-align: top;
+  background-color: var(--gog-table-surface);
+}
+
+.gog-table__td.gog-table__td--group-last {
+  border-bottom: none;
+}
+
 /* The row and its detail read as one, so the line between them goes; the detail draws the next. */
 .gog-table__row--expanded .gog-table__td {
   border-bottom-color: transparent;

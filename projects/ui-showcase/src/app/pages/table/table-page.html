@@ -479,6 +479,49 @@
     </gog-table>
     <code>columnOrder: {{ order() | json }}</code>
 
+    <h3>groupBy, with gogRowGroup</h3>
+    <p class="table-page__note">
+      The data is in no order: the table puts each status together. A sort works inside the groups.
+      Pages hold five rows, so a group that runs over is headed again, with its whole count.
+    </p>
+    <gog-table
+      id="group-demo"
+      [value]="groupedRows"
+      size="sm"
+      ariaLabel="Grouped rows"
+      groupBy="status"
+      [pageSize]="5"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="owner" header="Owner" [sortable]="true" />
+      <ng-template gogRowGroup [gogRowGroupTypeOf]="groupedRows" let-status let-rows="rows">
+        {{ status }}: {{ rows.length }}
+      </ng-template>
+    </gog-table>
+
+    <h3>groupDisplay="span"</h3>
+    <p class="table-page__note">
+      One cell beside the group, drawn by the column of that field. It belongs to no row, so a press
+      on it presses none.
+    </p>
+    <gog-table
+      id="group-span"
+      [value]="groupedRows"
+      size="sm"
+      ariaLabel="Grouped rows with a spanning cell"
+      groupBy="status"
+      groupDisplay="span"
+      [interactiveRows]="true"
+      [striped]="true"
+      [showRowNumbers]="false"
+      [showColumnBorders]="true"
+    >
+      <gog-column field="status" header="Status" [sortable]="true" />
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="owner" header="Owner" />
+    </gog-table>
+
     <h3>a context menu on the rows, with rowOf</h3>
     <p class="table-page__note">
       <code>[gogContextMenuResolve]="table.rowOf"</code> hands the menu the row. Right-click a row

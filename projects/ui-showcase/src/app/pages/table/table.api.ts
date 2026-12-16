@@ -4,6 +4,7 @@ import {
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogRowDetailDirective,
+  GogRowGroupDirective,
   GogTableEmptyDirective,
   GogTableComponent,
   GogTableDirective,
@@ -56,6 +57,8 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'resizable', type: 'boolean', default: 'false' },
       { name: 'resizeMode', type: 'GogTableResizeMode', default: "'expand'" },
       { name: 'columnWidths', type: 'GogColumnWidths (model)', default: '{}' },
+      { name: 'groupBy', type: 'string', default: "''" },
+      { name: 'groupDisplay', type: 'GogTableGroupDisplay', default: "'heading'" },
       { name: 'filter', type: 'string', default: "''" },
       { name: 'filterFields', type: 'readonly string[]', default: '[]' },
       { name: 'expandedRows', type: 'T[] (model)', default: '[]' },
@@ -127,6 +130,11 @@ export const TABLE_API: readonly DocApi[] = [
   },
   { type: GogColumnFilterDirective, inputs: [], outputs: [] },
   { type: GogTableEmptyDirective, inputs: [], outputs: [] },
+  {
+    type: GogRowGroupDirective,
+    inputs: [{ name: 'gogRowGroupTypeOf', type: 'readonly T[] | undefined', default: 'undefined' }],
+    outputs: [],
+  },
   {
     type: GogRowDetailDirective,
     inputs: [

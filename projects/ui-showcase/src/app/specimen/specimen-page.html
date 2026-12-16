@@ -291,6 +291,7 @@
               <gog-table
                 ariaLabel="Active sessions"
                 [value]="sessions"
+                groupBy="place"
                 [showRowNumbers]="false"
                 dataKey="id"
                 [size]="size()"
@@ -316,6 +317,9 @@
                     </span>
                   </ng-template>
                 </gog-column>
+                <ng-template gogRowGroup [gogRowGroupTypeOf]="sessions" let-place let-rows="rows">
+                  {{ place }} ({{ rows.length }})
+                </ng-template>
                 <ng-template gogRowDetail [gogRowDetailTypeOf]="sessions" let-session>
                   <p class="specimen__muted">
                     Signed in from {{ session.place }}, last seen {{ session.seen }}.
@@ -863,6 +867,8 @@
             dataKey="id"
             selectionMode="multiple"
             [value]="orders()"
+            groupBy="status"
+            [showRowNumbers]="false"
             [pageSize]="8"
             [showPageSizeSelect]="true"
             [pageSizeOptions]="[5, 8, 20]"
@@ -925,6 +931,11 @@
                 </button>
               </ng-template>
             </gog-column>
+            <ng-template gogRowGroup [gogRowGroupTypeOf]="orders()" let-status let-rows="rows">
+              <span class="specimen__inline"
+                >{{ status }} <gog-tag size="xsm">{{ rows.length }}</gog-tag></span
+              >
+            </ng-template>
             <ng-template gogRowDetail [gogRowDetailTypeOf]="orders()" let-order>
               <p class="specimen__muted">
                 {{ order.customer }} is billed {{ order.total }} for order {{ order.id }}.

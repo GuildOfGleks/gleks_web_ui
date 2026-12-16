@@ -2663,7 +2663,7 @@ the table hands out — `gogRowClick`'s `index`, the `showRowNumbers` column, an
 `GogColumnBodyContext.index` — still counts from the top of the page rather than the top of the
 window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **745 000 rows** at 45px, and a dev-mode warning says so once when a table passes it — past that the rows stay correct while the scrollbar stops reaching the end of the data.
 
-**Where `gog-table` stops.** No **frozen columns**, no **row grouping**. `[lazy]="true"` keeps the
+**Where `gog-table` stops.** No **frozen columns**, and no collapsing of **row groups**. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
 neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
@@ -2821,6 +2821,37 @@ all it takes: the table adds the column of buttons itself, first.
 - `gogRowDetailTypeOf` types `let-order` from the array you bind; it is never read at runtime.
 - A table inside the detail is an ordinary `gog-table`.
 - `virtualize` is off in a table with a `gogRowDetail`, with a dev-mode warning.
+
+##### Row groups — `groupBy`
+
+`groupBy="team"` puts the rows with one value of that field together, under a heading row. The data
+needs no order of its own.
+
+| Input          | Type                   | Default                                            |
+| -------------- | ---------------------- | -------------------------------------------------- |
+| `groupBy`      | `string`               | `''` — a field, dot-paths included                 |
+| `groupDisplay` | `GogTableGroupDisplay` | `'heading'`; `'span'` is one cell beside the group |
+
+```html
+<gog-table [value]="people()" groupBy="team">
+  <gog-column field="name" header="Name" [sortable]="true" />
+  <ng-template gogRowGroup [gogRowGroupTypeOf]="people()" let-team let-rows="rows">
+    {{ team }}: {{ rows.length }}
+  </ng-template>
+</gog-table>
+```
+
+- Without a `gogRowGroup` template the heading is the value. `gogRowGroupTypeOf` types `rows`. `let-team` is `unknown`, as a cell's
+  `value` is; take anything more from `rows[0]`.
+- **Groups come in the order the data first mentions them**, and a sort works inside each. Sorting by
+  the `groupBy` column orders the groups.
+- `pageSize` counts rows and not headings. A group that runs over a page is headed again on the next,
+  and `rows` is the whole of it.
+- **`groupDisplay="span"`** needs a column for the field, which draws the cell, and no `gogRowDetail`;
+  otherwise the groups get headings and a dev-mode warning. The spanning cell belongs to no row: a
+  press on it fires no `gogRowClick`, and `rowOf` gives `null`.
+- Under `lazy` the server orders the rows; the table joins neighbours, and `rows` is this page's.
+- `virtualize` is off with it, with a dev-mode warning.
 
 ##### A context menu on the rows — `rowOf`
 

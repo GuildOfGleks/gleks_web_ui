@@ -26,6 +26,7 @@ import {
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogRowDetailDirective,
+  GogRowGroupDirective,
   GogTableEmptyDirective,
   GogTableComponent,
   GogTableDirective,
@@ -77,6 +78,7 @@ interface A11yRow {
     GogColumnFilterDirective,
     GogColumnHeaderDirective,
     GogRowDetailDirective,
+    GogRowGroupDirective,
     GogTableEmptyDirective,
     GogEmptyStateComponent,
     GogTableComponent,
@@ -145,6 +147,7 @@ export class TablePage {
   protected readonly names = (rows: readonly DemoRow[]): string =>
     rows.map((row) => row.component).join(', ') || 'nothing';
 
+  protected readonly groupedRows = TALL_ROWS.slice(0, 9);
   protected readonly menuPick = signal('nothing yet');
   protected readonly search = signal('');
   protected readonly openRows = signal<DemoRow[]>([]);

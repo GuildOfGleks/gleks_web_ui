@@ -2260,6 +2260,7 @@
   --gog-table-expand-col-width: 44px;
   --gog-table-expand-button-size: 24px;
   --gog-table-expand-button-radius: calc(var(--gog-radius) / 4);
+  --gog-table-group-bg: var(--gog-table-header-bg);
   --gog-table-detail-bg: var(--gog-table-surface);
   --gog-table-detail-padding-v: var(--gog-space-8);
   --gog-table-detail-padding-h: var(--gog-space-16);

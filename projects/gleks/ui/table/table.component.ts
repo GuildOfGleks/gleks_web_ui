@@ -47,10 +47,12 @@ import {
 } from './column-resize';
 import { applyOrder, mergeOrder, moveToGap } from './column-order';
 import { filterRows } from './row-filter';
+import { groupRows, runsOf } from './row-groups';
 import { GogVariableWindow } from '@guildofgleks/ui/shared/virtual';
 import {
   GogColumn,
   GogRowDetailDirective,
+  GogRowGroupDirective,
   GogTableEmptyDirective,
   type GogColumnBodyContext,
   type GogColumnHeaderContext,
@@ -147,6 +149,9 @@ const DEFAULT_LABELS = {
 
 /** How many rows may show their `gogRowDetail` at once. */
 export type GogTableExpandMode = 'single' | 'multiple';
+
+/** How `groupBy` shows a group: under a heading row, or beside one cell that spans its rows. */
+export type GogTableGroupDisplay = 'heading' | 'span';
 
 /** Emitted by `gogRowClick`. */
 export interface GogTableRowClickEvent<T> {
@@ -261,6 +266,20 @@ export class GogTableComponent<T extends object> {
   readonly filter = input('');
   /** Fields that have no column and `filter` looks in as well, as dot-paths: `['client.phone']`. */
   readonly filterFields = input<readonly string[]>([]);
+  /**
+   * Puts the rows with one value of this field together, dot-paths included: `groupBy="team"`. The
+   * data needs no order of its own. The groups come as the data first mentions them, and a sort
+   * orders the rows inside each; sorting by this very field orders the groups.
+   *
+   * A group that runs over a page is headed again on the next. Under `lazy` the order is the
+   * server's, and only neighbours are put together.
+   */
+  readonly groupBy = input('');
+  /**
+   * `'heading'` draws a row over each group: its value, or a `gogRowGroup` template. `'span'` draws
+   * one cell beside the group instead, in the column that shows the field, as that column draws it.
+   */
+  readonly groupDisplay = input<GogTableGroupDisplay>('heading');
   /**
    * The sort to show, for a table whose data arrives already ordered — every `lazy` table whose
    * server has a default order, which otherwise shows unsorted headers until someone clicks one.
@@ -488,6 +507,7 @@ export class GogTableComponent<T extends object> {
   // Not descendants, here and below: a table inside a row's detail has templates of its own.
   protected readonly emptySlot = contentChild(GogTableEmptyDirective, { descendants: false });
   /** A `gogRowDetail` template. Having one is what adds the column of buttons. */
+  protected readonly groupSlot = contentChild(GogRowGroupDirective, { descendants: false });
   protected readonly detailSlot = contentChild(GogRowDetailDirective, { descendants: false });
 
   /** The current sort: seeded from `sort`, then moved by header presses until `sort` changes. */
@@ -516,7 +536,20 @@ export class GogTableComponent<T extends object> {
    */
   readonly sortedData = computed(() => {
     if (this.lazy()) return this.value();
+    const groups = this.groups();
+    return groups ? [...groups.values()].flat() : this.sortedRows();
+  });
 
+  /** Every group whole, in the order shown. `null` without `groupBy`, or under `lazy`. */
+  private readonly groups = computed(() => {
+    const field = this.groupBy();
+    if (!field || this.lazy()) return null;
+    const rows = this.sortedRows();
+    const sortsGroups = this.sortState().field === field;
+    return groupRows(rows, field, sortsGroups ? rows : this.filteredRows());
+  });
+
+  private readonly sortedRows = computed(() => {
     const { field, direction } = this.sortState();
     const rows = [...this.filteredRows()];
     if (!field || !direction) return rows;
@@ -586,6 +619,28 @@ export class GogTableComponent<T extends object> {
     const page = this.currentPage();
     const start = (page - 1) * size;
     return this.sortedData().slice(start, start + size);
+  });
+
+  /** The groups on this page, by the index of their first row. */
+  protected readonly rowRuns = computed(() =>
+    this.groupBy() ? runsOf(this.visibleRows(), this.groupBy(), this.groups()) : null,
+  );
+  /**
+   * The column whose cells span. None without a column for the field, nor with row details, whose
+   * rows would have to run through the spanning cell: both fall back to headings.
+   */
+  protected readonly spanField = computed(() => {
+    const field = this.groupBy();
+    const spans =
+      this.groupDisplay() === 'span' &&
+      !this.detailSlot() &&
+      this.columns().some((col) => col.field() === field);
+    return spans ? field : '';
+  });
+  /** The first column with a cell in every row, where a selected row says so. */
+  protected readonly leadField = computed(() => {
+    const columns = this.orderedColumns();
+    return (columns.find((col) => col.field() !== this.spanField()) ?? columns[0])?.field();
   });
 
   /**
@@ -725,6 +780,7 @@ export class GogTableComponent<T extends object> {
       !!this.maxHeight() &&
       this.fullWidth() &&
       !this.detailSlot() &&
+      !this.groupBy() &&
       !this.loading(),
   );
 
@@ -1461,6 +1517,21 @@ export class GogTableComponent<T extends object> {
           '[gog-table] `virtualize` does not work with `gogRowDetail` yet: the window measures rows, and an open detail adds height that belongs to none. Windowing is off.',
         );
       }
+      if (this.groupBy()) {
+        console.warn(
+          '[gog-table] `virtualize` does not work with `groupBy` yet: the window measures rows, and a group heading adds height that belongs to none. Windowing is off.',
+        );
+      }
+    });
+
+    effect(() => {
+      if (!isDevMode() || !this.groupBy()) return;
+      if (this.groupDisplay() !== 'span' || this.spanField() || !this.columns().length) return;
+      console.warn(
+        this.detailSlot()
+          ? '[gog-table] `groupDisplay="span"` does not work with `gogRowDetail`: an open detail would have to cross the spanning cell. The groups have headings instead.'
+          : `[gog-table] \`groupDisplay="span"\` needs a column for "${this.groupBy()}", as its cell is the one that spans. The groups have headings instead.`,
+      );
     });
 
     /*
@@ -1557,6 +1628,7 @@ export class GogTableComponent<T extends object> {
 
   /** Click, or Enter/Space on a focused row when rows are interactive. */
   protected emitRowClick(row: T, index: number, originalEvent: MouseEvent | KeyboardEvent): void {
+    if (this.isGroupCell(originalEvent.target as Element, originalEvent.currentTarget)) return;
     if (this.selectOnRowClick() && this.hasSelection() && this.pressSelectsRow(originalEvent)) {
       this.toggleRowSelection(row, !this.isSelected(row));
     }
@@ -1617,8 +1689,18 @@ export class GogTableComponent<T extends object> {
     while (row && row.closest('gog-table') !== host) {
       row = row.parentElement?.closest<HTMLElement>('[data-gog-row-index]') ?? null;
     }
-    return row ? (this.visibleRows()[Number(row.dataset['gogRowIndex'])] ?? null) : null;
+    if (!row || this.isGroupCell(element, row)) return null;
+    return this.visibleRows()[Number(row.dataset['gogRowIndex'])] ?? null;
   };
+
+  /** Inside the cell that spans a group. It sits in the first row's markup and is not that row's. */
+  private isGroupCell(element: Element, row: EventTarget | null): boolean {
+    let cell = element.closest('.gog-table__td--group');
+    while (cell && cell.parentElement !== row) {
+      cell = cell.parentElement?.closest('.gog-table__td--group') ?? null;
+    }
+    return !!cell;
+  }
 
   getSortDirection(field: string): SortDirection {
     const s = this.sortState();

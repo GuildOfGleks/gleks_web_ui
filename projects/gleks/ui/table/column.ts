@@ -184,6 +184,44 @@ export class GogRowDetailDirective<T = unknown> {
   }
 }
 
+/** What a `gogRowGroup` template is given. */
+export interface GogRowGroupContext<T> {
+  /** The value the rows share. */
+  $implicit: unknown;
+  /** The whole group, on other pages too; under `lazy`, its rows on this page. */
+  rows: readonly T[];
+}
+
+/**
+ * The heading over each group of rows, in a table with `groupBy`:
+ *
+ * ```html
+ * <gog-table [value]="people" groupBy="team">
+ *   <gog-column field="name" header="Name" />
+ *   <ng-template gogRowGroup [gogRowGroupTypeOf]="people" let-team let-rows="rows">
+ *     {{ team }}: {{ rows.length }}
+ *   </ng-template>
+ * </gog-table>
+ * ```
+ *
+ * Without one, the heading is the value itself.
+ */
+@Directive({ selector: '[gogRowGroup]' })
+export class GogRowGroupDirective<T = unknown> {
+  readonly templateRef = inject<TemplateRef<GogRowGroupContext<T>>>(TemplateRef);
+
+  /** Types `rows`; never read at runtime. Bind the table's own `value`. */
+  readonly gogRowGroupTypeOf = input<readonly T[]>();
+
+  static ngTemplateContextGuard<T>(
+    _dir: GogRowGroupDirective<T>,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only used as a type guard
+    ctx: unknown,
+  ): ctx is GogRowGroupContext<T> {
+    return true;
+  }
+}
+
 /**
  * One column of `gog-table`. Cell and header markup are projected as `gogColumnBody` /
  * `gogColumnHeader` templates inside the column itself, so the column owning them is

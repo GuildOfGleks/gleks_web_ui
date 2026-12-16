@@ -106,16 +106,16 @@ The order is by the number of tables, counted above. The checklist counted occur
 editing near the top. Each feature iteration opens with its own API section here, approved before
 its code.
 
-| #   | What                                                                                      | Tables  | State   |
-| --- | ----------------------------------------------------------------------------------------- | ------- | ------- |
-| 0   | This plan approved                                                                        |         | done    |
-| 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | done    |
-| 2   | `table[gogTable]`                                                                         | 18      | done    |
-| 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | done    |
-| 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | done    |
-| 5   | Global filter over named fields                                                           | 18      | done    |
-| 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | done    |
-| 7   | Row grouping: a heading row, or one cell spanning the group                               | 6       | planned |
+| #   | What                                                                                      | Tables  | State |
+| --- | ----------------------------------------------------------------------------------------- | ------- | ----- |
+| 0   | This plan approved                                                                        |         | done  |
+| 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | done  |
+| 2   | `table[gogTable]`                                                                         | 18      | done  |
+| 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | done  |
+| 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | done  |
+| 5   | Global filter over named fields                                                           | 18      | done  |
+| 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | done  |
+| 7   | Row grouping: a heading row, or one cell spanning the group                               | 6       | done  |
 
 85 of the 159 need none of 3 to 7, editing or frozen columns, so the schematic can start on them
 after iteration 1.
@@ -182,6 +182,20 @@ after iteration 1.
 `rowOf` is a property holding a function, so a template can pass it on as it is. There is no directive
 to put on each row and no `contextMenuSelection` to bind: the menu is handed the row. The schematic
 turns `[contextMenu]="cm"` and `pContextMenuRow` into the two bindings above.
+
+## Iteration 7 — row groups (approved by the owner, 2026-12-16; done)
+
+```html
+<gog-table [value]="people()" groupBy="team" groupDisplay="heading">
+  <ng-template gogRowGroup let-team let-rows="rows">{{ team }}: {{ rows.length }}</ng-template>
+</gog-table>
+```
+
+- **The table groups; the app does not sort first.** `p-table` draws a heading wherever the value
+  changes, so unsorted data gets the same heading several times.
+- **`'span'` needs no `rowspan` in the template.** The column draws its cell once.
+- **No collapsing**, by the owner's decision: nothing in the surveyed app uses it.
+- **No `virtualize` with it yet**, as with row details and for the same reason.
 
 ## What the schematic must do (phase 5)
 

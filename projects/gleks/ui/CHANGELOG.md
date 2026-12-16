@@ -33,6 +33,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **Row groups in `gog-table`.** `groupBy="team"` puts the rows with one value together under a
+  heading, which a `gogRowGroup` template can draw; `groupDisplay="span"` shows one spanning cell
+  instead. The data needs no sorting first. New token `--gog-table-group-bg`.
 - **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
   not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
   `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.
