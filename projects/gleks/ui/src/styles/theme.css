@@ -2548,6 +2548,8 @@
  * `color-mix()` needs Chrome 111, Firefox 113, Safari 16.2. Angular's own browser baseline includes
  * Firefox 112, so these fallbacks matter for a supported browser; without them it would render
  * flat but fully legible.
+ *
+ * @legacy(chrome<111 firefox<113 safari<16.2) Move each value below over its flat twin above, and drop the block.
  */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
   [data-gog-theme],

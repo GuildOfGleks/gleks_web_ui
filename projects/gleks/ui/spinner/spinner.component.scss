@@ -122,6 +122,7 @@
   padding: var(--gog-spinner-ring-padding);
   border-radius: 50%;
   background: var(--gog-spinner-color, var(--gog-spinner-arc-outer-color));
+  /* @legacy(chrome<120) Delete the two prefixed lines. */
   -webkit-mask: var(--gog-spinner-ring-mask);
   mask: var(--gog-spinner-ring-mask);
   -webkit-mask-composite: source-out;

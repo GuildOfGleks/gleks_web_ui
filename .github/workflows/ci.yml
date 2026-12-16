@@ -73,6 +73,11 @@ jobs:
       - name: Eager icon set matches what components render
         run: npm run check:icon-core
 
+      # Code kept only for old browsers says which versions need it, so it can be found and deleted
+      # when the support floor moves.
+      - name: Fallbacks for old browsers are marked
+        run: npm run check:legacy
+
       # Every class a library template applies to its own markup reads `gog-`, or is a named
       # exception. `docs/backlog.md`'s confirmation-dialog defect -- two utility classes with no
       # CSS rule anywhere in the library -- is why this exists: the prefix would have flagged both

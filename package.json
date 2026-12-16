@@ -55,6 +55,7 @@
     "check:subpaths": "node scripts/check-subpaths.mjs",
     "check:agents-api": "node scripts/check-agents-api.mjs",
     "check:icon-core": "node scripts/check-icon-core.mjs",
+    "check:legacy": "node scripts/check-legacy.mjs",
     "deployTest": "scripts/deploy-lab.sh",
     "deployProd": "scripts/deploy-lab.sh --target prod"
   },

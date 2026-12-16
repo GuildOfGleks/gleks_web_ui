@@ -322,7 +322,8 @@
 }
 
 /* Without `color-mix()` the stripe is the header's denser ground, where a muted row number falls
-   under AA in two themes. */
+   under AA in two themes.
+   @legacy(chrome<111 firefox<113 safari<16.2) Delete this block. */
 @supports not (color: color-mix(in srgb, red 50%, blue)) {
   .gog-table__row--striped .gog-table__td--num {
     color: var(--gog-table-text-color);

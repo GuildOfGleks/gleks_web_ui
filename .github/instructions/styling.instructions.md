@@ -174,6 +174,28 @@ otherwise fully themeable component. `gog-dialog`'s body, `gog-select`'s and
 This applies to projected/dynamic content too, not just a component's own static markup —
 `gog-dynamic-dialog`'s body wraps its `*ngComponentOutlet`-rendered content in exactly this pattern.
 
+## Code kept for old browsers
+
+**Anything that exists only for an old browser says so, in one greppable form**, so that it can be
+deleted when nobody supports that browser:
+
+```css
+/* @legacy(chrome<111 firefox<113 safari<16.2) Move both values over the flat ones above. */
+```
+
+- The versions are the ones that **need** the code; after the parenthesis goes what to do on removal.
+- It covers TypeScript and templates too, not only styles.
+- `npm run check:legacy` (a CI step) lists every marked place by version, and fails on an
+  `@supports` with no marker.
+- **Not legacy**: a vendor spelling current browsers still use (`::-webkit-slider-thumb`,
+  `-webkit-touch-callout`), and a guard for jsdom or the server (`matchMedia?.`,
+  `typeof ResizeObserver`).
+- Deleting a fallback raises the lowest supported browser, so it belongs in a major, with the new
+  floor in the CHANGELOG. Whoever needs the old browser stays on the previous major.
+
+A value that mixes colours in a component stylesheet needs the flat declaration first and the mixed
+one inside `@supports` (`check:tokens` rule L).
+
 ## Encapsulation & scope
 
 - Never write global selectors that leak outside the component. Scope every rule under the

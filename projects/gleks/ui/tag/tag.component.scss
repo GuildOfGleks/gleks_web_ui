@@ -43,6 +43,7 @@
   white-space: nowrap;
   gap: var(--gog-tag-gap, var(--gog-tag-size-gap, var(--gog-tag-md-gap)));
 
+  /* @legacy(chrome<111 firefox<113 safari<16.2) Move both values over the flat ones above. */
   @supports (color: color-mix(in srgb, red 50%, blue)) {
     background-color: var(
       --gog-tag-bg,

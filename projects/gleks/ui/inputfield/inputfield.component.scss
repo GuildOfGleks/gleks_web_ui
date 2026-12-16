@@ -288,11 +288,13 @@
   &::-webkit-inner-spin-button,
   &::-webkit-outer-spin-button {
     margin: 0;
+    /* @legacy(chrome<84 safari<15.4) Delete the prefixed line. */
     -webkit-appearance: none;
     appearance: none;
   }
 
   appearance: textfield;
+  /* @legacy(firefox<80) Delete the prefixed line. */
   -moz-appearance: textfield;
 }
 
