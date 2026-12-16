@@ -113,6 +113,11 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
   stepped through the inner headers, and an outer accordion without a `gogAccordionHeader`,
   `gogAccordionChevron` or `gogAccordionContent` of its own took the inner one's. An open outer body also
   gave the closed bodies inside it an open body's padding, an empty band under each closed row.
+- **`gog-tag` and the toast's countdown keep their colours in a browser without `color-mix()`**
+  (Chrome before 111, Firefox before 113, Safari before 16.2). 21.7.1 gave every token a flat
+  fallback and missed the two component stylesheets that mix a colour themselves: there a tag had no
+  fill and lost its own text colour, and a toast's countdown bar was invisible. Nothing changes in a
+  current browser.
 - **Overlays rendered into `<body>` follow `GOG_CONFIG.theme.attribute`.** Dropdown panels, menus,
   popovers and tooltips carry a scoped theme across from where they open, and read it from
   `data-theme` whatever the setting said. With `attribute: 'data-gog-theme'` — set by an app that

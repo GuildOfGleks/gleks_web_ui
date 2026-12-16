@@ -172,11 +172,8 @@
   inset-inline: 0;
   bottom: 0;
   height: var(--gog-toast-progress-height);
-  background: color-mix(
-    in srgb,
-    var(--toast-progress-color) var(--gog-toast-progress-opacity),
-    transparent
-  );
+  background: var(--toast-progress-color);
+  opacity: var(--gog-toast-progress-opacity);
   /* Drains away from the inline start, so it reads as time running out in either direction.
      `transform-origin` has no logical form — hence the keyword token from utilities.css. */
   transform-origin: var(--gog-inline-start-side) center;
