@@ -29,6 +29,7 @@ import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
+import { OTP_API } from './otp/otp.api';
 import { NUMBERFIELD_API } from './numberfield/numberfield.api';
 import { MULTISELECT_API } from './multiselect/multiselect.api';
 import { PAGINATOR_API } from './paginator/paginator.api';
@@ -79,6 +80,15 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./numberfield/numberfield-page').then((m) => m.NumberfieldPage),
     api: NUMBERFIELD_API,
     tokens: ['Input field', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  otp: {
+    load: () => import('./otp/otp-page').then((m) => m.OtpPage),
+    api: OTP_API,
+    tokens: [
+      'One-time code (`gog-otp`; its cells read --gog-input-*)',
+      'Field sizing',
+      'Field label',
+    ],
   },
   'input-group': {
     load: () => import('./input-group/input-group-page').then((m) => m.InputGroupPage),

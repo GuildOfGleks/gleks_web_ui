@@ -9,7 +9,8 @@ import {
   signal,
 } from '@angular/core';
 
-const REPORTED = /^(aria-|role$|disabled$|readonly$|type$|inputmode$|spellcheck$|tabindex$|href$)/;
+const REPORTED =
+  /^(aria-|role$|disabled$|readonly$|type$|inputmode$|autocomplete$|spellcheck$|tabindex$|href$)/;
 
 /**
  * Renders its content and prints the accessibility-relevant attributes of the element matching

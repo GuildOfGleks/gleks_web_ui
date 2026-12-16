@@ -166,7 +166,7 @@ exist.
   Precedence is always: the instance's own input (if set) → `GOG_CONFIG` → the component's
   built-in default.
 - **Don't bind both a `model()` and a form directive on the same instance.** Every CVA control
-  (checkbox, toggle, radio-group, inputfield, numberfield, textarea, select, multiselect, autocomplete,
+  (checkbox, toggle, radio-group, inputfield, numberfield, otp, textarea, select, multiselect, autocomplete,
   slider, datepicker) exposes its value as both a two-way `model()` (`[(checked)]`, `[(value)]`)
   and, separately, `ControlValueAccessor` for `[formControl]`/`formControlName`. Pick one per
   instance — wiring both gives the value two competing sources of truth.
@@ -994,6 +994,34 @@ A field for a number (since 21.21.0). The value is always `number | null`, in `[
 - Takes `gogInputAddonStart` / `gogInputAddonEnd`, goes into a `gog-input-group`, and is themed by
   `--gog-input-*`: it has no tokens of its own.
 - **Not for a phone, a card or a code**: those are text, for a `gog-inputfield` with a `mask`.
+
+#### `gog-otp`
+
+A one-time code from an SMS or an authenticator, a cell to a character (since 21.21.0).
+
+| Input                                                                   | Type                                         | Default                                                  |
+| ----------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| `value` (model)                                                         | `string`                                     | `''` — a string: `012345` keeps its zero                 |
+| `length`                                                                | `number`                                     | `6`                                                      |
+| `type`                                                                  | `GogOtpType` = `'numeric' \| 'alphanumeric'` | `'numeric'`                                              |
+| `groupSize`                                                             | `number`                                     | `0` — `3` draws `123 – 456`; the value has no dash       |
+| `masked`                                                                | `boolean`                                    | `false` — dots, for a PIN                                |
+| `autocomplete`                                                          | `string`                                     | `'one-time-code'` — a phone offers the code from the SMS |
+| `label`, `ariaLabel`, `name`, `inputId`, `disabled`, `readonly`, `size` |                                              | same as `gog-inputfield`                                 |
+| `errorMessage`, `errorDisplay`                                          |                                              | see conventions                                          |
+
+Output: `(gogComplete)` — the code, when the reader fills the last cell; not for a value set from code.
+
+```html
+<gog-otp label="Code from the SMS" [(value)]="code" (gogComplete)="verify($event)" />
+<gog-otp label="PIN" length="4" masked autocomplete="off" formControlName="pin" />
+```
+
+- An incomplete code puts `{ gogOtp: { actual, required } }` on the form control; an empty one is
+  `Validators.required`'s to judge.
+- A pasted `123-456` gives `123456`.
+- The cells are themed by `--gog-input-*`; `--gog-otp-gap`, `--gog-otp-separator-color` and
+  `--gog-otp-caret-width` are its own.
 
 #### `gog-input-group`
 

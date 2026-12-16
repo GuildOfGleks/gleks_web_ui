@@ -1116,6 +1116,9 @@ export type GogTokenName =
   | '--gog-multiselect-transition-duration'
   | '--gog-multiselect-value-color'
   | '--gog-muted-text-color'
+  | '--gog-otp-caret-width'
+  | '--gog-otp-gap'
+  | '--gog-otp-separator-color'
   | '--gog-paginator-ellipsis-color'
   | '--gog-paginator-ellipsis-font-family'
   | '--gog-paginator-ellipsis-font-size'
@@ -3399,6 +3402,11 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-menu-transition-duration',
       '--gog-menu-z',
     ],
+  },
+  {
+    section: 'One-time code (`gog-otp`; its cells read --gog-input-*)',
+    layer: 'component',
+    tokens: ['--gog-otp-caret-width', '--gog-otp-gap', '--gog-otp-separator-color'],
   },
   {
     section: 'Paginator',

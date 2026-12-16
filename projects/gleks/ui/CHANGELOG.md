@@ -33,6 +33,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-otp`**, a one-time code in a row of cells: `length`, `type`, `groupSize`, `masked`, and
+  `(gogComplete)` when the last cell is filled. One text field underneath, so a phone offers the code
+  from the SMS and a paste goes in whole. Importable from `@guildofgleks/ui/otp` too. Tokens:
+  `--gog-otp-gap`, `--gog-otp-separator-color`, `--gog-otp-caret-width`.
 - **`gog-numberfield`**, a field for a number: `currency`, `fractionDigits`, `grouping`, `prefix` and
   `suffix` by `locale`, `min`, `max`, `step` and `showButtons`. Formatted at rest and plain while it is
   edited; the value is always `number | null`. Importable from `@guildofgleks/ui/numberfield` too. New

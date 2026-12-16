@@ -64,6 +64,7 @@ import {
   GogMenuComponent,
   GogMultiselectComponent,
   GogNumberfieldComponent,
+  GogOtpComponent,
   GogPaginatorComponent,
   GogPanelComponent,
   GogProgressbarComponent,
@@ -177,6 +178,13 @@ export const UNITS: readonly GogUnit[] = [
     group: 'form',
     entry: 'root',
     parts: [cmp(GogNumberfieldComponent)],
+  },
+  {
+    id: 'otp',
+    name: 'One-time code',
+    group: 'form',
+    entry: 'root',
+    parts: [cmp(GogOtpComponent)],
   },
   {
     id: 'input-group',

@@ -1818,6 +1818,11 @@
   --gog-menu-item-line-height: var(--gog-line-height-normal);
   --gog-menu-item-icon-size: 1em;
 
+  /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
+  --gog-otp-gap: var(--gog-space-8);
+  --gog-otp-separator-color: var(--gog-muted-text-color);
+  --gog-otp-caret-width: 2px;
+
   /* ── Paginator ─────────────────────────────────────────────────────────────── */
   --gog-paginator-gap: var(--gog-space-4);
   --gog-paginator-ellipsis-color: var(--gog-muted-text-color);

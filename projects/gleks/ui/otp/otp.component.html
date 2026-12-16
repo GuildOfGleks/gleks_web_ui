@@ -1,0 +1,49 @@
+@if (label()) {
+  <label class="gog-otp__label" [attr.for]="resolvedInputId()">{{ label() }}</label>
+}
+<!-- A code is read from left to right on a right-to-left page too. -->
+<div class="gog-otp__field" dir="ltr">
+  <input
+    #field
+    class="gog-otp__input"
+    [id]="resolvedInputId()"
+    [type]="masked() ? 'password' : 'text'"
+    [attr.name]="name() || null"
+    [attr.inputmode]="type() === 'numeric' ? 'numeric' : null"
+    [autocomplete]="autocomplete()"
+    autocapitalize="off"
+    spellcheck="false"
+    [value]="code()"
+    [disabled]="isDisabled()"
+    [readOnly]="readonly()"
+    [attr.aria-label]="label() ? null : ariaLabel() || null"
+    [attr.aria-invalid]="hasError()"
+    [attr.aria-describedby]="errorId()"
+    (input)="onInput()"
+    (keydown)="onKeydown($event)"
+    (keyup)="readSelection()"
+    (select)="readSelection()"
+    (click)="onClick($event)"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+  />
+  <div #row class="gog-otp__cells" aria-hidden="true">
+    @for (cell of cells(); track $index) {
+      @if (cell.separated) {
+        <span class="gog-otp__separator">–</span>
+      }
+      <span
+        class="gog-otp__cell"
+        [class.gog-otp__cell--active]="cell.active"
+        [class.gog-otp__cell--error]="hasError()"
+        >{{ cell.char }}
+        @if (cell.active && !cell.char && !readonly()) {
+          <span class="gog-otp__caret"></span>
+        }
+      </span>
+    }
+  </div>
+</div>
+@if (visibleError()) {
+  <span class="gog-otp__error" [id]="errorId()" role="alert">{{ visibleError() }}</span>
+}

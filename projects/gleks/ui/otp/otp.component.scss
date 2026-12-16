@@ -1,0 +1,165 @@
+/* The cells are text fields to look at, so they read `--gog-input-*`. */
+:host {
+  --gog-otp-size-font-size: var(--gog-field-md-font-size);
+  --gog-otp-size-padding-y: var(--gog-field-md-padding-y);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gog-input-gap);
+  max-width: 100%;
+}
+
+:host(.gog-otp--xsm) {
+  --gog-otp-size-font-size: var(--gog-field-xsm-font-size);
+  --gog-otp-size-padding-y: var(--gog-field-xsm-padding-y);
+}
+
+:host(.gog-otp--sm) {
+  --gog-otp-size-font-size: var(--gog-field-sm-font-size);
+  --gog-otp-size-padding-y: var(--gog-field-sm-padding-y);
+}
+
+:host(.gog-otp--lg) {
+  --gog-otp-size-font-size: var(--gog-field-lg-font-size);
+  --gog-otp-size-padding-y: var(--gog-field-lg-padding-y);
+}
+
+:host(.gog-otp--slg) {
+  --gog-otp-size-font-size: var(--gog-field-slg-font-size);
+  --gog-otp-size-padding-y: var(--gog-field-slg-padding-y);
+}
+
+:host(.gog-otp--disabled) {
+  opacity: var(--gog-input-disabled-opacity);
+}
+
+.gog-otp__label {
+  color: var(--gog-input-label-color);
+  font-family: var(--gog-input-label-font-family);
+  font-size: var(--gog-input-label-font-size);
+  font-weight: var(--gog-input-label-font-weight);
+  letter-spacing: var(--gog-input-label-letter-spacing);
+  line-height: var(--gog-input-label-line-height);
+  text-transform: var(--gog-input-label-text-transform);
+}
+
+.gog-otp__field {
+  position: relative;
+  max-width: 100%;
+}
+
+/* Takes the pointer and the keys; what it holds is drawn by the cells over it. */
+.gog-otp__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  /* Under 16px a phone zooms the page in on focus. */
+  font-size: max(16px, var(--gog-otp-size-font-size));
+  cursor: text;
+}
+
+.gog-otp__input::selection {
+  background: transparent;
+  color: transparent;
+}
+
+/* The browser's own fill would show between the cells and cannot be overridden, only put off. */
+.gog-otp__input:autofill {
+  -webkit-text-fill-color: transparent;
+  transition: background-color 100000s;
+}
+
+.gog-otp__input:disabled {
+  cursor: not-allowed;
+}
+
+.gog-otp__cells {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gog-otp-gap);
+  pointer-events: none;
+}
+
+.gog-otp__cell {
+  --gog-otp-cell-size: calc(
+    var(--gog-otp-size-font-size) * var(--gog-line-height-relaxed) + 2 *
+      (var(--gog-otp-size-padding-y) + var(--gog-input-field-border-width))
+  );
+
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  /* A width and not a flex basis: the field is as wide as its cells, and a basis is not counted. */
+  width: var(--gog-otp-cell-size);
+  min-width: 0;
+  height: var(--gog-otp-cell-size);
+  border: var(--gog-input-field-border-width) var(--gog-input-field-border-style)
+    var(--gog-input-field-border);
+  border-radius: var(--gog-input-radius);
+  background-color: var(--gog-input-field-bg);
+  color: var(--gog-input-field-color);
+  font-family: var(--gog-input-font-family);
+  font-size: var(--gog-otp-size-font-size);
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color var(--gog-input-transition-duration) var(--gog-easing),
+    box-shadow var(--gog-input-transition-duration) var(--gog-easing);
+}
+
+.gog-otp__cell--error {
+  border-color: var(--gog-input-error-color);
+}
+
+.gog-otp__cell--active {
+  border-color: var(--gog-input-focus-border);
+  outline: var(--gog-input-focus-ring-width) solid var(--gog-input-focus-border);
+  outline-offset: var(--gog-input-focus-ring-offset);
+  box-shadow: var(--gog-input-focus-glow);
+}
+
+.gog-otp__caret {
+  width: var(--gog-otp-caret-width);
+  height: 1.2em;
+  background-color: currentColor;
+  animation: gog-otp-caret 1s step-end infinite;
+}
+
+.gog-otp__separator {
+  flex: 0 0 auto;
+  color: var(--gog-otp-separator-color);
+  font-size: var(--gog-otp-size-font-size);
+}
+
+.gog-otp__error {
+  margin-top: var(--gog-input-error-offset);
+  color: var(--gog-input-error-color);
+  font-family: var(--gog-input-font-family);
+  font-size: var(--gog-input-error-font-size);
+  line-height: var(--gog-input-error-line-height);
+}
+
+@keyframes gog-otp-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-otp__cell {
+    transition: none;
+  }
+
+  .gog-otp__caret {
+    animation: none;
+  }
+}

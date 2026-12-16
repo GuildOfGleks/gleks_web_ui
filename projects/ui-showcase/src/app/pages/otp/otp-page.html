@@ -1,0 +1,88 @@
+<app-doc-page unit="otp">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A one-time code, a cell to a character. One text field underneath; the cells are drawn over it."
+  >
+    <h3>size × state</h3>
+    <app-doc-matrix rowAxis="size" colAxis="state">
+      <ng-template appDocCell [rows]="sizes" [cols]="states" let-size let-state="col">
+        <gog-otp
+          ariaLabel="Code"
+          length="4"
+          value="012"
+          [size]="size"
+          [disabled]="state === 'disabled'"
+          [errorMessage]="state === 'errorMessage' ? 'Wrong code' : ''"
+        />
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+
+  <app-doc-section id="content" title="Content & layout">
+    <h3>length, groupSize, type, masked</h3>
+    <p class="otp-page__note">
+      The cells get narrower where there is no room for them. <code>groupSize</code> only draws a
+      dash: the value has none.
+    </p>
+    <div class="otp-page__row">
+      <gog-otp label="Eight" length="8" value="01234567" />
+      <gog-otp label="In threes" groupSize="3" value="0123" />
+      <gog-otp label="Letters too" type="alphanumeric" length="5" value="a1B2" />
+      <gog-otp label="PIN" length="4" masked autocomplete="off" value="123" />
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="The last cell filled fires gogComplete, so the code can be checked without a button."
+  >
+    <h3>typing, pasting, gogComplete</h3>
+    <p class="otp-page__note">
+      Paste <code>123-456</code>: only the digits are taken. A press or an arrow key takes a cell,
+      and the next key replaces it. A value set from code does not fire <code>gogComplete</code>.
+    </p>
+    <div class="otp-page__row" id="otp-demo">
+      <gog-otp label="Code from the SMS" [(value)]="code" (gogComplete)="completed.set($event)" />
+    </div>
+    <code>value: "{{ code() }}" · completed: {{ completed() }}</code>
+
+    <h3>in a form</h3>
+    <div class="otp-page__row">
+      <gog-otp
+        label="Code"
+        errorDisplay="auto"
+        errorMessage="Enter all six digits"
+        [formControl]="control"
+      />
+    </div>
+    <code>control.valid: {{ control.valid }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A screen reader meets one text field with a name and a value; the cells are hidden from it."
+  >
+    <h3>the input's attributes</h3>
+    <p class="otp-page__note">
+      <code>autocomplete="one-time-code"</code> is what makes a phone offer the code from an SMS. A
+      PIN is a password to the browser, so it is not read out; give it an
+      <code>autocomplete</code> of its own.
+    </p>
+    <app-doc-matrix rowAxis="inputs" colAxis="">
+      <ng-template appDocCell [rows]="a11yStates" [cols]="inputColumn" let-state>
+        <app-doc-attrs target="input">
+          <gog-otp
+            ariaLabel="Code"
+            length="4"
+            [type]="state === 'alphanumeric' ? 'alphanumeric' : 'numeric'"
+            [masked]="state === 'masked'"
+            [autocomplete]="state === 'masked' ? 'off' : 'one-time-code'"
+          />
+        </app-doc-attrs>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+</app-doc-page>

@@ -97,6 +97,22 @@
                 [disabled]="disabled()"
                 [value]="1250"
               />
+              <gog-otp
+                label="Code from the SMS"
+                groupSize="3"
+                value="0123"
+                [size]="size()"
+                [disabled]="disabled()"
+              />
+              <gog-otp
+                label="Delivery PIN"
+                length="4"
+                masked
+                autocomplete="off"
+                value="12"
+                [size]="size()"
+                [disabled]="disabled()"
+              />
               <gog-inputfield
                 label="Website"
                 [size]="size()"
