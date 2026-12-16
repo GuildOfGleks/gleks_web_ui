@@ -1823,6 +1823,28 @@
   --gog-otp-separator-color: var(--gog-muted-text-color);
   --gog-otp-caret-width: 2px;
 
+  /* ── Picklist ──────────────────────────────────────────────────────────────── */
+  --gog-picklist-color: var(--gog-text-color);
+  --gog-picklist-bg: var(--gog-surface-color);
+  --gog-picklist-border-color: var(--gog-accent-dim);
+  --gog-picklist-border-width: var(--gog-control-border-width);
+  --gog-picklist-border-style: var(--gog-control-border-style);
+  --gog-picklist-radius: var(--gog-radius);
+  --gog-picklist-height: 260px;
+  /* Between the lists and the buttons, and between the parts of one column. */
+  --gog-picklist-gap: var(--gog-space-12);
+  --gog-picklist-column-gap: var(--gog-space-8);
+  --gog-picklist-title-font-size: var(--gog-text-sm);
+  --gog-picklist-title-line-height: var(--gog-line-height-normal);
+  --gog-picklist-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-picklist-count-color: var(--gog-muted-text-color);
+  --gog-picklist-option-hover-bg: var(--gog-hover-color);
+  --gog-picklist-option-press-bg: var(--gog-border-color);
+  /* A marked row: a tint, and a bar on its leading edge for whoever cannot tell the tint. */
+  --gog-picklist-option-marked-bg: var(--gog-accent-pale);
+  --gog-picklist-mark-color: var(--gog-accent-color);
+  --gog-picklist-mark-width: var(--gog-space-4);
+
   /* ── Paginator ─────────────────────────────────────────────────────────────── */
   --gog-paginator-gap: var(--gog-space-4);
   --gog-paginator-ellipsis-color: var(--gog-muted-text-color);

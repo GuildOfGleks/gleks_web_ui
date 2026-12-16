@@ -1,0 +1,20 @@
+.picklist-page__cell {
+  width: 600px;
+}
+
+.picklist-page__narrow {
+  max-width: 320px;
+}
+
+.picklist-page__note {
+  margin-block: 0 var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}
+
+.picklist-page__email {
+  display: block;
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+}

@@ -21,6 +21,7 @@ export * from '@guildofgleks/ui/panel';
 export * from '@guildofgleks/ui/checkbox';
 export * from '@guildofgleks/ui/divider';
 export * from '@guildofgleks/ui/progressbar';
+export * from '@guildofgleks/ui/picklist';
 export * from '@guildofgleks/ui/popover';
 export * from '@guildofgleks/ui/context-menu';
 export * from '@guildofgleks/ui/ripple';

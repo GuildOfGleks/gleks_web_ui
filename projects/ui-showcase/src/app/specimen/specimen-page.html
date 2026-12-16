@@ -97,6 +97,30 @@
                 [disabled]="disabled()"
                 [value]="1250"
               />
+              <gog-picklist
+                label="Site languages"
+                height="160px"
+                [options]="languages"
+                filter
+                reorder
+                [(value)]="spoken"
+                [size]="size()"
+                [disabled]="disabled()"
+                ><ng-template gogPicklistOption [gogPicklistOptionTypeOf]="languages" let-language
+                  ><gog-icon name="globe" /> {{ language.name }}</ng-template
+                ></gog-picklist
+              >
+              <gog-picklist
+                label="Translate into"
+                height="160px"
+                [options]="languages"
+                [value]="[]"
+                [size]="size()"
+                [disabled]="disabled()"
+                ><ng-template gogPicklistOption [gogPicklistOptionTypeOf]="languages" let-language
+                  ><gog-icon name="star" /> {{ language.name }}</ng-template
+                ></gog-picklist
+              >
               <gog-otp
                 label="Code from the SMS"
                 groupSize="3"

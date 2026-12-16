@@ -29,6 +29,7 @@ import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
+import { PICKLIST_API } from './picklist/picklist.api';
 import { OTP_API } from './otp/otp.api';
 import { NUMBERFIELD_API } from './numberfield/numberfield.api';
 import { MULTISELECT_API } from './multiselect/multiselect.api';
@@ -114,6 +115,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./multiselect/multiselect-page').then((m) => m.MultiselectPage),
     api: MULTISELECT_API,
     tokens: ['Multiselect', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  picklist: {
+    load: () => import('./picklist/picklist-page').then((m) => m.PicklistPage),
+    api: PICKLIST_API,
+    tokens: ['Picklist', 'Field sizing', 'Field label'],
   },
   autocomplete: {
     load: () => import('./autocomplete/autocomplete-page').then((m) => m.AutocompletePage),

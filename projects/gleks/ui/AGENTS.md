@@ -166,7 +166,7 @@ exist.
   Precedence is always: the instance's own input (if set) → `GOG_CONFIG` → the component's
   built-in default.
 - **Don't bind both a `model()` and a form directive on the same instance.** Every CVA control
-  (checkbox, toggle, radio-group, inputfield, numberfield, otp, textarea, select, multiselect, autocomplete,
+  (checkbox, toggle, radio-group, inputfield, numberfield, otp, picklist, textarea, select, multiselect, autocomplete,
   slider, datepicker) exposes its value as both a two-way `model()` (`[(checked)]`, `[(value)]`)
   and, separately, `ControlValueAccessor` for `[formControl]`/`formControlName`. Pick one per
   instance — wiring both gives the value two competing sources of truth.
@@ -183,8 +183,8 @@ exist.
 
   See the per-component tables below for which slot directives exist on which component.
 
-  **Three slots hand over the consumer's own object, and need a type token to check it**:
-  `gogDropdownOption`, `gogButtonToggleOption` and `gogColumnBody`. A template gives the compiler
+  **Four slots hand over the consumer's own object, and need a type token to check it**:
+  `gogDropdownOption`, `gogPicklistOption`, `gogButtonToggleOption` and `gogColumnBody`. A template gives the compiler
   nothing to infer the option or row type from, so unbound their `let-` variable is `unknown` and
   the first property read fails with `TS2571`. Bind the same array the component renders to the
   directive's `…TypeOf` input — it is never read at runtime — instead of writing `$any`:
@@ -467,6 +467,17 @@ provideGogConfig({
     fileRejected: (name, reason) => `${name} wurde nicht hinzugefügt (${reason})`,
     ratingStar: (value) => `${value} Sterne`, // gog-rating's star names
     ratingValue: (value, max) => (value === null ? 'Nicht bewertet' : `${value} von ${max}`),
+    picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
+    picklistTarget: 'Ausgewählt',
+    picklistAdd: 'Markierte hinzufügen',
+    picklistAddAll: 'Alle hinzufügen',
+    picklistRemove: 'Markierte entfernen',
+    picklistRemoveAll: 'Alle entfernen',
+    picklistUp: 'Nach oben',
+    picklistDown: 'Nach unten',
+    picklistSearch: (list) => `Suchen: ${list}`,
+    picklistMoved: (items, list) => `${items.length} verschoben nach: ${list}`,
+    picklistPosition: (item, position, count) => `${item}, ${position} von ${count}`,
     // gog-scheduler's toolbar; `today` above is its Today button too
     previousPeriod: (view) =>
       ({ month: 'Vorheriger Monat', week: 'Vorherige Woche', day: 'Vorheriger Tag' })[view],
@@ -1210,6 +1221,47 @@ the app rather than per dropdown, which is usually the right place for it.
   errorDisplay="auto"
 />
 ```
+
+#### `gog-picklist`
+
+Two lists and the moves between them, for choosing many and putting them in order (since 21.21.0).
+The value is an array, as in `gog-multiselect`: the right list is the options it names, in its
+order, and the left one is the rest.
+
+| Input                                                     | Type       | Default                                                                          |
+| --------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------- |
+| `options`, `optionLabel`, `optionValue`, `optionDisabled` |            | same as `gog-select`                                                             |
+| `value` (model)                                           | `TValue[]` | `[]`                                                                             |
+| `sourceLabel`, `targetLabel`                              | `string`   | `'Available'`, `'Selected'` — the lists' titles; app-wide in `GOG_CONFIG.labels` |
+| `filter`                                                  | `boolean`  | `false` — a search box over each list                                            |
+| `filterPlaceholder`, `filterEmptyMessage`, `filterMatch`  |            | same as `gog-select`                                                             |
+| `reorder`                                                 | `boolean`  | `false` — up and down buttons, and `Alt` + arrows, for the right list            |
+| `height`                                                  | `string`   | `--gog-picklist-height` — of each list, any CSS length                           |
+| `label`, `ariaLabel`, `disabled`, `size`                  |            | same as `gog-inputfield`                                                         |
+| `errorMessage`, `errorDisplay`                            |            | see conventions                                                                  |
+
+Output: `(valueChange)`. Slot: `gogPicklistOption`, the row in both lists, with `$implicit` (the
+option), `label`, `marked` and `disabled`; bind `gogPicklistOptionTypeOf` to the same `options`.
+
+```html
+<gog-picklist
+  label="Team"
+  [options]="users"
+  optionLabel="fullName"
+  optionValue="id"
+  filter
+  reorder
+  [(value)]="teamIds"
+/>
+```
+
+- Click marks, `Ctrl`/`Shift` + click mark more, a tap toggles; a double click or `Enter` moves.
+  From the keyboard: arrows, `Shift` + arrows, `Space`, `Ctrl` + `A`.
+- While a list is searched, "all" is what was found, and the right list cannot be put in order.
+- A disabled option stays in the list it is in. A value with no option is kept and not drawn.
+- The lists stack when the component is narrower than 560px. Give it a parent with a width: it takes
+  all of it and has none of its own.
+- Every row is in the DOM: for thousands of options use `gog-multiselect` with `virtualize`.
 
 #### `gog-autocomplete`
 

@@ -1,0 +1,222 @@
+:host {
+  --gog-picklist-size-font-size: var(--gog-field-md-font-size);
+  --gog-picklist-size-padding-y: var(--gog-field-md-padding-y);
+  --gog-picklist-size-padding-x: var(--gog-field-md-padding-x);
+
+  display: block;
+  /* Asked below whether two lists fit side by side. A size container has no width of its own. */
+  width: 100%;
+  container-type: inline-size;
+}
+
+:host(.gog-picklist--xsm) {
+  --gog-picklist-size-font-size: var(--gog-field-xsm-font-size);
+  --gog-picklist-size-padding-y: var(--gog-field-xsm-padding-y);
+  --gog-picklist-size-padding-x: var(--gog-field-xsm-padding-x);
+}
+
+:host(.gog-picklist--sm) {
+  --gog-picklist-size-font-size: var(--gog-field-sm-font-size);
+  --gog-picklist-size-padding-y: var(--gog-field-sm-padding-y);
+  --gog-picklist-size-padding-x: var(--gog-field-sm-padding-x);
+}
+
+:host(.gog-picklist--lg) {
+  --gog-picklist-size-font-size: var(--gog-field-lg-font-size);
+  --gog-picklist-size-padding-y: var(--gog-field-lg-padding-y);
+  --gog-picklist-size-padding-x: var(--gog-field-lg-padding-x);
+}
+
+:host(.gog-picklist--slg) {
+  --gog-picklist-size-font-size: var(--gog-field-slg-font-size);
+  --gog-picklist-size-padding-y: var(--gog-field-slg-padding-y);
+  --gog-picklist-size-padding-x: var(--gog-field-slg-padding-x);
+}
+
+.gog-picklist {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-input-gap);
+  color: var(--gog-picklist-color);
+  font-family: var(--gog-font-body);
+}
+
+.gog-picklist__label {
+  color: var(--gog-field-label-color);
+  font-family: var(--gog-field-label-font-family);
+  font-size: var(--gog-field-label-font-size);
+  font-weight: var(--gog-field-label-font-weight);
+  letter-spacing: var(--gog-field-label-letter-spacing);
+  line-height: var(--gog-field-label-line-height);
+  text-transform: var(--gog-field-label-text-transform);
+}
+
+.gog-picklist__columns {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-picklist-gap);
+}
+
+.gog-picklist__column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--gog-picklist-column-gap);
+  min-width: 0;
+}
+
+.gog-picklist__head {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-picklist-column-gap);
+  font-size: var(--gog-picklist-title-font-size);
+  line-height: var(--gog-picklist-title-line-height);
+}
+
+.gog-picklist__title {
+  overflow-wrap: anywhere;
+  font-weight: var(--gog-picklist-title-font-weight);
+}
+
+.gog-picklist__count {
+  color: var(--gog-picklist-count-color);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The buttons are taller than the title; with no height of their own they leave both lists level. */
+.gog-picklist__order {
+  display: flex;
+  align-items: center;
+  height: 0;
+  margin-inline-start: auto;
+}
+
+.gog-picklist__box {
+  height: var(--gog-picklist-height);
+  overflow: hidden;
+  border: var(--gog-picklist-border-width) var(--gog-picklist-border-style)
+    var(--gog-picklist-border-color);
+  border-radius: var(--gog-picklist-radius);
+  background-color: var(--gog-picklist-bg);
+}
+
+.gog-picklist__box--error {
+  border-color: var(--gog-input-error-color);
+}
+
+.gog-picklist__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+  user-select: none;
+}
+
+/* The bar is on every row and only coloured on a marked one, so marking does not move the text. */
+.gog-picklist__option {
+  box-sizing: border-box;
+  padding: var(--gog-picklist-size-padding-y) var(--gog-picklist-size-padding-x);
+  border-inline-start: var(--gog-picklist-mark-width) solid transparent;
+  font-size: var(--gog-picklist-size-font-size);
+  line-height: var(--gog-field-line-height);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.gog-picklist__option:hover:not(.gog-picklist__option--disabled, .gog-picklist__option--marked) {
+  background-color: var(--gog-picklist-option-hover-bg);
+}
+
+.gog-picklist__option:active:not(.gog-picklist__option--disabled) {
+  background-color: var(--gog-picklist-option-press-bg);
+}
+
+.gog-picklist__option--marked:not(.gog-picklist__option--disabled) {
+  border-inline-start-color: var(--gog-picklist-mark-color);
+  background-color: var(--gog-picklist-option-marked-bg);
+}
+
+.gog-picklist__option--disabled {
+  opacity: var(--gog-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.gog-picklist__list:focus-visible .gog-picklist__option--active {
+  outline: var(--gog-focus-ring-width) solid var(--gog-accent-color);
+  outline-offset: calc(var(--gog-focus-ring-width) * -1);
+}
+
+.gog-picklist__box:focus-within {
+  border-color: var(--gog-input-focus-border);
+}
+
+.gog-picklist__empty {
+  margin: 0;
+  padding: var(--gog-picklist-size-padding-y) var(--gog-picklist-size-padding-x);
+  color: var(--gog-picklist-count-color);
+  font-size: var(--gog-picklist-size-font-size);
+  line-height: var(--gog-field-line-height);
+  text-align: center;
+}
+
+.gog-picklist__moves {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gog-picklist-column-gap);
+}
+
+.gog-picklist__error {
+  margin-top: var(--gog-input-error-offset);
+  color: var(--gog-input-error-color);
+  font-size: var(--gog-input-error-font-size);
+  line-height: var(--gog-input-error-line-height);
+}
+
+:host(.gog-picklist--disabled) .gog-picklist__box {
+  opacity: var(--gog-disabled-opacity);
+}
+
+:host(.gog-picklist--disabled) .gog-picklist__option {
+  cursor: not-allowed;
+}
+
+/* Every arrow is drawn pointing right and turned to the list it moves to. */
+.gog-picklist__arrow--back {
+  transform: rotate(180deg);
+}
+
+:host-context([dir='rtl']) .gog-picklist__arrow {
+  transform: rotate(180deg);
+}
+
+:host-context([dir='rtl']) .gog-picklist__arrow--back {
+  transform: none;
+}
+
+/* No room for two lists: one over the other, and the arrows point down and up. */
+@container (max-width: 560px) {
+  .gog-picklist__columns {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gog-picklist__column {
+    flex: none;
+  }
+
+  .gog-picklist__moves {
+    flex-flow: row wrap;
+  }
+
+  .gog-picklist__arrow,
+  :host-context([dir='rtl']) .gog-picklist__arrow {
+    transform: rotate(90deg);
+  }
+
+  .gog-picklist__arrow--back,
+  :host-context([dir='rtl']) .gog-picklist__arrow--back {
+    transform: rotate(-90deg);
+  }
+}

@@ -84,6 +84,7 @@ const OUTERMOST = new Map([
   ['select', 'the field box is the control'],
   ['multiselect', 'the field box is the control'],
   ['autocomplete', 'the field box is the control'],
+  ['picklist', 'each list is the outermost box'],
   ['datepicker', 'the field box is the control'],
   [
     'autocomplete-panel',

@@ -158,6 +158,8 @@ delete the section too.
   `filterable` on the Table page with a live example.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
   a link to it from the Context Menu page.
+- **`gog-picklist`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens and eleven `GOG_CONFIG.labels`
+  keys. The comparison page's count grows.
 - **`gog-otp`** (CHANGELOG 21.21.0, _Added_): a new page and three tokens. The comparison page's count
   grows.
 - **`gog-numberfield`** (CHANGELOG 21.21.0, _Added_): a new page, a link to it from `type="number"` on

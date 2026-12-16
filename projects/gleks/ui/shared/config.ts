@@ -407,6 +407,24 @@ export interface GogGlobalConfig {
      */
     ratingStar?: (value: number, max: number) => string;
     ratingValue?: (value: number | null, max: number) => string;
+    /**
+     * `gog-picklist`: the two lists' titles, its four moving buttons and two ordering ones, each
+     * search box's name, and what its hidden status line says after a move and after a step up or
+     * down. Defaults: `'Available'`, `'Selected'`, `'Add marked'`, `'Add all'`, `'Remove marked'`,
+     * `'Remove all'`, `'Move up'`, `'Move down'`, "Search: Available", "Ann moved to: Selected" or
+     * "3 moved to: Selected", "Ann, 2 of 5".
+     */
+    picklistSource?: string;
+    picklistTarget?: string;
+    picklistAdd?: string;
+    picklistAddAll?: string;
+    picklistRemove?: string;
+    picklistRemoveAll?: string;
+    picklistUp?: string;
+    picklistDown?: string;
+    picklistSearch?: (list: string) => string;
+    picklistMoved?: (items: readonly string[], list: string) => string;
+    picklistPosition?: (item: string, position: number, count: number) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */
     openCalendar?: string;
     /**

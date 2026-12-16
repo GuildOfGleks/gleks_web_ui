@@ -65,6 +65,8 @@ import {
   GogMultiselectComponent,
   GogNumberfieldComponent,
   GogOtpComponent,
+  GogPicklistComponent,
+  GogPicklistOptionDirective,
   GogPaginatorComponent,
   GogPanelComponent,
   GogProgressbarComponent,
@@ -223,6 +225,13 @@ export const UNITS: readonly GogUnit[] = [
       cmp(GogMultiselectComponent),
       dir(GogMultiselectClearIconDirective, '[gogMultiselectClearIcon]'),
     ],
+  },
+  {
+    id: 'picklist',
+    name: 'Picklist',
+    group: 'form',
+    entry: 'root',
+    parts: [cmp(GogPicklistComponent), dir(GogPicklistOptionDirective, '[gogPicklistOption]')],
   },
   {
     id: 'autocomplete',

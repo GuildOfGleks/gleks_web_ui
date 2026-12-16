@@ -272,7 +272,7 @@ plan, `AGENTS.md` and the showcase in the same change.
 | P0       | inline `gog-badge` — **done**, `docs/inline-badge.md`                 | 17 imports, 22 tags                       |
 | P0       | a confirm service over `DialogService` — **done**, `docs/confirm.md`  | 42 files, ~53 calls                       |
 | P1       | number input with locale formatting — **done**, `docs/numberfield.md` | 18 imports                                |
-| P1       | picklist                                                              | 14                                        |
+| P1       | picklist — **done**, `docs/picklist.md`                               | 14                                        |
 | P1       | confirm popup (anchored to an element, on `gog-popover`)              | 6                                         |
 | P1       | menubar, tiered menu, split button                                    | 4 / 2 / 3                                 |
 | P1       | tree, tree table, tree select                                         | 2 / 3 / 2                                 |
