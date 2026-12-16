@@ -141,6 +141,9 @@ function focusableFor(source: HTMLElement): HTMLElement {
   return source.closest<HTMLElement>(GOG_FOCUSABLE) ?? source;
 }
 
+/** Long presses a region has taken, so that one around it does not open a second menu. */
+const takenPresses = new WeakSet<Event>();
+
 /**
  * Makes an element open a `gog-context-menu` on right-click, and on the ContextMenu key or
  * Shift+F10 from anything focused inside it.
@@ -220,13 +223,11 @@ export class GogContextMenuTriggerDirective<T = unknown> {
     this.pressOpened = false;
     this.swallowClick = false;
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
-    if (!event.isPrimary || this.disabled()) return;
-    this.press = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      target: this.targetOf(event),
-    };
+    if (!event.isPrimary || takenPresses.has(event)) return;
+    const target = this.targetOf(event);
+    if (this.dataFor(target) === undefined) return;
+    takenPresses.add(event);
+    this.press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, target };
     this.pressTimer = setTimeout(() => this.longPress(), LONG_PRESS_MS);
   }
 
@@ -280,6 +281,8 @@ export class GogContextMenuTriggerDirective<T = unknown> {
       event.preventDefault();
       return;
     }
+    // A region inside this one has opened its own menu.
+    if (event.defaultPrevented) return;
     const target = this.targetOf(event);
     const data = this.dataFor(target);
     if (data === undefined) return;
@@ -300,7 +303,7 @@ export class GogContextMenuTriggerDirective<T = unknown> {
 
   protected onKeydown(event: KeyboardEvent): void {
     const isMenuKey = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
-    if (!isMenuKey) return;
+    if (!isMenuKey || event.defaultPrevented) return;
     const target = this.targetOf(event);
     const data = this.dataFor(target);
     if (data === undefined) return;
@@ -318,8 +321,10 @@ export class GogContextMenuTriggerDirective<T = unknown> {
   }
 
   private targetOf(event: Event): HTMLElement {
-    const target = event.target;
-    return target instanceof HTMLElement && this.host.contains(target) ? target : this.host;
+    let target = event.target instanceof Element ? event.target : null;
+    // An icon's own shapes are SVG, and neither a resolver nor the focus return can use one.
+    while (target && !(target instanceof HTMLElement)) target = target.parentElement;
+    return target && this.host.contains(target) ? target : this.host;
   }
 }
 
