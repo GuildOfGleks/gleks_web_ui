@@ -10,12 +10,15 @@ import {
 import {
   GogCheckboxComponent,
   GogEmptyStateComponent,
+  GogInputfieldComponent,
+  GogSelectComponent,
   GogTagComponent,
   type GogSize,
 } from '@guildofgleks/ui';
 import {
   GogColumn,
   GogColumnBodyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
   GogTableComponent,
@@ -53,9 +56,12 @@ interface A11yRow {
   imports: [
     JsonPipe,
     GogCheckboxComponent,
+    GogInputfieldComponent,
+    GogSelectComponent,
     GogTagComponent,
     GogColumn,
     GogColumnBodyDirective,
+    GogColumnFilterDirective,
     GogColumnHeaderDirective,
     GogTableEmptyDirective,
     GogEmptyStateComponent,
@@ -88,6 +94,23 @@ export class TablePage {
 
   /** The single column of a matrix whose rows are the only axis. */
   protected readonly controlColumn = ['table'] as const;
+
+  protected readonly serverSample = SERVER_ROWS.slice(0, 5);
+  protected readonly scoreClass = (row: ServerRow): string =>
+    row.score > 70 ? 'table-demo-high' : '';
+  protected readonly plannedStyle = (row: DemoRow): Record<string, string> =>
+    row.status === 'Planned' ? { 'font-style': 'italic', opacity: '0.75' } : {};
+
+  protected readonly nameFilter = signal('');
+  protected readonly ownerFilter = signal<string | null>(null);
+  protected readonly ownerOptions = [...new Set(TALL_ROWS.map((row) => row.owner))];
+  protected readonly filteredRows = computed(() => {
+    const name = this.nameFilter().toLowerCase();
+    const owner = this.ownerFilter();
+    return TALL_ROWS.filter(
+      (row) => row.component.toLowerCase().includes(name) && (!owner || row.owner === owner),
+    );
+  });
 
   protected readonly lastSort = signal('none yet');
   protected readonly startSort = signal<GogTableSortEvent | null>({

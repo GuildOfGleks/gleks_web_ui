@@ -9,6 +9,14 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`gog-column` `align` and `cellClass`, `gog-table` `striped`, `rowClass`, `rowStyle` and
+  `showHeader`.** `align` moves a column's header and cells together, `cellClass` and `rowClass` take
+  a function of the row, and `showHeader` off leaves the rows alone. A class given to a row or a cell
+  has to be a global one, since the table draws those elements; `rowStyle` needs none.
+- **`gogColumnFilter`** — a template in a `gog-column` that places a filter control under the column's
+  title, in a second header row that pins with `stickyHeader` and stays usable while `loading`.
+- **Three tokens**: `--gog-table-stripe-bg`, `--gog-table-filter-padding-v` and
+  `--gog-table-filter-padding-h`.
 - **`gog-accordion-panel` — accordion sections declared in the template**, each with its own title and
   body, for an accordion whose sections are not alike:
   `<gog-accordion><gog-accordion-panel title="Contact">…</gog-accordion-panel></gog-accordion>`.
@@ -66,6 +74,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Changed
 
+- **A loading `gog-table` dims and disables its title row, not its whole `<thead>`**, so a filter row
+  stays live. A table with no filters looks as it did.
 - **A `gog-accordion` row is a `<gog-accordion-panel>` element rather than a `<div>`**, with the same
   `gog-accordion__item` classes, since `items` and declared panels now render through one component.
   Only CSS or a test that selects the row by its `div` tag notices.

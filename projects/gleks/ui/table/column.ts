@@ -1,5 +1,6 @@
 import {
   Directive,
+  InputSignal,
   TemplateRef,
   contentChild,
   inject,
@@ -88,6 +89,46 @@ export class GogColumnHeaderDirective {
 }
 
 /**
+ * A control that filters this column, in a second header row under the titles:
+ *
+ * ```html
+ * <gog-column field="client" header="Client">
+ *   <ng-template gogColumnFilter>
+ *     <gog-inputfield label="Filter by client" floatLabel="on" [(value)]="client" size="sm" />
+ *   </ng-template>
+ * </gog-column>
+ * ```
+ *
+ * The table only places it: what it does to `value` is the app's. The row appears once any column
+ * has one, stays usable while `loading`, and pins with `stickyHeader`.
+ */
+@Directive({ selector: '[gogColumnFilter]' })
+export class GogColumnFilterDirective {
+  readonly templateRef = inject<TemplateRef<GogColumnHeaderContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _dir: GogColumnFilterDirective,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only used as a type guard
+    ctx: unknown,
+  ): ctx is GogColumnHeaderContext {
+    return true;
+  }
+}
+
+/** Where a column's header and cells align. Logical: `'end'` is the left edge in RTL. */
+export type GogColumnAlign = 'start' | 'center' | 'end';
+
+/**
+ * A class per cell, from the row and its index on the page.
+ *
+ * Written as a method's type so that `(row: Order) => string` is accepted: a column does not know
+ * its table's row type, and a plain function type over `unknown` would reject every typed callback.
+ */
+export type GogColumnCellClass = {
+  bivarianceHack(row: unknown, index: number): string;
+}['bivarianceHack'];
+
+/**
  * What the table shows when it has no rows, in place of `emptyMessage`:
  *
  * ```html
@@ -128,9 +169,22 @@ export class GogColumn {
   readonly minWidth = input<string>('');
   /** Max width, e.g. "300px" */
   readonly maxWidth = input<string>('');
+  /** Aligns the column's header and cells. */
+  readonly align = input<GogColumnAlign>('start');
+  /**
+   * Extra class on each body cell: one string for all, or a function of the row. See the table's
+   * `rowClass` for which stylesheets can match it.
+   *
+   * The annotation is load-bearing: inferred, the published typings spell the method type out as a
+   * plain function and `(row: Order) => string` stops compiling, for consumers only.
+   */
+  readonly cellClass: InputSignal<string | GogColumnCellClass> = input<string | GogColumnCellClass>(
+    '',
+  );
   /** Custom sort comparator for this column. Defaults to `defaultCompare`. */
   readonly comparator = input<((a: unknown, b: unknown) => number) | null>(null);
 
   readonly bodyTemplate = contentChild(GogColumnBodyDirective);
   readonly headerTemplate = contentChild(GogColumnHeaderDirective);
+  readonly filterTemplate = contentChild(GogColumnFilterDirective);
 }

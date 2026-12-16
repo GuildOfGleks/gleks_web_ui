@@ -61,6 +61,93 @@
       <gog-column field="updated" header="Updated" minWidth="8rem" />
     </gog-table>
 
+    <h3>align and cellClass</h3>
+    <p class="table-page__note">
+      <code>align</code> moves a column's header and cells together; <code>'end'</code> follows the
+      text direction. <code>cellClass</code> is one class for every cell, or a function of the row:
+      scores above 70 are bold here.
+    </p>
+    <gog-table [value]="serverSample" size="sm" [showRowNumbers]="false">
+      <gog-column field="name" header="Name" />
+      <gog-column field="team" header="Team" align="center" [sortable]="true" />
+      <gog-column
+        field="score"
+        header="Score"
+        align="end"
+        [sortable]="true"
+        [cellClass]="scoreClass"
+      />
+    </gog-table>
+
+    <h3>striped, rowStyle and rowClass</h3>
+    <p class="table-page__note">
+      <code>striped</code> tints every second row; hover, press and selection show over it.
+      <code>rowStyle</code> and <code>rowClass</code> take the row: the planned one is in italics.
+      The row belongs to the table, so a class from your component's own stylesheet does not match
+      it — use a global one, or <code>rowStyle</code>.
+    </p>
+    <gog-table
+      [value]="rows"
+      size="sm"
+      [striped]="true"
+      [rowStyle]="plannedStyle"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" />
+      <gog-column field="status" header="Status" />
+      <gog-column field="owner" header="Owner" />
+    </gog-table>
+
+    <h3>gogColumnFilter</h3>
+    <p class="table-page__note">
+      A template in a column puts a control under its title, in a second header row that pins with
+      <code>stickyHeader</code> and stays usable while <code>loading</code>. The table only places
+      it; filtering <code>value</code> is the app's. Give each control its own name, and a dropdown
+      <code>appendToBody</code>, or the table's scroll region clips its panel.
+    </p>
+    <gog-table
+      id="filter-demo"
+      [value]="filteredRows()"
+      size="sm"
+      maxHeight="16rem"
+      [stickyHeader]="true"
+    >
+      <gog-column field="component" header="Component" [sortable]="true">
+        <ng-template gogColumnFilter>
+          <gog-inputfield
+            size="sm"
+            label="Filter by component"
+            floatLabel="on"
+            [(value)]="nameFilter"
+          />
+        </ng-template>
+      </gog-column>
+      <gog-column field="owner" header="Owner" [sortable]="true">
+        <ng-template gogColumnFilter>
+          <gog-select
+            size="sm"
+            ariaLabel="Filter by owner"
+            placeholder="Any"
+            [options]="ownerOptions"
+            [clearable]="true"
+            [appendToBody]="true"
+            [(value)]="ownerFilter"
+          />
+        </ng-template>
+      </gog-column>
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+
+    <h3>[showHeader]="false"</h3>
+    <p class="table-page__note">
+      No header at all, for rows that explain themselves. Screen readers lose the column names with
+      it.
+    </p>
+    <gog-table [value]="firstRows" size="sm" [showHeader]="false" [showRowNumbers]="false">
+      <gog-column field="component" />
+      <gog-column field="updated" align="end" />
+    </gog-table>
+
     <h3>gogTableEmpty</h3>
     <p class="table-page__note">
       With no rows the table shows <code>emptyMessage</code> as text in one cell, and a filter that

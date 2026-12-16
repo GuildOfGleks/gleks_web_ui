@@ -107,7 +107,7 @@ its code.
 | #   | What                                                                                      | Tables  | State   |
 | --- | ----------------------------------------------------------------------------------------- | ------- | ------- |
 | 0   | This plan approved                                                                        |         | done    |
-| 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | planned |
+| 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | done    |
 | 2   | `table[gogTable]`                                                                         | 18      | planned |
 | 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | planned |
 | 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | planned |

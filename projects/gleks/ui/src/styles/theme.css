@@ -2263,6 +2263,8 @@
   --gog-table-accent-color: var(--gog-accent-color);
   --gog-table-accent-bright: var(--gog-accent-bright);
   --gog-table-hover-bg: var(--gog-accent-pale);
+  /* Every second row of a `striped` table. Lighter once mixed, in the `@supports` block below. */
+  --gog-table-stripe-bg: var(--gog-hover-color);
   /* Only an `interactiveRows` row presses; a plain row is not a control. */
   --gog-table-row-press-bg: var(--gog-border-color);
   /* Selected rows keep this tint through hover, so hover never reads as deselecting. */
@@ -2273,6 +2275,8 @@
   --gog-table-header-letter-spacing: var(--gog-letter-spacing);
   --gog-table-header-text-transform: var(--gog-text-transform);
   --gog-table-num-col-width: 48px;
+  --gog-table-filter-padding-v: var(--gog-space-4);
+  --gog-table-filter-padding-h: var(--gog-space-8);
   --gog-table-th-inner-gap: var(--gog-space-8);
   --gog-table-sort-icon-size: 0.9em;
   --gog-table-sort-icon-width: 1.1em;
@@ -2561,6 +2565,8 @@
       var(--gog-accent-color) 80%,
       var(--gog-text-color)
     );
+    /* Half the header's ground, so a stripe never reads as another header. */
+    --gog-table-stripe-bg: color-mix(in srgb, var(--gog-hover-color) 50%, var(--gog-table-surface));
     /* Every other pressable surface presses to 20% of the ingredient its hover mixes at 10-12%: a
        clear step past hover without becoming a fill. Above 20% one theme's muted text drops below AA
        on the tab, accordion and button-toggle presses. */

@@ -1,6 +1,7 @@
 import {
   GogColumn,
   GogColumnBodyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
   GogTableComponent,
@@ -50,6 +51,14 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'totalPosition', type: "'left' | 'right' | 'opposite'", default: "'opposite'" },
       { name: 'loading', type: 'boolean', default: 'false' },
       { name: 'showColumnBorders', type: 'boolean', default: 'false' },
+      { name: 'striped', type: 'boolean', default: 'false' },
+      { name: 'showHeader', type: 'boolean', default: 'true' },
+      { name: 'rowClass', type: '((row: T, index: number) => string) | null', default: 'null' },
+      {
+        name: 'rowStyle',
+        type: '((row: T, index: number) => Record<string, string>) | null',
+        default: 'null',
+      },
       { name: 'stickyHeader', type: 'boolean', default: 'false' },
       { name: 'maxHeight', type: 'string | null', default: 'null' },
       {
@@ -77,6 +86,8 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'width', type: 'string', default: "''" },
       { name: 'minWidth', type: 'string', default: "''" },
       { name: 'maxWidth', type: 'string', default: "''" },
+      { name: 'align', type: 'GogColumnAlign', default: "'start'" },
+      { name: 'cellClass', type: 'string | GogColumnCellClass', default: "''" },
       {
         name: 'comparator',
         type: '((a: unknown, b: unknown) => number) | null',
@@ -93,5 +104,6 @@ export const TABLE_API: readonly DocApi[] = [
     ],
     outputs: [],
   },
+  { type: GogColumnFilterDirective, inputs: [], outputs: [] },
   { type: GogTableEmptyDirective, inputs: [], outputs: [] },
 ];

@@ -513,6 +513,11 @@ A few things worth knowing before you reach for a workaround:
   the paginator, and `gogSortChange` / `gogPageChange` are your refetch signals. Row selection is
   `selectionMode` + `[(selection)]`; set `dataKey` or a refetch drops it.
 
+  Columns take `align` and `cellClass`, the table `striped`, `rowClass`, `rowStyle` and
+  `showHeader`, and a `gogColumnFilter` template puts a control under a column's title. **A class
+  you give a row or a cell has to be global**: those elements belong to the table, so your component's
+  own stylesheet does not match them.
+
   **And here is where it stops, so you find out now rather than halfway in.** `gog-table` has no
   **column resizing or reordering** by the reader (a column's `width`/`minWidth`/`maxWidth` are
   yours to set, not theirs to drag), no **frozen columns**, no **expandable rows** and no **row

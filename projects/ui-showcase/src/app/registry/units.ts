@@ -90,6 +90,7 @@ import {
   GogColumn,
   GogColumnBodyDirective,
   GogTableEmptyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableComponent,
 } from '@guildofgleks/ui/table';
@@ -460,6 +461,7 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogColumn, 'gog-column'),
       dir(GogColumnHeaderDirective, '[gogColumnHeader]'),
       dir(GogColumnBodyDirective, '[gogColumnBody]'),
+      dir(GogColumnFilterDirective, '[gogColumnFilter]'),
       dir(GogTableEmptyDirective, '[gogTableEmpty]'),
     ],
   },

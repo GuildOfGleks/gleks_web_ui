@@ -2605,6 +2605,10 @@ not. Import `GogTableEmptyDirective` from `@guildofgleks/ui/table`.
 | `totalPosition` | `'left'\|'right'\|'opposite'` | `'opposite'` |
 | `loading` | `boolean` | `false` |
 | `showColumnBorders` | `boolean` | `false` |
+| `striped` | `boolean` | `false` |
+| `showHeader` | `boolean` | `true` |
+| `rowClass` | `((row: T, index: number) => string) \| null` | `null` |
+| `rowStyle` | `((row: T, index: number) => Record<string, string>) \| null` | `null` |
 | `stickyHeader` | `boolean` | `false` — pair with `maxHeight` |
 | `maxHeight` | `string \| null` | `null` — any CSS length |
 | `size` | `GogSize \| undefined` | `'lg'` (row density — not `'md'`); via `GOG_CONFIG.table.size`. The built-in pagination follows `paginator.size` |
@@ -2699,6 +2703,44 @@ Columns are declared as **projected `gog-column` children**, not an input array:
   </gog-column>
 </gog-table>
 ```
+
+| `gog-column` input              | Type                                           | Default              |
+| ------------------------------- | ---------------------------------------------- | -------------------- |
+| `field`                         | `string`, a name or a dot-path                 | **required**, unique |
+| `header`                        | `string`                                       | `''`                 |
+| `sortable`                      | `boolean`                                      | `false`              |
+| `width`, `minWidth`, `maxWidth` | `string`, any CSS length                       | `''`                 |
+| `align`                         | `GogColumnAlign`: `'start'\|'center'\|'end'`   | `'start'`            |
+| `cellClass`                     | `string \| (row, index) => string`             | `''`                 |
+| `comparator`                    | `((a: unknown, b: unknown) => number) \| null` | `null`               |
+
+**Columns can come from a loop or sit behind `@if`**, in an `<ng-container>` too, and reordering the
+loop's array reorders them. Keep `field` unique, an actions column included.
+
+**`rowClass` and `cellClass` need a global class.** The `<tr>` and `<td>` belong to `gog-table`, so a
+class from your component's own stylesheet does not match them under Angular's default encapsulation;
+use a utility or a class from `styles.css`, or `rowStyle` for inline styles. Both functions take the
+row and its index on the page. A typed callback (`(row: Order) => string`) is accepted as it is.
+
+```html
+<gog-table [value]="orders()" striped [rowStyle]="overdueStyle">
+  <gog-column field="client" header="Client">
+    <ng-template gogColumnFilter>
+      <gog-inputfield label="Filter by client" floatLabel="on" size="sm" [(value)]="client" />
+    </ng-template>
+  </gog-column>
+  <gog-column field="total" header="Total" align="end" sortable />
+</gog-table>
+```
+
+**`<ng-template gogColumnFilter>`** (`GogColumnFilterDirective`) puts a control under the column's
+title, in a second header row that exists once any column has one. Its context is the header
+template's. The table only places it: filter `value` yourself, or refetch. The row pins with
+`stickyHeader` and stays usable while `loading`. Give every control a name, and a dropdown
+`appendToBody`, or the table's scroll region clips its panel.
+
+**`[showHeader]="false"`** renders no `<thead>`: no titles, sorting, filters or select-all, and no
+column names for a screen reader.
 
 ##### Server-driven tables — `lazy`
 

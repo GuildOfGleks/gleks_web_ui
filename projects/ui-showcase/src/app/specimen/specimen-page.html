@@ -862,17 +862,35 @@
             [showPageSizeSelect]="true"
             [pageSizeOptions]="[5, 8, 20]"
             [showTotal]="true"
+            [striped]="true"
             [loading]="busy()"
             [size]="size()"
             [(selection)]="selected"
           >
-            <gog-column field="id" header="Order" [sortable]="true" />
+            <gog-column field="id" header="Order" [sortable]="true">
+              <ng-template gogColumnFilter>
+                <gog-inputfield
+                  label="Filter by order"
+                  floatLabel="on"
+                  size="xsm"
+                  [(value)]="orderFilter"
+                />
+              </ng-template>
+            </gog-column>
             <gog-column field="customer" header="Customer" [sortable]="true">
+              <ng-template gogColumnFilter>
+                <gog-inputfield
+                  label="Filter by customer"
+                  floatLabel="on"
+                  size="xsm"
+                  [(value)]="customerFilter"
+                />
+              </ng-template>
               <ng-template gogColumnHeader let-header>
                 <span class="specimen__inline"><gog-icon name="user" /> {{ header }}</span>
               </ng-template>
             </gog-column>
-            <gog-column field="total" header="Total" [sortable]="true">
+            <gog-column field="total" header="Total" align="end" [sortable]="true">
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row
                 >€{{ row.total | number: '1.2-2' }}</ng-template
               >

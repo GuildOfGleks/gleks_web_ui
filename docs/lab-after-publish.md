@@ -141,6 +141,10 @@ delete the section too.
   with their own markup, and a stepwise form driven by `openId` (the showcase's Content and Behaviour
   sections have both). Any lab CSS or test selecting a row as `div.gog-accordion__item` must drop the
   tag (CHANGELOG 21.21.0, _Changed_).
+- **`gog-table` column and row inputs** (CHANGELOG 21.21.0, _Added_; `docs/table-columns.md`): the
+  Table page's API tables gain `striped`, `showHeader`, `rowClass`, `rowStyle`, the column's `align`
+  and `cellClass`, and `gogColumnFilter`, with live examples (the showcase's Content section has all
+  of them) and the global-class rule beside `rowClass`. Token reference: three new table tokens.
 - **`ToastConfig.group` / `dismissAll(group?)`** (CHANGELOG 21.21.0, _Added_): the Toast page's
   service table and a live example (the showcase's Behaviour section has one).
 - **Breaking: the outlet is `<gog-dynamic-dialog />`** (CHANGELOG 21.21.0, _Changed_). **Do this

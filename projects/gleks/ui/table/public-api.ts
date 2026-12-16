@@ -13,10 +13,16 @@ export {
   defaultCompare,
   GogColumn,
   GogColumnBodyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
 } from './column';
-export type { GogColumnBodyContext, GogColumnHeaderContext } from './column';
+export type {
+  GogColumnAlign,
+  GogColumnBodyContext,
+  GogColumnCellClass,
+  GogColumnHeaderContext,
+} from './column';
 export { GogTableComponent, TableComponent } from './table.component';
 export type {
   GogTableRowClickEvent,

@@ -679,6 +679,12 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
   sense but the tag. Worth ten minutes and a decision written down either way, so the next reader
   of `ripple.md` does not re-derive the expired half.
 
+- **`gog-inputfield` and `gog-textarea` cannot be named without showing the name.** `label` is the
+  only way to name the field; the dropdowns and the datepicker have `ariaLabel`. A search box or a
+  table's column filter has no room for a label, and a `placeholder` alone is not a name. Found
+  2026-12-16 writing `gogColumnFilter`'s example, which uses `floatLabel="on"` instead. An `ariaLabel`
+  on both would be additive.
+
 - **Missing components**, in rough order of how often a real site wants them.
   ~~`alert`/`banner`~~ **came off this list on 2026-09-12** — `gog-alert` ships in the in-progress
   21.13.0, plan and iterations in `docs/alert.md`. `avatar` **came off on 2026-10-04**, shipped

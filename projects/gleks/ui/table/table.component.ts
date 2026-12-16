@@ -317,6 +317,30 @@ export class GogTableComponent<T extends object> {
   /** Show vertical borders between columns */
   readonly showColumnBorders = input(false, { transform: booleanAttribute });
   /**
+   * Tints every second row. Counted over the rows of the page, so `virtualize` does not move the
+   * stripes; hover, press and selection all show over it.
+   */
+  readonly striped = input(false, { transform: booleanAttribute });
+  /**
+   * Draws the header. Off, the table has no `<thead>` at all — no titles, sorting, filter row or
+   * select-all — and no column names for a screen reader either, so keep it for a table whose cells
+   * explain themselves.
+   */
+  readonly showHeader = input(true, { transform: booleanAttribute });
+  /**
+   * Extra class on a body row, from the row and its index on the page.
+   *
+   * **The `<tr>` is this component's, not yours**, so a class declared in your component's own
+   * stylesheet does not match it under Angular's default encapsulation. Use a global or utility
+   * class, or `rowStyle`.
+   */
+  readonly rowClass = input<((row: T, index: number) => string) | null>(null);
+  /**
+   * Inline styles on a body row, from the row and its index on the page. A `background` here also
+   * wins over the hover, press and selection tints.
+   */
+  readonly rowStyle = input<((row: T, index: number) => Record<string, string>) | null>(null);
+  /**
    * Stick the header row to the top of the table's own scroll viewport.
    *
    * **Needs `maxHeight` to be reliable.** A sticky element resolves against its nearest scroll
@@ -584,6 +608,18 @@ export class GogTableComponent<T extends object> {
     () => this.virtualize() && !!this.maxHeight() && this.fullWidth() && !this.loading(),
   );
 
+  /** Some column has a `gogColumnFilter`, which is what adds the second header row. */
+  protected readonly hasFilterRow = computed(
+    () => this.showHeader() && this.columns().some((col) => !!col.filterTemplate()),
+  );
+  private readonly headerRowCount = computed(
+    () => (this.showHeader() ? 1 : 0) + (this.hasFilterRow() ? 1 : 0),
+  );
+
+  private readonly titleRow = viewChild('titleRow', { read: ElementRef });
+  /** Where a pinned filter row sticks: below the titles, whose height only layout knows. */
+  protected readonly filterRowTop = signal<number | null>(null);
+
   /** The table's own scroller, measured for the window's viewport — see the constructor. */
   private readonly scroller = viewChild('scroller', { read: ElementRef });
   private readonly thead = viewChild('thead', { read: ElementRef });
@@ -668,12 +704,14 @@ export class GogTableComponent<T extends object> {
 
   /** Total rows the grid claims, header included — `null` when every row is present anyway. */
   protected readonly ariaRowCount = computed(() =>
-    this.windowingActive() ? this.visibleRows().length + 1 : null,
+    this.windowingActive() ? this.visibleRows().length + this.headerRowCount() : null,
   );
 
-  /** 1-based position of a rendered row in the grid, header being row 1. */
+  /** 1-based position of a rendered row in the grid, counting the header rows first. */
   protected ariaRowIndex(renderedIndex: number): number | null {
-    return this.windowingActive() ? this.rowIndexOf(renderedIndex) + 2 : null;
+    return this.windowingActive()
+      ? this.rowIndexOf(renderedIndex) + this.headerRowCount() + 1
+      : null;
   }
 
   /** `(gogScroll)` on the table's own scroller. */
@@ -872,6 +910,20 @@ export class GogTableComponent<T extends object> {
       onCleanup(() => observer.disconnect());
     });
 
+    effect((onCleanup) => {
+      const element = this.titleRow()?.nativeElement as HTMLElement | undefined;
+      if (!this.isBrowser || !element || !this.stickyHeader() || !this.hasFilterRow()) {
+        this.filterRowTop.set(null);
+        return;
+      }
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => {
+        this.filterRowTop.set(element.getBoundingClientRect().height);
+      });
+      observer.observe(element);
+      onCleanup(() => observer.disconnect());
+    });
+
     /*
      * `gogPageChange` for user navigation and clamps, but *not* for the reset that follows a new
      * sort: `currentPage` snapping back to 1 there is part of the sort, and a lazy consumer
@@ -988,6 +1040,11 @@ export class GogTableComponent<T extends object> {
   /** The `gogColumnHeader` template declared inside the column, if it has one. */
   getHeaderTemplate(col: GogColumn): TemplateRef<unknown> | null {
     return (col.headerTemplate()?.templateRef as TemplateRef<unknown> | undefined) ?? null;
+  }
+
+  protected cellClass(col: GogColumn, row: T, index: number): string {
+    const cellClass = col.cellClass();
+    return typeof cellClass === 'function' ? cellClass(row, index) : cellClass;
   }
 
   /** Context for a `gogColumnBody` template — see `GogColumnBodyContext`. */

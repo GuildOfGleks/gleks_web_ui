@@ -1604,6 +1604,8 @@ export type GogTokenName =
   | '--gog-table-empty-font-size'
   | '--gog-table-empty-line-height'
   | '--gog-table-empty-padding'
+  | '--gog-table-filter-padding-h'
+  | '--gog-table-filter-padding-v'
   | '--gog-table-focus-ring'
   | '--gog-table-focus-ring-width'
   | '--gog-table-font-family'
@@ -1643,6 +1645,7 @@ export type GogTokenName =
   | '--gog-table-sort-icon-opacity'
   | '--gog-table-sort-icon-size'
   | '--gog-table-sort-icon-width'
+  | '--gog-table-stripe-bg'
   | '--gog-table-surface'
   | '--gog-table-td-font-size'
   | '--gog-table-td-line-height'
@@ -3763,6 +3766,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-table-empty-font-size',
       '--gog-table-empty-line-height',
       '--gog-table-empty-padding',
+      '--gog-table-filter-padding-h',
+      '--gog-table-filter-padding-v',
       '--gog-table-focus-ring',
       '--gog-table-focus-ring-width',
       '--gog-table-font-family',
@@ -3802,6 +3807,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-table-sort-icon-opacity',
       '--gog-table-sort-icon-size',
       '--gog-table-sort-icon-width',
+      '--gog-table-stripe-bg',
       '--gog-table-surface',
       '--gog-table-td-line-height',
       '--gog-table-text-color',

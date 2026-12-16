@@ -843,6 +843,24 @@ const WASH_PAIRS = [
     ['--gog-autocomplete-panel-bg'],
     4.5,
   ],
+  // A striped row's text, and its muted row number. On the flat stripe too, which is the header's
+  // ground: a browser without `color-mix()` draws that one,
+  // with the row number in the text colour, since muted is 4.16:1 on it in `one-light`.
+  ['table stripe', '--gog-table-text-color', '--gog-table-stripe-bg', ['--gog-table-surface'], 4.5],
+  [
+    'table stripe number',
+    '--gog-table-muted-color',
+    '--gog-table-stripe-bg',
+    ['--gog-table-surface'],
+    4.5,
+  ],
+  [
+    'table flat stripe',
+    '--gog-table-text-color',
+    '--gog-hover-color',
+    ['--gog-table-surface'],
+    4.5,
+  ],
   [
     'autocomplete option press',
     '--gog-autocomplete-option-color',
