@@ -148,6 +148,9 @@ delete the section too.
 - **Resizable columns** (CHANGELOG 21.21.0, _Added_): `resizable`, `resizeMode`, `[(columnWidths)]`
   on the Table page with a live example that saves the widths; `labels.resizeColumn` on the Global
   Config page; two tokens. The page and the FAQ must stop saying columns cannot be resized.
+- **Reorderable columns** (CHANGELOG 21.21.0, _Added_): `reorderable` and `[(columnOrder)]` on the
+  Table page with a live example; one token. The page and the FAQ must stop saying the reader cannot
+  reorder columns.
 - **`table[gogTable]`** (CHANGELOG 21.21.0, _Added_): a section on the Table page with the directive's
   API table and the showcase's two examples, a list of names and values and a table with spans.
 - **`ariaLabel` on `gog-inputfield` and `gog-textarea`** (CHANGELOG 21.21.0, _Added_): a row in both

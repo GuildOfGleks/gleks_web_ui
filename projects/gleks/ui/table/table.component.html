@@ -24,6 +24,7 @@
       [class.gog-table--sticky-header]="stickyHeader()"
       [class.gog-table--auto-layout]="!fullWidth() && !hasSetWidths()"
       [class.gog-table--in-frame]="maxHeight()"
+      [class.gog-table--reordering]="reordering()"
       [style.width]="tableWidth()"
       [attr.aria-rowcount]="ariaRowCount()"
       [attr.aria-label]="ariaLabel() || null"
@@ -35,7 +36,7 @@
         @if (showRowNumbers()) {
           <col class="gog-table__col--num" />
         }
-        @for (col of columns(); track col.field()) {
+        @for (col of orderedColumns(); track col.field()) {
           <col
             [style.width]="columnWidth(col)"
             [style.min-width]="col.minWidth() || null"
@@ -95,7 +96,7 @@
             @if (showRowNumbers()) {
               <th class="gog-table__th gog-table__th--num" scope="col">#</th>
             }
-            @for (col of columns(); track col.field()) {
+            @for (col of orderedColumns(); track col.field()) {
               <!--
               The ARIA sortable-table pattern: the state is `aria-sort` on the header cell, and the
               control is a real <button> inside it, so a screen reader meets "Name, button" rather
@@ -110,6 +111,14 @@
                 [class.gog-table__cell--center]="col.align() === 'center'"
                 [class.gog-table__cell--end]="col.align() === 'end'"
                 [class.gog-table__th--resizable]="showsResizeHandle($index)"
+                [class.gog-table__th--reorderable]="reorderable()"
+                [class.gog-table__th--dragged]="reordering()?.field === col.field()"
+                [class.gog-table__th--drop-before]="dropGap() === $index"
+                [class.gog-table__th--drop-after]="$last && dropGap() === $index + 1"
+                [attr.tabindex]="takesHeaderFocus(col) ? 0 : null"
+                [attr.aria-keyshortcuts]="takesHeaderFocus(col) ? reorderShortcuts : null"
+                (pointerdown)="onReorderStart(col, $index, $event)"
+                (keydown)="onReorderKeydown(col, $index, $event)"
                 [attr.aria-sort]="getAriaSort(col.field())"
                 [attr.aria-label]="showsResizeHandle($index) ? headerName(col) : null"
               >
@@ -117,6 +126,7 @@
                   <button
                     type="button"
                     class="gog-table__sort-button"
+                    [attr.aria-keyshortcuts]="reorderable() ? reorderShortcuts : null"
                     (click)="handleSortClick(col)"
                   >
                     <ng-container
@@ -162,7 +172,7 @@
               @if (showRowNumbers()) {
                 <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
               }
-              @for (col of columns(); track col.field()) {
+              @for (col of orderedColumns(); track col.field()) {
                 <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()">
                   @if (col.filterTemplate(); as filter) {
                     <ng-container
@@ -243,7 +253,7 @@
                   {{ globalRowIndex(rowIndexOf(i)) }}
                 </td>
               }
-              @for (col of columns(); track col.field(); let first = $first) {
+              @for (col of orderedColumns(); track col.field(); let first = $first) {
                 <td
                   class="gog-table__td"
                   [class]="cellClass(col, row, rowIndexOf(i))"
@@ -273,6 +283,10 @@
       </tbody>
     </table>
   </gog-scroll>
+
+  @if (reorderable()) {
+    <div class="gog-visually-hidden" aria-live="polite">{{ moveAnnouncement() }}</div>
+  }
 
   @if (hasPagination() || showTotal()) {
     <div class="gog-table__footer">

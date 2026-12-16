@@ -2660,7 +2660,7 @@ the table hands out — `gogRowClick`'s `index`, the `showRowNumbers` column, an
 `GogColumnBodyContext.index` — still counts from the top of the page rather than the top of the
 window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **745 000 rows** at 45px, and a dev-mode warning says so once when a table passes it — past that the rows stay correct while the scrollbar stops reaching the end of the data.
 
-**Where `gog-table` stops.** No **column reordering** by the reader. No **frozen columns**, no **expandable rows**, no **row grouping**. `[lazy]="true"` keeps the
+**Where `gog-table` stops.** No **frozen columns**, no **expandable rows**, no **row grouping**. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
 neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
@@ -2763,6 +2763,30 @@ for a larger step, Home for the narrowest, Escape to drop a drag).
 <gog-table [value]="rows" [resizable]="true" [(columnWidths)]="widths">
   <gog-column field="name" header="Name" minWidth="120px" />
   <gog-column field="actions" [resizable]="false" width="80px" />
+</gog-table>
+```
+
+##### Reorderable columns
+
+`[reorderable]="true"` lets the reader drag a header to another place with a mouse or a pen, or press
+Ctrl+Shift+ArrowLeft/ArrowRight on it. Every header then takes focus, not only the sortable ones. A
+drag does not sort, Escape drops it, and dragging to the side of a scrolled table scrolls it. Touch
+does not reorder: a finger scrolls.
+
+| Input         | Type                       | Default                                      |
+| ------------- | -------------------------- | -------------------------------------------- |
+| `reorderable` | `boolean`                  | `false`                                      |
+| `columnOrder` | `model<readonly string[]>` | `[]`, the declared order — `field`s, two-way |
+
+- **Save `(columnOrderChange)` as it comes** and bind it back on load. `[]` restores the declared order.
+- A saved order survives the columns changing: one it does not name appears where the template
+  declares it, and one hidden behind `@if` comes back to its place.
+- `columnOrder` works without `reorderable` too, for a settings dialog of your own.
+
+```html
+<gog-table [value]="rows" [reorderable]="true" [(columnOrder)]="order">
+  <gog-column field="name" header="Name" />
+  <gog-column field="team" header="Team" />
 </gog-table>
 ```
 

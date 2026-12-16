@@ -2278,6 +2278,7 @@
   /* A 24px pointer target; the line drawn at its edge is all that shows. */
   --gog-table-resize-handle-size: 24px;
   --gog-table-resize-line-width: 2px;
+  --gog-table-drop-line-width: 4px;
   --gog-table-filter-padding-v: var(--gog-space-4);
   --gog-table-filter-padding-h: var(--gog-space-8);
   --gog-table-th-inner-gap: var(--gog-space-8);

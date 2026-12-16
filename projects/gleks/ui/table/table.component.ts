@@ -1,4 +1,5 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -9,6 +10,7 @@ import {
   contentChildren,
   effect,
   inject,
+  Injector,
   input,
   isDevMode,
   linkedSignal,
@@ -43,6 +45,7 @@ import {
   MIN_COLUMN_WIDTH,
   resizeColumns,
 } from './column-resize';
+import { applyOrder, mergeOrder, moveToGap } from './column-order';
 import { GogVariableWindow } from '@guildofgleks/ui/shared/virtual';
 import {
   GogColumn,
@@ -55,6 +58,12 @@ import {
 /** One arrow key's step on a column's resize handle, and the larger one with Shift. */
 const RESIZE_STEP = 10;
 const RESIZE_LARGE_STEP = 50;
+
+/** How far a press travels before it is a drag and no longer a sort. */
+const DRAG_THRESHOLD = 5;
+/** A drag this near the side of a scrolled table scrolls it, by this much a frame. */
+const DRAG_SCROLL_EDGE = 40;
+const DRAG_SCROLL_STEP = 12;
 
 /** What a column with no width of its own counts for beside resized ones. */
 const UNSIZED_COLUMN_WIDTH = '120px';
@@ -351,6 +360,19 @@ export class GogTableComponent<T extends object> {
    */
   readonly columnWidths = model<GogColumnWidths>({});
   /**
+   * Lets the reader reorder columns: by dragging a header with a mouse or pen, or with
+   * Ctrl+Shift+ArrowLeft/ArrowRight on it. Every header then takes focus, not only a sortable one.
+   * Escape drops a drag. The selection and row number columns stay first.
+   */
+  readonly reorderable = input(false, { transform: booleanAttribute });
+  /**
+   * The order the reader set, as a list of `field`s: `[(columnOrder)]="order"`. Empty until the
+   * first move, and `[]` puts the declared order back. A column the list does not name shows up
+   * where the template declares it, and a field with no column is kept, so a column that is hidden
+   * for now comes back to its place. Applies with or without `reorderable`.
+   */
+  readonly columnOrder = model<readonly string[]>([]);
+  /**
    * Tints every second row. Counted over the rows of the page, so `virtualize` does not move the
    * stripes; hover, press and selection all show over it.
    */
@@ -425,7 +447,15 @@ export class GogTableComponent<T extends object> {
   /** Fires when a row is clicked, or activated with Enter/Space on the focused row when rows are interactive. */
   readonly gogRowClick = output<GogTableRowClickEvent<T>>();
 
+  /** The columns as declared. `columnOrder` decides the order they are shown in. */
   readonly columns = contentChildren(GogColumn);
+  protected readonly orderedColumns = computed<readonly GogColumn[]>(() => {
+    const columns = this.columns();
+    const order = this.columnOrder();
+    if (!order.length) return columns;
+    const byField = new Map(columns.map((col) => [col.field(), col]));
+    return applyOrder(order, [...byField.keys()]).map((field) => byField.get(field)!);
+  });
   /** A `gogTableEmpty` template, shown in place of `emptyMessage` when there are no rows. */
   protected readonly emptySlot = contentChild(GogTableEmptyDirective);
 
@@ -673,7 +703,7 @@ export class GogTableComponent<T extends object> {
 
   protected readonly hasSetWidths = computed(() => {
     const widths = this.liveWidths();
-    return this.columns().some((col) => widths[col.field()] !== undefined);
+    return this.orderedColumns().some((col) => widths[col.field()] !== undefined);
   });
 
   /**
@@ -688,18 +718,18 @@ export class GogTableComponent<T extends object> {
     if (this.resizeMode() === 'fit' && this.fullWidth()) return '100%';
 
     const widths = this.liveWidths();
-    const parts = this.columns().map((col) => this.columnWidth(col) ?? UNSIZED_COLUMN_WIDTH);
+    const parts = this.orderedColumns().map((col) => this.columnWidth(col) ?? UNSIZED_COLUMN_WIDTH);
     if (this.hasSelectionColumn()) parts.push('var(--gog-table-select-col-width)');
     if (this.showRowNumbers()) parts.push('var(--gog-table-num-col-width)');
     if (!this.maxHeight()) parts.push('2 * var(--gog-table-border-width)');
     const sum = `calc(${parts.join(' + ')})`;
-    const complete = this.columns().every((col) => widths[col.field()] !== undefined);
+    const complete = this.orderedColumns().every((col) => widths[col.field()] !== undefined);
     return complete || !this.fullWidth() ? sum : `max(100%, ${sum})`;
   });
 
   protected showsResizeHandle(index: number): boolean {
     if (!this.resizable()) return false;
-    const columns = this.columns();
+    const columns = this.orderedColumns();
     if (!columns[index].resizable()) return false;
     return this.resizeMode() === 'expand' || !!columns[index + 1]?.resizable();
   }
@@ -724,7 +754,7 @@ export class GogTableComponent<T extends object> {
     this.availableWidth.set((this.elRef.nativeElement as HTMLElement).clientWidth);
     const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
     const lead = (this.hasSelectionColumn() ? 1 : 0) + (this.showRowNumbers() ? 1 : 0);
-    return this.columns().map((col, index) => ({
+    return this.orderedColumns().map((col, index) => ({
       field: col.field(),
       width: row?.children[index + lead]?.getBoundingClientRect().width ?? 0,
       ...this.resizeLimits(col),
@@ -802,13 +832,170 @@ export class GogTableComponent<T extends object> {
     });
   }
 
+  // ── Column order ─────────────────────────────────────────────────────────────
+
+  protected readonly reorderShortcuts = 'Control+Shift+ArrowLeft Control+Shift+ArrowRight';
+  /** A header being dragged, once past the threshold, and the gap it would drop into. */
+  protected readonly reordering = signal<{ field: string; index: number; gap: number } | null>(
+    null,
+  );
+  /** The gap to mark; the two on either side of the dragged column change nothing. */
+  protected readonly dropGap = computed(() => {
+    const drag = this.reordering();
+    return !drag || drag.gap === drag.index || drag.gap === drag.index + 1 ? null : drag.gap;
+  });
+  /** Only numbers beside the column's own name, so there is nothing here to translate. */
+  protected readonly moveAnnouncement = signal('');
+  private readonly injector = inject(Injector);
+  private endReorder: (() => void) | null = null;
+  /** Set while the click that ends a drag is on its way to the sort button under it. */
+  private dragJustEnded = false;
+
+  /** A sortable header has its button to focus; the others take it themselves. */
+  protected takesHeaderFocus(col: GogColumn): boolean {
+    return this.reorderable() && !(col.sortable() && !this.loading());
+  }
+
+  protected onReorderStart(col: GogColumn, index: number, event: PointerEvent): void {
+    // A finger's drag scrolls the table, and the browser would cancel ours for it.
+    if (!this.reorderable() || event.button !== 0 || event.pointerType === 'touch') return;
+    const header = event.currentTarget as HTMLElement;
+    if (!this.isHeaderItself(header, event.target as HTMLElement)) return;
+
+    this.endReorder?.();
+    const startX = event.clientX;
+    let pointerX = startX;
+    let frame: number | null = null;
+    const rightToLeft = this.readsRightToLeft(header);
+    const listeners = new AbortController();
+    const viewport = header.closest<HTMLElement>('.gog-scroll__viewport');
+
+    const update = () => {
+      const gap = this.gapAt(pointerX, rightToLeft);
+      if (this.reordering()?.gap !== gap) this.reordering.set({ field: col.field(), index, gap });
+    };
+    const scrollAtEdge = () => {
+      frame = null;
+      if (!viewport) return;
+      const { left, right } = viewport.getBoundingClientRect();
+      const before = viewport.scrollLeft;
+      if (pointerX < left + DRAG_SCROLL_EDGE) viewport.scrollLeft -= DRAG_SCROLL_STEP;
+      else if (pointerX > right - DRAG_SCROLL_EDGE) viewport.scrollLeft += DRAG_SCROLL_STEP;
+      if (viewport.scrollLeft === before) return;
+      update();
+      frame = requestAnimationFrame(scrollAtEdge);
+    };
+    const end = () => {
+      listeners.abort();
+      if (frame !== null) cancelAnimationFrame(frame);
+      this.reordering.set(null);
+      this.endReorder = null;
+    };
+    this.endReorder = end;
+
+    // On the document and not by capture: a captured press would deliver its click to the cell
+    // instead of the sort button.
+    const { signal } = listeners;
+    const owner = header.ownerDocument;
+    owner.addEventListener(
+      'pointermove',
+      (move) => {
+        if (move.pointerId !== event.pointerId) return;
+        // Released somewhere this page could not see.
+        if (move.buttons === 0) return end();
+        pointerX = move.clientX;
+        if (!this.reordering() && Math.abs(pointerX - startX) < DRAG_THRESHOLD) return;
+        update();
+        frame ??= requestAnimationFrame(scrollAtEdge);
+      },
+      { signal },
+    );
+    owner.addEventListener(
+      'pointerup',
+      (up) => {
+        if (up.pointerId !== event.pointerId) return;
+        const drag = this.reordering();
+        end();
+        if (!drag) return;
+        this.dragJustEnded = true;
+        setTimeout(() => (this.dragJustEnded = false));
+        this.moveColumn(col, drag.gap);
+      },
+      { signal },
+    );
+    owner.addEventListener('pointercancel', end, { signal });
+    owner.addEventListener(
+      'keydown',
+      (key) => {
+        if (key.key !== 'Escape' || !this.reordering()) return;
+        key.preventDefault();
+        // Not also the dialog's this table may sit in.
+        key.stopPropagation();
+        end();
+      },
+      { signal, capture: true },
+    );
+  }
+
+  protected onReorderKeydown(col: GogColumn, index: number, event: KeyboardEvent): void {
+    if (!this.reorderable() || !event.ctrlKey || !event.shiftKey || event.altKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    const header = event.currentTarget as HTMLElement;
+    const target = event.target as HTMLElement;
+    // In a field inside a header template this combination selects a word.
+    if (!this.isHeaderItself(header, target)) return;
+    event.preventDefault();
+
+    const forward = (event.key === 'ArrowRight') !== this.readsRightToLeft(header);
+    const gap = forward ? index + 2 : index - 1;
+    if (gap < 0 || gap > this.orderedColumns().length) return;
+    this.moveColumn(col, gap);
+    // Moving the cell in the document drops its focus, and the next press needs it.
+    afterNextRender(() => target.focus(), { injector: this.injector });
+  }
+
+  /** Not a control of its own: the resize handle, or something in a header template. */
+  private isHeaderItself(header: HTMLElement, target: HTMLElement): boolean {
+    const control = target.closest(
+      'button, a, input, select, textarea, label, [tabindex], [contenteditable]',
+    );
+    return (
+      !control ||
+      control === header ||
+      !header.contains(control) ||
+      control.classList.contains('gog-table__sort-button')
+    );
+  }
+
+  /** The gap between columns nearest the pointer, 0 being before the first. */
+  private gapAt(pointerX: number, rightToLeft: boolean): number {
+    const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
+    const cells = Array.from(row?.children ?? []).slice(-this.orderedColumns().length);
+    return cells.filter((cell) => {
+      const { left, width } = cell.getBoundingClientRect();
+      const middle = left + width / 2;
+      return rightToLeft ? pointerX < middle : pointerX > middle;
+    }).length;
+  }
+
+  private moveColumn(col: GogColumn, gap: number): void {
+    const fields = this.orderedColumns().map((column) => column.field());
+    const from = fields.indexOf(col.field());
+    if (from < 0 || gap === from || gap === from + 1) return;
+    const moved = moveToGap(fields, from, gap);
+    this.columnOrder.set(mergeOrder(moved, this.columnOrder()));
+    this.moveAnnouncement.set(
+      `${this.headerName(col)}: ${moved.indexOf(col.field()) + 1} / ${moved.length}`,
+    );
+  }
+
   private readsRightToLeft(element: HTMLElement): boolean {
     return getComputedStyle(element).direction === 'rtl';
   }
 
   /** Some column has a `gogColumnFilter`, which is what adds the second header row. */
   protected readonly hasFilterRow = computed(
-    () => this.showHeader() && this.columns().some((col) => !!col.filterTemplate()),
+    () => this.showHeader() && this.orderedColumns().some((col) => !!col.filterTemplate()),
   );
   private readonly headerRowCount = computed(
     () => (this.showHeader() ? 1 : 0) + (this.hasFilterRow() ? 1 : 0),
@@ -1022,7 +1209,9 @@ export class GogTableComponent<T extends object> {
 
   readonly emptyColspan = computed(
     () =>
-      this.columns().length + (this.showRowNumbers() ? 1 : 0) + (this.hasSelectionColumn() ? 1 : 0),
+      this.orderedColumns().length +
+      (this.showRowNumbers() ? 1 : 0) +
+      (this.hasSelectionColumn() ? 1 : 0),
   );
 
   /**
@@ -1228,6 +1417,7 @@ export class GogTableComponent<T extends object> {
     });
 
     this.ownDestroyRef.onDestroy(() => {
+      this.endReorder?.();
       if (this.measureFrame !== null) cancelAnimationFrame(this.measureFrame);
     });
   }
@@ -1334,7 +1524,7 @@ export class GogTableComponent<T extends object> {
   }
 
   handleSortClick(col: GogColumn): void {
-    if (!this.loading()) this.toggleSort(col);
+    if (!this.loading() && !this.dragJustEnded) this.toggleSort(col);
   }
 
   getCellValue(row: T, field: string): unknown {

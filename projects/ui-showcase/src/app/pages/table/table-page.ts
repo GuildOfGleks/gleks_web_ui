@@ -134,6 +134,7 @@ export class TablePage {
     rows.map((row) => row.component).join(', ') || 'nothing';
 
   protected readonly widths = signal<GogColumnWidths>({});
+  protected readonly order = signal<readonly string[]>([]);
   protected readonly virtualizeRows = signal(true);
 
   // A fake server for the lazy table.

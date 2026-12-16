@@ -111,7 +111,7 @@ its code.
 | 0   | This plan approved                                                                        |         | done    |
 | 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | done    |
 | 2   | `table[gogTable]`                                                                         | 18      | done    |
-| 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | planned |
+| 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | done    |
 | 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | planned |
 | 5   | Global filter over named fields                                                           | 18      | planned |
 | 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | planned |
@@ -132,8 +132,9 @@ after iteration 1.
 - **Resizing — done.** `resizable` on the table, `[resizable]="false"` on a column; pointer and arrow
   keys. `resizeMode` is `'expand'` by default, which is what 28 of the 31 tables that set a mode use,
   or `'fit'`. `[(columnWidths)]` is px by `field` and emits at the end of a drag.
-- **Reordering — next.** `reorderable` on the table, by dragging a header and by a key combination.
-  `[(columnOrder)]` is a list of `field`s.
+- **Reordering — done.** `reorderable` on the table; a header is dragged, or moved with
+  Ctrl+Shift+ArrowLeft/ArrowRight, as Alt+ArrowLeft is Back in a browser. `[(columnOrder)]` is a list of
+  `field`s. Mouse and pen only: a finger's drag scrolls the table.
 - **Where either is saved is the app's.** PrimeNG's `stateKey` is used once in the surveyed app.
 
 ## What the schematic must do (phase 5)

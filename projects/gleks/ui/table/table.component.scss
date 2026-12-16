@@ -172,6 +172,45 @@
   position: relative;
 }
 
+/* `relative` for the drop line, as above. No `grab` cursor: a sortable header is a button first. */
+.gog-table__th--reorderable {
+  position: relative;
+  user-select: none;
+}
+
+.gog-table__th--reorderable:focus-visible {
+  outline: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+  outline-offset: calc(var(--gog-table-focus-ring-width) * -1);
+}
+
+.gog-table--reordering .gog-table__th {
+  cursor: grabbing;
+}
+
+/* A colour and not an opacity, which would let the rows show through a pinned header. */
+.gog-table__th.gog-table__th--dragged {
+  color: var(--gog-table-muted-color);
+}
+
+/* Where the column would land. */
+.gog-table__th--drop-before::before,
+.gog-table__th--drop-after::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: var(--gog-table-drop-line-width);
+  background-color: var(--gog-table-accent-bright);
+}
+
+.gog-table__th--drop-before::before {
+  inset-inline-start: 0;
+}
+
+.gog-table__th--drop-after::before {
+  inset-inline-end: 0;
+}
+
 /* Inside the cell, since the cell clips. The line is what shows; the box around it is the target. */
 .gog-table__resize-handle {
   position: absolute;

@@ -362,6 +362,32 @@
       <gog-column field="updated" header="Updated" />
     </gog-table>
 
+    <h3>reorderable columns</h3>
+    <p class="table-page__note">
+      Drag a header, or Tab to it and press Ctrl+Shift+Left or Right. A drag does not sort, and
+      Escape drops it. <code>[(columnOrder)]</code> holds the result as a list of
+      <code>field</code>s; here the columns resize as well, and the widths follow their columns.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="order.set([])">columnOrder = []</button>
+    </div>
+    <gog-table
+      id="reorder-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Reorderable columns"
+      [reorderable]="true"
+      [(columnOrder)]="order"
+      [resizable]="true"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" />
+      <gog-column field="owner" header="Owner" />
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+    <code>columnOrder: {{ order() | json }}</code>
+
     <h3>selection</h3>
     <p class="table-page__note">
       <code>selectionMode="multiple"</code> adds a checkbox column with a select-all for the current

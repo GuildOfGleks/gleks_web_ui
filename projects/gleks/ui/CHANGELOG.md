@@ -21,6 +21,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   widths by `field`, emitting once per drag so an app can save them. New label
   `GOG_CONFIG.labels.resizeColumn`, new tokens `--gog-table-resize-handle-size` and
   `--gog-table-resize-line-width`.
+- **Reorderable columns in `gog-table`.** `reorderable` lets the reader drag a header with a mouse or
+  pen, or press Ctrl+Shift+ArrowLeft/ArrowRight on it. `[(columnOrder)]` is the order as a list of
+  `field`s, and `[]` restores the declared one. New token `--gog-table-drop-line-width`.
 - **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
   not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
   `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.
@@ -131,6 +134,10 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **`gog-scroll` notices content that grows sideways after the first render.** Its content box stays as
+  wide as the viewport while a child widens past it, so the child spilled out and could not be
+  scrolled to until something else caused a measurement. It now watches the projected elements too,
+  when its `axis` scrolls horizontally.
 - **A `gog-accordion` nested in another's body is separate from it.** The outer one's arrow keys
   stepped through the inner headers, and an outer accordion without a `gogAccordionHeader`,
   `gogAccordionChevron` or `gogAccordionContent` of its own took the inner one's. An open outer body also
