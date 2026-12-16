@@ -91,6 +91,7 @@ import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/d
 import {
   GogConfirmationDialogComponent,
   type ConfirmDialogData,
+  ConfirmService,
   DialogService,
   GogDialogComponent,
 } from '@guildofgleks/ui/dialog';
@@ -236,6 +237,7 @@ import {
 })
 export class SpecimenPage {
   private readonly dialogs = inject(DialogService);
+  private readonly questions = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
   private readonly themes = inject(ThemeService);
 
@@ -457,7 +459,9 @@ export class SpecimenPage {
     this.toasts.success('Settings saved.');
   }
 
-  protected exportOrders(): void {
+  protected async exportOrders(): Promise<void> {
+    const title = `Export ${this.orders().length} orders?`;
+    if (!(await this.questions.ask({ title, confirmText: 'Export' }))) return;
     this.toasts.info(`Exporting ${this.orders().length} orders…`, {
       actions: [{ label: 'Cancel', onClick: (toast) => this.toasts.dismiss(toast.id) }],
     });

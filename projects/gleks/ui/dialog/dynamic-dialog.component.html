@@ -21,6 +21,7 @@
       [attr.aria-modal]="dialog.config.modal === false ? null : 'true'"
       tabindex="-1"
       [attr.aria-labelledby]="labelledBy(dialog)"
+      [attr.aria-describedby]="dialog.config.ariaDescribedBy ?? null"
       (keydown)="onPanelKeydown($event, dialog, panel)"
     >
       @if (dialog.config.title || dialog.config.closable !== false) {

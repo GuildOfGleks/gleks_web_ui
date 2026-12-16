@@ -32,6 +32,8 @@ export interface DialogConfig<TData = unknown> {
    * dev mode warns. For `GogConfirmationDialogComponent`, pass the same id as `data.titleId`.
    */
   ariaLabelledBy?: string;
+  /** Id of the element inside `component` that describes the dialog. An `alertdialog` should have one. */
+  ariaDescribedBy?: string;
   /** ARIA role for the dialog panel. Use 'alertdialog' for confirmation prompts. Default: 'dialog' */
   role?: 'dialog' | 'alertdialog';
   /**
@@ -171,6 +173,17 @@ export class DialogService {
     if (this.dialogs().length === 0) {
       this.restoreFocus();
     }
+  }
+
+  /** Internal, for `ConfirmService`: whether the dialog opened with `data` can be closed by its reader. */
+  setClosable(data: unknown, closable: boolean): void {
+    this.dialogs.update((list) =>
+      list.map((dialog) =>
+        dialog.config.data === data
+          ? { ...dialog, config: { ...dialog.config, closable } }
+          : dialog,
+      ),
+    );
   }
 
   closeAll(result?: unknown): void {

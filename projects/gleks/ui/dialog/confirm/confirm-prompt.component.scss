@@ -1,0 +1,59 @@
+/* The confirmation dialog's own tokens: the same thing, asked through a service. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-confirmation-dialog-gap);
+  min-width: min(var(--gog-confirmation-dialog-min-width), 100%);
+  max-width: var(--gog-confirmation-dialog-max-width);
+  color: var(--gog-confirmation-dialog-color);
+}
+
+.gog-confirm-prompt__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gog-confirmation-dialog-gap);
+}
+
+/* As tall as the description's first line, so that the glyph is centred on it. */
+.gog-confirm-prompt__icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  height: calc(
+    var(--gog-confirmation-dialog-description-font-size) *
+      var(--gog-confirmation-dialog-description-line-height)
+  );
+  color: var(--gog-confirm-prompt-icon-color, var(--gog-confirmation-dialog-accent-color));
+  font-size: var(--gog-confirmation-dialog-icon-font-size);
+  line-height: var(--gog-confirmation-dialog-icon-line-height);
+}
+
+.gog-confirm-prompt__description {
+  margin: 0;
+  color: var(--gog-confirmation-dialog-description-color);
+  font-size: var(--gog-confirmation-dialog-description-font-size);
+  line-height: var(--gog-confirmation-dialog-description-line-height);
+}
+
+.gog-confirm-prompt__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gog-confirmation-dialog-actions-gap);
+  margin-block-start: var(--gog-confirmation-dialog-actions-offset);
+}
+
+:host(.gog-confirm-prompt--success) {
+  --gog-confirm-prompt-icon-color: var(--gog-confirmation-dialog-success-color);
+}
+
+:host(.gog-confirm-prompt--danger) {
+  --gog-confirm-prompt-icon-color: var(--gog-confirmation-dialog-danger-color);
+}
+
+:host(.gog-confirm-prompt--warning) {
+  --gog-confirm-prompt-icon-color: var(--gog-confirmation-dialog-warning-color);
+}
+
+:host(.gog-confirm-prompt--info) {
+  --gog-confirm-prompt-icon-color: var(--gog-confirmation-dialog-info-color);
+}

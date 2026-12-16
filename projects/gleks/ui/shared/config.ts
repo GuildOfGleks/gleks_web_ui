@@ -344,6 +344,8 @@ export interface GogGlobalConfig {
     hidePassword?: string;
     /** Close buttons on the two service-driven overlays. */
     closeDialog?: string;
+    /** `ConfirmService`'s confirming button, where the call names none; the other one is `cancel`. */
+    confirm?: string;
     closeToast?: string;
     /**
      * `gog-alert`'s dismiss button. Separate from `closeToast` on purpose: a toast closes
@@ -478,6 +480,7 @@ export interface GogGlobalConfig {
     deleteEvent?: string;
     movingEvent?: (title: string) => string;
     resizingEvent?: (title: string) => string;
+    /** Ends a keyboard move or resize in `gog-scheduler`, and says no to `ConfirmService`. */
     cancel?: string;
     /** `gog-scheduler`'s loading bar, while `loading` is on. Default `'Loading events'`. */
     loadingEvents?: string;

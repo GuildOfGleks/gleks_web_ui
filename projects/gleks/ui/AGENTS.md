@@ -417,6 +417,7 @@ provideGogConfig({
     showPassword: 'Passwort anzeigen',
     hidePassword: 'Passwort verbergen',
     closeDialog: 'Schließen',
+    confirm: 'Bestätigen', // ConfirmService's confirming button; the other one is `cancel`
     closeToast: 'Schließen',
     closeAlert: 'Meldung schließen', // gog-alert's dismiss button
     pagination: 'Seitennavigation',
@@ -482,7 +483,7 @@ provideGogConfig({
     deleteEvent: 'Löschen',
     movingEvent: (title) => `„${title}“ verschieben: neuen Beginn wählen`,
     resizingEvent: (title) => `Ende von „${title}“ ändern: wählen, wo er endet`,
-    cancel: 'Abbrechen',
+    cancel: 'Abbrechen', // ConfirmService's other button too
   },
 });
 ```
@@ -595,7 +596,7 @@ async confirmDelete(): Promise<void> {
 }
 ```
 
-`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
+`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, ariaDescribedBy?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
 
 **Content opened from a lazy route: pass `injector`** (since 21.21.0). The component is created
 under the `<gog-dynamic-dialog />` outlet, which sits at the app root, so by default it cannot inject a
@@ -637,7 +638,42 @@ This checks only the call site. `EditDialogComponent` still reads its data via `
 per-call-site type through one shared token, so the receiving half of the round trip is still on
 trust — this closes only the half that can be closed.
 
-The library ships a ready-made `GogConfirmationDialogComponent` for yes/no prompts — pass it as
+**For a yes-or-no question use `ConfirmService`** (since 21.21.0), through the same outlet:
+
+```ts
+private readonly confirm = inject(ConfirmService); // from '@guildofgleks/ui/dialog'
+
+if (await this.confirm.ask({ title: 'Delete the order?', confirmText: 'Delete', severity: 'danger' })) {
+  this.remove();
+}
+
+// Or with the work done while the dialog waits; it closes once the request completes.
+await this.confirm.ask({
+  title: 'Delete the order?',
+  description: 'This cannot be undone.',
+  icon: 'trash',
+  severity: 'danger',
+  action: () => this.http.delete(url),
+});
+```
+
+`ask(options: ConfirmOptions): Promise<boolean>` — `true` once confirmed, `false` for Cancel, the
+close button, Escape or a press outside; never `undefined`.
+
+| Option                      | Type                                  | Default                                                          |
+| --------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| `title`                     | `string`                              | required — the question                                          |
+| `description`               | `string`                              | none; describes the `alertdialog` too                            |
+| `confirmText`, `cancelText` | `string`                              | `GOG_CONFIG.labels.confirm` / `cancel`, `'Confirm'` / `'Cancel'` |
+| `severity`                  | `GogSeverity`                         | `'accent'`; `'danger'` opens with the focus on Cancel            |
+| `icon`                      | `GogIconName`                         | none                                                             |
+| `action`                    | `() => void \| Promise \| Observable` | none                                                             |
+
+While `action` runs the button is loading and the dialog cannot be closed. If it fails the dialog stays
+open for another try and the error goes to Angular's `ErrorHandler`: **show the reader your own
+message inside `action`**, then rethrow. Return the observable itself; do not subscribe to it.
+
+`GogConfirmationDialogComponent` is the same question as a component to open yourself — pass it as
 `component` with `data: { title, description, confirmText, cancelText, titleId? }`; it resolves the
 dialog's result to `true`/`false`. `titleId` is the id its heading renders with — pass the same
 string as the dialog's `ariaLabelledBy`, as the example above does.

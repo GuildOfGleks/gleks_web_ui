@@ -18,5 +18,7 @@ export { GogDialogComponent } from './dialog.component';
 export { GogDynamicDialogComponent, DialogComponent } from './dynamic-dialog.component';
 export { DIALOG_DATA, DIALOG_REF } from './dialog.tokens';
 export type { DialogRef } from './dialog.tokens';
+export { ConfirmService } from './confirm/confirm.service';
+export type { ConfirmOptions, ConfirmSubscribable } from './confirm/confirm.service';
 export { DialogService } from './dialog.service';
 export type { DialogConfig, DialogHandle, OpenDialog } from './dialog.service';

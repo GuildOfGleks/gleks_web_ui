@@ -1377,6 +1377,14 @@
   --gog-confirmation-dialog-max-width: 51ch;
   --gog-confirmation-dialog-color: var(--gog-text-color);
   --gog-confirmation-dialog-description-color: var(--gog-muted-text-color);
+  /* The icon of a `ConfirmService` question, by its severity. */
+  --gog-confirmation-dialog-icon-font-size: var(--gog-text-xl);
+  --gog-confirmation-dialog-icon-line-height: var(--gog-line-height-none);
+  --gog-confirmation-dialog-accent-color: var(--gog-accent-color);
+  --gog-confirmation-dialog-success-color: var(--gog-success-color);
+  --gog-confirmation-dialog-danger-color: var(--gog-danger-color);
+  --gog-confirmation-dialog-warning-color: var(--gog-warning-color);
+  --gog-confirmation-dialog-info-color: var(--gog-info-color);
   --gog-confirmation-dialog-actions-gap: var(--gog-space-sm);
   --gog-confirmation-dialog-actions-offset: var(--gog-space-sm);
 

@@ -33,6 +33,11 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`ConfirmService`**, in `@guildofgleks/ui/dialog`. `await confirm.ask({ title })` answers `true` or
+  `false`, with `severity`, `icon` and an `action` that runs while the dialog waits. Opens through the
+  `<gog-dynamic-dialog />` an app already has. New label `confirm`, new tokens
+  `--gog-confirmation-dialog-icon-font-size`, `-icon-line-height` and `--gog-confirmation-dialog-<severity>-color`; and
+  `DialogConfig.ariaDescribedBy`, for any dialog.
 - **`gog-input-group`** — fields, buttons and `gogInputGroupText` joined into one row, with one line
   between neighbours and one height. `size` is set once for all of it. From the root or
   `@guildofgleks/ui/input-group`; new tokens `--gog-input-group-*`.
@@ -154,6 +159,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **Dragging a dialog opened by `DialogService` created its content again**, so anything typed into it
+  was lost, and the focus jumped to the dialog's first button. Both now stay as they were.
 - **A selected day in `gog-calendar` could not be read under the pointer**, where the hover fill
   replaced the one its text colour is for.
 - **`gog-calendar` lost its tab stop when paged with the arrow buttons**: the day Tab reaches stayed

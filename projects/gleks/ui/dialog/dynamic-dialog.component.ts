@@ -42,7 +42,12 @@ export class GogDynamicDialogComponent {
   private readonly parentInjector = inject(Injector);
   private readonly host = inject(ElementRef<HTMLElement>);
 
-  private readonly injectorCache = new WeakMap<OpenDialog, Injector>();
+  /**
+   * By the dialog's `resolve`, which is its own for as long as it is open. The entry itself is copied
+   * on every move, and a new injector would create the content again, losing what was typed in it.
+   */
+  private readonly injectorCache = new WeakMap<OpenDialog['resolve'], Injector>();
+  private focusedDialogId: number | null = null;
   private readonly backdropPress = new Set<number>();
   private readonly focusableSelector = [
     'a[href]',
@@ -64,15 +69,19 @@ export class GogDynamicDialogComponent {
           this.backdropPress.delete(dialogId);
         }
       }
-      if (dialogs.length === 0) return;
+      // Only another dialog on top takes the focus; one that moved or changed leaves it where it is.
+      const topId = dialogs.at(-1)?.id ?? null;
+      if (topId === this.focusedDialogId) return;
+      this.focusedDialogId = topId;
+      if (topId === null) return;
       queueMicrotask(() => this.focusTopDialog());
     });
   }
 
   protected getInjector(dialog: OpenDialog): Injector {
-    if (!this.injectorCache.has(dialog)) {
+    if (!this.injectorCache.has(dialog.resolve)) {
       this.injectorCache.set(
-        dialog,
+        dialog.resolve,
         Injector.create({
           parent: dialog.config.injector ?? this.parentInjector,
           providers: [
@@ -88,7 +97,7 @@ export class GogDynamicDialogComponent {
         }),
       );
     }
-    return this.injectorCache.get(dialog)!;
+    return this.injectorCache.get(dialog.resolve)!;
   }
 
   /** Per-dialog config → `GOG_CONFIG.labels` → the built-in English default. */
@@ -228,7 +237,8 @@ export class GogDynamicDialogComponent {
     if (!panel) return;
 
     const focusables = this.getFocusableElements(panel);
-    (focusables[0] ?? panel).focus({ preventScroll: true });
+    const preferred = focusables.find((element) => element.closest('[data-gog-initial-focus]'));
+    (preferred ?? focusables[0] ?? panel).focus({ preventScroll: true });
   }
 
   private getFocusableElements(panel: HTMLElement): HTMLElement[] {

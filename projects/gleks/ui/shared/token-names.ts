@@ -610,17 +610,24 @@ export type GogTokenName =
   | '--gog-collapsible-disabled-opacity'
   | '--gog-collapsible-max-height'
   | '--gog-collapsible-transition-duration'
+  | '--gog-confirmation-dialog-accent-color'
   | '--gog-confirmation-dialog-actions-gap'
   | '--gog-confirmation-dialog-actions-offset'
   | '--gog-confirmation-dialog-color'
+  | '--gog-confirmation-dialog-danger-color'
   | '--gog-confirmation-dialog-description-color'
   | '--gog-confirmation-dialog-description-font-size'
   | '--gog-confirmation-dialog-description-line-height'
   | '--gog-confirmation-dialog-gap'
+  | '--gog-confirmation-dialog-icon-font-size'
+  | '--gog-confirmation-dialog-icon-line-height'
+  | '--gog-confirmation-dialog-info-color'
   | '--gog-confirmation-dialog-max-width'
   | '--gog-confirmation-dialog-min-width'
+  | '--gog-confirmation-dialog-success-color'
   | '--gog-confirmation-dialog-title-font-size'
   | '--gog-confirmation-dialog-title-line-height'
+  | '--gog-confirmation-dialog-warning-color'
   | '--gog-control-border-style'
   | '--gog-control-border-width'
   | '--gog-control-boundary-color'
@@ -2939,17 +2946,24 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     section: 'Dialog',
     layer: 'component',
     tokens: [
+      '--gog-confirmation-dialog-accent-color',
       '--gog-confirmation-dialog-actions-gap',
       '--gog-confirmation-dialog-actions-offset',
       '--gog-confirmation-dialog-color',
+      '--gog-confirmation-dialog-danger-color',
       '--gog-confirmation-dialog-description-color',
       '--gog-confirmation-dialog-description-font-size',
       '--gog-confirmation-dialog-description-line-height',
       '--gog-confirmation-dialog-gap',
+      '--gog-confirmation-dialog-icon-font-size',
+      '--gog-confirmation-dialog-icon-line-height',
+      '--gog-confirmation-dialog-info-color',
       '--gog-confirmation-dialog-max-width',
       '--gog-confirmation-dialog-min-width',
+      '--gog-confirmation-dialog-success-color',
       '--gog-confirmation-dialog-title-font-size',
       '--gog-confirmation-dialog-title-line-height',
+      '--gog-confirmation-dialog-warning-color',
       '--gog-dialog-backdrop-bg',
       '--gog-dialog-backdrop-blur',
       '--gog-dialog-backdrop-fade-duration',

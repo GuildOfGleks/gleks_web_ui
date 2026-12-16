@@ -57,6 +57,7 @@ export const DIALOG_CONFIG_ROWS: readonly {
     type: 'string',
     default: 'undefined — wins over title; with neither, no name and a dev-mode warning',
   },
+  { name: 'ariaDescribedBy', type: 'string', default: 'undefined' },
   { name: 'role', type: "'dialog' | 'alertdialog'", default: "'dialog'" },
   { name: 'width', type: 'string', default: "'auto'" },
   { name: 'maxWidth', type: 'string', default: "'90vw'" },

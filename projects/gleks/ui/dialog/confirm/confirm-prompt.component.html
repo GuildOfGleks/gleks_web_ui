@@ -1,0 +1,28 @@
+@if (data.icon || data.description) {
+  <div class="gog-confirm-prompt__message">
+    @if (data.icon; as icon) {
+      <gog-icon class="gog-confirm-prompt__icon" [name]="icon" />
+    }
+    @if (data.description) {
+      <p class="gog-confirm-prompt__description" [id]="data.descriptionId">
+        {{ data.description }}
+      </p>
+    }
+  </div>
+}
+<div class="gog-confirm-prompt__actions">
+  <gog-button
+    variant="ghost"
+    [attr.data-gog-initial-focus]="data.severity === 'danger' ? '' : null"
+    [disabled]="running()"
+    (gogClick)="cancel()"
+    >{{ data.cancelText }}</gog-button
+  >
+  <gog-button
+    [severity]="data.severity"
+    [attr.data-gog-initial-focus]="data.severity === 'danger' ? null : ''"
+    [loading]="running()"
+    (gogClick)="confirm()"
+    >{{ data.confirmText }}</gog-button
+  >
+</div>

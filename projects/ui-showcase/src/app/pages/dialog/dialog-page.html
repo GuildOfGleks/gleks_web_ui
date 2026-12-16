@@ -62,6 +62,22 @@
       <button type="button" gogButton variant="outline" (click)="long()">Release notes</button>
     </div>
 
+    <h3>ConfirmService</h3>
+    <p class="dialog-page__note">
+      A yes-or-no question in one call: <code>await confirm.ask(&#123; title &#125;)</code> is
+      <code>true</code> or <code>false</code>. With <code>severity: 'danger'</code> it opens on
+      Cancel, and an <code>action</code> runs while the dialog waits.
+    </p>
+    <div class="dialog-page__row" id="confirm-demo">
+      <button type="button" gogButton variant="outline" (click)="ask('title')">title alone</button>
+      <button type="button" gogButton variant="outline" (click)="ask('danger')">danger</button>
+      <button type="button" gogButton variant="outline" (click)="ask('action')">action</button>
+      <button type="button" gogButton variant="outline" (click)="ask('failing')">
+        action that fails once
+      </button>
+    </div>
+    <code>last answer: {{ lastAnswer() }}</code>
+
     <h3>closeIconName and closeIconTemplate</h3>
     <div class="dialog-page__row">
       <button type="button" gogButton variant="outline" (click)="closeIcon('name')">
