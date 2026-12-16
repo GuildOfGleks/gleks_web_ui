@@ -1,0 +1,149 @@
+# `gog-table` and tables written with their own rows
+
+**Target: the minor `docs/primeng-migration.md` is building. This is the plan D4 asked for, approved by the owner on 2026-12-16.** PrimeNG's `p-table` is written with `#header` and `#body` templates
+holding the app's own `<tr>` and `<td>`. `gog-table` takes `gog-column` children and draws the rows
+itself. D4 offered two ways across: a template mode in `gog-table`, or a schematic good enough to
+rewrite the markup as columns.
+
+**Recommendation: no template mode.** Columns stay the only model of `gog-table`. They gain the few
+inputs the surveyed tables need, the schematic rewrites the markup, and the tables that are not
+columns at all get `table[gogTable]`, which styles a table the app writes itself.
+
+## What the tables look like
+
+Counted on 2026-12-16 by parsing every template of the surveyed app with `@angular/compiler`'s
+`parseTemplate`: 159 `p-table` in 128 files (the checklist, older, says 174 in 129). A second app
+was counted too; all 7 of its tables fit columns.
+
+| Shape                                                                               | Tables  |
+| ----------------------------------------------------------------------------------- | ------- |
+| One header row, one body row, as many `<td>` as `<th>`                              | 77      |
+| The same, with cells from a loop, behind a condition, or both                       | 38      |
+| **Columns already**                                                                 | **115** |
+| A stray element beside the `<tr>`: an empty `<div>` in 10, a toast and popover in 1 | 11      |
+| A second header row: filter controls in most                                        | 8       |
+| No header template                                                                  | 7       |
+| **Columns after a small addition**                                                  | **141** |
+| Several or conditional body rows, hand-written `colspan`/`rowspan`, and the rest    | 18      |
+
+Columns from a loop and behind `@if` work in `gog-table` today, inside an `<ng-container>` too, and
+reordering the loop's array reorders the columns. Checked with a temporary spec, not assumed; it
+becomes a permanent one in iteration 1.
+
+## Why not a template mode
+
+- **Every feature would exist twice.** Sorting, selection, row numbers, resizing, expansion,
+  grouping and windowing work on columns because the table owns the cells. Over an app's own `<tr>`
+  each needs a directive for the app to place correctly, which is what `pSortableColumn`,
+  `pResizableColumn`, `pRowToggler` and `pSelectableRow` are.
+- **`gog-table`'s styles would not reach the cells.** They are scoped to its own template, and
+  projected `<td>` elements carry the app's scope. The table's stylesheet would have to become
+  global, or every cell would need a directive.
+- **Accessibility moves to the app.** `scope`, `aria-sort`, the sort `<button>` and the row
+  indices are correct today because no one writes them by hand.
+- **It would serve 18 tables of 159**, and 5 of those use no feature of `p-table` at all: they are
+  plain tables that borrowed its look.
+
+## The API
+
+```html
+<gog-table [value]="orders()" [rowClass]="rowClass" striped>
+  <gog-column field="id" header="No." align="end" sortable />
+  <gog-column field="client" header="Client">
+    <ng-template gogColumnFilter><gog-inputfield [(value)]="clientFilter" /></ng-template>
+  </gog-column>
+</gog-table>
+
+<table gogTable size="sm">
+  <tr>
+    <th scope="row">Blocked</th>
+    <td>No</td>
+  </tr>
+</table>
+```
+
+| New API                  | Type                                                      | Default   | Tables that need it        |
+| ------------------------ | --------------------------------------------------------- | --------- | -------------------------- |
+| `gog-column` `align`     | `'start' \| 'center' \| 'end'`, header and cells          | `'start'` | 64 align a cell            |
+| `gog-column` `cellClass` | `string \| ((row: unknown, index: number) => string)`     | `''`      | 40 put a class on a `<td>` |
+| `gog-table` `rowClass`   | `(row: T, index: number) => string`                       | `null`    | 25 bind a class on the row |
+| `gog-table` `rowStyle`   | `(row: T, index: number) => Record<string, string>`       | `null`    | 29 bind a style on the row |
+| `gog-table` `striped`    | `boolean`                                                 | `false`   | 36                         |
+| `gog-table` `showHeader` | `boolean`                                                 | `true`    | 7                          |
+| `gogColumnFilter`        | template in a column; any one adds a second header row    |           | 8 have a second header row |
+| `table[gogTable]`        | directive, with `size`, `striped` and `showColumnBorders` |           | up to 18                   |
+
+## Decisions (approved by the owner, 2026-12-16)
+
+1. **No template mode**, for the reasons above.
+2. **`table[gogTable]` is the way out for a table that is not columns.** It gives the look and
+   nothing else, as `[gogButton]` does for a consumer's own `<a>`. Its rules go into a global
+   stylesheet on the same tokens.
+3. **`rowStyle` beside `rowClass`, because of a trap.** A row drawn by `gog-table` does not carry
+   the app component's style scope, so a class from that component's own stylesheet will not match
+   it, where in a `p-table` body template it did. Global and utility classes work. The documentation
+   says so next to `rowClass`, and `rowStyle` covers the rest without a class.
+4. **Handlers and tooltips on a `<td>` move inside the cell** (48 tables). The schematic wraps the
+   cell's content in an element that carries them. `gog-column` gets no event outputs.
+5. **`#caption` has no slot** (40 tables). It is markup above the table; the schematic puts it
+   there.
+6. **No editing engine.** 6 tables use PrimeNG's editing directives, and every `editMode` in the app
+   is `row`. A cell template already shows a field when the
+   app says the row is being edited. This is a documented recipe, and it takes cell editing off
+   phase 3's list.
+7. **Three more items come off phase 3's list**: the combined lazy-load event (5 tables;
+   `gogSortChange`, `gogPageChange` and `pageSizeChange` carry the same facts), frozen columns
+   (1 table) and CSV export (1 file). The sort-icon directive goes too: it only makes sense in a
+   template mode.
+8. **Column reordering comes onto the list.** 26 tables use it, every one together with
+   resizing, and the checklist did not name it.
+
+## Iterations
+
+The order is by the number of tables, counted above. The checklist counted occurrences, which put
+editing near the top. Each feature iteration opens with its own API section here, approved before
+its code.
+
+| #   | What                                                                                      | Tables  | State   |
+| --- | ----------------------------------------------------------------------------------------- | ------- | ------- |
+| 0   | This plan approved                                                                        |         | done    |
+| 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | planned |
+| 2   | `table[gogTable]`                                                                         | 18      | planned |
+| 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | planned |
+| 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | planned |
+| 5   | Global filter over named fields                                                           | 18      | planned |
+| 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | planned |
+| 7   | Row grouping: a heading row, or one cell spanning the group                               | 6       | planned |
+
+85 of the 159 need none of 3 to 7, editing or frozen columns, so the schematic can start on them
+after iteration 1.
+
+## What the schematic must do (phase 5)
+
+- **Pair headers with cells by position**; a loop in the header pairs with the loop over the same
+  array in the body, and `let-columns` becomes the expression `[columns]` was bound to.
+- **Write `[showRowNumbers]="false"`.** `gog-table` numbers rows by default and `p-table` does not.
+- **Turn `customSort` into a `TODO`.** Of the handlers read, some sort on the server, which is
+  `lazy` here, and one calls a shared helper that sorts the array itself, which is the default
+  `comparator` or a custom one. The template does not say which.
+- **Drop an empty element beside the `<tr>`**, and leave a `TODO` on any other.
+- **Leave the 18 alone**, with a `TODO` naming `table[gogTable]` and the reason.
+
+## Traps to cover
+
+- **Windowing** measures `.gog-table__row`. An expanded detail or a group heading adds height that
+  belongs to no row, so each has to be counted with the row it follows. `striped` must use the row's
+  index in the page: `:nth-child` would flip the stripes as the window moves.
+- **A filter row under `stickyHeader`** pins both rows at `top: 0`, one over the other. The second
+  needs the first one's measured height.
+- **`striped` against hover, press and selection.** The stripe must lose to all three, and
+  `check:contrast` has to measure text on it in every theme.
+- **`align` is logical**, so `end` follows RTL, and a sortable header has to align its inner
+  flex box as well as its text.
+
+## How it was counted
+
+A table fits when its header template has one `<tr>`, its body template has one `<tr>` at the top
+level, and no cell in either has `colspan` or `rowspan`. Tables nested in other templates are
+counted once each. The numbers say what the markup is shaped like, not that each converted table
+was looked at: the first real measure is the schematic run on the app.

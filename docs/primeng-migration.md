@@ -222,7 +222,8 @@ carries its verdict.
 - **D4. `gog-table` row templates.** The checklist's largest single item: 129 files, 174 tables,
   written with `#header`/`#body` and their own `<tr>/<td>`, where `gog-table` accepts only
   `gog-column`. Either a template mode in `gog-table` or a schematic good enough to rewrite them.
-  Needs its own plan document before code. **Decided: a plan document first, then code.**
+  Needs its own plan document before code. **Decided: a plan document first, then code.** The plan
+  is `docs/table-columns.md`, approved 2026-12-16: columns only, and it changes the order and contents of the `gog-table` list in phase 3.
 - **D5. `p-chart`.** A thin Chart.js wrapper, or a documented "use Chart.js directly".
   **Decided: no wrapper — the mapping doc tells an app to use Chart.js directly.**
 

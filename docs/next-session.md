@@ -23,13 +23,13 @@ up and what is easy to miss.
 
 ## What is left, in order
 
-1. **The D4 plan document for `gog-table`** — the owner put it ahead of the rest of phase 3 on
-   2026-12-16, since it shapes the schematic. No code before it is approved.
+1. **`gog-table`, `docs/table-columns.md`** — the D4 plan, approved 2026-12-16. Its iterations 1 and 2
+   (column and row inputs, `table[gogTable]`) come first.
 2. **Phase 3, the rest** — `gog-datepicker` month and year views, an input group that
    wraps a button or a select. Each is new public API: a short plan section first, then code,
    showcase, `AGENTS.md`, CHANGELOG.
-3. **`gog-table`'s list** (global filter, cell editing, column resize, row expansion, …) — waits
-   for **D4**, which needs its own plan document before any code.
+3. **`gog-table`'s features** (resize, expansion, global filter, …) — iterations 3 to 7 of
+   `docs/table-columns.md`, in the order it gives.
 4. **Phase 4** — new components, P0 first: an inline `gog-badge` and a confirm service over
    `DialogService`.
 5. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
