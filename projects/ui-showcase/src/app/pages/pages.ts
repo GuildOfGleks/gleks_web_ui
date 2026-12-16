@@ -29,6 +29,7 @@ import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
+import { NUMBERFIELD_API } from './numberfield/numberfield.api';
 import { MULTISELECT_API } from './multiselect/multiselect.api';
 import { PAGINATOR_API } from './paginator/paginator.api';
 import { PANEL_API } from './panel/panel.api';
@@ -72,6 +73,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
   inputfield: {
     load: () => import('./inputfield/inputfield-page').then((m) => m.InputfieldPage),
     api: INPUTFIELD_API,
+    tokens: ['Input field', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  numberfield: {
+    load: () => import('./numberfield/numberfield-page').then((m) => m.NumberfieldPage),
+    api: NUMBERFIELD_API,
     tokens: ['Input field', 'Field sizing', 'Float label geometry', 'Field label'],
   },
   'input-group': {

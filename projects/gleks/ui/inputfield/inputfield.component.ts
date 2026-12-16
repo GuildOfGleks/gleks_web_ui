@@ -23,6 +23,7 @@ import { type AbstractControl, ControlValueAccessor, NgControl } from '@angular/
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
+  GOG_NUMBER_HOST,
   GogClearableState,
   type GogErrorDisplay,
   GogErrorState,
@@ -247,6 +248,8 @@ export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
 
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly globalConfig = inject(GOG_CONFIG);
+  /** Set when this is the field inside a `gog-numberfield`. */
+  protected readonly numberHost = inject(GOG_NUMBER_HOST, { optional: true });
   private readonly cvaDisabled = signal(false);
   /** Instance input → `GOG_CONFIG` → the component's own default. See `resolveConfigured`. */
   protected readonly resolvedSize = computed(() =>
@@ -259,11 +262,9 @@ export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
       DEFAULT_ERROR_DISPLAY,
     ),
   );
-  private readonly errorState = new GogErrorState(
-    this.errorMessage,
-    this.resolvedErrorDisplay,
-    this.ngControl,
-  );
+  private readonly errorState =
+    this.numberHost?.errorState ??
+    new GogErrorState(this.errorMessage, this.resolvedErrorDisplay, this.ngControl);
   private readonly passwordVisible = signal(false);
   private readonly fieldElement = viewChild<ElementRef<HTMLInputElement>>('field');
   protected readonly compiledMask = computed(() => {
@@ -331,19 +332,23 @@ export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
   protected readonly isPasswordField = computed(() => this.type() === 'password');
   protected readonly isNumberField = computed(() => this.type() === 'number');
   protected readonly hasSpinButtons = computed(
-    () => this.isNumberField() && this.resolvedShowSpinButtons() && !this.readonly(),
+    () =>
+      (this.numberHost?.showButtons() ??
+        (this.isNumberField() && this.resolvedShowSpinButtons())) &&
+      !this.readonly(),
   );
   /** Current field value as a number, or `null` while empty. */
-  private readonly numericValue = computed(() =>
-    this.value() === '' ? null : Number(this.value()),
-  );
+  private readonly numericValue = computed(() => {
+    if (this.numberHost) return this.numberHost.value();
+    return this.value() === '' ? null : Number(this.value());
+  });
   protected readonly isAtMin = computed(() => {
-    const min = this.min();
+    const min = this.numberHost ? this.numberHost.min() : this.min();
     const current = this.numericValue();
     return min !== null && current !== null && current <= min;
   });
   protected readonly isAtMax = computed(() => {
-    const max = this.max();
+    const max = this.numberHost ? this.numberHost.max() : this.max();
     const current = this.numericValue();
     return max !== null && current !== null && current >= max;
   });
@@ -592,6 +597,10 @@ export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
   /** Increments (`direction: 1`) or decrements (`direction: -1`) by `step`, clamped to min/max. */
   protected stepValue(direction: 1 | -1): void {
     if (this.isNotEditable()) return;
+    if (this.numberHost) {
+      this.numberHost.stepBy(direction);
+      return;
+    }
 
     const step = this.step() ?? DEFAULT_STEP;
     const current = this.numericValue() ?? this.min() ?? 0;

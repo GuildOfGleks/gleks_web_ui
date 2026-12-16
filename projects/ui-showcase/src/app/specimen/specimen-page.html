@@ -88,6 +88,15 @@
                 <gog-inputfield ariaLabel="Extension" [disabled]="disabled()" />
                 <gog-button variant="outline" [disabled]="disabled()">Apply</gog-button>
               </gog-input-group>
+              <gog-numberfield
+                label="Budget"
+                currency="EUR"
+                showButtons
+                step="50"
+                [size]="size()"
+                [disabled]="disabled()"
+                [value]="1250"
+              />
               <gog-inputfield
                 label="Website"
                 [size]="size()"
@@ -666,7 +675,7 @@
           </gog-inputfield>
           <gog-input-group ariaLabel="Total from" [size]="size()">
             <span gogInputGroupText>€</span>
-            <gog-inputfield ariaLabel="Total from" [disabled]="disabled()" />
+            <gog-numberfield ariaLabel="Total from" [disabled]="disabled()" />
             <gog-button variant="outline" [disabled]="disabled()">Apply</gog-button>
           </gog-input-group>
           <gog-select

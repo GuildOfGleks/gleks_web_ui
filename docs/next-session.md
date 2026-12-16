@@ -28,7 +28,9 @@ up and what is easy to miss.
 ## What is left, in order
 
 1. **Phase 4** — new components, P0 first: both P0 items are done (2026-12-16):
-   `ConfirmService` (`docs/confirm.md`) and `gog-badge` (`docs/inline-badge.md`). The P1 list is next.
+   `ConfirmService` (`docs/confirm.md`) and `gog-badge` (`docs/inline-badge.md`). The P1 list has started:
+   `gog-numberfield` is done (`docs/numberfield.md`). A field for a one-time code, the owner's request of
+   2026-12-16, is next.
 2. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
    `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
    PrimeNG → gog mapping page.

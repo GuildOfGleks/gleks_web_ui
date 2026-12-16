@@ -201,6 +201,11 @@ export interface GogGlobalConfig {
      */
     virtualize?: boolean;
   };
+  /** `gog-numberfield`. */
+  number?: {
+    /** BCP 47 tag for the separators and the place of the currency. Unset, Angular's `LOCALE_ID`. */
+    locale?: string;
+  };
   /**
    * Applies to `gog-datepicker` and `gog-calendar`, and `locale`, `firstDayOfWeek` and `timeZone`
    * to `gog-scheduler` as well — they are the app's calendar, not one widget's. Every field here is

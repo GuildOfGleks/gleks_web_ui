@@ -1,0 +1,131 @@
+<app-doc-page unit="numberfield">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Drawn with gog-inputfield, so it has that field's states and tokens. The value is always number | null."
+  >
+    <h3>size × state</h3>
+    <app-doc-matrix rowAxis="size" colAxis="state">
+      <ng-template appDocCell [rows]="sizes" [cols]="states" let-size let-state="col">
+        <gog-numberfield
+          class="numberfield-page__cell"
+          ariaLabel="Amount"
+          currency="EUR"
+          [value]="1234.5"
+          [size]="size"
+          [showButtons]="state === 'showButtons'"
+          [disabled]="state === 'disabled'"
+          [readonly]="state === 'readonly'"
+          [errorMessage]="state === 'errorMessage' ? 'Over the limit' : ''"
+        />
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+
+  <app-doc-section id="content" title="Content & layout">
+    <h3>locale × format</h3>
+    <p class="numberfield-page__note">
+      The separators, the digits and the place of the currency come from <code>locale</code>. Click
+      into one: the plain number appears, with the caret at the digit you pressed.
+    </p>
+    <app-doc-matrix rowAxis="locale" colAxis="format">
+      <ng-template appDocCell [rows]="locales" [cols]="formats" let-locale let-format="col">
+        <gog-numberfield
+          class="numberfield-page__cell"
+          ariaLabel="Amount"
+          [locale]="locale"
+          [currency]="format === 'currency=&quot;EUR&quot;' ? 'EUR' : undefined"
+          [fractionDigits]="format === 'fractionDigits=&quot;0&quot;' ? 0 : undefined"
+          [value]="1234567.5"
+        />
+      </ng-template>
+    </app-doc-matrix>
+
+    <h3>prefix, suffix, an addon and a group</h3>
+    <div class="numberfield-page__row">
+      <gog-numberfield label="Weight" suffix=" kg" [fractionDigits]="3" [(value)]="weight" />
+      <gog-numberfield label="Change" prefix="Δ " suffix=" %" [(value)]="change" />
+      <gog-numberfield label="Amount" [(value)]="amount" clearable>
+        <span gogInputAddonStart>€</span>
+      </gog-numberfield>
+    </div>
+    <div class="numberfield-page__row">
+      <gog-input-group ariaLabel="Discount">
+        <gog-numberfield ariaLabel="Discount" min="0" max="100" [value]="15" />
+        <span gogInputGroupText>%</span>
+        <gog-button>Apply</gog-button>
+      </gog-input-group>
+    </div>
+
+    <h3>floatLabel</h3>
+    <div class="numberfield-page__row">
+      @for (float of floats; track float) {
+        <gog-numberfield [label]="float" [floatLabel]="float" currency="USD" [value]="null" />
+      }
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="What is typed is kept as typed until the field is left. Then it is rounded, held to its bounds and formatted."
+  >
+    <h3>typing, pasting, stepping</h3>
+    <p class="numberfield-page__note">
+      A comma and a point both type the separator, and letters type nothing. Paste
+      <code>1 234,50 €</code> or <code>1,234.50</code>: both are read. The arrows add
+      <code>step</code>, Page Up and Page Down ten of them, Home and End go to <code>min</code> and
+      <code>max</code> where there is one. The wheel changes nothing.
+    </p>
+    <div class="numberfield-page__row" id="numberfield-demo">
+      <gog-numberfield label="Amount" currency="EUR" [(value)]="amount" />
+      <gog-numberfield
+        label="Quantity, 1 to 99"
+        min="1"
+        max="99"
+        [fractionDigits]="0"
+        showButtons
+        [(value)]="quantity"
+      />
+    </div>
+    <code>amount: {{ amount() }} · quantity: {{ quantity() }}</code>
+
+    <h3>in a form</h3>
+    <div class="numberfield-page__row">
+      <gog-numberfield
+        label="Deposit, from 100"
+        currency="EUR"
+        errorDisplay="auto"
+        errorMessage="Enter 100 or more"
+        [formControl]="control"
+      />
+    </div>
+    <code>control.value: {{ control.value }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A spinbutton: a screen reader says the number as it is formatted, its bounds, and each step."
+  >
+    <h3>the input's attributes</h3>
+    <p class="numberfield-page__note">
+      <code>inputmode</code> picks the phone's keyboard: digits alone with no fraction, digits with
+      a separator otherwise, and the full one where <code>min</code> is negative, as an iPhone's
+      number pad has no minus.
+    </p>
+    <app-doc-matrix rowAxis="inputs" colAxis="">
+      <ng-template appDocCell [rows]="a11yStates" [cols]="inputColumn" let-state>
+        <app-doc-attrs target="input">
+          <gog-numberfield
+            ariaLabel="Weight"
+            min="0"
+            max="99"
+            suffix=" kg"
+            [value]="state === 'no value' ? null : 12.5"
+          />
+        </app-doc-attrs>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+</app-doc-page>

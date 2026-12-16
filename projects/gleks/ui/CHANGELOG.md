@@ -33,6 +33,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-numberfield`**, a field for a number: `currency`, `fractionDigits`, `grouping`, `prefix` and
+  `suffix` by `locale`, `min`, `max`, `step` and `showButtons`. Formatted at rest and plain while it is
+  edited; the value is always `number | null`. Importable from `@guildofgleks/ui/numberfield` too. New
+  `GOG_CONFIG.number.locale`.
 - **`gog-badge`** — a count, a short mark or a dot in a line of text: `value`, `variant`, `size`, `max`,
   `dot` and `ariaLabel`. A zero is shown, unlike the `gogBadge` directive's. Both take a new
   `'neutral'` variant (`GogBadgeVariant`), for a count that asks for nothing. 17 new tokens:

@@ -31,6 +31,7 @@ export * from '@guildofgleks/ui/icons';
 export * from '@guildofgleks/ui/toast';
 export * from '@guildofgleks/ui/mask';
 export * from '@guildofgleks/ui/inputfield';
+export * from '@guildofgleks/ui/numberfield';
 export * from '@guildofgleks/ui/input-group';
 export * from '@guildofgleks/ui/textarea';
 export * from '@guildofgleks/ui/chip';

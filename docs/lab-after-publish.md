@@ -158,6 +158,9 @@ delete the section too.
   `filterable` on the Table page with a live example.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
   a link to it from the Context Menu page.
+- **`gog-numberfield`** (CHANGELOG 21.21.0, _Added_): a new page, a link to it from `type="number"` on
+  the Inputfield page, and `GOG_CONFIG.number` in the Global Config table. The comparison page's count
+  grows.
 - **`gog-badge`** (CHANGELOG 21.21.0, _Added_): on the Badge page ahead of the directive, with when to
   use which and when a `gog-tag`; the `neutral` variant; 17 tokens. The comparison page's count grows.
 - **`ConfirmService`** (CHANGELOG 21.21.0, _Added_): on the Dialog page as the first way to ask a

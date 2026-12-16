@@ -16,6 +16,11 @@ not worth carrying here.
 
 ## Defects — first
 
+- **A minus typed into `gog-numberfield` in a right-to-left page is drawn after the number** (`5-`),
+  filed 2026-12-16 with the component. At rest a right-to-left locale formats it correctly; while it is
+  edited the text has no letter to set its direction. The native `type="number"` does the same. The fix
+  is a left-to-right field aligned to the right, which needs the page direction inside `gog-inputfield`.
+
 - **With no checkbox column, toggling a focused row may be silent to a screen reader.** 21.15.0
   made the state readable: a selected row's first cell starts with visually hidden "Selected"
   (`GOG_CONFIG.labels.tableRowSelected`), since `aria-selected` on a `<tr>` is supported only in a

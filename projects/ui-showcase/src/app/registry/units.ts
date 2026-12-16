@@ -63,6 +63,7 @@ import {
   GogInputGroupTextDirective,
   GogMenuComponent,
   GogMultiselectComponent,
+  GogNumberfieldComponent,
   GogPaginatorComponent,
   GogPanelComponent,
   GogProgressbarComponent,
@@ -169,6 +170,13 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogInputAddonStartDirective, '[gogInputAddonStart]'),
       dir(GogInputAddonEndDirective, '[gogInputAddonEnd]'),
     ],
+  },
+  {
+    id: 'numberfield',
+    name: 'Numberfield',
+    group: 'form',
+    entry: 'root',
+    parts: [cmp(GogNumberfieldComponent)],
   },
   {
     id: 'input-group',

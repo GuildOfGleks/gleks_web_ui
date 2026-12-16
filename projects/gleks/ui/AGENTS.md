@@ -166,7 +166,7 @@ exist.
   Precedence is always: the instance's own input (if set) → `GOG_CONFIG` → the component's
   built-in default.
 - **Don't bind both a `model()` and a form directive on the same instance.** Every CVA control
-  (checkbox, toggle, radio-group, inputfield, textarea, select, multiselect, autocomplete,
+  (checkbox, toggle, radio-group, inputfield, numberfield, textarea, select, multiselect, autocomplete,
   slider, datepicker) exposes its value as both a two-way `model()` (`[(checked)]`, `[(value)]`)
   and, separately, `ControlValueAccessor` for `[formControl]`/`formControlName`. Pick one per
   instance — wiring both gives the value two competing sources of truth.
@@ -389,6 +389,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `button`       | `debounce`                                                                            | `gog-button`.                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `ripple`       | `enabled`                                                                             | the press ripple on `gog-button`, `[gogButton]`, `gog-button-toggle-group`, `gog-chip`, `gog-tabs`, `gog-accordion`, `gogCollapsibleTrigger`, `gogMenuItem` and the `gog-select`/`gog-multiselect`/`gog-autocomplete` options. **Off by default.** Each of those takes a `ripple` input that wins over it. Not the `gogRipple` directive — writing that attribute is already the per-element decision.                                     |
 | `inputfield`   | `showSpinButtons`                                                                     | `gog-inputfield`.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `number`       | `locale`                                                                              | `gog-numberfield` (since 21.21.0).                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `textarea`     | `resize`                                                                              | `gog-textarea`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `table`        | `size`                                                                                | `gog-table`'s row density (since 21.21.0). Its own key: a table's `'lg'` default is not a control's `'md'`, so `control.size` does not reach it.                                                                                                                                                                                                                                                                                           |
 | `accordion`    | `size`                                                                                | `gog-accordion` (since 21.21.0), for the same reason.                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -949,6 +950,50 @@ is already that input's form accessor.
   <span gogInputAddonStart>€</span>
 </gog-inputfield>
 ```
+
+#### `gog-numberfield`
+
+A field for a number (since 21.21.0). The value is always `number | null`, in `[(value)]` and in a form.
+
+| Input                                                                    | Type                                             | Default                                                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------- |
+| `value` (model)                                                          | `number \| null`                                 | `null`                                                    |
+| `locale`                                                                 | `string \| undefined`                            | `GOG_CONFIG.number.locale`, then Angular's `LOCALE_ID`    |
+| `currency`                                                               | `string \| undefined`                            | unset — an ISO code, `'EUR'`                              |
+| `fractionDigits`                                                         | `GogFractionDigits` = `number \| { min?, max? }` | unset — the currency's own, or every digit the number has |
+| `grouping`                                                               | `boolean`                                        | `true` — `1 234`                                          |
+| `prefix`, `suffix`                                                       | `string`                                         | `''` — spaces included; hidden while edited               |
+| `min`, `max`                                                             | `number \| null`                                 | `null` — applied on leaving the field                     |
+| `step`                                                                   | `number`                                         | `1`                                                       |
+| `showButtons`                                                            | `boolean`                                        | `false`                                                   |
+| `incrementLabel`, `decrementLabel`                                       | `string \| undefined`                            | `GOG_CONFIG.labels`                                       |
+| `label`, `ariaLabel`, `placeholder`, `name`, `inputId`                   | `string`                                         | same as `gog-inputfield`                                  |
+| `disabled`, `readonly`, `size`, `fullWidth`, `iconStart`, `iconEnd`      |                                                  | same as `gog-inputfield`                                  |
+| `clearable`, `clearAriaLabel`, `floatLabel`, `floatLabelShowPlaceholder` |                                                  | same as `gog-inputfield`                                  |
+| `errorMessage`, `errorDisplay`                                           |                                                  | see conventions                                           |
+
+```html
+<gog-numberfield label="Amount" formControlName="amount" currency="EUR" />
+<gog-numberfield label="Weight" [(value)]="weight" [fractionDigits]="{ max: 3 }" suffix=" kg" />
+<gog-numberfield
+  label="Quantity"
+  [(value)]="quantity"
+  min="1"
+  max="99"
+  [fractionDigits]="0"
+  showButtons
+/>
+```
+
+- **Formatted at rest, plain while edited**: `€1,234.50` becomes `1234.5` under the caret. Do not add a
+  pipe or a mask of your own.
+- **The value follows each key, unbounded and unrounded**; `min`, `max` and `fractionDigits` settle it
+  on leaving or on Enter. A value set from code is never changed, only shown rounded.
+- A comma and a point both type the locale's separator. `1 234,50 €` and `1,234.50` can be pasted.
+- Arrows add `step`, Page Up / Page Down ten steps, Home / End go to `min` / `max` where set.
+- Takes `gogInputAddonStart` / `gogInputAddonEnd`, goes into a `gog-input-group`, and is themed by
+  `--gog-input-*`: it has no tokens of its own.
+- **Not for a phone, a card or a code**: those are text, for a `gog-inputfield` with a `mask`.
 
 #### `gog-input-group`
 

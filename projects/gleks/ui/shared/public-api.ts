@@ -19,6 +19,7 @@ export * from './deprecations';
 export * from './dropdown-overlay';
 export * from './dropdown-position';
 export * from './error-state';
+export * from './number-host';
 export * from './float-label-state';
 export * from './icon-registry';
 export * from './icons';
