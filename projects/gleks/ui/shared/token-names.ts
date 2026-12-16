@@ -1002,6 +1002,7 @@ export type GogTokenName =
   | '--gog-line-height-relaxed'
   | '--gog-line-height-snug'
   | '--gog-line-height-tight'
+  | '--gog-menu-arrow-width'
   | '--gog-menu-available-height'
   | '--gog-menu-bg'
   | '--gog-menu-border-color'
@@ -1032,6 +1033,8 @@ export type GogTokenName =
   | '--gog-menu-shadow'
   | '--gog-menu-transition-duration'
   | '--gog-menu-z'
+  | '--gog-menubar-gap'
+  | '--gog-menubar-item-radius'
   | '--gog-multiselect-actions-gap'
   | '--gog-multiselect-actions-inset'
   | '--gog-multiselect-arrow-icon-ratio'
@@ -1603,6 +1606,9 @@ export type GogTokenName =
   | '--gog-spinner-ticks-duration'
   | '--gog-spinner-track-color'
   | '--gog-spinner-track-opacity'
+  | '--gog-split-button-divider-width'
+  | '--gog-split-button-radius'
+  | '--gog-split-button-toggle-padding'
   | '--gog-stepper-complete-bg'
   | '--gog-stepper-complete-color'
   | '--gog-stepper-connector-color'
@@ -3392,6 +3398,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     section: 'Menu',
     layer: 'component',
     tokens: [
+      '--gog-menu-arrow-width',
       '--gog-menu-bg',
       '--gog-menu-border-color',
       '--gog-menu-border-style',
@@ -3421,6 +3428,17 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-menu-shadow',
       '--gog-menu-transition-duration',
       '--gog-menu-z',
+      '--gog-menubar-gap',
+      '--gog-menubar-item-radius',
+    ],
+  },
+  {
+    section: 'Split button',
+    layer: 'component',
+    tokens: [
+      '--gog-split-button-divider-width',
+      '--gog-split-button-radius',
+      '--gog-split-button-toggle-padding',
     ],
   },
   {

@@ -27,6 +27,8 @@ import { INPUT_GROUP_API } from './input-group/input-group.api';
 import { INPUTFIELD_API } from './inputfield/inputfield.api';
 import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
+import { MENUBAR_API } from './menubar/menubar.api';
+import { SPLIT_BUTTON_API } from './split-button/split-button.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
 import { PICKLIST_API } from './picklist/picklist.api';
@@ -66,6 +68,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./button/button-page').then((m) => m.ButtonPage),
     api: BUTTON_API,
     tokens: ['Button', 'Button severity'],
+  },
+  'split-button': {
+    load: () => import('./split-button/split-button-page').then((m) => m.SplitButtonPage),
+    api: SPLIT_BUTTON_API,
+    tokens: ['Split button', 'Button', 'Button severity'],
   },
   'button-toggle': {
     load: () => import('./button-toggle/button-toggle-page').then((m) => m.ButtonTogglePage),
@@ -293,6 +300,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
   menu: {
     load: () => import('./menu/menu-page').then((m) => m.MenuPage),
     api: MENU_API,
+    tokens: ['Menu'],
+  },
+  menubar: {
+    load: () => import('./menubar/menubar-page').then((m) => m.MenubarPage),
+    api: MENUBAR_API,
     tokens: ['Menu'],
   },
   'context-menu': {

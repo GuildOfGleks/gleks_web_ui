@@ -121,3 +121,43 @@ export function resolveMenuPlacement(
 
   return { direction: resolvedDirection, top, bottom, left, availableHeight };
 }
+
+/**
+ * Where a submenu goes: beside the menu it hangs from, its first item level with `itemRect`. On the
+ * inline end where it fits, else on the other side, else wherever it overlaps least of the parent.
+ *
+ * `inset` is what stands above the first item inside the panel (its border and padding).
+ */
+export function resolveSubmenuPlacement(
+  itemRect: { top: number },
+  parentRect: { left: number; right: number },
+  menuSize: GogMenuSize,
+  viewport: GogMenuViewport,
+  direction: GogWritingDirection = 'ltr',
+  gap = DEFAULT_MENU_PANEL_GAP,
+  inset = 0,
+  viewportPadding = DEFAULT_VIEWPORT_PADDING,
+): GogMenuPlacement {
+  const onRight = parentRect.right + gap;
+  const onLeft = parentRect.left - gap - menuSize.width;
+  const maxLeft = Math.max(viewportPadding, viewport.width - menuSize.width - viewportPadding);
+  const fitsRight = onRight <= maxLeft;
+  const fitsLeft = onLeft >= viewportPadding;
+  const left =
+    direction === 'rtl'
+      ? fitsLeft || !fitsRight
+        ? onLeft
+        : onRight
+      : fitsRight || !fitsLeft
+        ? onRight
+        : onLeft;
+
+  const maxTop = Math.max(viewportPadding, viewport.height - menuSize.height - viewportPadding);
+  return {
+    direction: 'down',
+    top: Math.min(Math.max(itemRect.top - inset, viewportPadding), maxTop),
+    bottom: null,
+    left: Math.min(Math.max(left, viewportPadding), maxLeft),
+    availableHeight: Math.max(viewport.height - viewportPadding * 2, MIN_AVAILABLE_HEIGHT),
+  };
+}

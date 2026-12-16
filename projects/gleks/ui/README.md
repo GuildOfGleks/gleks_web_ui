@@ -489,10 +489,10 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 | Group               | Components                                                                                                                                                                                                                                                                                                          |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Form controls       | `gog-inputfield`, `gog-numberfield`, `gog-otp`, `gog-input-group`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-picklist`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
-| Actions             | `gog-button`, `gog-chip`                                                                                                                                                                                                                                                                                            |
+| Actions             | `gog-button`, `gog-split-button`, `gog-chip`                                                                                                                                                                                                                                                                        |
 | Data                | `gog-table` (+ `gog-column`), `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`                                                                                                                                                                                                                              |
 | Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-stepper`                                                                                                                                      |
-| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-context-menu`, `gog-popover`                                                                                                              |
+| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-menubar` (+ `gogMenubarItem`), `gog-context-menu`, `gog-popover`                                                                          |
 | Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                                                                                             |
 | Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`)                                                                                                                                                                                                                                                                     |
 
@@ -503,7 +503,7 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 `gogMask` (formats an `<input>` you own to a fixed shape — a phone number, a postcode).
 **Services:** `DialogService`, `ConfirmService`, `ToastService`, `ThemeService`.
 
-Twenty-two more directives go on markup you own rather than configuring a component through an
+Twenty-three more directives go on markup you own rather than configuring a component through an
 input — slots like `gogColumnBody`, `gogInputAddonStart` and `gogDropdownOption`, and the menu's
 `gogMenuTrigger` / `gogMenuItem`.
 

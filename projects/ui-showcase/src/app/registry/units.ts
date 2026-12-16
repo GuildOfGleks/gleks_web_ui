@@ -62,6 +62,9 @@ import {
   GogInputGroupComponent,
   GogInputGroupTextDirective,
   GogMenuComponent,
+  GogMenubarComponent,
+  GogMenubarItemDirective,
+  GogSplitButtonComponent,
   GogMultiselectComponent,
   GogNumberfieldComponent,
   GogOtpComponent,
@@ -150,6 +153,13 @@ export const UNITS: readonly GogUnit[] = [
     group: 'actions',
     entry: 'root',
     parts: [cmp(GogButtonComponent), dir(GogButtonDirective, 'a[gogButton], button[gogButton]')],
+  },
+  {
+    id: 'split-button',
+    name: 'Split button',
+    group: 'actions',
+    entry: 'root',
+    parts: [cmp(GogSplitButtonComponent)],
   },
   {
     id: 'button-toggle',
@@ -519,6 +529,13 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogMenuTriggerDirective, '[gogMenuTrigger]'),
       dir(GogMenuItemDirective, '[gogMenuItem]'),
     ],
+  },
+  {
+    id: 'menubar',
+    name: 'Menubar',
+    group: 'layout',
+    entry: 'root',
+    parts: [cmp(GogMenubarComponent), dir(GogMenubarItemDirective, '[gogMenubarItem]')],
   },
   {
     id: 'context-menu',

@@ -31,6 +31,19 @@
 
 <!-- Scene 1: account settings -->
 <section class="specimen__scene" aria-labelledby="specimen-account">
+  <gog-menubar ariaLabel="Workspace menu">
+    <button gogMenubarItem type="button" [gogMenuTrigger]="workspaceMenu">Workspace</button>
+    <a gogMenubarItem href="#specimen-account">Account</a>
+    <a gogMenubarItem href="#specimen-orders">Orders</a>
+  </gog-menubar>
+  <gog-menu #workspaceMenu ariaLabel="Workspace">
+    <button gogMenuItem type="button">Rename</button>
+    <button gogMenuItem type="button" [gogMenuTrigger]="switchMenu">Switch to</button>
+  </gog-menu>
+  <gog-menu #switchMenu ariaLabel="Switch to">
+    <button gogMenuItem type="button">Northwind</button>
+    <button gogMenuItem type="button">Contoso</button>
+  </gog-menu>
   <gog-breadcrumbs [size]="size()">
     <a *gogBreadcrumb href="#specimen-account">Workspace</a>
     <a *gogBreadcrumb href="#specimen-account">People</a>
@@ -449,13 +462,17 @@
         </gog-menu>
         <span class="specimen__spacer"></span>
         <gog-button variant="ghost" [size]="size()" [disabled]="disabled()">Cancel</gog-button>
-        <gog-button
+        <gog-split-button
+          [menu]="saveMenu"
           [size]="size()"
           [disabled]="disabled()"
           [loading]="busy()"
           (gogClick)="saveSettings()"
-          >Save</gog-button
+          >Save</gog-split-button
         >
+        <gog-menu #saveMenu ariaLabel="Other ways to save">
+          <button gogMenuItem type="button" (click)="saveSettings()">Save and close</button>
+        </gog-menu>
       </div>
     </gog-panel>
 
@@ -624,6 +641,13 @@
 
 <!-- Scene 2: orders -->
 <section class="specimen__scene" aria-labelledby="specimen-orders">
+  <gog-menubar ariaLabel="Orders menu">
+    <button gogMenubarItem type="button" [gogMenuTrigger]="ordersMenu">Orders</button>
+    <button gogMenubarItem type="button" (click)="clearFilters()">Clear filters</button>
+  </gog-menubar>
+  <gog-menu #ordersMenu ariaLabel="Orders">
+    <button gogMenuItem type="button" (click)="exportOrders()">Export</button>
+  </gog-menu>
   <gog-breadcrumbs [size]="size()" [maxItems]="3" [items]="ordersTrail">
     <ng-template gogBreadcrumbItem let-crumb [gogBreadcrumbItemTypeOf]="ordersTrail">
       {{ crumb.label }}
@@ -877,16 +901,18 @@
         <div gogPanelFooter class="specimen__actions">
           <gog-button variant="ghost" [size]="size()" [disabled]="disabled()">Reset</gog-button>
           <span class="specimen__spacer"></span>
-          <button
-            type="button"
-            gogButton
+          <gog-split-button
             variant="outline"
+            [menu]="exportMenu"
             [size]="size()"
+            [disabled]="disabled()"
             gogTooltip="CSV, with the columns the table shows"
-            (click)="exportOrders()"
+            (gogClick)="exportOrders()"
+            ><gog-icon name="download" /> Export</gog-split-button
           >
-            <gog-icon name="download" /> Export
-          </button>
+          <gog-menu #exportMenu ariaLabel="Other formats">
+            <button gogMenuItem type="button" (click)="exportOrders()">Spreadsheet</button>
+          </gog-menu>
         </div>
       </gog-panel>
 

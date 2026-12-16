@@ -31,7 +31,8 @@ up and what is easy to miss.
    `ConfirmService` (`docs/confirm.md`) and `gog-badge` (`docs/inline-badge.md`). The P1 list has started:
    `gog-numberfield` is done (`docs/numberfield.md`). `gog-otp`, the
    owner's request, is done too (`docs/otp.md`). `gog-picklist` is done (`docs/picklist.md`).
-   The confirm popup is `ConfirmService`'s `anchor`. The menus are next: menubar, tiered, split button.
+   The confirm popup is `ConfirmService`'s `anchor`. The menus are done (`docs/menus.md`).
+   The trees are next: tree, tree table, tree select; then the panel menu.
 2. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
    `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
    PrimeNG → gog mapping page.

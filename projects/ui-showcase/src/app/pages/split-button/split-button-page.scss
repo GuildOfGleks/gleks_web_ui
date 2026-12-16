@@ -1,0 +1,14 @@
+.split-button-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gog-space-12);
+  margin-block-end: var(--gog-space-8);
+}
+
+.split-button-page__note {
+  margin-block: var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}

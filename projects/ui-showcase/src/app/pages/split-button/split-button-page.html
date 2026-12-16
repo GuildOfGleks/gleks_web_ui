@@ -1,0 +1,67 @@
+<app-doc-page unit="split-button">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A main action, and beside it a small button that opens a menu of the others. Variants, severities and sizes are gog-button's."
+  >
+    <app-doc-matrix rowAxis="variant" colAxis="state">
+      <ng-template appDocCell [rows]="variants" [cols]="states" let-variant let-state="col">
+        <gog-split-button
+          [menu]="ways"
+          [variant]="variant"
+          [severity]="severityOf(state)"
+          [loading]="state === 'loading'"
+          [disabled]="state === 'disabled'"
+          >Save</gog-split-button
+        >
+      </ng-template>
+    </app-doc-matrix>
+    <gog-menu #ways ariaLabel="Other ways to save">
+      <button gogMenuItem (click)="lastAction.set('save and close')">Save and close</button>
+      <button gogMenuItem (click)="lastAction.set('save a copy')">Save a copy</button>
+    </gog-menu>
+
+    <h3>size</h3>
+    <div class="split-button-page__row">
+      @for (size of sizes; track size) {
+        <gog-split-button [menu]="ways" [size]="size">{{ size }}</gog-split-button>
+      }
+    </div>
+
+    <h3>fullWidth</h3>
+    <gog-split-button [menu]="ways" fullWidth>Save</gog-split-button>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="gogClick is the main button; the menu's items have their own (click)."
+  >
+    <p class="split-button-page__note">
+      While <code>loading</code> neither button answers, and the focus stays where it was. The menu
+      lines up with the whole control.
+    </p>
+    <div class="split-button-page__row" id="split-demo">
+      <gog-split-button [menu]="saveMenu" [loading]="saving()" (gogClick)="save('save')"
+        >Save</gog-split-button
+      >
+      <gog-menu #saveMenu ariaLabel="Other ways to save">
+        <button gogMenuItem (click)="save('save and close')">Save and close</button>
+        <button gogMenuItem (click)="save('save a copy')">Save a copy</button>
+      </gog-menu>
+    </div>
+    <code>last action: {{ lastAction() }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="Two tab stops: the action, and a menu button named 'More options' until menuLabel says better."
+  >
+    <div class="split-button-page__row">
+      <gog-split-button [menu]="ways" menuLabel="Other ways to save" variant="outline"
+        >Save</gog-split-button
+      >
+    </div>
+  </app-doc-section>
+</app-doc-page>

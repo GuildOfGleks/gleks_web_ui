@@ -1,0 +1,48 @@
+:host {
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--gog-split-button-divider-width);
+  max-width: 100%;
+}
+
+:host(.gog-split-button--full-width) {
+  display: flex;
+
+  .gog-split-button__main {
+    flex: 1;
+  }
+}
+
+/* One line between the two, not two side by side. */
+:host(.gog-split-button--outline) {
+  gap: 0;
+
+  .gog-split-button__toggle {
+    margin-inline-start: calc(-1 * var(--gog-button-border-width));
+  }
+}
+
+/* Physical corners, as these go through the button's radius token; mirrored below. */
+.gog-split-button__main {
+  --gog-button-radius: var(--gog-split-button-radius) 0 0 var(--gog-split-button-radius);
+
+  display: flex;
+  min-width: 0;
+}
+
+.gog-split-button__toggle {
+  --gog-button-radius: 0 var(--gog-split-button-radius) var(--gog-split-button-radius) 0;
+
+  flex: none;
+  padding-inline: var(--gog-split-button-toggle-padding);
+}
+
+:host-context([dir='rtl']) {
+  .gog-split-button__main {
+    --gog-button-radius: 0 var(--gog-split-button-radius) var(--gog-split-button-radius) 0;
+  }
+
+  .gog-split-button__toggle {
+    --gog-button-radius: var(--gog-split-button-radius) 0 0 var(--gog-split-button-radius);
+  }
+}

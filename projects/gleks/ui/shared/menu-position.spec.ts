@@ -1,4 +1,4 @@
-import { resolveMenuPlacement } from './menu-position';
+import { resolveMenuPlacement, resolveSubmenuPlacement } from './menu-position';
 
 const viewport = { width: 800, height: 600 };
 const menu = { width: 200, height: 120 };
@@ -106,5 +106,31 @@ describe('resolveMenuPlacement', () => {
     );
 
     expect(placement.bottom).toBeGreaterThanOrEqual(8);
+  });
+});
+
+describe('resolveSubmenuPlacement', () => {
+  const view = { width: 1000, height: 600 };
+  const size = { width: 200, height: 150 };
+  const place = (left: number, right: number, dir: 'ltr' | 'rtl' = 'ltr', top = 100) =>
+    resolveSubmenuPlacement({ top }, { left, right }, size, view, dir, 4, 5);
+
+  it('opens on the inline end, its first item level with the one it hangs from', () => {
+    expect(place(300, 500)).toMatchObject({ left: 504, top: 95 });
+    expect(place(300, 500, 'rtl')).toMatchObject({ left: 96, top: 95 });
+  });
+
+  it('takes the other side where its own has no room', () => {
+    expect(place(700, 900).left).toBe(496);
+    expect(place(20, 220, 'rtl').left).toBe(224);
+  });
+
+  it('stays in the viewport when neither side has room, and at the bottom edge', () => {
+    const narrow = resolveSubmenuPlacement({ top: 100 }, { left: 16, right: 216 }, size, {
+      width: 320,
+      height: 600,
+    });
+    expect(narrow.left).toBe(112);
+    expect(place(300, 500, 'ltr', 580).top).toBe(442);
   });
 });

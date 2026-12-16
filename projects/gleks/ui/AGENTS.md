@@ -467,6 +467,8 @@ provideGogConfig({
     fileRejected: (name, reason) => `${name} wurde nicht hinzugefügt (${reason})`,
     ratingStar: (value) => `${value} Sterne`, // gog-rating's star names
     ratingValue: (value, max) => (value === null ? 'Nicht bewertet' : `${value} von ${max}`),
+    menubarToggle: 'Menü', // the button gog-menubar folds into
+    splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
     picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
     picklistTarget: 'Ausgewählt',
     picklistAdd: 'Markierte hinzufügen',
@@ -1932,6 +1934,35 @@ belongs to rather than on its icon.
 <gog-button gogBadge="12" badgeAriaLabel="12 unread">Inbox</gog-button>
 <gog-icon name="info" gogBadge badgeDot />
 ```
+
+#### `gog-split-button`
+
+Since 21.21.0. A main action, and beside it a small button that opens a menu of the others:
+
+```html
+<gog-split-button [menu]="more" (gogClick)="save()">Save</gog-split-button>
+
+<gog-menu #more ariaLabel="Other ways to save">
+  <button gogMenuItem (click)="saveAndClose()">Save and close</button>
+</gog-menu>
+```
+
+| Input       | Type                              | Default                                    | Notes                                                      |
+| ----------- | --------------------------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| `menu`      | `GogMenuComponent` (required)     |                                            | lines up with the whole control, not with the small button |
+| `variant`   | `GogVariant`                      | `'primary'`                                | as on `gog-button`                                         |
+| `severity`  | `GogSeverity`                     | `'accent'`                                 | as on `gog-button`                                         |
+| `size`      | `GogSize`                         | `'md'`, via `GOG_CONFIG.control.size`      |                                                            |
+| `disabled`  | `boolean`                         | `false`                                    | both buttons                                               |
+| `loading`   | `boolean`                         | `false`                                    | a spinner on the main one, and neither answers             |
+| `fullWidth` | `boolean`                         | `false`                                    |                                                            |
+| `type`      | `'button' \| 'submit' \| 'reset'` | `'button'`                                 | the main button's                                          |
+| `ariaLabel` | `string \| null`                  | `null`                                     | the main button's name, when its content is not one        |
+| `menuLabel` | `string`                          | `labels.splitButtonMenu`, `'More options'` | the second button's name                                   |
+
+Output: `gogClick` — the main button. The menu's items have their own `(click)`.
+
+Tokens: `--gog-split-button-radius`, `-divider-width`, `-toggle-padding`; everything else is `--gog-button-*`.
 
 #### `gog-chip`
 
@@ -3405,7 +3436,26 @@ so there is no `gogRipple` to add.
 
 Output: `gogClosed` — fires after every close, whatever caused it.
 
-Public methods, for driving it yourself: `open(trigger, 'first' | 'last')`, `close(restoreFocus?)`,
+**A submenu** (since 21.21.0) is an item that carries a `gogMenuTrigger` of its own. The menu it opens
+is a `gog-menu` like any other, declared beside the first and not inside it; any depth works, and so
+does an item of a `gog-context-menu`:
+
+```html
+<gog-menu #file ariaLabel="File">
+  <button gogMenuItem [gogMenuTrigger]="exportTo">Export</button>
+</gog-menu>
+<gog-menu #exportTo ariaLabel="Export">
+  <button gogMenuItem (click)="pdf()">PDF</button>
+</gog-menu>
+```
+
+It opens beside the panel — on the inline end, or the other side where there is no room — on hover, on
+a click, or with ArrowRight (ArrowLeft in RTL); the opposite arrow and Escape go back one level. Tab, a
+press outside and a chosen command close every level, with the focus back on the first trigger. The
+item draws its own arrow. An item may also be a link, `<a gogMenuItem routerLink="…">`, which answers
+Space as well as Enter.
+
+Public methods, for driving it yourself: `open(trigger, 'first' | 'last' | 'none')`, `close(restoreFocus?)`,
 `toggle(trigger)`, and the `isOpen` signal. Since 21.20.0 also `openAt({ x, y }, returnFocusTo,
 'first' | 'last')`, which opens at a viewport point instead of under a trigger and closes when the
 page scrolls — what `gog-context-menu` is built on. Items are found in the rendered panel, so items
@@ -3438,6 +3488,45 @@ as an inline `max-height`, which beat it; fixed in 21.5.1.
 
 A closed menu renders nothing at all, so its commands are not in the accessibility tree until it
 opens.
+
+#### `gog-menubar` + `gogMenubarItem`
+
+Since 21.21.0. An application's main menu: a row of your own buttons and links, each a command, a link,
+or — with `gogMenuTrigger` beside it — the way into a `gog-menu`. Submenus are `gog-menu`'s.
+
+```html
+<gog-menubar ariaLabel="Main menu">
+  <button gogMenubarItem [gogMenuTrigger]="file">File</button>
+  <button gogMenubarItem [gogMenuTrigger]="edit">Edit</button>
+  <a gogMenubarItem routerLink="/help">Help</a>
+</gog-menubar>
+
+<gog-menu #file ariaLabel="File"><button gogMenuItem (click)="save()">Save</button></gog-menu>
+<gog-menu #edit ariaLabel="Edit"><button gogMenuItem (click)="undo()">Undo</button></gog-menu>
+```
+
+| `gog-menubar` input | Type     | Default | Notes                         |
+| ------------------- | -------- | ------- | ----------------------------- |
+| `ariaLabel`         | `string` | `''`    | names the bar; give it always |
+
+`gogMenubarItem` takes `ripple`, as `gogMenuItem` does. The `collapsed` signal says whether the bar is
+folded.
+
+**It folds by itself** into one button with a list under it when the items stop fitting the width the
+bar has — its own width, not the page's, so there is no breakpoint to set. In a flex row it takes the
+free room; put a logo or a search box beside it, not in it. The button's name is
+`GOG_CONFIG.labels.menubarToggle`, `'Menu'` by default.
+
+**Keyboard**: one tab stop; ArrowLeft/ArrowRight, Home and End move between items, Enter, Space or
+ArrowDown open a menu. While one is open, moving to another item — by arrow, from inside the menu too, or
+by mouse — opens that one's. In the folded list ArrowUp/ArrowDown move, ArrowRight goes into an item's
+menu and ArrowLeft comes back.
+
+A disabled item is the native `disabled` on your button. **This is for an application's commands.** A
+site's plain list of links reads better to a screen reader as `<nav>` with links in it.
+
+Tokens: `--gog-menubar-gap`, `--gog-menubar-item-radius`; the rest is `--gog-menu-item-*`, and the folded
+list reads `--gog-menu-*`.
 
 #### `gog-context-menu` + `[gogContextMenu]` / `gogContextMenuContent`
 

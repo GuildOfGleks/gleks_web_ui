@@ -21,6 +21,8 @@
     [attr.aria-label]="ariaLabel() || null"
     (keydown)="onPanelKeydown($event)"
     (click)="onPanelClick($event)"
+    (pointerover)="onPanelPointerOver($event)"
+    (pointerleave)="clearHover()"
   >
     <!--
       The library's own scroller rather than `overflow: auto`: a menu long enough to scroll gets

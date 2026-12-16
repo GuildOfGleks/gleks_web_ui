@@ -1,0 +1,38 @@
+<gog-button
+  class="gog-split-button__main"
+  [type]="type()"
+  [variant]="variant()"
+  [severity]="severity()"
+  [size]="size()"
+  [disabled]="disabled()"
+  [loading]="loading()"
+  [fullWidth]="fullWidth()"
+  [ariaLabel]="ariaLabel()"
+  (gogClick)="gogClick.emit($event)"
+>
+  <ng-content />
+</gog-button>
+
+<!-- Not a gog-button: while the action runs it has to refuse without becoming `disabled`, which
+     would drop the focus the menu has just handed back to it. -->
+<button
+  #toggle
+  type="button"
+  gogButton
+  class="gog-split-button__toggle"
+  [class.gog-btn--loading]="loading()"
+  [variant]="variant()"
+  [severity]="severity()"
+  [size]="size()"
+  [disabled]="disabled()"
+  [attr.aria-disabled]="loading() && !disabled() ? 'true' : null"
+  [attr.aria-label]="resolvedMenuLabel()"
+  [attr.aria-busy]="loading() ? 'true' : null"
+  aria-haspopup="menu"
+  [attr.aria-expanded]="isOpen()"
+  [attr.aria-controls]="isOpen() ? menu().menuId : null"
+  (click)="onToggle()"
+  (keydown)="onKeydown($event)"
+>
+  <gog-icon name="chevron-down" />
+</button>

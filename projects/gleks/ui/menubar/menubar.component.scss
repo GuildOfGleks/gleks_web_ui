@@ -1,0 +1,40 @@
+/* The items are the consumer's own elements: their look is in `styles/menu.css`. */
+:host {
+  position: relative;
+  display: block;
+  /* Takes the room a flex row has, which is what it measures its items against. */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.gog-menubar__list {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-menubar-gap);
+}
+
+.gog-menubar__list--collapsed {
+  --gog-menubar-item-radius: var(--gog-menu-item-radius);
+
+  position: absolute;
+  inset-block-start: calc(100% + var(--gog-menu-panel-gap));
+  inset-inline-start: 0;
+  z-index: var(--gog-menu-z);
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gog-menu-gap);
+  min-width: var(--gog-menu-min-width);
+  max-width: var(--gog-menu-max-width);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--gog-menu-padding);
+  border: var(--gog-menu-border-width) var(--gog-menu-border-style) var(--gog-menu-border-color);
+  border-radius: var(--gog-menu-radius);
+  background-color: var(--gog-menu-bg);
+  box-shadow: var(--gog-menu-shadow);
+
+  &:not(.gog-menubar__list--open) {
+    display: none;
+  }
+}

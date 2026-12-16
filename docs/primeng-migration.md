@@ -24,8 +24,8 @@ deprecated alias, and the alias goes in 22.0.0.
 | 0     | Fixes a consumer hits today                                 | done        |
 | 1     | Consistency gaps in shipped components (no new component)   | done        |
 | 2     | Decisions the owner takes before phases 3–5 start           | decided     |
-| 3     | Missing capabilities in existing components                 | in progress |
-| 4     | New components                                              | planned     |
+| 3     | Missing capabilities in existing components                 | done        |
+| 4     | New components                                              | in progress |
 | 5     | Migration tooling (schematic, compat entry point, docs map) | planned     |
 
 ---
@@ -274,7 +274,7 @@ plan, `AGENTS.md` and the showcase in the same change.
 | P1       | number input with locale formatting — **done**, `docs/numberfield.md` | 18 imports                                |
 | P1       | picklist — **done**, `docs/picklist.md`                               | 14                                        |
 | P1       | confirm popup — **done**, `anchor` in `docs/confirm.md`               | 6                                         |
-| P1       | menubar, tiered menu, split button                                    | 4 / 2 / 3                                 |
+| P1       | menubar, tiered menu, split button — **done**, `docs/menus.md`        | 4 / 2 / 3                                 |
 | P1       | tree, tree table, tree select                                         | 2 / 3 / 2                                 |
 | P1       | panel menu                                                            | 1                                         |
 | P2       | splitter, listbox                                                     | 4 / 4                                     |

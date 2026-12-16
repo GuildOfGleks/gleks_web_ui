@@ -1,0 +1,28 @@
+.menubar-page__note {
+  margin-block: var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}
+
+// A header as an app has one: the bar takes the room its neighbours leave.
+.menubar-page__header {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-space-16);
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-block-end: var(--gog-space-12);
+  padding: var(--gog-space-8) var(--gog-space-16);
+  border: 1px solid var(--gog-border-color);
+  border-radius: var(--gog-radius);
+  background: var(--gog-surface-color);
+}
+
+.menubar-page__width {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-space-8);
+  margin-block-end: var(--gog-space-8);
+  font-size: var(--gog-text-sm);
+}

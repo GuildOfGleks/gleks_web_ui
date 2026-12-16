@@ -425,6 +425,10 @@ export interface GogGlobalConfig {
     picklistSearch?: (list: string) => string;
     picklistMoved?: (items: readonly string[], list: string) => string;
     picklistPosition?: (item: string, position: number, count: number) => string;
+    /** The button `gog-menubar` folds into when its items do not fit. Default `'Menu'`. */
+    menubarToggle?: string;
+    /** `gog-split-button`'s button that opens the menu. Default `'More options'`. */
+    splitButtonMenu?: string;
     /** `gog-datepicker`'s button that opens the calendar panel. */
     openCalendar?: string;
     /**

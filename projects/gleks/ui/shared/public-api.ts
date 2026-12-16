@@ -23,6 +23,7 @@ export * from './number-host';
 export * from './float-label-state';
 export * from './icon-registry';
 export * from './icons';
+export * from './menu-host';
 export * from './menu-position';
 export * from './option-accessor';
 export * from './overlay-direction';

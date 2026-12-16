@@ -33,6 +33,15 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **Submenus in `gog-menu`**: an item with a `gogMenuTrigger` of its own opens another `gog-menu` beside
+  the panel, by hover, click or arrow, to any depth, in `gog-context-menu` too. `open()` takes `'none'` to
+  leave the focus where it is, and an item that is a link answers Space. Token: `--gog-menu-arrow-width`.
+- **`gog-menubar`** and `gogMenubarItem`, an application's main menu: your own buttons and links in a row,
+  with a `gog-menu` under any of them. It folds into one button when its items do not fit. Importable from
+  `@guildofgleks/ui/menubar` too. Tokens: `--gog-menubar-*`; label: `GOG_CONFIG.labels.menubarToggle`.
+- **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,
+  `disabled` and `loading` are `gog-button`'s. Importable from `@guildofgleks/ui/split-button` too. Tokens:
+  `--gog-split-button-*`; label: `GOG_CONFIG.labels.splitButtonMenu`.
 - **`gog-picklist`**, two lists and the moves between them. The value is one array, so it is a form
   control: the right list is what is chosen, in its order. `filter`, `reorder`, `height`, a
   `gogPicklistOption` row template, and the whole of it from the keyboard. Importable from

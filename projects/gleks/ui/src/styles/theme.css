@@ -1819,6 +1819,17 @@
   --gog-menu-item-disabled-color: var(--gog-muted-text-color);
   --gog-menu-item-line-height: var(--gog-line-height-normal);
   --gog-menu-item-icon-size: 1em;
+  /* The line of the arrow on an item that opens a menu. */
+  --gog-menu-arrow-width: 1.5px;
+  /* The menu bar's row; its items read --gog-menu-item-*, and folded it reads the menu's panel. */
+  --gog-menubar-gap: var(--gog-space-4);
+  --gog-menubar-item-radius: var(--gog-radius);
+
+  /* ── Split button ─────────────────────────────────────────────────────────────────────────────────────── */
+  --gog-split-button-radius: var(--gog-radius);
+  /* Between two filled buttons (which read --gog-button-*); outlined ones share a line instead. */
+  --gog-split-button-divider-width: var(--gog-control-border-width);
+  --gog-split-button-toggle-padding: var(--gog-space-8);
 
   /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
   --gog-otp-gap: var(--gog-space-8);
