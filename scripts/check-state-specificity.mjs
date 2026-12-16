@@ -48,6 +48,7 @@ const SHEETS = [
   'projects/gleks/ui/src/styles/menu.css',
   'projects/gleks/ui/src/styles/ripple.css',
   'projects/gleks/ui/src/styles/surfaces.css',
+  'projects/gleks/ui/src/styles/table.css',
   'projects/gleks/ui/src/styles/utilities.css',
 ];
 

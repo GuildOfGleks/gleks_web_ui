@@ -93,6 +93,7 @@ import {
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableComponent,
+  GogTableDirective,
 } from '@guildofgleks/ui/table';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
@@ -463,6 +464,7 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogColumnBodyDirective, '[gogColumnBody]'),
       dir(GogColumnFilterDirective, '[gogColumnFilter]'),
       dir(GogTableEmptyDirective, '[gogTableEmpty]'),
+      dir(GogTableDirective, 'table[gogTable]'),
     ],
   },
 

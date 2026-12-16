@@ -22,6 +22,7 @@ import {
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
   GogTableComponent,
+  GogTableDirective,
   type GogTableRowClickEvent,
   type GogTableSortEvent,
 } from '@guildofgleks/ui/table';
@@ -66,6 +67,7 @@ interface A11yRow {
     GogTableEmptyDirective,
     GogEmptyStateComponent,
     GogTableComponent,
+    GogTableDirective,
     DocAttrs,
     DocCell,
     DocMatrix,

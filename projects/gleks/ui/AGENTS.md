@@ -2742,6 +2742,34 @@ template's. The table only places it: filter `value` yourself, or refetch. The r
 **`[showHeader]="false"`** renders no `<thead>`: no titles, sorting, filters or select-all, and no
 column names for a screen reader.
 
+##### A table you write yourself — `table[gogTable]`
+
+`GogTableDirective`, from `@guildofgleks/ui/table`, for a table that is not rows of one shape under
+columns: names and values, cells that span, rows that differ. It gives your own `<table>` the look of
+`gog-table`, from the same `--gog-table-*` tokens, and nothing else: no sorting, paging, selection or
+hover. **If the rows are alike, use `gog-table`.**
+
+| Input               | Type                   | Default                             |
+| ------------------- | ---------------------- | ----------------------------------- |
+| `size`              | `GogSize \| undefined` | `'lg'`; via `GOG_CONFIG.table.size` |
+| `striped`           | `boolean`              | `false`                             |
+| `showColumnBorders` | `boolean`              | `false`                             |
+
+```html
+<table gogTable size="sm">
+  <tbody>
+    <tr>
+      <th scope="row">Blocked</th>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+Write the `<thead>`, `<tbody>` and `<tfoot>` out: rows directly under `<table>` are not styled. Give
+every `<th>` a `scope`. The cells are yours, so classes from your component's stylesheet do match
+them. Wrap it in `<gog-scroll axis="horizontal">` if it can be wider than its place.
+
 ##### Server-driven tables — `lazy`
 
 By default the table owns the whole data set: it sorts `value` and slices the page itself. With

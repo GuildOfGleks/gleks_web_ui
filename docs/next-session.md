@@ -23,8 +23,8 @@ up and what is easy to miss.
 
 ## What is left, in order
 
-1. **`gog-table`, `docs/table-columns.md`** — the D4 plan, approved 2026-12-16. Its iterations 1 and 2
-   (column and row inputs, `table[gogTable]`) come first.
+1. **`gog-table`, `docs/table-columns.md`** — the D4 plan, approved 2026-12-16. Iterations 1 and 2 are
+   done; iteration 3, column resizing and reordering, opens with its API for the owner to approve.
 2. **Phase 3, the rest** — `gog-datepicker` month and year views, an input group that
    wraps a button or a select. Each is new public API: a short plan section first, then code,
    showcase, `AGENTS.md`, CHANGELOG.

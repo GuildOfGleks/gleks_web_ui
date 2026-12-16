@@ -148,6 +148,78 @@
       <gog-column field="updated" align="end" />
     </gog-table>
 
+    <h3>table[gogTable]</h3>
+    <p class="table-page__note">
+      For a table that is not rows of one shape under columns: your own <code>&lt;table&gt;</code>,
+      with the look of <code>gog-table</code> and none of its behaviour. It takes <code>size</code>,
+      <code>striped</code> and <code>showColumnBorders</code>. Left, names and values; right,
+      grouped headers and cells that span rows.
+    </p>
+    <div class="table-page__pair table-page__pair--wide">
+      <table id="native-list" gogTable size="sm" striped>
+        <tbody>
+          <tr>
+            <th scope="row">Blocked</th>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">Last sign-in</th>
+            <td>Today, 09:14</td>
+          </tr>
+          <tr>
+            <th scope="row">Role</th>
+            <td><gog-tag size="xsm" variant="info">Reviewer</gog-tag></td>
+          </tr>
+        </tbody>
+      </table>
+      <table id="native-spans" gogTable size="sm" showColumnBorders>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Team</th>
+            <th scope="col" rowspan="2">Member</th>
+            <th scope="colgroup" colspan="2">Hours</th>
+          </tr>
+          <tr>
+            <th scope="col">Plan</th>
+            <th scope="col">Fact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2">Design</th>
+            <td>Mila</td>
+            <td>40</td>
+            <td>38</td>
+          </tr>
+          <tr>
+            <td>Oskar</td>
+            <td>20</td>
+            <td>24</td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2">Data</th>
+            <td>Ines</td>
+            <td>40</td>
+            <td>40</td>
+          </tr>
+          <tr>
+            <td>Teo</td>
+            <td>32</td>
+            <td>30</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Total</th>
+            <td>132</td>
+            <td>132</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
     <h3>gogTableEmpty</h3>
     <p class="table-page__note">
       With no rows the table shows <code>emptyMessage</code> as text in one cell, and a filter that

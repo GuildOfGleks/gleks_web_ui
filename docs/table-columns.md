@@ -55,10 +55,12 @@ becomes a permanent one in iteration 1.
 </gog-table>
 
 <table gogTable size="sm">
-  <tr>
-    <th scope="row">Blocked</th>
-    <td>No</td>
-  </tr>
+  <tbody>
+    <tr>
+      <th scope="row">Blocked</th>
+      <td>No</td>
+    </tr>
+  </tbody>
 </table>
 ```
 
@@ -108,7 +110,7 @@ its code.
 | --- | ----------------------------------------------------------------------------------------- | ------- | ------- |
 | 0   | This plan approved                                                                        |         | done    |
 | 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | done    |
-| 2   | `table[gogTable]`                                                                         | 18      | planned |
+| 2   | `table[gogTable]`                                                                         | 18      | done    |
 | 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | planned |
 | 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | planned |
 | 5   | Global filter over named fields                                                           | 18      | planned |

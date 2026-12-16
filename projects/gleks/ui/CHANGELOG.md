@@ -15,6 +15,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   has to be a global one, since the table draws those elements; `rowStyle` needs none.
 - **`gogColumnFilter`** — a template in a `gog-column` that places a filter control under the column's
   title, in a second header row that pins with `stickyHeader` and stays usable while `loading`.
+- **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
+  not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
+  `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.
 - **`gog-inputfield` and `gog-textarea` `ariaLabel`** — names a field that has no room for a visible
   `label`, such as a search box or a column filter, as the dropdowns and the datepicker already could.
   Ignored when `label` is set.

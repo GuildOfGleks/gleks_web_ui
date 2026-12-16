@@ -499,10 +499,11 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 **Directives:** `gogButton` (a link that looks like a button), `gogTooltip`, `gogBadge`,
 `gogRipple` (a press wash on any element), `gogCollapsibleTrigger`, `gogCollapsibleContent`,
 `gogCardLink` (a link the whole card activates), `*gogBreadcrumb` (your link as a breadcrumb item),
+`table[gogTable]` (the table look on a `<table>` you write, from `@guildofgleks/ui/table`),
 `gogMask` (formats an `<input>` you own to a fixed shape — a phone number, a postcode).
 **Services:** `DialogService`, `ToastService`, `ThemeService`.
 
-Seventeen more directives go on markup you own rather than configuring a component through an
+Eighteen more directives go on markup you own rather than configuring a component through an
 input — slots like `gogColumnBody`, `gogInputAddonStart` and `gogDropdownOption`, and the menu's
 `gogMenuTrigger` / `gogMenuItem`.
 

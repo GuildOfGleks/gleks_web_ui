@@ -1030,7 +1030,18 @@
           <gog-divider>Still stuck?</gog-divider>
           <gog-accordion [size]="size()">
             <gog-accordion-panel title="Call us">
-              <p class="specimen__muted">Weekdays from 9:00 to 18:00.</p>
+              <table gogTable striped size="xsm">
+                <tbody>
+                  <tr>
+                    <th scope="row">Monday to Thursday</th>
+                    <td>9:00 to 18:00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Friday</th>
+                    <td>9:00 to 16:00</td>
+                  </tr>
+                </tbody>
+              </table>
             </gog-accordion-panel>
             <gog-accordion-panel title="Write to us">
               <p class="specimen__muted">We answer within one business day.</p>
@@ -1064,10 +1075,18 @@
         </div>
       </gog-dialog>
       <gog-popover #carriers ariaLabel="Carrier status">
-        <ul class="specimen__muted">
-          <li>DHL — on time</li>
-          <li>DPD — label service down since 09:40</li>
-        </ul>
+        <table gogTable size="xsm">
+          <tbody>
+            <tr>
+              <th scope="row">DHL</th>
+              <td>On time</td>
+            </tr>
+            <tr>
+              <th scope="row">DPD</th>
+              <td>Label service down since 09:40</td>
+            </tr>
+          </tbody>
+        </table>
       </gog-popover>
       <gog-context-menu #tileMenu ariaLabel="Quick actions">
         <ng-template gogContextMenuContent let-tile [gogContextMenuContentTypeOf]="tileNames">

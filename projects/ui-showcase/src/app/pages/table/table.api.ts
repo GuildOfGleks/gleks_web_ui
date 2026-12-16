@@ -5,6 +5,7 @@ import {
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
   GogTableComponent,
+  GogTableDirective,
 } from '@guildofgleks/ui/table';
 
 import type { DocApi } from '../../doc/doc-api';
@@ -106,4 +107,18 @@ export const TABLE_API: readonly DocApi[] = [
   },
   { type: GogColumnFilterDirective, inputs: [], outputs: [] },
   { type: GogTableEmptyDirective, inputs: [], outputs: [] },
+  {
+    type: GogTableDirective,
+    inputs: [
+      {
+        name: 'size',
+        type: 'GogSize | undefined',
+        default: "'lg'",
+        config: 'GOG_CONFIG.table.size',
+      },
+      { name: 'striped', type: 'boolean', default: 'false' },
+      { name: 'showColumnBorders', type: 'boolean', default: 'false' },
+    ],
+    outputs: [],
+  },
 ];

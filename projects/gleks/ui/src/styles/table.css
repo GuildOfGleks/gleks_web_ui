@@ -1,0 +1,108 @@
+/*
+ * `table[gogTable]`: the look of `gog-table` on a table the consumer writes, so global. It shares
+ * `gog-table`'s `--gog-table-*` tokens, and one theme styles both.
+ *
+ * `:where()` keeps every cell rule at one class, so a class of the consumer's own on a cell wins.
+ * The child combinators keep a table nested in a cell out of it.
+ */
+.gog-native-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: var(--gog-table-border-width) var(--gog-table-border-style) var(--gog-table-border-color);
+  background-color: var(--gog-table-surface);
+  color: var(--gog-table-text-color);
+  font-family: var(--gog-table-font-family);
+}
+
+/* Every size sets its values, the default one too: a table inside a `gog-table` would otherwise
+   inherit the outer one's. */
+.gog-native-table--xsm {
+  --gog-table-size-padding-v: var(--gog-table-xsm-padding-v);
+  --gog-table-size-th-font-size: var(--gog-table-xsm-th-font-size);
+  --gog-table-size-td-font-size: var(--gog-table-xsm-td-font-size);
+}
+
+.gog-native-table--sm {
+  --gog-table-size-padding-v: var(--gog-table-sm-padding-v);
+  --gog-table-size-th-font-size: var(--gog-table-sm-th-font-size);
+  --gog-table-size-td-font-size: var(--gog-table-sm-td-font-size);
+}
+
+.gog-native-table--md {
+  --gog-table-size-padding-v: var(--gog-table-md-padding-v);
+  --gog-table-size-th-font-size: var(--gog-table-md-th-font-size);
+  --gog-table-size-td-font-size: var(--gog-table-md-td-font-size);
+}
+
+.gog-native-table--lg {
+  --gog-table-size-padding-v: var(--gog-table-lg-padding-v);
+  --gog-table-size-th-font-size: var(--gog-table-lg-th-font-size);
+  --gog-table-size-td-font-size: var(--gog-table-lg-td-font-size);
+}
+
+.gog-native-table--slg {
+  --gog-table-size-padding-v: var(--gog-table-slg-padding-v);
+  --gog-table-size-th-font-size: var(--gog-table-slg-th-font-size);
+  --gog-table-size-td-font-size: var(--gog-table-slg-td-font-size);
+}
+
+.gog-native-table > :where(thead, tbody, tfoot) > :where(tr) > :where(th, td) {
+  padding: var(
+      --gog-table-td-padding-v,
+      var(--gog-table-size-padding-v, var(--gog-table-lg-padding-v))
+    )
+    var(--gog-table-padding-h);
+  text-align: start;
+  vertical-align: middle;
+  font-size: var(
+    --gog-table-td-font-size,
+    var(--gog-table-size-td-font-size, var(--gog-table-lg-td-font-size))
+  );
+  line-height: var(--gog-table-td-line-height);
+  overflow-wrap: break-word;
+}
+
+/* A row's own name, `<th scope="row">`. */
+.gog-native-table > :where(tbody, tfoot) > :where(tr) > :where(th) {
+  font-weight: var(--gog-font-weight-semibold);
+}
+
+.gog-native-table > :where(thead) > :where(tr) > :where(th, td) {
+  padding-block: var(
+    --gog-table-th-padding-v,
+    var(--gog-table-size-padding-v, var(--gog-table-lg-padding-v))
+  );
+  font-family: var(--gog-table-header-font-family);
+  font-size: var(
+    --gog-table-th-font-size,
+    var(--gog-table-size-th-font-size, var(--gog-table-lg-th-font-size))
+  );
+  line-height: var(--gog-table-th-line-height);
+  text-transform: var(--gog-table-header-text-transform);
+  letter-spacing: var(--gog-table-header-letter-spacing);
+  color: var(--gog-table-accent-color);
+  background-color: var(--gog-table-header-bg);
+  border-block-end: var(--gog-table-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+/* Between rows, on the top edge rather than the bottom: the bottom of a cell that spans the last
+   rows is the table's own edge, and nothing on the cell says so. */
+.gog-native-table > :where(tbody, tfoot) > :where(tr:not(:first-child)) > :where(th, td),
+.gog-native-table > :where(tbody ~ tbody, tbody ~ tfoot) > :where(tr:first-child) > :where(th, td) {
+  border-block-start: var(--gog-table-row-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+.gog-native-table--col-borders
+  > :where(thead, tbody, tfoot)
+  > :where(tr)
+  > :where(th, td):where(:not(:last-child)) {
+  border-inline-end: var(--gog-table-row-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+.gog-native-table--striped > :where(tbody) > :where(tr:nth-child(even)) {
+  background-color: var(--gog-table-stripe-bg);
+}

@@ -99,6 +99,7 @@ import {
   GogTableEmptyDirective,
   GogColumnHeaderDirective,
   GogTableComponent,
+  GogTableDirective,
 } from '@guildofgleks/ui/table';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
@@ -215,6 +216,7 @@ import {
     GogSpinnerOverlayComponent,
     GogTabComponent,
     GogTableComponent,
+    GogTableDirective,
     GogTabsComponent,
     GogTagComponent,
     GogTextareaComponent,

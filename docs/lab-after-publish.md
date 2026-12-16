@@ -145,6 +145,8 @@ delete the section too.
   Table page's API tables gain `striped`, `showHeader`, `rowClass`, `rowStyle`, the column's `align`
   and `cellClass`, and `gogColumnFilter`, with live examples (the showcase's Content section has all
   of them) and the global-class rule beside `rowClass`. Token reference: three new table tokens.
+- **`table[gogTable]`** (CHANGELOG 21.21.0, _Added_): a section on the Table page with the directive's
+  API table and the showcase's two examples, a list of names and values and a table with spans.
 - **`ariaLabel` on `gog-inputfield` and `gog-textarea`** (CHANGELOG 21.21.0, _Added_): a row in both
   API tables. Any lab search field named only by its placeholder should take it.
 - **`ToastConfig.group` / `dismissAll(group?)`** (CHANGELOG 21.21.0, _Added_): the Toast page's
