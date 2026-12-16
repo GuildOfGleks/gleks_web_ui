@@ -2822,6 +2822,34 @@ all it takes: the table adds the column of buttons itself, first.
 - A table inside the detail is an ordinary `gog-table`.
 - `virtualize` is off in a table with a `gogRowDetail`, with a dev-mode warning.
 
+##### A context menu on the rows — `rowOf`
+
+`table.rowOf(element)` is the row an element belongs to, or `null`. It is made to be handed straight
+to `gogContextMenuResolve`:
+
+```html
+<gog-table
+  #table
+  [value]="orders()"
+  [interactiveRows]="true"
+  [gogContextMenu]="menu"
+  [gogContextMenuResolve]="table.rowOf"
+  >…</gog-table
+>
+
+<gog-context-menu #menu ariaLabel="Order actions">
+  <ng-template gogContextMenuContent let-order [gogContextMenuContentTypeOf]="orders()">
+    <button gogMenuItem (click)="open(order)">Open</button>
+  </ng-template>
+</gog-context-menu>
+```
+
+- The menu types its data as `T | null`, so read a field as `order?.id`.
+- An open `gogRowDetail` counts as its row. Over the header, the paginator and an empty table it is
+  `null`, and the browser's own menu stays.
+- From the keyboard the menu needs focus in a row: `interactiveRows`, or a control in a cell.
+- In a table inside a cell, each table's `rowOf` gives its own row.
+
 ##### A table you write yourself — `table[gogTable]`
 
 `GogTableDirective`, from `@guildofgleks/ui/table`, for a table that is not rows of one shape under

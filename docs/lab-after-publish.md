@@ -156,6 +156,8 @@ delete the section too.
   page; six tokens. The page and the FAQ must stop saying rows do not expand.
 - **Searching the rows** (CHANGELOG 21.21.0, _Added_): `filter`, `filterFields` and the column's
   `filterable` on the Table page with a live example.
+- **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
+  a link to it from the Context Menu page.
 - **`table[gogTable]`** (CHANGELOG 21.21.0, _Added_): a section on the Table page with the directive's
   API table and the showcase's two examples, a list of names and values and a table with spans.
 - **`ariaLabel` on `gog-inputfield` and `gog-textarea`** (CHANGELOG 21.21.0, _Added_): a row in both

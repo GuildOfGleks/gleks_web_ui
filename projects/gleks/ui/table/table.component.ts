@@ -1601,6 +1601,25 @@ export class GogTableComponent<T extends object> {
     this.emitRowClick(row, index, event);
   }
 
+  /**
+   * The row an element belongs to, whether in one of its cells or in its open detail; `null` for
+   * the header, the footer and anything else. For what listens on the whole table, such as a
+   * context menu, which takes it as it is:
+   *
+   * ```html
+   * <gog-table #table [value]="orders()" [gogContextMenu]="menu" [gogContextMenuResolve]="table.rowOf">
+   * ```
+   */
+  readonly rowOf = (element: Element): T | null => {
+    const host = this.elRef.nativeElement as HTMLElement;
+    let row = element.closest<HTMLElement>('[data-gog-row-index]');
+    // Out of any table inside a cell, to the row of this one.
+    while (row && row.closest('gog-table') !== host) {
+      row = row.parentElement?.closest<HTMLElement>('[data-gog-row-index]') ?? null;
+    }
+    return row ? (this.visibleRows()[Number(row.dataset['gogRowIndex'])] ?? null) : null;
+  };
+
   getSortDirection(field: string): SortDirection {
     const s = this.sortState();
     return s.field === field ? s.direction : null;

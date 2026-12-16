@@ -14,6 +14,11 @@ import {
   GogSelectComponent,
   GogTagComponent,
   type GogSize,
+  GogContextMenuComponent,
+  GogContextMenuContentDirective,
+  GogContextMenuTriggerDirective,
+  GogIconComponent,
+  GogMenuItemDirective,
 } from '@guildofgleks/ui';
 import {
   GogColumn,
@@ -62,6 +67,11 @@ interface A11yRow {
     GogInputfieldComponent,
     GogSelectComponent,
     GogTagComponent,
+    GogContextMenuComponent,
+    GogContextMenuContentDirective,
+    GogContextMenuTriggerDirective,
+    GogIconComponent,
+    GogMenuItemDirective,
     GogColumn,
     GogColumnBodyDirective,
     GogColumnFilterDirective,
@@ -135,6 +145,7 @@ export class TablePage {
   protected readonly names = (rows: readonly DemoRow[]): string =>
     rows.map((row) => row.component).join(', ') || 'nothing';
 
+  protected readonly menuPick = signal('nothing yet');
   protected readonly search = signal('');
   protected readonly openRows = signal<DemoRow[]>([]);
   protected readonly hasOwner = (row: DemoRow): boolean => !!row.owner;

@@ -114,7 +114,7 @@ its code.
 | 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | done    |
 | 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | done    |
 | 5   | Global filter over named fields                                                           | 18      | done    |
-| 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | planned |
+| 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | done    |
 | 7   | Row grouping: a heading row, or one cell spanning the group                               | 6       | planned |
 
 85 of the 159 need none of 3 to 7, editing or frozen columns, so the schematic can start on them
@@ -167,6 +167,21 @@ after iteration 1.
 - **It searches values, not templates**, as the template is not readable. The schematic has to turn
   `globalFilterFields` into `filterFields` for the fields that are not columns, and into
   `[filterable]="false"` for the columns it does not name.
+
+## Iteration 6 — the row under a context menu (approved by the owner, 2026-12-16; done)
+
+```html
+<gog-table
+  #table
+  [value]="orders()"
+  [gogContextMenu]="menu"
+  [gogContextMenuResolve]="table.rowOf"
+></gog-table>
+```
+
+`rowOf` is a property holding a function, so a template can pass it on as it is. There is no directive
+to put on each row and no `contextMenuSelection` to bind: the menu is handed the row. The schematic
+turns `[contextMenu]="cm"` and `pContextMenuRow` into the two bindings above.
 
 ## What the schematic must do (phase 5)
 

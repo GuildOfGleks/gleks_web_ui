@@ -479,6 +479,44 @@
     </gog-table>
     <code>columnOrder: {{ order() | json }}</code>
 
+    <h3>a context menu on the rows, with rowOf</h3>
+    <p class="table-page__note">
+      <code>[gogContextMenuResolve]="table.rowOf"</code> hands the menu the row. Right-click a row
+      or an open detail, hold a finger on it, or focus it and press Shift+F10. The header keeps the
+      browser's menu.
+    </p>
+    <gog-table
+      #menuTable
+      id="menu-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Rows with a context menu"
+      [interactiveRows]="true"
+      [gogContextMenu]="rowMenu"
+      [gogContextMenuResolve]="menuTable.rowOf"
+    >
+      <gog-column field="component" header="Component" [sortable]="true">
+        <ng-template gogColumnBody [gogColumnBodyTypeOf]="rows" let-row>
+          <gog-icon name="info" /> {{ row.component }}
+        </ng-template>
+      </gog-column>
+      <gog-column field="status" header="Status" />
+      <ng-template gogRowDetail [gogRowDetailTypeOf]="rows" let-row
+        >Updated: {{ row.updated }}</ng-template
+      >
+    </gog-table>
+    <gog-context-menu #rowMenu ariaLabel="Row actions">
+      <ng-template gogContextMenuContent let-row [gogContextMenuContentTypeOf]="rows">
+        <button gogMenuItem type="button" (click)="menuPick.set('open ' + row?.component)">
+          Open {{ row?.component }}
+        </button>
+        <button gogMenuItem type="button" (click)="menuPick.set('copy ' + row?.component)">
+          Copy
+        </button>
+      </ng-template>
+    </gog-context-menu>
+    <code>picked: {{ menuPick() }}</code>
+
     <h3>selection</h3>
     <p class="table-page__note">
       <code>selectionMode="multiple"</code> adds a checkbox column with a select-all for the current

@@ -301,7 +301,7 @@
             </tr>
             @if (detailSlot(); as detail) {
               @if (isExpanded(row)) {
-                <tr class="gog-table__detail-row">
+                <tr class="gog-table__detail-row" [attr.data-gog-row-index]="rowIndexOf(i)">
                   <td class="gog-table__detail" [attr.colspan]="emptyColspan()">
                     <ng-container
                       *ngTemplateOutlet="

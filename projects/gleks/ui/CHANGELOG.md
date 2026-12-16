@@ -31,6 +31,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `--gog-table-detail-*`.
 - **`gog-table` `filter`** — `[filter]="search()"` shows the rows with that text in any column.
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
+- **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
+  `[gogContextMenuResolve]="table.rowOf"`.
 - **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
   not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
   `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.
@@ -144,6 +146,10 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 - **A `gog-table` inside another's cell keeps its templates to itself.** The outer table, or the
   column around the cell, took the inner one's `gogTableEmpty` or `gogColumnFilter` when it had none
   of its own.
+- **A `[gogContextMenu]` inside another opens alone.** Both menus opened, one over the other. The
+  inner region now answers first, and the outer one only where the inner has no menu.
+- **`gogContextMenuResolve` is given the element around an icon** when the icon itself is pressed. It
+  was given the whole region, so a right-click on an icon in a row found no row.
 - **`gog-scroll` notices content that grows sideways after the first render.** Its content box stays as
   wide as the viewport while a child widens past it, so the child spilled out and could not be
   scrolled to until something else caused a measurement. It now watches the projected elements too,
