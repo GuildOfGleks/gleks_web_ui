@@ -1421,6 +1421,24 @@ function assertEveryGatedBlockWasRead(pairs) {
   );
 }
 
+/**
+ * The element a selector paints, without its states: `.gog-chip__frame` for
+ * `:host(.x) .gog-chip__frame:hover`, and `:host` for `:host(.x):hover`. A state rule takes the
+ * colour it does not set from the rest rule of the same element.
+ */
+function paintedElement(selector) {
+  let bare = selector.split(/,(?![^(]*\))/)[0];
+  for (let before = ''; before !== bare;) {
+    before = bare;
+    bare = bare.replace(/\([^()]*\)/g, '');
+  }
+  const last = bare
+    .trim()
+    .split(/[\s>+~]+/)
+    .at(-1);
+  return last.startsWith(':host') ? ':host' : last.split(':')[0];
+}
+
 function collectStatePairs(uiSrcDir, files) {
   const rest = new Map();
   const states = [];
@@ -1450,7 +1468,11 @@ function collectStatePairs(uiSrcDir, files) {
     for (const rule of readRules(css)) {
       const selector = rule.selector.replace(/\[_ng(?:content|host)[^\]]*\]/g, '');
       const isState = /:hover|:active|:focus|--selected|--active|--current|:checked/.test(selector);
-      const base = selector.split(/[:,]/)[0].trim();
+      // Keyed by the file too: every component has a `:host`, and one's colours say nothing about
+      // another's. Until 2026-12-16 they shared a key, and the first file read supplied them all.
+      const base = `${file} ${paintedElement(selector)}`;
+      // A modifier's rule is not the rest one: a completed step's fill is not under the current step.
+      if (!isState && isModifierSelector(selector)) continue;
       if (!isState) {
         const seen = rest.get(base) ?? {};
         rest.set(base, { colour: seen.colour ?? rule.colour, bg: seen.bg ?? rule.bg });
