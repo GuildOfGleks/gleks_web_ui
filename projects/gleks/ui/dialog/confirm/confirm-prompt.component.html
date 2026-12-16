@@ -13,12 +13,14 @@
 <div class="gog-confirm-prompt__actions">
   <gog-button
     variant="ghost"
+    [size]="data.compact ? 'sm' : undefined"
     [attr.data-gog-initial-focus]="data.severity === 'danger' ? '' : null"
     [disabled]="running()"
     (gogClick)="cancel()"
     >{{ data.cancelText }}</gog-button
   >
   <gog-button
+    [size]="data.compact ? 'sm' : undefined"
     [severity]="data.severity"
     [attr.data-gog-initial-focus]="data.severity === 'danger' ? null : ''"
     [loading]="running()"

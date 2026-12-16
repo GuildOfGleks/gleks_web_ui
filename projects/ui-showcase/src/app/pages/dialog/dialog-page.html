@@ -76,6 +76,24 @@
         action that fails once
       </button>
     </div>
+    <p class="dialog-page__note">
+      With <code>anchor</code>, the click event, the same question opens beside the button that
+      asked. A press elsewhere is a "no".
+    </p>
+    <div class="dialog-page__row" id="confirm-anchor-demo">
+      <button type="button" gogButton variant="outline" (click)="ask('title', $event)">
+        title alone
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('danger', $event)">
+        danger
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('action', $event)">
+        action
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('failing', $event)">
+        action that fails once
+      </button>
+    </div>
     <code>last answer: {{ lastAnswer() }}</code>
 
     <h3>closeIconName and closeIconTemplate</h3>

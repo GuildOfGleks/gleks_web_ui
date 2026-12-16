@@ -22,10 +22,18 @@ if (await this.confirm.ask({ title: 'Delete the order?', severity: 'danger' })) 
 6. **`GogConfirmationDialogComponent` stays as it was.** It shows its own heading and requires all four
    texts; the service's question is the dialog's title.
 
+7. **`anchor` asks beside an element** (2026-12-16), instead of a second component: PrimeNG's
+   `<p-confirmpopup>` is the same question drawn elsewhere, and needs its tag in the template. Here it is
+   the same prompt in a `gog-popover`, created by the service. A press outside and the element leaving the
+   page are a "no"; a running `action` holds it through both, as deleting a row often removes the button
+   that asked. An element gone before the question opens, as a menu's item is, gets the dialog.
+8. **`gog-popover` gained two things from it**: it closes when its trigger leaves the page, and one
+   opened from inside another no longer closes the outer one.
+
 ## For the schematic and `primeng-compat`
 
 `confirm({ message, header, icon, accept, reject, acceptLabel, rejectLabel })` maps to `header` →
 `title`, `message` → `description`, and the two labels; with no `header`, `message` is the title.
 `primeng-compat`'s `ConfirmationService` calls `ask()` and then `accept` or `reject`.
 `acceptButtonStyleClass: 'p-button-danger'` is `severity: 'danger'`. A `<p-confirmdialog>` is removed.
-`confirmpopup` (a `target` in the call) is a separate component, P1.
+A `target` in the call (`<p-confirmpopup>`) is `anchor`, and the tag is removed.

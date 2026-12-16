@@ -13,6 +13,8 @@ export interface ConfirmPromptData extends ConfirmOptions {
   cancelText: string;
   severity: GogSeverity;
   descriptionId: string | undefined;
+  /** Smaller buttons, for the popover. */
+  compact?: boolean;
   holdOpen: (held: boolean) => void;
 }
 

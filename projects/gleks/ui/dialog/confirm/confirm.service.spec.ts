@@ -37,6 +37,8 @@ describe('ConfirmService', () => {
     } as DOMRect);
   });
   afterEach(() => {
+    // An open dialog leaves the page's scroll locked for the specs after this one.
+    TestBed.inject(DialogService).closeAll();
     root.remove();
     vi.restoreAllMocks();
   });

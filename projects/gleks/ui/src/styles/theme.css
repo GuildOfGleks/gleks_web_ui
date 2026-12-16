@@ -1375,6 +1375,8 @@
   /* The description wraps, so its cap is a measure in `ch`. No viewport clamp: the dialog panel
      around it is already capped to the viewport, so a second clamp could never apply. */
   --gog-confirmation-dialog-max-width: 51ch;
+  /* Beside an element (`ConfirmService`'s `anchor`), where a question is a short line or two. */
+  --gog-confirmation-dialog-anchored-max-width: 36ch;
   --gog-confirmation-dialog-color: var(--gog-text-color);
   --gog-confirmation-dialog-description-color: var(--gog-muted-text-color);
   /* The icon of a `ConfirmService` question, by its severity. */

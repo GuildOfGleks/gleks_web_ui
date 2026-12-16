@@ -50,9 +50,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `'neutral'` variant (`GogBadgeVariant`), for a count that asks for nothing. 17 new tokens:
   `--gog-badge-neutral-bg`/`-color` and `--gog-badge-<size>-size`/`-font-size`/`-padding-inline`.
 - **`ConfirmService`**, in `@guildofgleks/ui/dialog`. `await confirm.ask({ title })` answers `true` or
-  `false`, with `severity`, `icon` and an `action` that runs while the dialog waits. Opens through the
+  `false`, with `severity`, `icon` and an `action` that runs while the dialog waits. With `anchor`, a
+  click event or an element, it asks in a popover beside that element instead. Opens through the
   `<gog-dynamic-dialog />` an app already has. New label `confirm`, new tokens
-  `--gog-confirmation-dialog-icon-font-size`, `-icon-line-height` and `--gog-confirmation-dialog-<severity>-color`; and
+  `--gog-confirmation-dialog-anchored-max-width`, `-icon-font-size`, `-icon-line-height` and `--gog-confirmation-dialog-<severity>-color`; and
   `DialogConfig.ariaDescribedBy`, for any dialog.
 - **`gog-input-group`** — fields, buttons and `gogInputGroupText` joined into one row, with one line
   between neighbours and one height. `size` is set once for all of it. From the root or
@@ -175,6 +176,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A `gog-popover` stayed open after its trigger had left the page**, with nothing to belong to. And one
+  opened from inside another closed the outer one, which took the inner one's trigger away with it.
 - **Dragging a dialog opened by `DialogService` created its content again**, so anything typed into it
   was lost, and the focus jumped to the dialog's first button. Both now stay as they were.
 - **A selected day in `gog-calendar` could not be read under the pointer**, where the hover fill

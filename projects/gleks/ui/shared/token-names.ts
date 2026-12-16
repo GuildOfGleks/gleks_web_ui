@@ -630,6 +630,7 @@ export type GogTokenName =
   | '--gog-confirmation-dialog-accent-color'
   | '--gog-confirmation-dialog-actions-gap'
   | '--gog-confirmation-dialog-actions-offset'
+  | '--gog-confirmation-dialog-anchored-max-width'
   | '--gog-confirmation-dialog-color'
   | '--gog-confirmation-dialog-danger-color'
   | '--gog-confirmation-dialog-description-color'
@@ -2987,6 +2988,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-confirmation-dialog-accent-color',
       '--gog-confirmation-dialog-actions-gap',
       '--gog-confirmation-dialog-actions-offset',
+      '--gog-confirmation-dialog-anchored-max-width',
       '--gog-confirmation-dialog-color',
       '--gog-confirmation-dialog-danger-color',
       '--gog-confirmation-dialog-description-color',

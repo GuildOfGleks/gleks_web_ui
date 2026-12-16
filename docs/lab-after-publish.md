@@ -168,7 +168,8 @@ delete the section too.
 - **`gog-badge`** (CHANGELOG 21.21.0, _Added_): on the Badge page ahead of the directive, with when to
   use which and when a `gog-tag`; the `neutral` variant; 17 tokens. The comparison page's count grows.
 - **`ConfirmService`** (CHANGELOG 21.21.0, _Added_): on the Dialog page as the first way to ask a
-  question, ahead of `GogConfirmationDialogComponent`; the `confirm` label and seven tokens.
+  question, ahead of `GogConfirmationDialogComponent`; `anchor`, for a question beside its button; the
+  `confirm` label and eight tokens.
 - **`gog-input-group`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens, and a link from the
   Inputfield page, whose addons are for one field. The comparison page's component count grows by one.
 - **Months and years** (CHANGELOG 21.21.0, _Added_): `precision` on the Datepicker page with a month

@@ -190,7 +190,10 @@ export class DialogPage {
     });
   }
 
-  protected async ask(kind: 'title' | 'danger' | 'action' | 'failing'): Promise<void> {
+  protected async ask(
+    kind: 'title' | 'danger' | 'action' | 'failing',
+    anchor?: Event,
+  ): Promise<void> {
     const wait = () => new Promise((resolve) => setTimeout(resolve, 1500));
     const options = {
       title: { title: 'Archive this project?' },
@@ -203,14 +206,14 @@ export class DialogPage {
       },
       action: {
         title: 'Publish the report?',
-        description: 'The dialog waits for the request and closes by itself.',
+        description: 'It waits for the request and closes by itself.',
         confirmText: 'Publish',
         icon: 'upload' as const,
         action: wait,
       },
       failing: {
         title: 'Publish the report?',
-        description: 'The first try fails, and the dialog stays for another.',
+        description: 'The first try fails, and the question stays for another.',
         confirmText: 'Publish',
         action: async () => {
           await wait();
@@ -218,7 +221,7 @@ export class DialogPage {
         },
       },
     }[kind];
-    this.lastAnswer.set(`${kind} → ${await this.confirms.ask(options)}`);
+    this.lastAnswer.set(`${kind} → ${await this.confirms.ask({ ...options, anchor })}`);
   }
 
   private record(what: string, afterClosed: Promise<unknown>): void {

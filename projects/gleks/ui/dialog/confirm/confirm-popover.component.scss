@@ -1,0 +1,17 @@
+/* The dialog's prompt at the popover's scale: narrower, with no minimum and the popover's own text. */
+.gog-confirm-popover {
+  --gog-confirmation-dialog-min-width: 0px;
+  --gog-confirmation-dialog-description-font-size: var(--gog-popover-font-size);
+  --gog-confirmation-dialog-description-line-height: var(--gog-popover-line-height);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-space-4);
+  max-width: var(--gog-confirmation-dialog-anchored-max-width);
+}
+
+.gog-confirm-popover__title {
+  margin: 0;
+  font-weight: var(--gog-font-weight-semibold);
+  overflow-wrap: anywhere;
+}

@@ -681,10 +681,29 @@ close button, Escape or a press outside; never `undefined`.
 | `severity`                  | `GogSeverity`                         | `'accent'`; `'danger'` opens with the focus on Cancel            |
 | `icon`                      | `GogIconName`                         | none                                                             |
 | `action`                    | `() => void \| Promise \| Observable` | none                                                             |
+| `anchor`                    | `Event \| HTMLElement`                | none — asks in a dialog                                          |
 
 While `action` runs the button is loading and the dialog cannot be closed. If it fails the dialog stays
 open for another try and the error goes to Angular's `ErrorHandler`: **show the reader your own
 message inside `action`**, then rethrow. Return the observable itself; do not subscribe to it.
+
+**Beside the button that asked**, for a small question that should not cover the page: pass the click
+event, or the element, as `anchor`. It opens as a popover there, with everything else the same, and needs
+no outlet.
+
+```ts
+// <gog-button severity="danger" (gogClick)="remove($event, row)">Delete</gog-button>
+async remove(event: Event, row: Row): Promise<void> {
+  if (await this.confirm.ask({ title: 'Delete the row?', severity: 'danger', anchor: event })) {
+    this.rows.update((rows) => rows.filter((other) => other !== row));
+  }
+}
+```
+
+Pass the event from its own handler, before any `await`. A press elsewhere, scrolling the element out of
+sight and the element leaving the page are all `false`. From a `gog-menu` item, which is gone once
+pressed, pass the menu's button; with the item itself the question falls back to a dialog. One such
+question is open at a time.
 
 `GogConfirmationDialogComponent` is the same question as a component to open yourself — pass it as
 `component` with `data: { title, description, confirmText, cancelText, titleId? }`; it resolves the
