@@ -22,9 +22,9 @@
       [class.gog-table--col-borders]="showColumnBorders()"
       [class.gog-table--loading]="loading()"
       [class.gog-table--sticky-header]="stickyHeader()"
-      [class.gog-table--auto-layout]="!fullWidth()"
+      [class.gog-table--auto-layout]="!fullWidth() && !hasSetWidths()"
       [class.gog-table--in-frame]="maxHeight()"
-      [style.width]="fullWidth() ? '100%' : 'fit-content'"
+      [style.width]="tableWidth()"
       [attr.aria-rowcount]="ariaRowCount()"
       [attr.aria-label]="ariaLabel() || null"
     >
@@ -37,7 +37,7 @@
         }
         @for (col of columns(); track col.field()) {
           <col
-            [style.width]="col.width() || null"
+            [style.width]="columnWidth(col)"
             [style.min-width]="col.minWidth() || null"
             [style.max-width]="col.maxWidth() || null"
           />
@@ -109,7 +109,9 @@
                 [class.gog-table__th--sorted]="getSortDirection(col.field())"
                 [class.gog-table__cell--center]="col.align() === 'center'"
                 [class.gog-table__cell--end]="col.align() === 'end'"
+                [class.gog-table__th--resizable]="showsResizeHandle($index)"
                 [attr.aria-sort]="getAriaSort(col.field())"
+                [attr.aria-label]="showsResizeHandle($index) ? headerName(col) : null"
               >
                 @if (col.sortable() && !loading()) {
                   <button
@@ -125,6 +127,29 @@
                   <ng-container
                     *ngTemplateOutlet="headerContent; context: { $implicit: col, sortable: false }"
                   />
+                }
+                <!--
+                  ARIA's window splitter: a focusable separator with a value. A press on it is never
+                  a sort, since it lies over the sort button's stretched area.
+                -->
+                @if (showsResizeHandle($index)) {
+                  <span
+                    class="gog-table__resize-handle"
+                    [class.gog-table__resize-handle--active]="resizingField() === col.field()"
+                    role="separator"
+                    tabindex="0"
+                    aria-orientation="vertical"
+                    [attr.aria-label]="resolvedLabels().resizeColumn + ' ' + headerName(col)"
+                    [attr.aria-valuenow]="resizeNow(col)"
+                    [attr.aria-valuemin]="resizeLimits(col).min"
+                    [attr.aria-valuemax]="resizeLimits(col).max"
+                    (focus)="onResizeFocus()"
+                    (pointerdown)="onResizeStart(col, $index, $event)"
+                    (pointermove)="onResizeMove($event)"
+                    (pointerup)="onResizeEnd($event)"
+                    (pointercancel)="onResizeCancel()"
+                    (keydown)="onResizeKeydown($index, $event)"
+                  ></span>
                 }
               </th>
             }

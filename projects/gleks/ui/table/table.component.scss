@@ -167,6 +167,43 @@
   position: relative;
 }
 
+/* Containing block for the handle; a pinned header's `sticky` is one too, and wins. */
+.gog-table__th--resizable {
+  position: relative;
+}
+
+/* Inside the cell, since the cell clips. The line is what shows; the box around it is the target. */
+.gog-table__resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: var(--gog-table-resize-handle-size);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.gog-table__resize-handle::after {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-end: 0;
+  width: var(--gog-table-resize-line-width);
+  background-color: var(--gog-table-border-color);
+}
+
+.gog-table__resize-handle:hover::after,
+.gog-table__resize-handle--active::after {
+  inset-block: 0;
+  background-color: var(--gog-table-accent-bright);
+}
+
+.gog-table__resize-handle:focus-visible {
+  outline: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+  outline-offset: calc(var(--gog-table-focus-ring-width) * -1);
+}
+
 .gog-table__sort-button {
   display: block;
   width: 100%;

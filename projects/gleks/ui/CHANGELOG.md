@@ -15,6 +15,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   has to be a global one, since the table draws those elements; `rowStyle` needs none.
 - **`gogColumnFilter`** — a template in a `gog-column` that places a filter control under the column's
   title, in a second header row that pins with `stickyHeader` and stays usable while `loading`.
+- **Resizable columns in `gog-table`.** `resizable` puts a handle on each header's edge, for the
+  pointer and for the arrow keys; a column opts out with `[resizable]="false"`. `resizeMode` is
+  `'expand'` (the table grows) or `'fit'` (the next column pays), and `[(columnWidths)]` holds the
+  widths by `field`, emitting once per drag so an app can save them. New label
+  `GOG_CONFIG.labels.resizeColumn`, new tokens `--gog-table-resize-handle-size` and
+  `--gog-table-resize-line-width`.
 - **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
   not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
   `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.

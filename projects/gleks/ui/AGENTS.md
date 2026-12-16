@@ -431,6 +431,7 @@ provideGogConfig({
     selectAllRows: 'Alle Zeilen auswählen',
     tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
     tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
+    resizeColumn: 'Spaltenbreite ändern:', // gog-table's resize handle; the column's header follows
     today: 'Heute',
     thisMonth: 'Aktueller Monat',
     previousMonth: 'Vorheriger Monat',
@@ -2659,9 +2660,7 @@ the table hands out — `gogRowClick`'s `index`, the `showRowNumbers` column, an
 `GogColumnBodyContext.index` — still counts from the top of the page rather than the top of the
 window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **745 000 rows** at 45px, and a dev-mode warning says so once when a table passes it — past that the rows stay correct while the scrollbar stops reaching the end of the data.
 
-**Where `gog-table` stops.** No **column resizing or reordering** by the reader — a column's
-`width`/`minWidth`/`maxWidth` are set by whoever writes the template, not dragged by whoever reads
-it. No **frozen columns**, no **expandable rows**, no **row grouping**. `[lazy]="true"` keeps the
+**Where `gog-table` stops.** No **column reordering** by the reader. No **frozen columns**, no **expandable rows**, no **row grouping**. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
 neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
@@ -2741,6 +2740,31 @@ template's. The table only places it: filter `value` yourself, or refetch. The r
 
 **`[showHeader]="false"`** renders no `<thead>`: no titles, sorting, filters or select-all, and no
 column names for a screen reader.
+
+##### Resizable columns
+
+`[resizable]="true"` lets the reader drag a header's edge, or Tab to it and use the arrow keys (Shift
+for a larger step, Home for the narrowest, Escape to drop a drag).
+
+| Input          | Type                            | Default                            |
+| -------------- | ------------------------------- | ---------------------------------- |
+| `resizable`    | `boolean`                       | `false`; on a `gog-column`, `true` |
+| `resizeMode`   | `GogTableResizeMode`            | `'expand'`                         |
+| `columnWidths` | `model<Record<string, number>>` | `{}` — px by `field`, two-way      |
+
+- **`'expand'`** grows the table, which then scrolls sideways, and leaves the other columns alone.
+  **`'fit'`** keeps the table's width and takes from the next column.
+- **`(columnWidthsChange)` fires once per drag**, with every column, so save it as it comes and bind
+  it back on load. `{}` restores the columns' own widths.
+- A column's `minWidth` and `maxWidth` bound it when they are in `px` or `%`; the floor is 48px
+  otherwise.
+
+```html
+<gog-table [value]="rows" [resizable]="true" [(columnWidths)]="widths">
+  <gog-column field="name" header="Name" minWidth="120px" />
+  <gog-column field="actions" [resizable]="false" width="80px" />
+</gog-table>
+```
 
 ##### A table you write yourself — `table[gogTable]`
 

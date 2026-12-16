@@ -24,6 +24,7 @@ export type {
   GogColumnHeaderContext,
 } from './column';
 export { GogTableComponent, TableComponent } from './table.component';
+export type { GogColumnWidths, GogTableResizeMode } from './column-resize';
 export { GogTableDirective } from './table.directive';
 export type {
   GogTableRowClickEvent,

@@ -35,6 +35,14 @@ import {
   resolveConfigured,
   resolveCssLengthPx,
 } from '@guildofgleks/ui/shared';
+import {
+  type GogColumnWidths,
+  type GogMeasuredColumn,
+  type GogTableResizeMode,
+  MAX_COLUMN_WIDTH,
+  MIN_COLUMN_WIDTH,
+  resizeColumns,
+} from './column-resize';
 import { GogVariableWindow } from '@guildofgleks/ui/shared/virtual';
 import {
   GogColumn,
@@ -43,6 +51,13 @@ import {
   type GogColumnHeaderContext,
   defaultCompare,
 } from './column';
+
+/** One arrow key's step on a column's resize handle, and the larger one with Shift. */
+const RESIZE_STEP = 10;
+const RESIZE_LARGE_STEP = 50;
+
+/** What a column with no width of its own counts for beside resized ones. */
+const UNSIZED_COLUMN_WIDTH = '120px';
 
 /**
  * Row height assumed before any row has been measured, for `virtualize`. A seed, not a claim: the
@@ -115,6 +130,7 @@ const DEFAULT_LABELS = {
   selectAllRows: 'Select all rows on this page',
   rowSelected: 'Selected',
   empty: 'No data',
+  resizeColumn: 'Resize column',
 } as const;
 
 /** Emitted by `gogRowClick`. */
@@ -316,6 +332,24 @@ export class GogTableComponent<T extends object> {
   readonly loading = input(false, { transform: booleanAttribute });
   /** Show vertical borders between columns */
   readonly showColumnBorders = input(false, { transform: booleanAttribute });
+  /**
+   * Lets the reader resize columns: by dragging a header's edge, or with the arrow keys on it
+   * (Shift for a larger step, Home for the narrowest, Escape to drop a drag). A column opts out with
+   * its own `[resizable]="false"`, and its `minWidth`/`maxWidth` in `px` or `%` bound it.
+   */
+  readonly resizable = input(false, { transform: booleanAttribute });
+  /**
+   * `'expand'` (the default) grows the table and scrolls it; `'fit'` takes the width from the next
+   * column, so the last one has no handle.
+   */
+  readonly resizeMode = input<GogTableResizeMode>('expand');
+  /**
+   * The widths the reader set, in px by `field`: `[(columnWidths)]="widths"`. Empty until the first
+   * resize, which records every column. Emits once per drag, at its end, so it can be saved as it
+   * comes; `{}` puts the columns' own widths back. A field with no column is kept, so a column
+   * that is hidden for now comes back at its width.
+   */
+  readonly columnWidths = model<GogColumnWidths>({});
   /**
    * Tints every second row. Counted over the rows of the page, so `virtualize` does not move the
    * stripes; hover, press and selection all show over it.
@@ -528,6 +562,11 @@ export class GogTableComponent<T extends object> {
         configured.tableRowSelected,
         DEFAULT_LABELS.rowSelected,
       ),
+      resizeColumn: resolveConfigured(
+        undefined,
+        configured.resizeColumn,
+        DEFAULT_LABELS.resizeColumn,
+      ),
       empty: resolveConfigured(this.emptyMessage(), configured.tableEmpty, DEFAULT_LABELS.empty),
     };
   });
@@ -607,6 +646,165 @@ export class GogTableComponent<T extends object> {
   protected readonly windowingActive = computed(
     () => this.virtualize() && !!this.maxHeight() && this.fullWidth() && !this.loading(),
   );
+
+  // ── Column widths ────────────────────────────────────────────────────────────
+
+  /** A drag in progress: the columns as it found them, and the widths so far. */
+  private readonly resizing = signal<{
+    field: string;
+    pointerId: number;
+    startX: number;
+    direction: 1 | -1;
+    index: number;
+    columns: readonly GogMeasuredColumn[];
+    widths: GogColumnWidths;
+  } | null>(null);
+  protected readonly resizingField = computed(() => this.resizing()?.field ?? null);
+  /** What the columns measured when a handle last took focus, for `aria-valuenow` before a resize. */
+  private readonly measuredWidths = signal<GogColumnWidths>({});
+  /** What a `%` limit is a share of. Measured with the columns; the template must not read layout. */
+  private readonly availableWidth = signal(0);
+  private readonly liveWidths = computed(() => this.resizing()?.widths ?? this.columnWidths());
+
+  protected columnWidth(col: GogColumn): string | null {
+    const width = this.liveWidths()[col.field()];
+    return width === undefined ? col.width() || null : `${width}px`;
+  }
+
+  protected readonly hasSetWidths = computed(() => {
+    const widths = this.liveWidths();
+    return this.columns().some((col) => widths[col.field()] !== undefined);
+  });
+
+  /**
+   * The table's own width. With every column's width recorded it is exactly their sum: `100%` would
+   * share the difference out among the columns, and the one being dragged would not follow the
+   * pointer. With some recorded — a column added since they were saved — it is at least that sum,
+   * since a fixed layout gives an unsized column what is left, which can be nothing.
+   */
+  protected readonly tableWidth = computed(() => {
+    const base = this.fullWidth() ? '100%' : 'fit-content';
+    if (!this.hasSetWidths()) return base;
+    if (this.resizeMode() === 'fit' && this.fullWidth()) return '100%';
+
+    const widths = this.liveWidths();
+    const parts = this.columns().map((col) => this.columnWidth(col) ?? UNSIZED_COLUMN_WIDTH);
+    if (this.hasSelectionColumn()) parts.push('var(--gog-table-select-col-width)');
+    if (this.showRowNumbers()) parts.push('var(--gog-table-num-col-width)');
+    if (!this.maxHeight()) parts.push('2 * var(--gog-table-border-width)');
+    const sum = `calc(${parts.join(' + ')})`;
+    const complete = this.columns().every((col) => widths[col.field()] !== undefined);
+    return complete || !this.fullWidth() ? sum : `max(100%, ${sum})`;
+  });
+
+  protected showsResizeHandle(index: number): boolean {
+    if (!this.resizable()) return false;
+    const columns = this.columns();
+    if (!columns[index].resizable()) return false;
+    return this.resizeMode() === 'expand' || !!columns[index + 1]?.resizable();
+  }
+
+  /** The name a resizable header states itself, or its handle's would be read as part of it. */
+  protected headerName(col: GogColumn): string {
+    return col.header() || col.field();
+  }
+
+  protected resizeNow(col: GogColumn): number | null {
+    return this.liveWidths()[col.field()] ?? this.measuredWidths()[col.field()] ?? null;
+  }
+
+  protected resizeLimits(col: GogColumn): { min: number; max: number } {
+    const available = this.availableWidth();
+    const min = resolveCssLengthPx(col.minWidth(), available) || MIN_COLUMN_WIDTH;
+    const max = resolveCssLengthPx(col.maxWidth(), available) || MAX_COLUMN_WIDTH;
+    return { min, max: Math.max(min, max) };
+  }
+
+  private measureColumns(): GogMeasuredColumn[] {
+    this.availableWidth.set((this.elRef.nativeElement as HTMLElement).clientWidth);
+    const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
+    const lead = (this.hasSelectionColumn() ? 1 : 0) + (this.showRowNumbers() ? 1 : 0);
+    return this.columns().map((col, index) => ({
+      field: col.field(),
+      width: row?.children[index + lead]?.getBoundingClientRect().width ?? 0,
+      ...this.resizeLimits(col),
+    }));
+  }
+
+  protected onResizeFocus(): void {
+    this.measuredWidths.set(
+      Object.fromEntries(this.measureColumns().map((col) => [col.field, Math.round(col.width)])),
+    );
+  }
+
+  protected onResizeStart(col: GogColumn, index: number, event: PointerEvent): void {
+    if (event.button !== 0 || this.resizing()) return;
+    const handle = event.currentTarget as HTMLElement;
+    handle.setPointerCapture?.(event.pointerId);
+    const columns = this.measureColumns();
+    this.resizing.set({
+      field: col.field(),
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      direction: this.readsRightToLeft(handle) ? -1 : 1,
+      index,
+      columns,
+      widths: this.columnWidths(),
+    });
+  }
+
+  protected onResizeMove(event: PointerEvent): void {
+    const drag = this.resizing();
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const delta = (event.clientX - drag.startX) * drag.direction;
+    this.resizing.set({
+      ...drag,
+      widths: {
+        ...this.columnWidths(),
+        ...resizeColumns(drag.columns, drag.index, delta, this.resizeMode()),
+      },
+    });
+  }
+
+  protected onResizeEnd(event: PointerEvent): void {
+    const drag = this.resizing();
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    this.resizing.set(null);
+    // Unchanged for a press with no movement, and the model then emits nothing.
+    this.columnWidths.set(drag.widths);
+  }
+
+  protected onResizeCancel(): void {
+    this.resizing.set(null);
+  }
+
+  protected onResizeKeydown(index: number, event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.resizing()) {
+      event.preventDefault();
+      // Not also the dialog's this table may sit in.
+      event.stopPropagation();
+      this.resizing.set(null);
+      return;
+    }
+    const step = event.shiftKey ? RESIZE_LARGE_STEP : RESIZE_STEP;
+    const direction = this.readsRightToLeft(event.currentTarget as HTMLElement) ? -1 : 1;
+    const deltas: Partial<Record<string, number>> = {
+      ArrowRight: step * direction,
+      ArrowLeft: -step * direction,
+      Home: -MAX_COLUMN_WIDTH,
+    };
+    const delta = deltas[event.key];
+    if (delta === undefined || this.resizing()) return;
+    event.preventDefault();
+    this.columnWidths.set({
+      ...this.columnWidths(),
+      ...resizeColumns(this.measureColumns(), index, delta, this.resizeMode()),
+    });
+  }
+
+  private readsRightToLeft(element: HTMLElement): boolean {
+    return getComputedStyle(element).direction === 'rtl';
+  }
 
   /** Some column has a `gogColumnFilter`, which is what adds the second header row. */
   protected readonly hasFilterRow = computed(
@@ -995,12 +1193,13 @@ export class GogTableComponent<T extends object> {
     effect(() => {
       this.renderedRows();
       this.rowRange();
+      this.columnWidths();
       if (this.windowingActive()) this.scheduleRowMeasure();
     });
 
     /*
-     * A cached height belongs to a row, and these are the four things that change which rows the
-     * indices refer to. Keeping the measurements across a sort would place the new rows using the
+     * A cached height belongs to a row, and the first four of these change which rows the
+     * indices refer to; the fifth rewraps every cell. Keeping the measurements across a sort would place the new rows using the
      * old rows' heights — which is not a small error, because sorting is exactly what moves a tall
      * row from the bottom of the list to the top.
      */
@@ -1009,6 +1208,7 @@ export class GogTableComponent<T extends object> {
       this.sortState();
       this.currentPage();
       this.pageSize();
+      this.columnWidths();
       /*
        * `untracked` is load-bearing, and it took a live session to see why.
        *
@@ -1019,7 +1219,7 @@ export class GogTableComponent<T extends object> {
        * entirely correct: the rows were right, the heights were right, and only the scroll height
        * was quietly the estimate times the row count.
        *
-       * The four reads above are the intended dependencies. Anything this effect *does* is not.
+       * The reads above are the intended dependencies. Anything this effect *does* is not.
        */
       untracked(() => {
         this.rowWindow.reset();

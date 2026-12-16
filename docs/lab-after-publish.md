@@ -145,6 +145,9 @@ delete the section too.
   Table page's API tables gain `striped`, `showHeader`, `rowClass`, `rowStyle`, the column's `align`
   and `cellClass`, and `gogColumnFilter`, with live examples (the showcase's Content section has all
   of them) and the global-class rule beside `rowClass`. Token reference: three new table tokens.
+- **Resizable columns** (CHANGELOG 21.21.0, _Added_): `resizable`, `resizeMode`, `[(columnWidths)]`
+  on the Table page with a live example that saves the widths; `labels.resizeColumn` on the Global
+  Config page; two tokens. The page and the FAQ must stop saying columns cannot be resized.
 - **`table[gogTable]`** (CHANGELOG 21.21.0, _Added_): a section on the Table page with the directive's
   API table and the showcase's two examples, a list of names and values and a table with spans.
 - **`ariaLabel` on `gog-inputfield` and `gog-textarea`** (CHANGELOG 21.21.0, _Added_): a row in both

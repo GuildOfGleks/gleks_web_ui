@@ -520,8 +520,7 @@ A few things worth knowing before you reach for a workaround:
   own stylesheet does not match them.
 
   **And here is where it stops, so you find out now rather than halfway in.** `gog-table` has no
-  **column resizing or reordering** by the reader (a column's `width`/`minWidth`/`maxWidth` are
-  yours to set, not theirs to drag), no **frozen columns**, no **expandable rows** and no **row
+  **column reordering** by the reader (resizing it has: `resizable` and `[(columnWidths)]`), no **frozen columns**, no **expandable rows** and no **row
   grouping**.
 
   It **does** virtualize, with `virtualize` — which needs `maxHeight` and `fullWidth`, and says so

@@ -120,6 +120,22 @@ its code.
 85 of the 159 need none of 3 to 7, editing or frozen columns, so the schematic can start on them
 after iteration 1.
 
+## Iteration 3 — resizing and reordering (approved by the owner, 2026-12-16)
+
+```html
+<gog-table [value]="rows" resizable reorderable [(columnWidths)]="widths" [(columnOrder)]="order">
+  <gog-column field="name" header="Name" minWidth="120px" />
+  <gog-column field="actions" [resizable]="false" />
+</gog-table>
+```
+
+- **Resizing — done.** `resizable` on the table, `[resizable]="false"` on a column; pointer and arrow
+  keys. `resizeMode` is `'expand'` by default, which is what 28 of the 31 tables that set a mode use,
+  or `'fit'`. `[(columnWidths)]` is px by `field` and emits at the end of a drag.
+- **Reordering — next.** `reorderable` on the table, by dragging a header and by a key combination.
+  `[(columnOrder)]` is a list of `field`s.
+- **Where either is saved is the app's.** PrimeNG's `stateKey` is used once in the surveyed app.
+
 ## What the schematic must do (phase 5)
 
 - **Pair headers with cells by position**; a loop in the header pairs with the loop over the same

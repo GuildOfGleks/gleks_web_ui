@@ -319,6 +319,49 @@
     </gog-table>
     <code>sort: {{ startSortLabel() }}</code>
 
+    <h3>resizable columns</h3>
+    <p class="table-page__note">
+      Drag a header's edge, or Tab to it and use the arrow keys: Shift for a larger step, Home for
+      the narrowest, Escape to drop a drag. The table grows and scrolls; the other columns keep
+      their width. <code>[(columnWidths)]</code> holds the result by <code>field</code> and emits
+      once per drag, ready to save. "Status" here has <code>[resizable]="false"</code>.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="widths.set({})">columnWidths = {{ '{}' }}</button>
+    </div>
+    <gog-table
+      id="resize-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Resizable columns"
+      [resizable]="true"
+      [(columnWidths)]="widths"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" [resizable]="false" />
+      <gog-column field="owner" header="Owner" minWidth="100px" maxWidth="300px" />
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+    <code>columnWidths: {{ widths() | json }}</code>
+
+    <h3>resizeMode="fit"</h3>
+    <p class="table-page__note">
+      The table keeps its width, and a column takes from the next one; the last has no handle.
+    </p>
+    <gog-table
+      id="resize-fit"
+      [value]="rows"
+      size="sm"
+      [resizable]="true"
+      resizeMode="fit"
+      [showRowNumbers]="false"
+    >
+      <gog-column field="component" header="Component" />
+      <gog-column field="owner" header="Owner" />
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+
     <h3>selection</h3>
     <p class="table-page__note">
       <code>selectionMode="multiple"</code> adds a checkbox column with a select-all for the current

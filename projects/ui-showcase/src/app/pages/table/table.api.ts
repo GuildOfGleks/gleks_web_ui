@@ -52,6 +52,9 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'totalPosition', type: "'left' | 'right' | 'opposite'", default: "'opposite'" },
       { name: 'loading', type: 'boolean', default: 'false' },
       { name: 'showColumnBorders', type: 'boolean', default: 'false' },
+      { name: 'resizable', type: 'boolean', default: 'false' },
+      { name: 'resizeMode', type: 'GogTableResizeMode', default: "'expand'" },
+      { name: 'columnWidths', type: 'GogColumnWidths (model)', default: '{}' },
       { name: 'striped', type: 'boolean', default: 'false' },
       { name: 'showHeader', type: 'boolean', default: 'true' },
       { name: 'rowClass', type: '((row: T, index: number) => string) | null', default: 'null' },
@@ -73,6 +76,7 @@ export const TABLE_API: readonly DocApi[] = [
     outputs: [
       { name: 'pageSizeChange', payload: 'number' },
       { name: 'selectionChange', payload: 'T[]' },
+      { name: 'columnWidthsChange', payload: 'GogColumnWidths' },
       { name: 'gogSortChange', payload: 'GogTableSortEvent' },
       { name: 'gogPageChange', payload: 'number' },
       { name: 'gogRowClick', payload: 'GogTableRowClickEvent<T>' },
@@ -87,6 +91,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'width', type: 'string', default: "''" },
       { name: 'minWidth', type: 'string', default: "''" },
       { name: 'maxWidth', type: 'string', default: "''" },
+      { name: 'resizable', type: 'boolean', default: 'true' },
       { name: 'align', type: 'GogColumnAlign', default: "'start'" },
       { name: 'cellClass', type: 'string | GogColumnCellClass', default: "''" },
       {

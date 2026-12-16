@@ -23,6 +23,7 @@ import {
   GogTableEmptyDirective,
   GogTableComponent,
   GogTableDirective,
+  type GogColumnWidths,
   type GogTableRowClickEvent,
   type GogTableSortEvent,
 } from '@guildofgleks/ui/table';
@@ -132,6 +133,7 @@ export class TablePage {
   protected readonly names = (rows: readonly DemoRow[]): string =>
     rows.map((row) => row.component).join(', ') || 'nothing';
 
+  protected readonly widths = signal<GogColumnWidths>({});
   protected readonly virtualizeRows = signal(true);
 
   // A fake server for the lazy table.
