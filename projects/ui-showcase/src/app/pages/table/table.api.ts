@@ -56,6 +56,8 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'resizable', type: 'boolean', default: 'false' },
       { name: 'resizeMode', type: 'GogTableResizeMode', default: "'expand'" },
       { name: 'columnWidths', type: 'GogColumnWidths (model)', default: '{}' },
+      { name: 'filter', type: 'string', default: "''" },
+      { name: 'filterFields', type: 'readonly string[]', default: '[]' },
       { name: 'expandedRows', type: 'T[] (model)', default: '[]' },
       { name: 'expandMode', type: 'GogTableExpandMode', default: "'multiple'" },
       {
@@ -104,6 +106,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'minWidth', type: 'string', default: "''" },
       { name: 'maxWidth', type: 'string', default: "''" },
       { name: 'resizable', type: 'boolean', default: 'true' },
+      { name: 'filterable', type: 'boolean', default: 'true' },
       { name: 'align', type: 'GogColumnAlign', default: "'start'" },
       { name: 'cellClass', type: 'string | GogColumnCellClass', default: "''" },
       {

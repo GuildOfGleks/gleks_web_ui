@@ -154,6 +154,8 @@ delete the section too.
 - **Expandable rows** (CHANGELOG 21.21.0, _Added_): `gogRowDetail`, `[(expandedRows)]`, `expandMode`
   and `rowExpandable` on the Table page with a live example; `labels.rowDetails` on the Global Config
   page; six tokens. The page and the FAQ must stop saying rows do not expand.
+- **Searching the rows** (CHANGELOG 21.21.0, _Added_): `filter`, `filterFields` and the column's
+  `filterable` on the Table page with a live example.
 - **`table[gogTable]`** (CHANGELOG 21.21.0, _Added_): a section on the Table page with the directive's
   API table and the showcase's two examples, a list of names and values and a table with spans.
 - **`ariaLabel` on `gog-inputfield` and `gog-textarea`** (CHANGELOG 21.21.0, _Added_): a row in both

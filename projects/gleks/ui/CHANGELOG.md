@@ -29,6 +29,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `expandMode="single"` keeps one open, and `rowExpandable` says which rows have anything to show.
   New label `GOG_CONFIG.labels.rowDetails`, new tokens `--gog-table-expand-*` and
   `--gog-table-detail-*`.
+- **`gog-table` `filter`** — `[filter]="search()"` shows the rows with that text in any column.
+  `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
   not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
   `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.

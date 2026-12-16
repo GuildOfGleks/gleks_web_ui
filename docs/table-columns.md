@@ -113,7 +113,7 @@ its code.
 | 2   | `table[gogTable]`                                                                         | 18      | done    |
 | 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | done    |
 | 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | done    |
-| 5   | Global filter over named fields                                                           | 18      | planned |
+| 5   | Global filter over named fields                                                           | 18      | done    |
 | 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | planned |
 | 7   | Row grouping: a heading row, or one cell spanning the group                               | 6       | planned |
 
@@ -152,6 +152,21 @@ after iteration 1.
 - **`rowExpandable`** decides per row whether there is a button.
 - **No `virtualize` with it yet.** The table warns and renders every row of the page. The window
   measures rows, so an open detail would have to be counted with the row it follows.
+
+## Iteration 5 — searching the rows (approved by the owner, 2026-12-16; done)
+
+```html
+<gog-table [value]="orders()" [filter]="search()" [filterFields]="['client.phone']">
+  <gog-column field="actions" [filterable]="false" />
+</gog-table>
+```
+
+- **An input and not a method.** `p-table` is filtered by calling `filterGlobal` on a reference to
+  it, and finds nothing until `globalFilterFields` lists every field. Here the text is bound, and the
+  columns are the fields.
+- **It searches values, not templates**, as the template is not readable. The schematic has to turn
+  `globalFilterFields` into `filterFields` for the fields that are not columns, and into
+  `[filterable]="false"` for the columns it does not name.
 
 ## What the schematic must do (phase 5)
 

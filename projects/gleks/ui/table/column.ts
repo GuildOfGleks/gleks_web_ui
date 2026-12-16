@@ -208,6 +208,8 @@ export class GogColumn {
   readonly maxWidth = input<string>('');
   /** Whether the reader can drag this column's edge, in a table that is `resizable`. */
   readonly resizable = input(true, { transform: booleanAttribute });
+  /** Whether the table's `filter` looks in this column. Off for one of buttons, or of ids. */
+  readonly filterable = input(true, { transform: booleanAttribute });
   /** Aligns the column's header and cells. */
   readonly align = input<GogColumnAlign>('start');
   /**

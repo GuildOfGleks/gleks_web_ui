@@ -46,6 +46,7 @@ import {
   resizeColumns,
 } from './column-resize';
 import { applyOrder, mergeOrder, moveToGap } from './column-order';
+import { filterRows } from './row-filter';
 import { GogVariableWindow } from '@guildofgleks/ui/shared/virtual';
 import {
   GogColumn,
@@ -248,6 +249,18 @@ export class GogTableComponent<T extends object> {
    * ```
    */
   readonly lazy = input(false, { transform: booleanAttribute });
+  /**
+   * Shows only the rows with this text in one of their columns, ignoring case and the spaces around
+   * it: `[filter]="search()"`, bound to a field of your own. A new filter goes to page 1, and the
+   * total counts what it found.
+   *
+   * It looks at the field's value and not at what a `gogColumnBody` draws from it, so a date is
+   * found as the data holds it. A column opts out with `[filterable]="false"`. Under `lazy` it does
+   * nothing, since the other pages are on the server: send the text with the request.
+   */
+  readonly filter = input('');
+  /** Fields that have no column and `filter` looks in as well, as dot-paths: `['client.phone']`. */
+  readonly filterFields = input<readonly string[]>([]);
   /**
    * The sort to show, for a table whose data arrives already ordered — every `lazy` table whose
    * server has a default order, which otherwise shows unsorted headers until someone clicks one.
@@ -484,6 +497,18 @@ export class GogTableComponent<T extends object> {
     equal: (a, b) => a.field === b.field && a.direction === b.direction,
   });
 
+  /** `filter` as it applies: trimmed, and nothing under `lazy`. */
+  private readonly appliedFilter = computed(() => (this.lazy() ? '' : this.filter().trim()));
+  private readonly filteredRows = computed<readonly T[]>(() => {
+    const text = this.appliedFilter();
+    if (!text) return this.value();
+    const columns = this.columns().filter((col) => col.filterable());
+    return filterRows(this.value(), text, [
+      ...columns.map((col) => col.field()),
+      ...this.filterFields(),
+    ]);
+  });
+
   /**
    * In `lazy` mode `value` is the server's answer — already sorted, already the right page — so
    * both this and `visibleRows` become pass-throughs. Re-sorting it locally would reorder one
@@ -493,7 +518,7 @@ export class GogTableComponent<T extends object> {
     if (this.lazy()) return this.value();
 
     const { field, direction } = this.sortState();
-    const rows = [...this.value()];
+    const rows = [...this.filteredRows()];
     if (!field || !direction) return rows;
 
     const compare =
@@ -513,11 +538,11 @@ export class GogTableComponent<T extends object> {
   });
 
   /**
-   * How many rows the paginator is dividing. `value.length` normally; `totalRecords` in `lazy`
+   * How many rows the paginator is dividing. Those `filter` leaves normally; `totalRecords` in `lazy`
    * mode, where `value` is only the current page. Also what `showTotal` reports.
    */
   readonly rowCount = computed(() =>
-    this.lazy() ? Math.max(0, this.totalRecords() ?? 0) : this.value().length,
+    this.lazy() ? Math.max(0, this.totalRecords() ?? 0) : this.filteredRows().length,
   );
 
   readonly totalPages = computed(() => {
@@ -527,20 +552,21 @@ export class GogTableComponent<T extends object> {
   });
 
   /**
-   * Resets to page 1 whenever the sort changes (a new sort re-orders the whole data set,
-   * so whatever page the user was on no longer means anything) and clamps down to
+   * Resets to page 1 whenever the sort or the filter changes (either makes another list, so
+   * whatever page the user was on no longer means anything) and clamps down to
    * `totalPages` whenever the data set or page size shrinks — but otherwise preserves
    * wherever the paginator navigated to. `gog-paginator`'s own `page` model additionally
    * self-clamps against `totalPages` on its own, so this only has to handle the reset case.
    */
   readonly currentPage = linkedSignal<
-    { total: number; sortState: SortState; pageSize: number },
+    { total: number; sortState: SortState; pageSize: number; filter: string },
     number
   >({
     source: () => ({
       total: this.totalPages(),
       sortState: this.sortState(),
       pageSize: this.pageSize(),
+      filter: this.appliedFilter(),
     }),
     computation: (src, previous) => {
       if (!previous) return 1;
@@ -548,6 +574,7 @@ export class GogTableComponent<T extends object> {
       // cases the page the user was on no longer denotes the same rows.
       if (previous.source.sortState !== src.sortState) return 1;
       if (previous.source.pageSize !== src.pageSize) return 1;
+      if (previous.source.filter !== src.filter) return 1;
       return Math.min(Math.max(1, previous.value), src.total);
     },
   });
@@ -1362,18 +1389,21 @@ export class GogTableComponent<T extends object> {
      * `gogPageChange` for user navigation and clamps, but *not* for the reset that follows a new
      * sort: `currentPage` snapping back to 1 there is part of the sort, and a lazy consumer
      * refetching from both events would fire two requests for one user action. Detected by the
-     * sort having changed in the same computation, and skipped.
+     * sort having changed in the same computation, and skipped. A new filter's reset is the same.
      */
-    let previous: { page: number; sort: SortState; size: number } | null = null;
+    let previous: { page: number; sort: SortState; size: number; filter: string } | null = null;
     effect(() => {
       const page = this.currentPage();
       const sort = this.sortState();
       const size = this.pageSize();
-      const causedByOther = previous && (previous.sort !== sort || previous.size !== size);
+      const filter = this.appliedFilter();
+      const causedByOther =
+        previous &&
+        (previous.sort !== sort || previous.size !== size || previous.filter !== filter);
       if (previous && previous.page !== page && !causedByOther) {
         this.gogPageChange.emit(page);
       }
-      previous = { page, sort, size };
+      previous = { page, sort, size, filter };
     });
 
     effect(() => {
@@ -1400,6 +1430,13 @@ export class GogTableComponent<T extends object> {
           `[gog-table] this windowed table is ${Math.round(total)}px tall, past the ${ELEMENT_HEIGHT_CAP}px a browser will render. The rows are still correct, but the scrollbar no longer reaches the end of the data. Page the data, or raise the row height.`,
         );
       });
+    });
+
+    effect(() => {
+      if (!isDevMode() || !this.lazy() || !this.filter()) return;
+      console.warn(
+        '[gog-table] `filter` does nothing with `lazy`: the table holds one page, and the rest is on the server. Send the text with your request instead.',
+      );
     });
 
     /*
@@ -1439,13 +1476,14 @@ export class GogTableComponent<T extends object> {
     });
 
     /*
-     * A cached height belongs to a row, and the first four of these change which rows the
-     * indices refer to; the fifth rewraps every cell. Keeping the measurements across a sort would place the new rows using the
+     * A cached height belongs to a row, and all but the last of these change which rows
+     * the indices refer to; the last rewraps every cell. Keeping the measurements across a sort would place the new rows using the
      * old rows' heights — which is not a small error, because sorting is exactly what moves a tall
      * row from the bottom of the list to the top.
      */
     effect(() => {
       this.value();
+      this.appliedFilter();
       this.sortState();
       this.currentPage();
       this.pageSize();

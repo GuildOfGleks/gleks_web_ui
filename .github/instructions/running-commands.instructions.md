@@ -100,6 +100,9 @@ before finishing a turn (this is also required by `agent-workflow.instructions.m
 pkill -f '^ng build' || true
 ```
 
+**Restart `ng serve ui-showcase` after every `npm run build:lib`.** The build empties `dist/gleks/ui`, the
+server fails on the missing package and does not recover. Edits to the showcase itself reload live.
+
 For a dev server, free the port explicitly:
 
 ```bash

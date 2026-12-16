@@ -319,6 +319,38 @@
     </gog-table>
     <code>sort: {{ startSortLabel() }}</code>
 
+    <h3>filter</h3>
+    <p class="table-page__note">
+      <code>[filter]="search()"</code> looks in every column, and a new text goes back to page 1.
+      "Status" has <code>[filterable]="false"</code>, so "ready" finds nothing; "Updated" is not a
+      column here, and <code>filterFields</code> adds it, so "7 days" does.
+    </p>
+    <gog-inputfield
+      class="table-page__search"
+      ariaLabel="Search the rows"
+      iconName="search"
+      placeholder="Search"
+      size="sm"
+      [(value)]="search"
+    />
+    <gog-table
+      id="search-demo"
+      [value]="manyRows"
+      size="sm"
+      ariaLabel="Searched rows"
+      [filter]="search()"
+      [filterFields]="['updated']"
+      [pageSize]="5"
+      [showTotal]="true"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" [filterable]="false" />
+      <gog-column field="owner" header="Owner" />
+      <ng-template gogTableEmpty>
+        <gog-empty-state iconName="search" heading="Nothing found" size="sm" />
+      </ng-template>
+    </gog-table>
+
     <h3>gogRowDetail</h3>
     <p class="table-page__note">
       The template adds the column of buttons itself and opens under the row.

@@ -2850,6 +2850,33 @@ Write the `<thead>`, `<tbody>` and `<tfoot>` out: rows directly under `<table>` 
 every `<th>` a `scope`. The cells are yours, so classes from your component's stylesheet do match
 them. Wrap it in `<gog-scroll axis="horizontal">` if it can be wider than its place.
 
+##### Searching the rows — `filter`
+
+`[filter]="search()"` shows only the rows with that text in one of their columns, ignoring case. The
+field the reader types into is yours, wherever it stands.
+
+| Input          | Type                | Default                                               |
+| -------------- | ------------------- | ----------------------------------------------------- |
+| `filter`       | `string`            | `''`, every row                                       |
+| `filterFields` | `readonly string[]` | `[]` — fields with no column to search too, dot-paths |
+| `filterable`   | `boolean`           | `true`, on a `gog-column`; `false` leaves it out      |
+
+```html
+<gog-inputfield ariaLabel="Search orders" [(value)]="search" />
+<gog-table [value]="orders()" [filter]="search()" [filterFields]="['client.phone']">
+  <gog-column field="client.name" header="Client" />
+  <gog-column field="actions" [filterable]="false" />
+</gog-table>
+```
+
+- **It searches the data, not the screen.** A `gogColumnBody` that draws a date or a status name is
+  not read, so add the text to the row if it has to be found.
+- A new text goes to page 1, without `gogPageChange`; `showTotal` counts what was found.
+- A selected or open row that is filtered out stays in `selection` and `expandedRows`.
+- Put a `gog-empty-state` in `gogTableEmpty`, so that finding nothing is announced.
+- It does nothing under `lazy`, with a dev-mode warning. For anything cleverer, filter `value`
+  yourself in a `computed`.
+
 ##### Server-driven tables — `lazy`
 
 By default the table owns the whole data set: it sorts `value` and slices the page itself. With

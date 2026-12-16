@@ -135,6 +135,7 @@ export class TablePage {
   protected readonly names = (rows: readonly DemoRow[]): string =>
     rows.map((row) => row.component).join(', ') || 'nothing';
 
+  protected readonly search = signal('');
   protected readonly openRows = signal<DemoRow[]>([]);
   protected readonly hasOwner = (row: DemoRow): boolean => !!row.owner;
   protected readonly widths = signal<GogColumnWidths>({});
