@@ -1,0 +1,189 @@
+@use './row' as row;
+
+/*
+ * Token layering: see accordion.component.scss. The size variables are set there and inherited.
+ *
+ * A body can hold another accordion, whose panels carry the same scope attribute. So a rule about
+ * this row's state reaches its parts with `>`, or through the part's own state: as a descendant
+ * selector, an open outer body gave the closed bodies inside it an open body's padding.
+ */
+
+:host {
+  display: block;
+}
+
+@include row.edges(':host(.gog-accordion__item)');
+
+.gog-accordion__header:disabled {
+  cursor: not-allowed;
+  opacity: var(--gog-accordion-disabled-opacity);
+}
+
+.gog-accordion__header:disabled:hover,
+.gog-accordion__header:disabled:active {
+  color: var(--gog-accordion-text-color);
+  background-color: var(--gog-accordion-header-bg);
+}
+
+/* The optional role="heading" wrapper must not affect layout — the header button
+   still needs to behave as a direct flex child of .gog-accordion__item. */
+.gog-accordion__heading {
+  display: contents;
+}
+
+/* === Header / trigger === */
+
+@include row.header;
+
+.gog-accordion__header:hover {
+  color: var(--gog-accordion-hover-color);
+  background-color: var(--gog-accordion-hover-bg);
+}
+
+/* The disabled reset above is (0,3,0) against this rule's (0,2,0), so it still wins for a
+   disabled item however the two are ordered. */
+.gog-accordion__header:active {
+  background-color: var(--gog-accordion-press-bg);
+}
+
+.gog-accordion__header:focus-visible {
+  outline: var(--gog-accordion-focus-ring-width) solid var(--gog-accordion-focus-ring-color);
+  outline-offset: calc(var(--gog-accordion-focus-ring-width) * -1);
+}
+
+.gog-accordion__header--open {
+  color: var(--gog-accordion-accent-color);
+}
+
+.gog-accordion__title {
+  flex: 1;
+  /* The theme's casing and tracking are its idea of a *title*, so they sit on the default title
+     and not on the header button: a `gogAccordionHeader` template's markup is the consumer's, and
+     on the button they uppercased a template's second line along with its first. */
+  text-transform: var(--gog-accordion-header-text-transform);
+  letter-spacing: var(
+    --gog-accordion-letter-spacing,
+    var(--gog-accordion-size-letter-spacing, var(--gog-accordion-lg-letter-spacing))
+  );
+}
+
+.gog-accordion__header-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(
+    --gog-accordion-content-gap,
+    var(--gog-accordion-size-content-gap, var(--gog-accordion-lg-content-gap))
+  );
+  min-width: 0;
+}
+
+/* === Chevron === */
+
+@include row.chevron;
+
+.gog-accordion__header--open .gog-accordion__chevron {
+  color: var(--gog-accordion-accent-color);
+}
+
+/* Only the default (chevron-down) icon auto-rotates on open. A custom
+   `gogAccordionChevron` template owns its own open/closed presentation —
+   swapping icons itself, say — so forcing this rotation on it too would
+   double up with whatever the template already does. */
+.gog-accordion__chevron--auto-rotate {
+  transition:
+    transform var(--gog-accordion-chevron-transition-duration) var(--gog-easing),
+    color var(--gog-accordion-transition-duration) var(--gog-easing);
+}
+
+.gog-accordion__header--open .gog-accordion__chevron--auto-rotate {
+  transform: rotate(180deg);
+}
+
+/* === Body === */
+
+.gog-accordion__body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  border-top: var(--gog-accordion-border-width) var(--gog-accordion-border-style)
+    var(--gog-accordion-border-color);
+  transition:
+    grid-template-rows var(--gog-accordion-body-transition-duration) var(--gog-easing),
+    opacity var(--gog-accordion-body-transition-duration) var(--gog-easing);
+}
+
+.gog-accordion__body--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* Open and done animating: nothing left to clip, and no transform to trap a dropdown's z-index. */
+.gog-accordion__body--settled,
+.gog-accordion__body--settled > .gog-accordion__body-inner {
+  overflow: visible;
+}
+
+.gog-accordion__body-inner {
+  min-height: 0;
+  overflow: hidden;
+  border-bottom-left-radius: var(--gog-accordion-body-radius);
+  border-bottom-right-radius: var(--gog-accordion-body-radius);
+  /* vertical padding is 0 while closed so the collapsed grid row can reach 0
+     (padding is never clipped by overflow, so it would otherwise keep the
+     body visible as a thin sliver even when "closed"). */
+  padding: 0
+    var(
+      --gog-accordion-padding-x,
+      var(--gog-accordion-size-padding-x, var(--gog-accordion-lg-padding-x))
+    );
+  background: var(--gog-accordion-body-bg);
+  color: var(--gog-accordion-body-color);
+  font-family: var(--gog-accordion-body-font-family);
+  font-size: var(
+    --gog-accordion-body-font-size,
+    var(--gog-accordion-size-body-font-size, var(--gog-accordion-lg-body-font-size))
+  );
+  /* No instance hook of its own: the per-size tokens already default to
+     --gog-accordion-body-line-height, so setting that restyles every size. */
+  line-height: var(--gog-accordion-size-body-line-height, var(--gog-accordion-lg-body-line-height));
+  transform: translateY(var(--gog-accordion-body-lift));
+  transition:
+    transform var(--gog-accordion-body-transition-duration) var(--gog-easing),
+    padding var(--gog-accordion-body-transition-duration) var(--gog-easing);
+}
+
+.gog-accordion__body--open > .gog-accordion__body-inner {
+  padding-top: var(
+    --gog-accordion-body-padding-top,
+    var(--gog-accordion-size-body-padding-top, var(--gog-accordion-lg-body-padding-top))
+  );
+  padding-bottom: var(
+    --gog-accordion-body-padding-bottom,
+    var(--gog-accordion-size-body-padding-bottom, var(--gog-accordion-lg-body-padding-bottom))
+  );
+  transform: translateY(0);
+}
+
+/*
+ * After the open rule, not beside the settled overflow rule above: the two have the same
+ * specificity, so the later one wins, and `translateY(0)` is still a transform — a stacking
+ * context that paints a dropdown inside the body under any positioned element after it.
+ */
+.gog-accordion__body--settled > .gog-accordion__body-inner {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-accordion__header,
+  .gog-accordion__chevron {
+    transition: none;
+  }
+
+  .gog-accordion__body,
+  .gog-accordion__body-inner {
+    transition: none;
+  }
+}

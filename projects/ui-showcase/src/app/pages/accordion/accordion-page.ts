@@ -4,8 +4,12 @@ import {
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
+  GogAccordionPanelComponent,
+  GogButtonComponent,
   GogIconComponent,
+  GogInputfieldComponent,
   GogSelectComponent,
+  GogTagComponent,
   type GogAccordionItem,
   type GogAccordionToggleEvent,
   type GogIconName,
@@ -55,8 +59,12 @@ const FAQ: readonly FaqItem[] = [
     GogAccordionChevronDirective,
     GogAccordionContentDirective,
     GogAccordionHeaderDirective,
+    GogAccordionPanelComponent,
+    GogButtonComponent,
     GogIconComponent,
+    GogInputfieldComponent,
     GogSelectComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -124,6 +132,7 @@ export class AccordionPage {
 
   protected readonly singleOpen = signal<ReadonlySet<string | number>>(new Set());
   protected readonly multiOpen = signal<ReadonlySet<string | number>>(new Set());
+  protected readonly section = signal<string | number | null>('contact');
   protected readonly lastToggle = signal('none yet');
 
   protected readonly a11yRows: readonly A11yRow[] = [

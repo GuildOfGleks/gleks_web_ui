@@ -5,12 +5,12 @@ import { By } from '@angular/platform-browser';
 
 import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
 
+import { GogAccordionComponent } from './accordion.component';
 import {
-  GogAccordionComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
-} from './accordion.component';
+} from './accordion-slots';
 
 @Component({
   standalone: true,

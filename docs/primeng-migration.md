@@ -251,7 +251,10 @@ plan, `AGENTS.md` and the showcase in the same change.
   only one key's toasts (PrimeNG's `<p-toast key>`) — per-toast `position` covers the usual reason
   for a second container; revisit if the survey finds keyed containers.
 - `gog-accordion` **declarative panels** (`gog-accordion-panel` / header / content) beside
-  `items[]`; single-open mode with `[(value)]: string | null`; own `id` per panel.
+  `items[]`; single-open mode with `[(value)]: string | null`; own `id` per panel. **Done (2026-12-16)** —
+  `docs/accordion-panels.md`: one element, `gog-accordion-panel`, with the existing slot directives
+  for a rich header and a lazy body, and `[(openId)]` rather than `value`. The schematic folds
+  PrimeNG's panel, header and content elements into it.
 - `gog-datepicker` **month and year views**.
 - `gog-table`, in order: global filter (35), cell editing (54), column resize (62), row expansion
   (30), row context menu (16, `gog-context-menu` exists), row grouping (12), one lazy-load event

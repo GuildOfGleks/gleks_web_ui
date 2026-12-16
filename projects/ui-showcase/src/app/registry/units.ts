@@ -1,6 +1,7 @@
 import type { Type } from '@angular/core';
 import {
   GogAccordionComponent,
+  GogAccordionPanelComponent,
   GogAlertComponent,
   GogAutocompleteComponent,
   GogAvatarComponent,
@@ -388,6 +389,7 @@ export const UNITS: readonly GogUnit[] = [
     entry: 'root',
     parts: [
       cmp(GogAccordionComponent),
+      cmp(GogAccordionPanelComponent),
       dir(GogAccordionHeaderDirective, '[gogAccordionHeader]'),
       dir(GogAccordionContentDirective, '[gogAccordionContent]'),
       dir(GogAccordionChevronDirective, '[gogAccordionChevron]'),

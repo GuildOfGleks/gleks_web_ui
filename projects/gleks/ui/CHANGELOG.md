@@ -9,6 +9,13 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`gog-accordion-panel` — accordion sections declared in the template**, each with its own title and
+  body, for an accordion whose sections are not alike:
+  `<gog-accordion><gog-accordion-panel title="Contact">…</gog-accordion-panel></gog-accordion>`.
+  `gogAccordionHeader` and `gogAccordionChevron` work inside a panel for that panel alone, and
+  `gogAccordionContent` inside one builds its body on first open. `items` is unchanged.
+- **`gog-accordion` `[(openId)]`** — the one open section, or `null`, for single-open mode, beside
+  `openIds`.
 - **`ToastConfig.group` and `dismissAll(group?)`.** Toasts shown with the same `group` are cleared
   together by `dismissAll(group)`, leaving the rest; with no argument `dismissAll()` removes
   everything, as before. A group is part of the inferred `dedupeKey`, so one message in two
@@ -59,6 +66,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Changed
 
+- **A `gog-accordion` row is a `<gog-accordion-panel>` element rather than a `<div>`**, with the same
+  `gog-accordion__item` classes, since `items` and declared panels now render through one component.
+  Only CSS or a test that selects the row by its `div` tag notices.
 - **Breaking — the dialog outlet is `<gog-dynamic-dialog />`, and `<gog-dialog>` is the new
   declarative dialog.** The outlet every `DialogService.open()` renders into was `<gog-dialog />`
   with the class `GogDialogComponent`; it is now `<gog-dynamic-dialog />` and
@@ -99,6 +109,10 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A `gog-accordion` nested in another's body is separate from it.** The outer one's arrow keys
+  stepped through the inner headers, and an outer accordion without a `gogAccordionHeader`,
+  `gogAccordionChevron` or `gogAccordionContent` of its own took the inner one's. An open outer body also
+  gave the closed bodies inside it an open body's padding, an empty band under each closed row.
 - **Overlays rendered into `<body>` follow `GOG_CONFIG.theme.attribute`.** Dropdown panels, menus,
   popovers and tooltips carry a scoped theme across from where they open, and read it from
   `data-theme` whatever the setting said. With `attribute: 'data-gog-theme'` — set by an app that

@@ -136,6 +136,11 @@ delete the section too.
   Checkbox page's API table gains `value`, and a live example of several checkboxes on one
   array control (the showcase's Behaviour section has the shape). The PrimeNG mapping, once it
   exists, maps `p-checkbox [value]` straight to it.
+- **`gog-accordion-panel` and `[(openId)]`** (CHANGELOG 21.21.0, _Added_; `docs/accordion-panels.md`):
+  the Accordion page gains the panel's API table, the `openId` row and two live examples — sections
+  with their own markup, and a stepwise form driven by `openId` (the showcase's Content and Behaviour
+  sections have both). Any lab CSS or test selecting a row as `div.gog-accordion__item` must drop the
+  tag (CHANGELOG 21.21.0, _Changed_).
 - **`ToastConfig.group` / `dismissAll(group?)`** (CHANGELOG 21.21.0, _Added_): the Toast page's
   service table and a live example (the showcase's Behaviour section has one).
 - **Breaking: the outlet is `<gog-dynamic-dialog />`** (CHANGELOG 21.21.0, _Changed_). **Do this

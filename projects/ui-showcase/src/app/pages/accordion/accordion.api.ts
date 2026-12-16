@@ -1,5 +1,6 @@
 import {
   GogAccordionComponent,
+  GogAccordionPanelComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
@@ -35,11 +36,22 @@ export const ACCORDION_API: readonly DocApi[] = [
       { name: 'showChevron', type: 'boolean', default: 'true' },
       { name: 'headingLevel', type: '2 | 3 | 4 | 5 | 6 | undefined', default: 'undefined' },
       { name: 'openIds', type: 'ReadonlySet<string | number> (model)', default: 'new Set()' },
+      { name: 'openId', type: 'string | number | null (model)', default: 'null' },
     ],
     outputs: [
       { name: 'openIdsChange', payload: 'ReadonlySet<string | number>' },
+      { name: 'openIdChange', payload: 'string | number | null' },
       { name: 'gogToggle', payload: 'GogAccordionToggleEvent' },
     ],
+  },
+  {
+    type: GogAccordionPanelComponent,
+    inputs: [
+      { name: 'panelId', type: 'string | number | undefined', default: 'undefined' },
+      { name: 'title', type: 'string', default: "''" },
+      { name: 'disabled', type: 'boolean', default: 'false' },
+    ],
+    outputs: [],
   },
   { type: GogAccordionHeaderDirective, inputs: [], outputs: [] },
   { type: GogAccordionContentDirective, inputs: [], outputs: [] },

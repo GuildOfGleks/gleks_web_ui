@@ -1,0 +1,68 @@
+<ng-template #headerButton>
+  <button
+    [id]="accordion.uid + '-btn-' + resolvedId()"
+    class="gog-accordion__header"
+    [class.gog-accordion__header--chevronless]="!accordion.showChevron()"
+    [class.gog-accordion__header--open]="open()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="accordion.uid + '-body-' + resolvedId()"
+    [attr.aria-disabled]="disabled() ? 'true' : null"
+    [disabled]="disabled() || null"
+    (click)="accordion.toggle(item())"
+    (keydown)="accordion.onHeaderKeydown($event)"
+    type="button"
+    gogRipple
+    [rippleDisabled]="!accordion.rippleEnabled()"
+  >
+    <span class="gog-accordion__header-content">
+      @if (headerTpl(); as tpl) {
+        <ng-container
+          *ngTemplateOutlet="tpl.templateRef; context: { $implicit: item(), open: open() }"
+        />
+      } @else {
+        <span class="gog-accordion__title">{{ title() }}</span>
+      }
+    </span>
+    @if (accordion.showChevron()) {
+      <span
+        class="gog-accordion__chevron"
+        [class.gog-accordion__chevron--auto-rotate]="!chevronTpl()"
+        aria-hidden="true"
+      >
+        @if (chevronTpl(); as tpl) {
+          <ng-container
+            *ngTemplateOutlet="tpl.templateRef; context: { $implicit: item(), open: open() }"
+          />
+        } @else {
+          <gog-icon name="chevron-down" />
+        }
+      </span>
+    }
+  </button>
+</ng-template>
+
+@if (accordion.headingLevel(); as level) {
+  <div role="heading" [attr.aria-level]="level" class="gog-accordion__heading">
+    <ng-container [ngTemplateOutlet]="headerButton" />
+  </div>
+} @else {
+  <ng-container [ngTemplateOutlet]="headerButton" />
+}
+
+<div
+  [id]="accordion.uid + '-body-' + resolvedId()"
+  class="gog-accordion__body"
+  [class.gog-accordion__body--open]="open()"
+  [class.gog-accordion__body--settled]="settled()"
+  role="region"
+  [attr.aria-labelledby]="accordion.uid + '-btn-' + resolvedId()"
+  [attr.aria-hidden]="!open()"
+  [attr.inert]="!open() ? '' : null"
+>
+  <div class="gog-accordion__body-inner">
+    <ng-content />
+    @if (bodyTpl(); as tpl) {
+      <ng-container *ngTemplateOutlet="tpl.templateRef; context: { $implicit: item() }" />
+    }
+  </div>
+</div>

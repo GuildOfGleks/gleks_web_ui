@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
   GogAccordionComponent,
+  GogAccordionPanelComponent,
   GogAlertComponent,
   GogAutocompleteComponent,
   GogButtonComponent,
@@ -132,6 +133,7 @@ import {
   imports: [
     DecimalPipe,
     GogAccordionComponent,
+    GogAccordionPanelComponent,
     GogAlertComponent,
     GogDialogComponent,
     GogAutocompleteComponent,

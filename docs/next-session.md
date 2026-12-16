@@ -1,6 +1,6 @@
 # Where to start
 
-**Branch `primeng-migration`, 21.21.0 open (planned), last session 2026-12-14.** The work is
+**Branch `primeng-migration`, 21.21.0 open (planned), last session 2026-12-16.** The work is
 `docs/primeng-migration.md` — consumer feedback from an app review plus a PrimeNG migration
 checklist, turned into six phases. Its status table is the authority; this file says where to pick
 up and what is easy to miss.
@@ -11,7 +11,7 @@ up and what is easy to miss.
   D1–D5) — decided. D1 is the one that shapes everything after it: PrimeNG's vocabulary does not
   go into core components; it goes into the migration schematic and a
   `@guildofgleks/ui/primeng-compat` entry point (phase 5).
-- **Phase 3, four items** (2026-12-14), each with its own plan:
+- **Phase 3, five items** (2026-12-14 and 2026-12-16), each with its own plan:
   - `gog-checkbox` group mode — `[value]` with an array control (`docs/checkbox-group.md`).
   - `DialogConfig.injector` / `providers` (`docs/dialog-service-migration.md`).
   - **The declarative dialog `<gog-dialog [(open)]>`, and the outlet renamed
@@ -19,18 +19,20 @@ up and what is easy to miss.
     knowing decision: all three consumers run the package in test environments only. The
     CHANGELOG says so under _Changed_. `check:install` passed after it.
   - `ToastConfig.group` / `dismissAll(group?)` — the core half of PrimeNG's `clear(key)`.
+  - `gog-accordion-panel` and `[(openId)]` (`docs/accordion-panels.md`).
 
 ## What is left, in order
 
-1. **Phase 3, the rest** — `gog-accordion` declarative panels (`gog-accordion-panel` / header /
-   content, single-open `[(value)]`), `gog-datepicker` month and year views, an input group that
+1. **The D4 plan document for `gog-table`** — the owner put it ahead of the rest of phase 3 on
+   2026-12-16, since it shapes the schematic. No code before it is approved.
+2. **Phase 3, the rest** — `gog-datepicker` month and year views, an input group that
    wraps a button or a select. Each is new public API: a short plan section first, then code,
    showcase, `AGENTS.md`, CHANGELOG.
-2. **`gog-table`'s list** (global filter, cell editing, column resize, row expansion, …) — waits
+3. **`gog-table`'s list** (global filter, cell editing, column resize, row expansion, …) — waits
    for **D4**, which needs its own plan document before any code.
-3. **Phase 4** — new components, P0 first: an inline `gog-badge` and a confirm service over
+4. **Phase 4** — new components, P0 first: an inline `gog-badge` and a confirm service over
    `DialogService`.
-4. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
+5. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
    `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
    PrimeNG → gog mapping page.
 

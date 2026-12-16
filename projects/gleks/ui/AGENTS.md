@@ -2179,17 +2179,19 @@ hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-col
 
 #### `gog-accordion`
 
-| Input                             | Type                                                                               | Default                                                     |
-| --------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `items`                           | `readonly GogAccordionItem[]` (`{ id, title, disabled?, [key: string]: unknown }`) | `[]`                                                        |
-| `size`                            | `GogSize \| undefined`                                                             | `'lg'` (not `'md'`); via `GOG_CONFIG.accordion.size`        |
-| `expandFirst`, `multi`, `loading` | `boolean`                                                                          | `false`                                                     |
-| `skeletonCount`                   | `number`                                                                           | `3` — rows shown while `loading` and `items` is still empty |
-| `showChevron`                     | `boolean`                                                                          | `true`                                                      |
-| `headingLevel`                    | `2\|3\|4\|5\|6 \| undefined`                                                       | `undefined` — wraps headers in `role="heading"` when set    |
-| `ripple`                          | `boolean \| undefined`                                                             | `false`; via `GOG_CONFIG.ripple.enabled`                    |
+| Input                             | Type                                                                               | Default                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `items`                           | `readonly GogAccordionItem[]` (`{ id, title, disabled?, [key: string]: unknown }`) | `[]`                                                           |
+| `size`                            | `GogSize \| undefined`                                                             | `'lg'` (not `'md'`); via `GOG_CONFIG.accordion.size`           |
+| `expandFirst`, `multi`, `loading` | `boolean`                                                                          | `false`                                                        |
+| `skeletonCount`                   | `number`                                                                           | `3` — rows shown while `loading` with no `items` or panels yet |
+| `showChevron`                     | `boolean`                                                                          | `true`                                                         |
+| `headingLevel`                    | `2\|3\|4\|5\|6 \| undefined`                                                       | `undefined` — wraps headers in `role="heading"` when set       |
+| `ripple`                          | `boolean \| undefined`                                                             | `false`; via `GOG_CONFIG.ripple.enabled`                       |
 
-Model: `openIds: ReadonlySet<string | number>`. Output: `gogToggle: { item, open }`.
+Models: `openIds: ReadonlySet<string | number>`, and `openId: string | number | null` — the one open
+section, for single-open mode. They mirror each other, so bind one; writing `openId` closes every
+other section, so with `multi` bind `openIds`. Output: `gogToggle: { item, open }`.
 
 Slots: `<ng-template gogAccordionHeader let-item let-open="open">`,
 `<ng-template gogAccordionContent let-item>`, `<ng-template gogAccordionChevron let-item let-open="open">`.
@@ -2204,6 +2206,39 @@ that is a title if you want it to match.
   <ng-template gogAccordionContent let-item>{{ item.answer }}</ng-template>
 </gog-accordion>
 ```
+
+**`gog-accordion-panel` — sections with markup of their own.** `items` suits like things sharing one
+template; when the sections differ, declare each one instead of switching on `item.id`. Everything
+else (`multi`, `openId`, `expandFirst`, `loading`, sizes, keyboard) is the accordion's and works the
+same.
+
+| Input      | Type                            | Default                                                           |
+| ---------- | ------------------------------- | ----------------------------------------------------------------- |
+| `panelId`  | `string \| number \| undefined` | generated — set it when `openId`/`openIds` must name the panel    |
+| `title`    | `string`                        | `''` — the header text, unless a `gogAccordionHeader` replaces it |
+| `disabled` | `boolean`                       | `false`                                                           |
+
+```html
+<gog-accordion [(openId)]="section">
+  <gog-accordion-panel panelId="contact" title="Contact"><app-contact-form /></gog-accordion-panel>
+  <gog-accordion-panel panelId="billing" [disabled]="!canBill()">
+    <ng-template gogAccordionHeader let-open="open">Billing <gog-tag>New</gog-tag></ng-template>
+    <ng-template gogAccordionContent><app-billing /></ng-template>
+  </gog-accordion-panel>
+</gog-accordion>
+```
+
+- Content written directly in a panel is created at once and hidden while closed. Inside
+  `gogAccordionContent` it is created the first time the panel opens, and kept — `gogTabContent`'s
+  rule.
+- `gogAccordionHeader` and `gogAccordionChevron` inside a panel apply to that panel; on the accordion
+  they apply to every panel without its own. `let-item` and `gogToggle`'s `item` are
+  `{ id, title, disabled }`.
+- `id`, `class` and `data-*` on a panel stay yours: it is the row's own element, so `id="billing"`
+  is an anchor target. The input is `panelId` for that reason.
+- Put panels directly in the accordion, `@if` and `@for` included. One inside a wrapper component
+  opens and closes, but `expandFirst` and `loading` do not count it, and it draws the outer border
+  and corners of a first and last row.
 
 #### `gog-collapsible` + `gogCollapsibleTrigger` / `gogCollapsibleContent`
 

@@ -1,23 +1,20 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
-  contentChild,
-  Directive,
+  contentChildren,
   effect,
   ElementRef,
+  forwardRef,
   inject,
   input,
   model,
   output,
+  Signal,
   signal,
-  TemplateRef,
   untracked,
-  DestroyRef,
-  PLATFORM_ID,
-  booleanAttribute,
 } from '@angular/core';
-import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -26,64 +23,43 @@ import {
   resolveConfigured,
   resolveRipple,
 } from '@guildofgleks/ui/shared';
-import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
+
+import { GogAccordionPanelComponent } from './accordion-panel.component';
+import {
+  GogAccordionChevronDirective,
+  GogAccordionContentDirective,
+  GogAccordionHeaderDirective,
+} from './accordion-slots';
+import {
+  GOG_ACCORDION_DATA_ROW,
+  GOG_ACCORDION_STATE,
+  type GogAccordionItem,
+  type GogAccordionState,
+} from './accordion-state';
 
 /** Cycled by `skeletonWidth()` — see there for why these are fixed rather than random. */
 const SKELETON_WIDTHS = ['62%', '45%', '71%', '53%'] as const;
-
-export interface GogAccordionItem {
-  id: string | number;
-  title: string;
-  /** When true, the item's header is non-interactive and skipped by keyboard navigation. */
-  disabled?: boolean;
-
-  [key: string]: unknown;
-}
-
-export interface GogAccordionHeaderContext {
-  $implicit: GogAccordionItem;
-  open: boolean;
-}
 
 export interface GogAccordionToggleEvent {
   item: GogAccordionItem;
   open: boolean;
 }
 
-export interface GogAccordionChevronContext {
-  $implicit: GogAccordionItem;
-  open: boolean;
-}
-
-@Directive({
-  selector: '[gogAccordionContent]',
-})
-export class GogAccordionContentDirective {
-  readonly templateRef = inject<TemplateRef<{ $implicit: GogAccordionItem }>>(TemplateRef);
-}
-
-@Directive({
-  selector: '[gogAccordionHeader]',
-})
-export class GogAccordionHeaderDirective {
-  readonly templateRef = inject<TemplateRef<GogAccordionHeaderContext>>(TemplateRef);
-}
-
-@Directive({
-  selector: '[gogAccordionChevron]',
-})
-export class GogAccordionChevronDirective {
-  readonly templateRef = inject<TemplateRef<GogAccordionChevronContext>>(TemplateRef);
-}
-
+/**
+ * Sections that open and close. Rows come from `items`, sharing one template, or from
+ * `<gog-accordion-panel>` children, each with its own markup. Given both, `items` come first.
+ */
 @Component({
   selector: 'gog-accordion',
-  imports: [GogRippleDirective, NgTemplateOutlet, GogIconComponent, GogSkeletonComponent],
+  imports: [GogAccordionPanelComponent, GogSkeletonComponent],
   templateUrl: './accordion.component.html',
   styleUrl: './accordion.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    { provide: GOG_ACCORDION_STATE, useExisting: forwardRef(() => GogAccordionComponent) },
+  ],
+  viewProviders: [{ provide: GOG_ACCORDION_DATA_ROW, useValue: true }],
   host: {
     class: 'gog-accordion-host',
     /*
@@ -95,7 +71,7 @@ export class GogAccordionChevronDirective {
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
 })
-export class GogAccordionComponent {
+export class GogAccordionComponent implements GogAccordionState {
   private static nextUid = 0;
   readonly items = input<readonly GogAccordionItem[]>([]);
 
@@ -121,17 +97,16 @@ export class GogAccordionComponent {
     transform: configurableBooleanAttribute,
   });
   /** Declared after the input it reads: field initialisers run in source order. */
-  protected readonly rippleEnabled = resolveRipple(this.ripple, this.globalConfig);
+  readonly rippleEnabled = resolveRipple(this.ripple, this.globalConfig);
 
   readonly expandFirst = input(false, { transform: booleanAttribute });
   readonly multi = input(false, { transform: booleanAttribute });
   readonly loading = input(false, { transform: booleanAttribute });
   /**
-   * How many skeleton rows to render while `loading` is true and `items` is still
-   * empty — the common case of "the list itself hasn't arrived yet," where there's
-   * no item count to derive a row count from. Ignored once `items` has entries:
-   * then one skeleton row is rendered per item instead, so the placeholder matches
-   * the eventual shape.
+   * How many skeleton rows to render while `loading` is true and there are no rows yet — the
+   * common case of "the list itself hasn't arrived yet," where there's no count to derive one
+   * from. Ignored once there are `items` or panels: then one skeleton row is rendered per row
+   * instead, so the placeholder matches the eventual shape.
    */
   readonly skeletonCount = input(3);
   readonly showChevron = input(true, { transform: booleanAttribute });
@@ -148,17 +123,49 @@ export class GogAccordionComponent {
    * reacting to the `gogToggle` output.
    */
   readonly openIds = model<ReadonlySet<string | number>>(new Set());
+  /**
+   * The one open section, for single-open mode: `[(openId)]="section"`, `null` when all are closed.
+   * It mirrors `openIds`, which stays the source of truth. Writing it opens that section alone;
+   * under `multi` it reads the one that has been open longest, so bind `openIds` there.
+   */
+  readonly openId = model<string | number | null>(null);
   readonly gogToggle = output<GogAccordionToggleEvent>();
-  readonly headerTpl = contentChild(GogAccordionHeaderDirective);
-  readonly chevronTpl = contentChild(GogAccordionChevronDirective);
-  readonly contentTpl = contentChild(GogAccordionContentDirective);
+
+  private readonly headerSlots = contentChildren(GogAccordionHeaderDirective, {
+    descendants: true,
+  });
+  private readonly chevronSlots = contentChildren(GogAccordionChevronDirective, {
+    descendants: true,
+  });
+  private readonly contentSlots = contentChildren(GogAccordionContentDirective, {
+    descendants: true,
+  });
+  readonly headerTpl: Signal<GogAccordionHeaderDirective | undefined> = computed(() =>
+    this.headerSlots().find((slot) => slot.belongsToAccordion(this)),
+  );
+  readonly chevronTpl: Signal<GogAccordionChevronDirective | undefined> = computed(() =>
+    this.chevronSlots().find((slot) => slot.belongsToAccordion(this)),
+  );
+  readonly contentTpl: Signal<GogAccordionContentDirective | undefined> = computed(() =>
+    this.contentSlots().find((slot) => slot.belongsToAccordion(this)),
+  );
+
+  private readonly panelChildren = contentChildren(GogAccordionPanelComponent, {
+    descendants: true,
+  });
+  /** Declared panels, those of a nested accordion left out. */
+  private readonly panels = computed(() =>
+    this.panelChildren().filter((panel) => panel.accordion === this),
+  );
+  private readonly itemsById = computed(() => new Map(this.items().map((item) => [item.id, item])));
+
   /**
    * Unique per-instance id prefix. Prevents duplicate DOM ids (and therefore broken
    * aria-controls/aria-labelledby wiring) when several accordions render on the same
    * page and their items happen to share `id` values (e.g. ids coming straight from a DB).
    */
-  protected readonly uid = `gog-acc-${GogAccordionComponent.nextUid++}`;
-  private readonly host = inject(ElementRef<HTMLElement>);
+  readonly uid = `gog-acc-${GogAccordionComponent.nextUid++}`;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /**
    * Tracks whether the expandFirst auto-open has already run, independently of
    * `openIds` itself. Reading `openIds().size` directly inside the effect would
@@ -169,7 +176,7 @@ export class GogAccordionComponent {
    */
   private readonly autoExpanded = signal(false);
   protected readonly skeletonRows = computed(() => {
-    const count = this.items().length || this.skeletonCount();
+    const count = this.items().length || this.panels().length || this.skeletonCount();
     return Array.from({ length: count }, (_, index) => index);
   });
 
@@ -185,66 +192,57 @@ export class GogAccordionComponent {
     return SKELETON_WIDTHS[index % SKELETON_WIDTHS.length];
   }
 
-  constructor() {
-    this.trackSettling();
-    effect(() => {
-      const items = this.items();
+  /** The value `openId` and `openIds` last agreed on, so each sync can tell which of them moved. */
+  private syncedOpenId: string | number | null = null;
 
-      if (!this.expandFirst() || items.length === 0 || untracked(this.autoExpanded)) {
+  constructor() {
+    effect(() => {
+      const id = this.openId();
+      untracked(() => {
+        if (id === this.syncedOpenId) return;
+        this.syncedOpenId = id;
+        this.openIds.set(new Set(id === null ? [] : [id]));
+      });
+    });
+
+    effect(() => {
+      const open = this.openIds();
+      untracked(() => this.syncOpenId(open));
+    });
+
+    effect(() => {
+      const first = this.items()[0]?.id ?? this.panels()[0]?.resolvedId();
+
+      if (!this.expandFirst() || first === undefined || untracked(this.autoExpanded)) {
         return;
       }
 
-      this.openIds.set(new Set([items[0].id]));
+      untracked(() => this.setOpenIds(new Set([first])));
       this.autoExpanded.set(true);
     });
   }
 
-  /**
-   * Open items that have finished opening. The body clips while its height animates; kept once
-   * open, the clip cut off a dropdown or menu opened inside it, and the body's `transform` put that
-   * dropdown under the items below. A settled body drops both. Closing unsettles at once, so the
-   * collapse animates clipped as before.
-   */
-  protected readonly settledIds = signal<ReadonlySet<string | number>>(new Set());
-  private readonly settleTimers = new Map<string | number, ReturnType<typeof setTimeout>>();
-
-  private trackSettling(): void {
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-    inject(DestroyRef).onDestroy(() => this.settleTimers.forEach((timer) => clearTimeout(timer)));
-    effect(() => {
-      const open = this.openIds();
-      untracked(() => {
-        for (const [id, timer] of this.settleTimers) {
-          if (open.has(id)) continue;
-          clearTimeout(timer);
-          this.settleTimers.delete(id);
-        }
-        const settled = [...this.settledIds()].filter((id) => open.has(id));
-        if (settled.length !== this.settledIds().size) this.settledIds.set(new Set(settled));
-        if (!isBrowser) return;
-        const wait = toMs(
-          getComputedStyle(host).getPropertyValue('--gog-accordion-body-transition-duration'),
-        );
-        for (const id of open) {
-          if (this.settledIds().has(id) || this.settleTimers.has(id)) continue;
-          this.settleTimers.set(
-            id,
-            setTimeout(() => {
-              this.settleTimers.delete(id);
-              this.settledIds.update((ids) => new Set(ids).add(id));
-            }, wait),
-          );
-        }
-      });
-    });
+  private setOpenIds(open: ReadonlySet<string | number>): void {
+    this.openIds.set(open);
+    this.syncOpenId(open);
   }
 
-  protected isOpen(id: string | number): boolean {
+  private syncOpenId(open: ReadonlySet<string | number>): void {
+    const [first = null] = open;
+    if (first === this.syncedOpenId) return;
+    this.syncedOpenId = first;
+    this.openId.set(first);
+  }
+
+  itemById(id: string | number): GogAccordionItem | undefined {
+    return this.itemsById().get(id);
+  }
+
+  isOpen(id: string | number): boolean {
     return this.openIds().has(id);
   }
 
-  protected toggle(item: GogAccordionItem): void {
+  toggle(item: GogAccordionItem): void {
     if (item.disabled) {
       return;
     }
@@ -260,27 +258,21 @@ export class GogAccordionComponent {
       next.add(id);
     }
 
-    this.openIds.set(next);
+    this.setOpenIds(next);
     this.gogToggle.emit({ item, open: next.has(id) });
   }
 
-  protected onHeaderKeydown(event: KeyboardEvent): void {
-    const host = this.host.nativeElement as HTMLElement;
+  onHeaderKeydown(event: KeyboardEvent): void {
+    const host = this.host.nativeElement;
     // Disabled headers are excluded so arrow/Home/End navigation skips over them,
     // matching the WAI-ARIA expectation that non-interactive controls aren't focus stops.
+    // The headers of an accordion nested in a body are that accordion's, not a stop of this one.
     const headers = Array.from(
-      host.querySelectorAll('.gog-accordion__header:not([disabled])'),
-    ) as HTMLButtonElement[];
+      host.querySelectorAll<HTMLButtonElement>('.gog-accordion__header:not([disabled])'),
+    ).filter((header) => header.closest('.gog-accordion-host') === host);
 
     handleRovingFocusKeydown(event, headers);
   }
-}
-
-/** `'0.2s'` → 200, `'150ms'` → 150, anything else → 0. */
-function toMs(duration: string): number {
-  const value = Number.parseFloat(duration);
-  if (!Number.isFinite(value)) return 0;
-  return duration.trim().endsWith('ms') ? value : value * 1000;
 }
 
 /** @deprecated since 21.21.0 (2026-12-14) — use `GogAccordionComponent`. Removed in 22.0.0. */
