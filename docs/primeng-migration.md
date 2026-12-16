@@ -256,7 +256,7 @@ plan, `AGENTS.md` and the showcase in the same change.
   `docs/accordion-panels.md`: one element, `gog-accordion-panel`, with the existing slot directives
   for a rich header and a lazy body, and `[(openId)]` rather than `value`. The schematic folds
   PrimeNG's panel, header and content elements into it.
-- `gog-datepicker` **month and year views**.
+- `gog-datepicker` **month and year views** — **done (2026-12-16)**, `docs/date-precision.md`.
 - `gog-table` — **done (2026-12-16)**, `docs/table-columns.md`, which counted tables again and dropped
   cell editing, frozen columns, the lazy-load event and CSV export. The first list was: global filter (35), cell editing (54), column resize (62), row expansion
   (30), row context menu (16, `gog-context-menu` exists), row grouping (12), one lazy-load event

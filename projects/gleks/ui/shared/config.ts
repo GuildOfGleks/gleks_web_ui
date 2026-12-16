@@ -212,7 +212,10 @@ export interface GogGlobalConfig {
     locale?: string;
     /** 0 = Sunday … 6 = Saturday. Unset, it comes from the locale. */
     firstDayOfWeek?: number;
-    /** Display and parse pattern (`dd.MM.yyyy`, `yyyy-MM-dd`, …). */
+    /**
+     * Display and parse pattern (`dd.MM.yyyy`, `yyyy-MM-dd`, …). A field with `precision="month"` or
+     * `"year"` takes its order and separator and leaves the day out.
+     */
     format?: string;
     /**
      * IANA zone (`'Europe/Berlin'`, `'UTC'`) the fields and the calendar read and write in. Unset,
@@ -430,6 +433,14 @@ export interface GogGlobalConfig {
     nextMonth?: string;
     previousYear?: string;
     nextYear?: string;
+    /** `gog-calendar`'s arrows over its years, which step a decade. */
+    previousYears?: string;
+    nextYears?: string;
+    /** The footer's button in a calendar with `precision="year"`. */
+    thisYear?: string;
+    /** Follows the title's own text in its name: "December 2026, choose month". */
+    chooseMonth?: string;
+    chooseYear?: string;
     /** `gog-calendar`'s time section. */
     hours?: string;
     minutes?: string;

@@ -47,6 +47,8 @@ import {
   withTime,
 } from '@guildofgleks/ui/shared/date';
 
+import { decadeOf, floorTo, type GogDatePrecision } from './date-precision';
+
 /** What `gog-calendar` and `gog-datepicker` carry, depending on `selectionMode`. */
 export type GogDatepickerValue = Date | GogDateRange | null;
 
@@ -63,6 +65,13 @@ export interface GogCalendarDay {
   inRange: boolean;
 }
 
+/** A month or a year to pick. `name` is what assistive tech reads where `label` is shortened. */
+interface GogCalendarPick extends GogCalendarDay {
+  name: string;
+}
+
+const PICKS_PER_ROW = 3;
+
 const DEFAULT_LOCALE = 'en-US';
 
 /**
@@ -77,6 +86,11 @@ const DEFAULT_LABELS = {
   nextMonth: 'Next month',
   previousYear: 'Previous year',
   nextYear: 'Next year',
+  previousYears: 'Previous years',
+  nextYears: 'Next years',
+  thisYear: 'This year',
+  chooseMonth: 'choose month',
+  chooseYear: 'choose year',
   hours: 'Hours',
   minutes: 'Minutes',
   seconds: 'Seconds',
@@ -108,6 +122,13 @@ export class GogCalendarComponent {
   /** Two-way bindable selection: a `Date` in `'single'` mode, a `GogDateRange` in `'range'`. */
   readonly value = model<GogDatepickerValue>(null);
   readonly selectionMode = input<GogDateSelectionMode>('single');
+  /**
+   * What is picked: a day, a whole month or a whole year. A month is its first day and a year its
+   * first of January, both at midnight, so `value` is a `Date` whichever it is. `min` and `max`
+   * count by whole months or years then, `disabledDates` is asked about that first day, and
+   * `showTime` and `numberOfMonths` have no effect.
+   */
+  readonly precision = input<GogDatePrecision>('day');
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
   /**
@@ -186,7 +207,11 @@ export class GogCalendarComponent {
   protected readonly resolvedLabels = computed(() => {
     const configured = this.globalConfig.labels ?? {};
     return {
-      today: resolveConfigured(this.todayLabel(), configured.today, DEFAULT_LABELS.today),
+      today: this.todayText(),
+      previousYears: configured.previousYears ?? DEFAULT_LABELS.previousYears,
+      nextYears: configured.nextYears ?? DEFAULT_LABELS.nextYears,
+      chooseMonth: configured.chooseMonth ?? DEFAULT_LABELS.chooseMonth,
+      chooseYear: configured.chooseYear ?? DEFAULT_LABELS.chooseYear,
       thisMonth: resolveConfigured(
         this.thisMonthLabel(),
         configured.thisMonth,
@@ -218,6 +243,24 @@ export class GogCalendarComponent {
     };
   });
 
+  /** The selecting button's text: it picks this month or this year where those are what is picked. */
+  private readonly todayText = computed(() => {
+    const own = this.todayLabel();
+    const configured = this.globalConfig.labels;
+    switch (this.precision()) {
+      case 'month':
+        return resolveConfigured(
+          own ?? this.thisMonthLabel(),
+          configured?.thisMonth,
+          DEFAULT_LABELS.thisMonth,
+        );
+      case 'year':
+        return resolveConfigured(own, configured?.thisYear, DEFAULT_LABELS.thisYear);
+      default:
+        return resolveConfigured(own, configured?.today, DEFAULT_LABELS.today);
+    }
+  });
+
   /**
    * The zone everything below is read in, or `null` for the browser's own. Resolved before any
    * other state, since "today" — where the view opens — depends on it.
@@ -235,6 +278,18 @@ export class GogCalendarComponent {
   private readonly focusedDateState = signal<Date | null>(null);
   private readonly viewMonth = computed(() => this.viewMonthState() ?? this.today());
   protected readonly focusedDate = computed(() => this.focusedDateState() ?? this.today());
+  /** The months or years opened from the title to get somewhere, over what `precision` shows. */
+  private readonly browsing = signal<'month' | 'year' | null>(null);
+  /** Which of several months side by side the title pressed belongs to. */
+  private browsedOffset = 0;
+  protected readonly view = computed<GogDatePrecision>(() => {
+    const browsing = this.browsing();
+    return this.precision() === 'year' || !browsing ? this.precision() : browsing;
+  });
+  /** Whether what is on screen is what gets picked, rather than a way to it. */
+  private readonly picking = computed(() => this.view() === this.precision());
+  protected readonly timeVisible = computed(() => this.showTime() && this.precision() === 'day');
+
   /** Drives the range preview while the second end is still being chosen. */
   protected readonly hoverDate = signal<Date | null>(null);
   /** Whether a focus move should also pull the DOM focus over — only after a keypress. */
@@ -276,6 +331,7 @@ export class GogCalendarComponent {
     return labels.map((label, i) => ({ label, name: names[i] }));
   });
   private readonly months = computed(() => monthNames(this.resolvedLocale()));
+  private readonly shortMonths = computed(() => monthNames(this.resolvedLocale(), 'short'));
 
   /**
    * `value` as the zone's clock reads it. Everything inside the calendar works on these "wall"
@@ -320,6 +376,24 @@ export class GogCalendarComponent {
     });
   });
 
+  /** The months of the viewed year, or its decade with a year either side. */
+  protected readonly pickView = computed(() => {
+    const at = this.viewMonth();
+    const year = at.getFullYear();
+    if (this.view() === 'month') {
+      const picks = this.months().map((name, month) =>
+        this.buildPick(new Date(year, month, 1), this.shortMonths()[month], `${name} ${year}`),
+      );
+      return { label: String(year), rows: inRows(picks) };
+    }
+    const decade = decadeOf(at);
+    const picks = Array.from({ length: 12 }, (_, index) => {
+      const label = String(decade - 1 + index);
+      return this.buildPick(new Date(decade - 1 + index, 0, 1), label, label);
+    });
+    return { label: `${decade} – ${decade + 9}`, rows: inRows(picks) };
+  });
+
   protected readonly hostClasses = computed(() =>
     [
       'gog-calendar',
@@ -336,7 +410,9 @@ export class GogCalendarComponent {
    * a "Today" button that silently does nothing is worse than one that is visibly unavailable.
    * The signal reads inside `isDayDisabled` are what make this follow those inputs.
    */
-  protected readonly isTodaySelectable = computed(() => !this.isDayDisabled(this.today()));
+  protected readonly isTodaySelectable = computed(
+    () => !this.isDayDisabled(floorTo(this.today(), this.precision())),
+  );
 
   // ── Time section ──────────────────────────────────────────────────────────────
   protected readonly timeSource = computed<Date | null>(() =>
@@ -378,10 +454,47 @@ export class GogCalendarComponent {
   /** Steps the view by whole months or years. */
   protected shiftView(months: number): void {
     this.viewMonthState.set(addMonths(this.viewMonth(), months));
+    // The one cell Tab reaches pages along; left behind, the grid on screen could not be reached.
+    this.focusedDateState.set(addMonths(this.focusedDate(), months));
   }
 
   protected shiftViewYears(years: number): void {
-    this.viewMonthState.set(addYears(this.viewMonth(), years));
+    this.shiftView(years * 12);
+  }
+
+  /** Opens the months or the years to jump to, from the title of the month at `offset`. */
+  protected browse(view: 'month' | 'year', offset = 0): void {
+    if (view === 'month') this.browsedOffset = offset;
+    this.hoverDate.set(null);
+    this.browsing.set(view);
+    this.goTo(clampDate(addMonths(this.viewMonth(), offset), this.wallMin(), this.wallMax()));
+  }
+
+  /** A month or a year pressed: the pick itself, or one step back towards it. */
+  protected onPickClick(pick: GogCalendarDay): void {
+    if (pick.disabled) return;
+    if (this.picking()) {
+      this.select(pick.date);
+      return;
+    }
+    const ofYears = this.view() === 'year';
+    // A year keeps the month that was on screen.
+    const month = ofYears ? this.viewMonth().getMonth() : pick.date.getMonth();
+    const at = new Date(pick.date.getFullYear(), month, 1);
+    this.browsing.set(ofYears && this.precision() === 'day' ? 'month' : null);
+    this.goTo(clampDate(at, this.wallMin(), this.wallMax()));
+    if (this.view() === 'day') {
+      this.viewMonthState.set(addMonths(this.viewMonth(), -this.browsedOffset));
+    }
+  }
+
+  /** Shows `date` and puts the keyboard on it. */
+  private goTo(date: Date): void {
+    const day = startOfDay(date);
+    this.viewMonthState.set(day);
+    this.focusedDateState.set(day);
+    this.pendingFocus = true;
+    this.applyPendingFocus();
   }
 
   protected onDayClick(day: GogCalendarDay): void {
@@ -390,7 +503,7 @@ export class GogCalendarComponent {
   }
 
   protected onDayHover(day: GogCalendarDay): void {
-    if (this.selectionMode() !== 'range') return;
+    if (this.selectionMode() !== 'range' || !this.picking()) return;
     this.hoverDate.set(day.disabled ? null : day.date);
   }
 
@@ -403,20 +516,19 @@ export class GogCalendarComponent {
    * opens on, so moving it there moves the month too.
    */
   protected selectToday(): void {
-    const today = this.today();
+    const today = floorTo(this.today(), this.precision());
     if (this.isDayDisabled(today)) return;
 
+    this.browsing.set(null);
     this.select(today);
     this.focusedDateState.set(today);
+    this.viewMonthState.set(today);
   }
 
   /** Moves the view back to the current month, leaving the selection untouched. */
   protected goToThisMonth(): void {
-    const today = this.today();
-    this.viewMonthState.set(today);
-    this.focusedDateState.set(today);
-    this.pendingFocus = true;
-    this.applyPendingFocus();
+    this.browsing.set(null);
+    this.goTo(this.today());
   }
 
   /**
@@ -471,6 +583,58 @@ export class GogCalendarComponent {
     }
     this.pendingFocus = true;
     this.applyPendingFocus();
+  }
+
+  /** The same contract over months and years: across, up and down, and a page either way. */
+  protected onPicksKeydown(event: KeyboardEvent): void {
+    const current = this.focusedDate();
+    const ofMonths = this.view() === 'month';
+    const column = ofMonths
+      ? current.getMonth() % PICKS_PER_ROW
+      : (current.getFullYear() - decadeOf(current) + 1) % PICKS_PER_ROW;
+    let step: number;
+
+    switch (event.key) {
+      case 'ArrowLeft':
+        step = -1;
+        break;
+      case 'ArrowRight':
+        step = 1;
+        break;
+      case 'ArrowUp':
+        step = -PICKS_PER_ROW;
+        break;
+      case 'ArrowDown':
+        step = PICKS_PER_ROW;
+        break;
+      case 'Home':
+        step = -column;
+        break;
+      case 'End':
+        step = PICKS_PER_ROW - 1 - column;
+        break;
+      case 'PageUp':
+        step = ofMonths ? -12 : -10;
+        break;
+      case 'PageDown':
+        step = ofMonths ? 12 : 10;
+        break;
+      case 'Enter':
+      case ' ': {
+        event.preventDefault();
+        const pick = this.pickView()
+          .rows.flat()
+          .find(({ date }) => this.isFocusedPick(date));
+        if (pick) this.onPickClick(pick);
+        return;
+      }
+      default:
+        return;
+    }
+
+    event.preventDefault();
+    const next = ofMonths ? addMonths(current, step) : addYears(current, step);
+    this.goTo(clampDate(next, this.wallMin(), this.wallMax()));
   }
 
   // ── Time controls ─────────────────────────────────────────────────────────────
@@ -560,16 +724,48 @@ export class GogCalendarComponent {
     );
   }
 
+  private buildPick(date: Date, label: string, name: string): GogCalendarPick {
+    const unit = this.view();
+    const floor = (other: Date | null) => other && floorTo(other, unit);
+    const min = floor(this.wallMin());
+    const base = {
+      date,
+      label,
+      name,
+      outside: unit === 'year' && decadeOf(date) !== decadeOf(this.viewMonth()),
+      today: isSameDay(date, floor(this.today())),
+    };
+    const isRange = this.selectionMode() === 'range';
+    const { start, end } = this.previewRange();
+    const from = floor(orderedStart(start, end));
+    const to = floor(orderedEnd(start, end));
+
+    return {
+      ...base,
+      // On the way to a day only the bounds count: a month may hold days that can be picked.
+      disabled:
+        !isWithinBounds(date, min, this.wallMax()) ||
+        (this.picking() && (this.disabledDates()?.(this.fromWall(date)) ?? false)),
+      selected: isRange
+        ? isSameDay(date, from) || isSameDay(date, to)
+        : isSameDay(date, floor(this.singleDate())),
+      rangeStart: isRange && isSameDay(date, from),
+      rangeEnd: isRange && isSameDay(date, to),
+      inRange: isRange && isInRange(date, from, to),
+    };
+  }
+
   private select(date: Date): void {
     if (this.selectionMode() === 'single') {
-      const time = this.singleDate();
+      const time = this.precision() === 'day' ? this.singleDate() : null;
       // Picking a different day must not reset a time the user already set.
       const next = time ? copyTimeOnto(date, time) : date;
       this.commit(next);
       return;
     }
 
-    const { start, end } = this.range();
+    const { start: picked, end } = this.range();
+    const start = picked && this.precision() !== 'day' ? floorTo(picked, this.precision()) : picked;
     // A fresh pair whenever there is no open range: either nothing is picked yet, or the
     // previous range is complete and this click starts a new one.
     if (!start || end) {
@@ -636,6 +832,16 @@ export class GogCalendarComponent {
   protected isFocusedDay(date: Date): boolean {
     return isSameDay(date, this.focusedDate());
   }
+
+  protected isFocusedPick(date: Date): boolean {
+    return isSameDay(date, floorTo(this.focusedDate(), this.view()));
+  }
+}
+
+function inRows<T>(items: readonly T[]): T[][] {
+  return Array.from({ length: items.length / PICKS_PER_ROW }, (_, row) =>
+    items.slice(row * PICKS_PER_ROW, (row + 1) * PICKS_PER_ROW),
+  );
 }
 
 /** How far into the week `date` sits, given which weekday the week starts on. */

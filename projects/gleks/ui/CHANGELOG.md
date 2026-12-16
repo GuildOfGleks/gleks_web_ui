@@ -33,6 +33,11 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **Months and years in `gog-datepicker` and `gog-calendar`.** The calendar's title is a button that
+  opens the months of the year, and from there the years, so a distant date is three presses away.
+  `precision="month"` or `"year"` picks a whole month or year: the value is its first day, and the
+  field's format follows by itself. New labels `previousYears`, `nextYears`, `thisYear`,
+  `chooseMonth` and `chooseYear` in `GOG_CONFIG.labels`.
 - **Row groups in `gog-table`.** `groupBy="team"` puts the rows with one value together under a
   heading, which a `gogRowGroup` template can draw; `groupDisplay="span"` shows one spanning cell
   instead. The data needs no sorting first. New token `--gog-table-group-bg`.
@@ -146,6 +151,10 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A selected day in `gog-calendar` could not be read under the pointer**, where the hover fill
+  replaced the one its text colour is for.
+- **`gog-calendar` lost its tab stop when paged with the arrow buttons**: the day Tab reaches stayed
+  in the month left behind, so the grid on screen could not be entered from the keyboard.
 - **A `gog-table` inside another's cell keeps its templates to itself.** The outer table, or the
   column around the cell, took the inner one's `gogTableEmpty` or `gogColumnFilter` when it had none
   of its own.

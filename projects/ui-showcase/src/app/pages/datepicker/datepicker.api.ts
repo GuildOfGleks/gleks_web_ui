@@ -12,6 +12,7 @@ export const DATEPICKER_API: readonly DocApi[] = [
       { name: 'inputId', type: 'string', default: "''" },
       { name: 'value', type: 'GogDatepickerValue (model)', default: 'null' },
       { name: 'selectionMode', type: 'GogDateSelectionMode', default: "'single'" },
+      { name: 'precision', type: 'GogDatePrecision', default: "'day'" },
       { name: 'min', type: 'Date | null', default: 'null' },
       { name: 'max', type: 'Date | null', default: 'null' },
       { name: 'disabledDates', type: '((date: Date) => boolean) | null', default: 'null' },
@@ -172,6 +173,7 @@ export const DATEPICKER_API: readonly DocApi[] = [
     inputs: [
       { name: 'value', type: 'GogDatepickerValue (model)', default: 'null' },
       { name: 'selectionMode', type: 'GogDateSelectionMode', default: "'single'" },
+      { name: 'precision', type: 'GogDatePrecision', default: "'day'" },
       { name: 'min', type: 'Date | null', default: 'null' },
       { name: 'max', type: 'Date | null', default: 'null' },
       { name: 'disabledDates', type: '((date: Date) => boolean) | null', default: 'null' },

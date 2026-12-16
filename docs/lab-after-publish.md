@@ -158,6 +158,8 @@ delete the section too.
   `filterable` on the Table page with a live example.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
   a link to it from the Context Menu page.
+- **Months and years** (CHANGELOG 21.21.0, _Added_): `precision` on the Datepicker page with a month
+  and a year example, the title that opens the months, and five labels in the Global Config table.
 - **Row groups** (CHANGELOG 21.21.0, _Added_): `groupBy`, `groupDisplay` and `gogRowGroup` on the
   Table page with both examples; one token. The page and the FAQ must stop saying rows do not group.
 - **`table[gogTable]`** (CHANGELOG 21.21.0, _Added_): a section on the Table page with the directive's

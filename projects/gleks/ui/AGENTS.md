@@ -439,6 +439,11 @@ provideGogConfig({
     nextMonth: 'Nächster Monat',
     previousYear: 'Vorheriges Jahr',
     nextYear: 'Nächstes Jahr',
+    previousYears: 'Vorherige Jahre', // the arrows over gog-calendar's years
+    nextYears: 'Nächste Jahre',
+    thisYear: 'Dieses Jahr', // its footer button with precision="year"
+    chooseMonth: 'Monat wählen', // follows the title in its name: "Juni 2026, Monat wählen"
+    chooseYear: 'Jahr wählen',
     hours: 'Stunden',
     minutes: 'Minuten',
     seconds: 'Sekunden',
@@ -1313,7 +1318,7 @@ A score out of a few stars, to give or to show.
 
 #### `gog-datepicker` / `gog-calendar`
 
-**Import from `@guildofgleks/ui/datepicker`** — `GogDatepickerComponent`, `GogCalendarComponent`, `GogCalendarDay` and `GogDatepickerValue`; the date
+**Import from `@guildofgleks/ui/datepicker`** — `GogDatepickerComponent`, `GogCalendarComponent`, `GogCalendarDay`, `GogDatePrecision` and `GogDatepickerValue`; the date
 helpers (`formatDate`, `parseDate`, …) and `GogDateRange` stay in the root. **The root does not export them** (it did,
 deprecated, until 21.13.0), which is what lets a route that loads them lazily keep their code out of
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
@@ -1327,29 +1332,30 @@ time; it has no week or day view and nothing that places events on dates. A book
 schedule or a month of appointments wants `gog-scheduler` (`@guildofgleks/ui/scheduler`, since
 21.20.0), not this component bent into one.
 
-| Input                                                 | Type                                         | Default                       | Notes                                                                        |
-| ----------------------------------------------------- | -------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
-| `inputId`, `label`, `ariaLabel`, `placeholder`        | `string`                                     | `''`                          |                                                                              |
-| `selectionMode`                                       | `GogDateSelectionMode` (`'single'\|'range'`) | `'single'`                    |                                                                              |
-| `min`, `max`                                          | `Date \| null`                               | `null`                        |                                                                              |
-| `disabledDates`                                       | `((date: Date) => boolean) \| null`          | `null`                        | predicate, not a list                                                        |
-| `defaultMonth`                                        | `Date \| null`                               | `null`                        | which month opens when nothing is selected                                   |
-| `numberOfMonths`                                      | `number`                                     | `1`                           | `2` is what makes a range picker usable                                      |
-| `showTime`, `hourFormat`, `minuteStep`, `showSeconds` |                                              | `false`, `'24'`, `1`, `false` |                                                                              |
-| `showTodayButton`                                     | `boolean`                                    | `true`                        | **selects** today                                                            |
-| `showThisMonthButton`                                 | `boolean`                                    | `false`                       | only moves the _view_, leaves selection alone                                |
-| `format`                                              | `string \| null`                             | `null`                        | display/parse pattern (`'dd.MM.yyyy'`); derived from `showTime` when unset   |
-| `locale`                                              | `string \| undefined`                        | `'en-US'`                     | via `GOG_CONFIG.datepicker.locale`                                           |
-| `firstDayOfWeek`                                      | `number \| undefined`                        | locale's own                  | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                   |
-| `timeZone`                                            | `string \| undefined`                        | the browser's own             | IANA name, via `GOG_CONFIG.datepicker.timeZone` — see below (21.20.0)        |
-| `allowTextInput`                                      | `boolean`                                    | `true`                        | typed text parsed against `format`; unparseable drafts don't clear the value |
-| `inline`                                              | `boolean`                                    | `false`                       | renders the calendar with no field/panel                                     |
-| `disabled`, `fullWidth`                               |                                              | `false`, `true`               |                                                                              |
-| `clearable`, `clearAriaLabel`                         |                                              | `false`, `'Clear date'`       |                                                                              |
-| `errorMessage`, `errorDisplay`, `size`                |                                              | `''`, `'manual'`, `'md'`      |                                                                              |
-| `floatLabel`, `floatLabelShowPlaceholder`             |                                              | `'none'`, `false`             |                                                                              |
-| `appendToBody`, `dropdownDirection`, `dropdownZIndex` |                                              | `false`, `'auto'`, `null`     |                                                                              |
-| `openCalendarLabel`                                   | `string \| undefined`                        | `'Open calendar'`             | the field's calendar button; via `GOG_CONFIG.labels.openCalendar`            |
+| Input                                                 | Type                                          | Default                       | Notes                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `inputId`, `label`, `ariaLabel`, `placeholder`        | `string`                                      | `''`                          |                                                                                            |
+| `selectionMode`                                       | `GogDateSelectionMode` (`'single'\|'range'`)  | `'single'`                    |                                                                                            |
+| `precision`                                           | `GogDatePrecision` (`'day'\|'month'\|'year'`) | `'day'`                       | what is picked — see below (21.21.0)                                                       |
+| `min`, `max`                                          | `Date \| null`                                | `null`                        |                                                                                            |
+| `disabledDates`                                       | `((date: Date) => boolean) \| null`           | `null`                        | predicate, not a list                                                                      |
+| `defaultMonth`                                        | `Date \| null`                                | `null`                        | which month opens when nothing is selected                                                 |
+| `numberOfMonths`                                      | `number`                                      | `1`                           | `2` is what makes a range picker usable                                                    |
+| `showTime`, `hourFormat`, `minuteStep`, `showSeconds` |                                               | `false`, `'24'`, `1`, `false` |                                                                                            |
+| `showTodayButton`                                     | `boolean`                                     | `true`                        | **selects** today                                                                          |
+| `showThisMonthButton`                                 | `boolean`                                     | `false`                       | only moves the _view_, leaves selection alone                                              |
+| `format`                                              | `string \| null`                              | `null`                        | display/parse pattern (`'dd.MM.yyyy'`); derived from `precision` and `showTime` when unset |
+| `locale`                                              | `string \| undefined`                         | `'en-US'`                     | via `GOG_CONFIG.datepicker.locale`                                                         |
+| `firstDayOfWeek`                                      | `number \| undefined`                         | locale's own                  | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                                 |
+| `timeZone`                                            | `string \| undefined`                         | the browser's own             | IANA name, via `GOG_CONFIG.datepicker.timeZone` — see below (21.20.0)                      |
+| `allowTextInput`                                      | `boolean`                                     | `true`                        | typed text parsed against `format`; unparseable drafts don't clear the value               |
+| `inline`                                              | `boolean`                                     | `false`                       | renders the calendar with no field/panel                                                   |
+| `disabled`, `fullWidth`                               |                                               | `false`, `true`               |                                                                                            |
+| `clearable`, `clearAriaLabel`                         |                                               | `false`, `'Clear date'`       |                                                                                            |
+| `errorMessage`, `errorDisplay`, `size`                |                                               | `''`, `'manual'`, `'md'`      |                                                                                            |
+| `floatLabel`, `floatLabelShowPlaceholder`             |                                               | `'none'`, `false`             |                                                                                            |
+| `appendToBody`, `dropdownDirection`, `dropdownZIndex` |                                               | `false`, `'auto'`, `null`     |                                                                                            |
+| `openCalendarLabel`                                   | `string \| undefined`                         | `'Open calendar'`             | the field's calendar button; via `GOG_CONFIG.labels.openCalendar`                          |
 
 Model: `value: Date | GogDateRange | null` (`GogDateRange = { start: Date | null; end: Date | null }`).
 CVA: yes. Output: `gogDateSelect: GogDatepickerValue` (since 21.15.0) — a selection made in the
@@ -1383,6 +1389,22 @@ honours an app-wide locale without being handed one; its navigation, shortcut an
 `nextYearLabel`, `hoursLabel`, `minutesLabel`, `secondsLabel`) resolve through
 `GOG_CONFIG.labels` the same way.
 
+**Months and years** (21.21.0). The title over the days is a button: it opens the year's months,
+and the year over those opens a decade of years. That is a way around the calendar and picks
+nothing. To pick a month or a year, set `precision`:
+
+```html
+<gog-datepicker label="Period" precision="month" [(value)]="month" />
+```
+
+- **The value is still a `Date`**: the first day of the month or year, at midnight. **A range's `end`
+  is the first day of its last month too**, so filter up to the end of that month, not up to `end`.
+- The field shows and reads `MM.yyyy` or `yyyy`. An app's `GOG_CONFIG.datepicker.format` gives the
+  order and the separator (`MM/dd/yyyy` becomes `MM/yyyy`); a `format` on the field is used as it is.
+- `min` and `max` count by whole months or years, and `disabledDates` is asked about the first day.
+  `showTime`, `numberOfMonths` and `showThisMonthButton` have no effect, and the "Today" button
+  reads "This month" or "This year".
+
 **Time zone** (21.20.0). `timeZone` — on either component, or once as
 `GOG_CONFIG.datepicker.timeZone` — is an IANA name (`'Europe/Berlin'`, `'UTC'`) the field and the
 grid read and write in. Unset, it is the browser's own zone, exactly as before. **Every `Date` in
@@ -1399,7 +1421,8 @@ back to the browser zone. A fixed zone also makes server and browser render the 
 included, and focus returns to the field. In the grid the arrows move by a day and by a week,
 <kbd>Home</kbd>/<kbd>End</kbd> go to the ends of the week, <kbd>PageUp</kbd>/<kbd>PageDown</kbd>
 change the month and with <kbd>Shift</kbd> the year, and <kbd>Enter</kbd> or <kbd>Space</kbd>
-picks. The 42 cells are one tab stop, not 42.
+picks. The 42 cells are one tab stop, not 42. Over months and years the arrows
+move by one and by a row, and <kbd>PageUp</kbd>/<kbd>PageDown</kbd> change the year or the decade.
 
 Also exported for direct reuse: `formatDate(date, pattern)`, `parseDate(text, pattern)`, and a
 family of date-math helpers (`addDays`, `addMonths`, `isSameDay`, `isWithinBounds`, …) from

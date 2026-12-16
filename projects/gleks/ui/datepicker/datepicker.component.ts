@@ -23,6 +23,7 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 
 import { GogCalendarComponent, type GogDatepickerValue } from './calendar/calendar.component';
+import { floorTo, formatWithout, type GogDatePrecision } from './calendar/date-precision';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   configurableBooleanAttribute,
@@ -103,6 +104,11 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   readonly ariaLabel = input('');
   readonly placeholder = input('');
   readonly selectionMode = input<GogDateSelectionMode>('single');
+  /**
+   * What is picked: a day, a whole month or a whole year. The value is still a `Date`, the first day
+   * of it, and the field shows and reads `MM.yyyy` or `yyyy` unless `format` says otherwise.
+   */
+  readonly precision = input<GogDatePrecision>('day');
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
   readonly disabledDates = input<((date: Date) => boolean) | null>(null);
@@ -136,7 +142,7 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   readonly secondsLabel = input<string | undefined>(undefined);
   /**
    * Display and parse pattern (`dd.MM.yyyy`, `yyyy-MM-dd`, …). Left unset it is derived from
-   * `showTime`, so switching the time section on does not also require restating the format.
+   * `precision` and `showTime`, so neither requires restating the format.
    */
   readonly format = input<string | null>(null);
   /** Unset, falls back to `GOG_CONFIG.datepicker.locale`, then to `'en-US'`. */
@@ -269,10 +275,14 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   protected readonly resolvedTimeZone = computed(() =>
     gogResolveTimeZone(this.timeZone() ?? this.globalConfig.datepicker?.timeZone),
   );
-  /** Derived from `showTime` so turning the clock on doesn't also require a new format. */
+  /** Derived, so that a clock or a month to pick doesn't also require a new format. */
   protected readonly resolvedFormat = computed(() => {
-    const explicit = this.format() ?? this.globalConfig.datepicker?.format;
-    if (explicit) return explicit;
+    const own = this.format();
+    if (own) return own;
+    const configured = this.globalConfig.datepicker?.format;
+    const precision = this.precision();
+    if (precision !== 'day') return formatWithout(configured || DEFAULT_DATE_FORMAT, precision);
+    if (configured) return configured;
     return this.showTime() ? `${DEFAULT_DATE_FORMAT} ${DEFAULT_TIME_FORMAT}` : DEFAULT_DATE_FORMAT;
   });
 
@@ -418,7 +428,7 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
     this.isEditing.set(false);
     this.commit(next);
     this.gogDateSelect.emit(next);
-    if (!this.showTime()) {
+    if (!this.showTime() || this.precision() !== 'day') {
       this.close();
       this.focusTrigger();
     }
@@ -442,7 +452,9 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
       return;
     }
 
-    const parsed = parseDate(raw, this.resolvedFormat());
+    const typed = parseDate(raw, this.resolvedFormat());
+    const precision = this.precision();
+    const parsed = typed && precision !== 'day' ? floorTo(typed, precision) : typed;
     // An unparseable draft leaves the value alone rather than clearing it: the user is
     // mid-way through typing a date almost every keystroke, and wiping the value each time
     // would fire a stream of nulls at an attached form.

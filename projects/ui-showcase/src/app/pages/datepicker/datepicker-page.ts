@@ -61,6 +61,11 @@ export class DatepickerPage {
   protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
 
   protected readonly today = TODAY;
+  protected readonly month = signal<GogDatepickerValue>(
+    new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
+  );
+  protected readonly quarter = signal<GogDatepickerValue>(null);
+  protected readonly year = signal<GogDatepickerValue>(null);
   protected readonly monthStart = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
   protected readonly monthEnd = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0);
   /** A year out, so the "Today" button has nothing it is allowed to pick. */
