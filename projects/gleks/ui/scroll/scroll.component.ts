@@ -243,6 +243,7 @@ export class GogScrollComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   private resizeObserver: ResizeObserver | null = null;
+  private childObserver: MutationObserver | null = null;
   private updateFrame: number | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -275,6 +276,7 @@ export class GogScrollComponent {
         observer.observe(viewportEl);
         observer.observe(contentEl);
         this.resizeObserver = observer;
+        this.watchChildren();
       }
 
       this.scheduleMeasure();
@@ -296,12 +298,14 @@ export class GogScrollComponent {
       this.axis();
       this.resolvedSize();
       if (!this.resizeObserver) return;
+      this.watchChildren();
       this.refreshTokens();
       this.scheduleMeasure();
     });
 
     this.destroyRef.onDestroy(() => {
       this.resizeObserver?.disconnect();
+      this.childObserver?.disconnect();
       if (this.updateFrame !== null) cancelAnimationFrame(this.updateFrame);
       if (this.hideTimer !== null) clearTimeout(this.hideTimer);
     });
@@ -477,6 +481,25 @@ export class GogScrollComponent {
   private refreshTokens(): void {
     const viewport = this.viewportRef().nativeElement;
     this.thumbMinSizePx = resolveLengthToken(viewport, '--gog-scroll-thumb-min-size', 32);
+  }
+
+  /**
+   * Sideways, the content's own box says nothing: it stays as wide as the viewport while a child
+   * grows past it. So the projected elements are observed too, where the axis can scroll that way.
+   */
+  private watchChildren(): void {
+    const observer = this.resizeObserver;
+    if (!observer || this.childObserver || this.axis() === 'vertical') return;
+    const contentEl = this.contentRef().nativeElement;
+    for (const child of Array.from(contentEl.children)) observer.observe(child);
+    this.childObserver = new MutationObserver((records) => {
+      for (const { addedNodes, removedNodes } of records) {
+        removedNodes.forEach((node) => node instanceof Element && observer.unobserve(node));
+        addedNodes.forEach((node) => node instanceof Element && observer.observe(node));
+      }
+      this.scheduleMeasure();
+    });
+    this.childObserver.observe(contentEl, { childList: true });
   }
 
   /** Coalesces scroll/resize bursts into one measurement per frame. */
