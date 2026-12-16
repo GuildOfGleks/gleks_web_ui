@@ -23,6 +23,7 @@ import { DIALOG_API } from './dialog/dialog.api';
 import { DIVIDER_API } from './divider/divider.api';
 import { DROPDOWN_TEMPLATES_API } from './dropdown-templates/dropdown-templates.api';
 import { ICON_API } from './icon/icon.api';
+import { INPUT_GROUP_API } from './input-group/input-group.api';
 import { INPUTFIELD_API } from './inputfield/inputfield.api';
 import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
@@ -72,6 +73,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./inputfield/inputfield-page').then((m) => m.InputfieldPage),
     api: INPUTFIELD_API,
     tokens: ['Input field', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  'input-group': {
+    load: () => import('./input-group/input-group-page').then((m) => m.InputGroupPage),
+    api: INPUT_GROUP_API,
+    tokens: ['Input group', 'Field sizing'],
   },
   mask: {
     load: () => import('./mask/mask-page').then((m) => m.MaskPage),

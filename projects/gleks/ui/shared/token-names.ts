@@ -947,6 +947,10 @@ export type GogTokenName =
   | '--gog-input-font'
   | '--gog-input-font-family'
   | '--gog-input-gap'
+  | '--gog-input-group-radius'
+  | '--gog-input-group-text-bg'
+  | '--gog-input-group-text-border-color'
+  | '--gog-input-group-text-color'
   | '--gog-input-icon-action-radius'
   | '--gog-input-icon-color'
   | '--gog-input-icon-focus-ring-width'
@@ -3157,6 +3161,16 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     section: 'Icon',
     layer: 'component',
     tokens: ['--gog-icon-fallback-size'],
+  },
+  {
+    section: 'Input group',
+    layer: 'component',
+    tokens: [
+      '--gog-input-group-radius',
+      '--gog-input-group-text-bg',
+      '--gog-input-group-text-border-color',
+      '--gog-input-group-text-color',
+    ],
   },
   {
     section: 'Input field',

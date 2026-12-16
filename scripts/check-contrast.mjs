@@ -641,6 +641,13 @@ const WASH_PAIRS = [
     ['--gog-background-color'],
     4.5,
   ],
+  [
+    'input group text',
+    '--gog-input-group-text-color',
+    '--gog-input-group-text-bg',
+    ['--gog-surface-color'],
+    4.5,
+  ],
   // An empty state's title and description, on the page or the surface it usually sits in; its
   // icon is decorative but the largest mark in the block, so it is held to 3:1.
   [

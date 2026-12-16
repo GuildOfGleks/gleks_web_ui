@@ -58,6 +58,8 @@ import {
   GogTooltipDirective,
   GogIconComponent,
   GogInputfieldComponent,
+  GogInputGroupComponent,
+  GogInputGroupTextDirective,
   GogMenuComponent,
   GogMultiselectComponent,
   GogPaginatorComponent,
@@ -165,6 +167,13 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogInputAddonStartDirective, '[gogInputAddonStart]'),
       dir(GogInputAddonEndDirective, '[gogInputAddonEnd]'),
     ],
+  },
+  {
+    id: 'input-group',
+    name: 'Input group',
+    group: 'form',
+    entry: 'root',
+    parts: [cmp(GogInputGroupComponent), dir(GogInputGroupTextDirective, '[gogInputGroupText]')],
   },
   {
     id: 'mask',

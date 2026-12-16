@@ -262,7 +262,8 @@ plan, `AGENTS.md` and the showcase in the same change.
   (30), row context menu (16, `gog-context-menu` exists), row grouping (12), one lazy-load event
   `{first, rows, sortField, sortOrder, filters}` (11), a sort-icon directive for custom headers,
   frozen columns, CSV export. Most of this depends on D4.
-- An input group that wraps a button or a select, not only an inputfield.
+- An input group that wraps a button or a select, not only an inputfield — **done (2026-12-16)**,
+  `docs/input-group.md`.
 
 ## Phase 4 — new components
 

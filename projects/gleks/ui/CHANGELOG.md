@@ -33,6 +33,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-input-group`** — fields, buttons and `gogInputGroupText` joined into one row, with one line
+  between neighbours and one height. `size` is set once for all of it. From the root or
+  `@guildofgleks/ui/input-group`; new tokens `--gog-input-group-*`.
 - **Months and years in `gog-datepicker` and `gog-calendar`.** The calendar's title is a button that
   opens the months of the year, and from there the years, so a distant date is three presses away.
   `precision="month"` or `"year"` picks a whole month or year: the value is its first day, and the

@@ -1571,6 +1571,12 @@
   /* ── Icon ──────────────────────────────────────────────────────────────────── */
   --gog-icon-fallback-size: 1em;
 
+  /* ── Input group ───────────────────────────────────────────────────────────── */
+  --gog-input-group-radius: var(--gog-radius);
+  --gog-input-group-text-border-color: var(--gog-accent-dim);
+  --gog-input-group-text-bg: var(--gog-hover-color);
+  --gog-input-group-text-color: var(--gog-text-color);
+
   /* ── Input field ───────────────────────────────────────────────────────────── */
   --gog-input-font-family: var(--gog-font-body);
   --gog-input-label-font-family: var(--gog-field-label-font-family);

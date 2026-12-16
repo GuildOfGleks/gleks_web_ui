@@ -913,6 +913,37 @@ is already that input's form accessor.
 </gog-inputfield>
 ```
 
+#### `gog-input-group`
+
+Fields, buttons and text joined into one row (21.21.0). For an icon, a unit or a small button
+_inside_ one field use `gogInputAddonStart`/`End` instead.
+
+```html
+<gog-input-group ariaLabel="Phone">
+  <gog-select class="code" ariaLabel="Country code" [options]="codes" [(value)]="code" />
+  <gog-inputfield ariaLabel="Number" [(value)]="phone" />
+  <gog-button>Check</gog-button>
+</gog-input-group>
+
+<gog-input-group ariaLabel="Weight">
+  <gog-inputfield ariaLabel="Weight" type="number" />
+  <span gogInputGroupText>kg</span>
+</gog-input-group>
+```
+
+| Input       | Type                   | Default                            | Notes                                                 |
+| ----------- | ---------------------- | ---------------------------------- | ----------------------------------------------------- |
+| `ariaLabel` | `string`               | `''`                               | makes the row a `role="group"`; names no field inside |
+| `size`      | `GogSize \| undefined` | `'md'` (`GOG_CONFIG.control.size`) | for everything inside with no `size` of its own       |
+
+- Takes `gog-inputfield`, `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-datepicker`,
+  `gog-button`, `[gogButton]` and text in a `gogInputGroupText`. **They must be its direct children**:
+  a wrapper element takes the corners and the width meant for the control in it.
+- Fields share the space evenly, buttons and text take their own. **Set one field's width with
+  `flex`** (`.code { flex: 0 0 7rem; }`); `width` is not read in a flex row that shares its space.
+- Every `floatLabel` works, and an error shows under its own field.
+- Its rules come with `styles/index.css`.
+
 #### `gogMask` — input masking
 
 `input[gogMask]` (`GogMaskDirective`, from `@guildofgleks/ui/mask` or the root) formats a native

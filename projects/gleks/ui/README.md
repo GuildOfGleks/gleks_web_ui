@@ -486,15 +486,15 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 `gog-button-toggle-group` is `GogButtonToggleGroupComponent`. The names without `Gog` that
 21.20.0 and earlier exported still work, deprecated until 22.0.0 (_Versioning_ below).
 
-| Group               | Components                                                                                                                                                                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Form controls       | `gog-inputfield`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
-| Actions             | `gog-button`, `gog-chip`                                                                                                                                                                                                                           |
-| Data                | `gog-table` (+ `gog-column`), `gog-paginator`, `gog-tag`, `gog-scheduler`                                                                                                                                                                          |
-| Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-stepper`                                                                     |
-| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-context-menu`, `gog-popover`                                             |
-| Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                            |
-| Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`)                                                                                                                                                                                                    |
+| Group               | Components                                                                                                                                                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Form controls       | `gog-inputfield`, `gog-input-group`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
+| Actions             | `gog-button`, `gog-chip`                                                                                                                                                                                                                                              |
+| Data                | `gog-table` (+ `gog-column`), `gog-paginator`, `gog-tag`, `gog-scheduler`                                                                                                                                                                                             |
+| Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-stepper`                                                                                        |
+| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-context-menu`, `gog-popover`                                                                |
+| Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                                               |
+| Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`)                                                                                                                                                                                                                       |
 
 **Directives:** `gogButton` (a link that looks like a button), `gogTooltip`, `gogBadge`,
 `gogRipple` (a press wash on any element), `gogCollapsibleTrigger`, `gogCollapsibleContent`,
@@ -503,7 +503,7 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 `gogMask` (formats an `<input>` you own to a fixed shape — a phone number, a postcode).
 **Services:** `DialogService`, `ToastService`, `ThemeService`.
 
-Twenty more directives go on markup you own rather than configuring a component through an
+Twenty-one more directives go on markup you own rather than configuring a component through an
 input — slots like `gogColumnBody`, `gogInputAddonStart` and `gogDropdownOption`, and the menu's
 `gogMenuTrigger` / `gogMenuItem`.
 

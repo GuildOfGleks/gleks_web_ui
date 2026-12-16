@@ -158,6 +158,8 @@ delete the section too.
   `filterable` on the Table page with a live example.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
   a link to it from the Context Menu page.
+- **`gog-input-group`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens, and a link from the
+  Inputfield page, whose addons are for one field. The comparison page's component count grows by one.
 - **Months and years** (CHANGELOG 21.21.0, _Added_): `precision` on the Datepicker page with a month
   and a year example, the title that opens the months, and five labels in the Global Config table.
 - **Row groups** (CHANGELOG 21.21.0, _Added_): `groupBy`, `groupDisplay` and `gogRowGroup` on the

@@ -45,6 +45,7 @@ import { readFileSync } from 'node:fs';
 
 const SHEETS = [
   'projects/gleks/ui/src/styles/button.css',
+  'projects/gleks/ui/src/styles/input-group.css',
   'projects/gleks/ui/src/styles/menu.css',
   'projects/gleks/ui/src/styles/ripple.css',
   'projects/gleks/ui/src/styles/surfaces.css',

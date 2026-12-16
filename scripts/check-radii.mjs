@@ -80,6 +80,7 @@ const OUTERMOST = new Map([
   ['chip', 'sits in the consumer layout'],
   ['dialog', 'floats over the page, inside nothing'],
   ['input', 'the field box is the control'],
+  ['input-group', 'the row of joined controls is the outermost box'],
   ['select', 'the field box is the control'],
   ['multiselect', 'the field box is the control'],
   ['autocomplete', 'the field box is the control'],

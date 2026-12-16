@@ -83,6 +83,11 @@
                 [disabled]="disabled()"
                 [(value)]="phone"
               />
+              <gog-input-group ariaLabel="Extension" [size]="size()">
+                <span gogInputGroupText>ext.</span>
+                <gog-inputfield ariaLabel="Extension" [disabled]="disabled()" />
+                <gog-button variant="outline" [disabled]="disabled()">Apply</gog-button>
+              </gog-input-group>
               <gog-inputfield
                 label="Website"
                 [size]="size()"
@@ -659,6 +664,11 @@
           >
             <kbd gogInputAddonEnd class="specimen__kbd">/</kbd>
           </gog-inputfield>
+          <gog-input-group ariaLabel="Total from" [size]="size()">
+            <span gogInputGroupText>€</span>
+            <gog-inputfield ariaLabel="Total from" [disabled]="disabled()" />
+            <gog-button variant="outline" [disabled]="disabled()">Apply</gog-button>
+          </gog-input-group>
           <gog-select
             label="Status"
             [options]="statusOptions"
