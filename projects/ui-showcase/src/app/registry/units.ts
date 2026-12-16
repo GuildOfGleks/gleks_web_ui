@@ -26,6 +26,7 @@ import {
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
   GogAlertIconDirective,
+  GogBadgeComponent,
   GogBadgeDirective,
   GogButtonDirective,
   GogButtonToggleOptionDirective,
@@ -301,7 +302,7 @@ export const UNITS: readonly GogUnit[] = [
     name: 'Badge',
     group: 'display',
     entry: 'root',
-    parts: [dir(GogBadgeDirective, '[gogBadge]')],
+    parts: [cmp(GogBadgeComponent), dir(GogBadgeDirective, '[gogBadge]')],
   },
   {
     id: 'chip',

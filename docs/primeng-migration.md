@@ -269,7 +269,7 @@ plan, `AGENTS.md` and the showcase in the same change.
 
 | Priority | Component                                                                                        | Usage in the surveyed app                 |
 | -------- | ------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| P0       | inline `gog-badge` (or an inline mode of `gogBadge`)                                             | 17 imports, 22 tags                       |
+| P0       | inline `gog-badge` — **done**, `docs/inline-badge.md`                                            | 17 imports, 22 tags                       |
 | P0       | a confirm service over `DialogService` — **done**, `docs/confirm.md`                             | 42 files, ~53 calls                       |
 | P1       | number input with locale formatting (decimal/currency, fraction digits, grouping, prefix/suffix) | 18 imports                                |
 | P1       | picklist                                                                                         | 14                                        |

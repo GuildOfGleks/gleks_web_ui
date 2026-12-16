@@ -165,6 +165,11 @@
   --gog-badge-variant-color: var(--gog-badge-info-color);
 }
 
+.gog-badge--neutral {
+  --gog-badge-variant-bg: var(--gog-badge-neutral-bg);
+  --gog-badge-variant-color: var(--gog-badge-neutral-color);
+}
+
 /*
  * `gog-breadcrumbs` stamps your own elements (`*gogBreadcrumb`) into its list, so their rules live
  * here: a scoped stylesheet cannot reach them. A parent is a link; the last item carries

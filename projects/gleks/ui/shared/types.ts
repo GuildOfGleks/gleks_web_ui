@@ -27,6 +27,8 @@ export type GogSurfaceVariant = 'outlined' | 'elevated' | 'filled';
 export type GogOrientation = 'horizontal' | 'vertical';
 export type GogSpinnerVariant = 'runic' | 'ring' | 'custom';
 export type GogTagVariant = 'success' | 'danger' | 'warning' | 'info';
+/** `gog-badge`'s and `gogBadge`'s colour: a status, or `'neutral'` for a plain count. */
+export type GogBadgeVariant = GogTagVariant | 'neutral';
 export type GogTagShape = 'rounded' | 'pill';
 export type GogSkeletonShape = 'text' | 'circle' | 'rect';
 /** `'circle'` for a person, `'rounded'` for an organisation or a product. */

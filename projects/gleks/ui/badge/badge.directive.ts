@@ -15,9 +15,11 @@ import {
 import {
   GOG_FOCUSABLE,
   GogBadgePosition,
-  GogTagVariant,
+  GogBadgeVariant,
   nextGogControlId,
 } from '@guildofgleks/ui/shared';
+
+import { badgeText } from './badge-text';
 
 /** Beyond this count the badge renders `N+` rather than growing without limit. */
 const DEFAULT_MAX = 99;
@@ -53,8 +55,8 @@ export class GogBadgeDirective {
   /** The badge content. Numbers above `badgeMax` render as `N+`. */
   readonly gogBadge = input<string | number | null>(null);
   readonly badgePosition = input<GogBadgePosition>('top-end');
-  /** Reuses the library's semantic colour set — the same four names `gog-tag` takes. */
-  readonly badgeVariant = input<GogTagVariant>('danger');
+  /** The four status names `gog-tag` takes, and `'neutral'`. */
+  readonly badgeVariant = input<GogBadgeVariant>('danger');
   /** Renders a bare dot with no text: "something changed here", with no count to give. */
   readonly badgeDot = input(false, { transform: booleanAttribute });
   readonly badgeMax = input(DEFAULT_MAX);
@@ -100,16 +102,7 @@ export class GogBadgeDirective {
   protected readonly text = computed(() => {
     if (this.badgeDot()) return '';
 
-    const value = this.gogBadge();
-    const numeric = typeof value === 'number' ? value : Number(value);
-    // Non-numeric content ("NEW", "beta") passes through untouched — capping only makes sense
-    // for a count.
-    if (value === null || Number.isNaN(numeric) || String(value).trim() === '') {
-      return value === null ? '' : String(value);
-    }
-
-    const max = this.badgeMax();
-    return numeric > max ? `${max}+` : String(value);
+    return badgeText(this.gogBadge(), this.badgeMax());
   });
 
   private readonly classNames = computed(() =>

@@ -122,8 +122,9 @@ exist.
   `'lg'` (their `size` means row/section density, not form-control size), `gog-paginator`
   defaults to `'sm'`.
 - **`variant` is `GogVariant = 'primary' | 'secondary' | 'outline' | 'ghost'`** on `gog-button`.
-  Status-colored components (`gog-tag`, `gog-badge`) use a different, four-value
-  `GogTagVariant = 'success' | 'danger' | 'warning' | 'info'` instead — don't confuse the two.
+  Status-colored components use a different one: `gog-tag` takes
+  `GogTagVariant = 'success' | 'danger' | 'warning' | 'info'`, and `gog-badge` and `[gogBadge]` take
+  those four and `'neutral'` (`GogBadgeVariant`) — don't confuse the two.
 - **`errorDisplay: GogErrorDisplay = 'auto' | 'manual'`** (default `'manual'`) on every control
   that shows a validation message (inputfield, textarea, select, multiselect, autocomplete,
   radio-group, slider, datepicker). `'manual'`: the field shows `errorMessage` whenever it's
@@ -1732,6 +1733,29 @@ keeps its own inputs.
 - **The ring between avatars is the page background** (`--gog-avatar-group-ring-color`). On a card
   or a panel, set it to that surface: `style="--gog-avatar-group-ring-color: var(--gog-surface-color)"`.
 
+#### `gog-badge`
+
+A count, a short mark or a dot in a line of text: a heading, a tab, a table cell (since 21.21.0).
+
+| Input       | Type                                                                    | Default                               |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------- |
+| `value`     | `string \| number \| null \| undefined`                                 | `null`                                |
+| `variant`   | `GogBadgeVariant` (`'success'\|'danger'\|'warning'\|'info'\|'neutral'`) | `'danger'`                            |
+| `size`      | `GogSize`                                                               | `'md'` — 24px                         |
+| `max`       | `number`                                                                | `99` — beyond this, renders `99+`     |
+| `dot`       | `boolean`                                                               | `false` — bare dot, one size          |
+| `ariaLabel` | `string`                                                                | `''` — read out in place of the value |
+
+```html
+<h2>Orders <gog-badge [value]="orders()?.length" variant="neutral" /></h2>
+<gog-badge value="NEW" variant="success" />
+<gog-badge dot variant="warning" ariaLabel="Unsaved changes" />
+```
+
+**A zero is shown**, unlike `[gogBadge]`; `null`, `undefined` and `''` show nothing and take no room.
+Use `variant="neutral"` for a plain count: the default is red, for one that needs attention. To pin a
+badge to a button or an avatar use `[gogBadge]`, below; to say a status in words use `gog-tag`.
+
 #### `[gogBadge]` — directive, not a component
 
 Decorates an existing element (a button, an icon, an avatar) with a count/status dot — it never
@@ -1741,7 +1765,7 @@ wraps its host.
 | ---------------- | --------------------------------------------------------------------------- | -------------------------------- |
 | `gogBadge`       | `string \| number \| null`                                                  | `null` — the content             |
 | `badgePosition`  | `GogBadgePosition` (`'top-end'\|'top-start'\|'bottom-end'\|'bottom-start'`) | `'top-end'`                      |
-| `badgeVariant`   | `GogTagVariant`                                                             | `'danger'`                       |
+| `badgeVariant`   | `GogBadgeVariant`                                                           | `'danger'`                       |
 | `badgeDot`       | `boolean`                                                                   | `false` — bare dot, no text      |
 | `badgeMax`       | `number`                                                                    | `99` — beyond this, renders `N+` |
 | `badgeHidden`    | `boolean`                                                                   | `false`                          |
@@ -3516,6 +3540,7 @@ Shared enum-like types (`import type { ... } from '@guildofgleks/ui'`):
 | `GogFloatLabelVariant`        | `'none' \| 'in' \| 'on' \| 'over'`                                                                                  |
 | `GogDropdownFilterPosition`   | `'top' \| 'bottom'`                                                                                                 |
 | `GogDividerVariant`           | `'solid' \| 'dashed' \| 'dotted'`                                                                                   |
+| `GogBadgeVariant`             | `'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'`                                                         |
 | `GogBadgePosition`            | `'top-end' \| 'top-start' \| 'bottom-end' \| 'bottom-start'`                                                        |
 | `GogProgressbarMode`          | `'determinate' \| 'indeterminate' \| 'buffer'`                                                                      |
 | `GogProgressbarVariant`       | `'accent' \| 'success' \| 'danger' \| 'warning' \| 'info'`                                                          |

@@ -230,15 +230,32 @@ export type GogTokenName =
   | '--gog-badge-host-inset'
   | '--gog-badge-info-bg'
   | '--gog-badge-info-color'
+  | '--gog-badge-lg-font-size'
+  | '--gog-badge-lg-padding-inline'
+  | '--gog-badge-lg-size'
   | '--gog-badge-line-height'
+  | '--gog-badge-md-font-size'
+  | '--gog-badge-md-padding-inline'
+  | '--gog-badge-md-size'
+  | '--gog-badge-neutral-bg'
+  | '--gog-badge-neutral-color'
   | '--gog-badge-offset'
   | '--gog-badge-padding-inline'
   | '--gog-badge-radius'
   | '--gog-badge-size'
+  | '--gog-badge-slg-font-size'
+  | '--gog-badge-slg-padding-inline'
+  | '--gog-badge-slg-size'
+  | '--gog-badge-sm-font-size'
+  | '--gog-badge-sm-padding-inline'
+  | '--gog-badge-sm-size'
   | '--gog-badge-success-bg'
   | '--gog-badge-success-color'
   | '--gog-badge-warning-bg'
   | '--gog-badge-warning-color'
+  | '--gog-badge-xsm-font-size'
+  | '--gog-badge-xsm-padding-inline'
+  | '--gog-badge-xsm-size'
   | '--gog-badge-z'
   | '--gog-border-color'
   | '--gog-border-style'
@@ -3068,7 +3085,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     ],
   },
   {
-    section: 'Badge (the `gogBadge` directive; its classes live in utilities.css)',
+    section:
+      'Badge (`gog-badge`, and the `gogBadge` directive, whose classes live in utilities.css)',
     layer: 'component',
     tokens: [
       '--gog-badge-border-color',
@@ -3084,15 +3102,32 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-badge-host-inset',
       '--gog-badge-info-bg',
       '--gog-badge-info-color',
+      '--gog-badge-lg-font-size',
+      '--gog-badge-lg-padding-inline',
+      '--gog-badge-lg-size',
       '--gog-badge-line-height',
+      '--gog-badge-md-font-size',
+      '--gog-badge-md-padding-inline',
+      '--gog-badge-md-size',
+      '--gog-badge-neutral-bg',
+      '--gog-badge-neutral-color',
       '--gog-badge-offset',
       '--gog-badge-padding-inline',
       '--gog-badge-radius',
       '--gog-badge-size',
+      '--gog-badge-slg-font-size',
+      '--gog-badge-slg-padding-inline',
+      '--gog-badge-slg-size',
+      '--gog-badge-sm-font-size',
+      '--gog-badge-sm-padding-inline',
+      '--gog-badge-sm-size',
       '--gog-badge-success-bg',
       '--gog-badge-success-color',
       '--gog-badge-warning-bg',
       '--gog-badge-warning-color',
+      '--gog-badge-xsm-font-size',
+      '--gog-badge-xsm-padding-inline',
+      '--gog-badge-xsm-size',
     ],
   },
   {

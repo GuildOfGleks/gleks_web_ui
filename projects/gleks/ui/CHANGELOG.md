@@ -33,6 +33,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-badge`** — a count, a short mark or a dot in a line of text: `value`, `variant`, `size`, `max`,
+  `dot` and `ariaLabel`. A zero is shown, unlike the `gogBadge` directive's. Both take a new
+  `'neutral'` variant (`GogBadgeVariant`), for a count that asks for nothing. 17 new tokens:
+  `--gog-badge-neutral-bg`/`-color` and `--gog-badge-<size>-size`/`-font-size`/`-padding-inline`.
 - **`ConfirmService`**, in `@guildofgleks/ui/dialog`. `await confirm.ask({ title })` answers `true` or
   `false`, with `severity`, `icon` and an `action` that runs while the dialog waits. Opens through the
   `<gog-dynamic-dialog />` an app already has. New label `confirm`, new tokens

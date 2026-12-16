@@ -1471,7 +1471,7 @@
   --gog-autocomplete-float-label-over-gap: var(--gog-field-float-label-over-gap);
   --gog-autocomplete-float-label-over-reserve: var(--gog-field-float-label-over-reserve);
 
-  /* ── Badge (the `gogBadge` directive; its classes live in utilities.css) ───── */
+  /* ── Badge (`gog-badge`, and the `gogBadge` directive, whose classes live in utilities.css) ───── */
   --gog-badge-font-family: var(--gog-font-body);
   --gog-badge-font-size: var(--gog-text-xs);
   --gog-badge-font-weight: var(--gog-font-weight-semibold);
@@ -1501,6 +1501,25 @@
   --gog-badge-warning-color: var(--gog-warning-text-color);
   --gog-badge-info-bg: var(--gog-info-color);
   --gog-badge-info-color: var(--gog-info-text-color);
+  /* The muted text and its surface, swapped: a pair every theme keeps readable. */
+  --gog-badge-neutral-bg: var(--gog-muted-text-color);
+  --gog-badge-neutral-color: var(--gog-surface-color);
+  /* gog-badge's sizes. The directive has one, above, which is `sm` here. */
+  --gog-badge-xsm-size: 1rem;
+  --gog-badge-xsm-font-size: var(--gog-text-2xs);
+  --gog-badge-xsm-padding-inline: var(--gog-space-4);
+  --gog-badge-sm-size: 1.25rem;
+  --gog-badge-sm-font-size: var(--gog-text-xs);
+  --gog-badge-sm-padding-inline: var(--gog-space-4);
+  --gog-badge-md-size: 1.5rem;
+  --gog-badge-md-font-size: var(--gog-text-sm);
+  --gog-badge-md-padding-inline: var(--gog-space-8);
+  --gog-badge-lg-size: 1.75rem;
+  --gog-badge-lg-font-size: var(--gog-text-md);
+  --gog-badge-lg-padding-inline: var(--gog-space-8);
+  --gog-badge-slg-size: 2rem;
+  --gog-badge-slg-font-size: var(--gog-text-lg);
+  --gog-badge-slg-padding-inline: var(--gog-space-8);
 
   /* ── Datepicker (the field; the grid inside it is themed by --gog-calendar-*) ───
      `-bg`, `-color`, `-font-size`, `-padding-x` and `-padding-y` are intentionally NOT declared

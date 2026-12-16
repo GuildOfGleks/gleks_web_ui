@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   GogButtonComponent,
+  GogBadgeComponent,
   GogBadgeDirective,
   GogButtonDirective,
   type GogBadgePosition,
-  type GogTagVariant,
+  type GogBadgeVariant,
+  type GogSize,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -22,6 +24,7 @@ interface Content {
   selector: 'app-badge-page',
   imports: [
     GogButtonComponent,
+    GogBadgeComponent,
     GogBadgeDirective,
     GogButtonDirective,
     DocAttrs,
@@ -35,7 +38,14 @@ interface Content {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BadgePage {
-  protected readonly variants: readonly GogTagVariant[] = ['danger', 'warning', 'success', 'info'];
+  protected readonly variants: readonly GogBadgeVariant[] = [
+    'danger',
+    'warning',
+    'success',
+    'info',
+    'neutral',
+  ];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
 
   protected readonly contents: readonly Content[] = [
     { name: 'gogBadge="3"', value: 3, dot: false },

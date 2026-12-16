@@ -184,7 +184,9 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
   badge: {
     load: () => import('./badge/badge-page').then((m) => m.BadgePage),
     api: BADGE_API,
-    tokens: ['Badge (the `gogBadge` directive; its classes live in utilities.css)'],
+    tokens: [
+      'Badge (`gog-badge`, and the `gogBadge` directive, whose classes live in utilities.css)',
+    ],
   },
   chip: {
     load: () => import('./chip/chip-page').then((m) => m.ChipPage),

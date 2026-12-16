@@ -1,0 +1,64 @@
+:host {
+  /* Holds the hidden wording, which is absolutely positioned. */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  min-width: var(--gog-badge-inline-size, var(--gog-badge-md-size));
+  height: var(--gog-badge-inline-size, var(--gog-badge-md-size));
+  padding-inline: var(--gog-badge-inline-padding-inline, var(--gog-badge-md-padding-inline));
+  border: var(--gog-badge-border-width) var(--gog-badge-border-style) var(--gog-badge-border-color);
+  border-radius: var(--gog-badge-radius);
+  background-color: var(--gog-badge-bg, var(--gog-badge-variant-bg, var(--gog-badge-danger-bg)));
+  color: var(--gog-badge-color, var(--gog-badge-variant-color, var(--gog-badge-danger-color)));
+  font-family: var(--gog-badge-font-family);
+  font-size: var(--gog-badge-inline-font-size, var(--gog-badge-md-font-size));
+  font-weight: var(--gog-badge-font-weight);
+  line-height: var(--gog-badge-line-height);
+  white-space: nowrap;
+}
+
+:host(.gog-inline-badge--xsm) {
+  --gog-badge-inline-size: var(--gog-badge-xsm-size);
+  --gog-badge-inline-padding-inline: var(--gog-badge-xsm-padding-inline);
+  --gog-badge-inline-font-size: var(--gog-badge-xsm-font-size);
+}
+
+:host(.gog-inline-badge--sm) {
+  --gog-badge-inline-size: var(--gog-badge-sm-size);
+  --gog-badge-inline-padding-inline: var(--gog-badge-sm-padding-inline);
+  --gog-badge-inline-font-size: var(--gog-badge-sm-font-size);
+}
+
+:host(.gog-inline-badge--md) {
+  --gog-badge-inline-size: var(--gog-badge-md-size);
+  --gog-badge-inline-padding-inline: var(--gog-badge-md-padding-inline);
+  --gog-badge-inline-font-size: var(--gog-badge-md-font-size);
+}
+
+:host(.gog-inline-badge--lg) {
+  --gog-badge-inline-size: var(--gog-badge-lg-size);
+  --gog-badge-inline-padding-inline: var(--gog-badge-lg-padding-inline);
+  --gog-badge-inline-font-size: var(--gog-badge-lg-font-size);
+}
+
+:host(.gog-inline-badge--slg) {
+  --gog-badge-inline-size: var(--gog-badge-slg-size);
+  --gog-badge-inline-padding-inline: var(--gog-badge-slg-padding-inline);
+  --gog-badge-inline-font-size: var(--gog-badge-slg-font-size);
+}
+
+/* A dot has no text to sit on the line by, so it is centred on it instead. */
+:host(.gog-inline-badge--dot) {
+  min-width: 0;
+  width: var(--gog-badge-dot-size);
+  height: var(--gog-badge-dot-size);
+  padding-inline: 0;
+  vertical-align: middle;
+}
+
+:host(.gog-inline-badge--empty) {
+  display: none;
+}

@@ -625,11 +625,11 @@
     </gog-card>
 
     <gog-card variant="filled" [size]="size()" [loading]="true" [skeletonLines]="2">
-      <h3 gogCardHeader>Refunds</h3>
+      <h3 gogCardHeader>Refunds <gog-badge [value]="4" [size]="size()" /></h3>
     </gog-card>
 
     <gog-card [size]="size()">
-      <h3 gogCardHeader>Disputes</h3>
+      <h3 gogCardHeader>Disputes <gog-badge [value]="0" variant="neutral" [size]="size()" /></h3>
       <gog-empty-state heading="No open disputes" live="off" size="xsm">
         <svg gogEmptyStateMedia width="48" height="32" viewBox="0 0 48 32" fill="none">
           <path d="M4 16 L16 28 L44 4" stroke="currentColor" stroke-width="2" />
