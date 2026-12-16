@@ -12,6 +12,7 @@ export const TABLE_SCOPE_CONFIG = {
     selectAllRows: 'Alle Zeilen dieser Seite auswählen',
     tableRowSelected: 'Ausgewählt',
     tableEmpty: 'Keine Daten',
+    rowDetails: 'Details',
     resizeColumn: 'Spaltenbreite ändern:',
   },
 };

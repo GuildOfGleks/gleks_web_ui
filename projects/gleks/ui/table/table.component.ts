@@ -49,6 +49,7 @@ import { applyOrder, mergeOrder, moveToGap } from './column-order';
 import { GogVariableWindow } from '@guildofgleks/ui/shared/virtual';
 import {
   GogColumn,
+  GogRowDetailDirective,
   GogTableEmptyDirective,
   type GogColumnBodyContext,
   type GogColumnHeaderContext,
@@ -140,7 +141,11 @@ const DEFAULT_LABELS = {
   rowSelected: 'Selected',
   empty: 'No data',
   resizeColumn: 'Resize column',
+  rowDetails: 'Row details',
 } as const;
+
+/** How many rows may show their `gogRowDetail` at once. */
+export type GogTableExpandMode = 'single' | 'multiple';
 
 /** Emitted by `gogRowClick`. */
 export interface GogTableRowClickEvent<T> {
@@ -296,6 +301,16 @@ export class GogTableComponent<T extends object> {
    * DOM survive a re-fetch of the same page instead of being torn down and rebuilt.
    */
   readonly dataKey = input('');
+  /**
+   * The rows whose `gogRowDetail` is open: `[(expandedRows)]="open"`. Matched as `selection` is, so
+   * set `dataKey` if the rows are ever fetched again, or they all close. Rows on other pages stay
+   * open.
+   */
+  readonly expandedRows = model<T[]>([]);
+  /** `'single'` closes the open row when another opens. */
+  readonly expandMode = input<GogTableExpandMode>('multiple');
+  /** Whether a row has anything to open. One that has not gets no button. Unset, every row does. */
+  readonly rowExpandable = input<((row: T) => boolean) | undefined>(undefined);
   /**
    * Whether the checkbox column renders. On by default once `selectionMode` is set; turn it off
    * for a table that selects by clicking the row itself — see `selectOnRowClick`.
@@ -457,7 +472,10 @@ export class GogTableComponent<T extends object> {
     return applyOrder(order, [...byField.keys()]).map((field) => byField.get(field)!);
   });
   /** A `gogTableEmpty` template, shown in place of `emptyMessage` when there are no rows. */
-  protected readonly emptySlot = contentChild(GogTableEmptyDirective);
+  // Not descendants, here and below: a table inside a row's detail has templates of its own.
+  protected readonly emptySlot = contentChild(GogTableEmptyDirective, { descendants: false });
+  /** A `gogRowDetail` template. Having one is what adds the column of buttons. */
+  protected readonly detailSlot = contentChild(GogRowDetailDirective, { descendants: false });
 
   /** The current sort: seeded from `sort`, then moved by header presses until `sort` changes. */
   readonly sortState = linkedSignal<SortState>(() => this.sort() ?? UNSORTED, {
@@ -597,6 +615,7 @@ export class GogTableComponent<T extends object> {
         configured.resizeColumn,
         DEFAULT_LABELS.resizeColumn,
       ),
+      rowDetails: resolveConfigured(undefined, configured.rowDetails, DEFAULT_LABELS.rowDetails),
       empty: resolveConfigured(this.emptyMessage(), configured.tableEmpty, DEFAULT_LABELS.empty),
     };
   });
@@ -674,7 +693,12 @@ export class GogTableComponent<T extends object> {
 
   /** Windowing is on only when it can be correct — see `virtualize`. */
   protected readonly windowingActive = computed(
-    () => this.virtualize() && !!this.maxHeight() && this.fullWidth() && !this.loading(),
+    () =>
+      this.virtualize() &&
+      !!this.maxHeight() &&
+      this.fullWidth() &&
+      !this.detailSlot() &&
+      !this.loading(),
   );
 
   // ── Column widths ────────────────────────────────────────────────────────────
@@ -719,6 +743,7 @@ export class GogTableComponent<T extends object> {
 
     const widths = this.liveWidths();
     const parts = this.orderedColumns().map((col) => this.columnWidth(col) ?? UNSIZED_COLUMN_WIDTH);
+    if (this.detailSlot()) parts.push('var(--gog-table-expand-col-width)');
     if (this.hasSelectionColumn()) parts.push('var(--gog-table-select-col-width)');
     if (this.showRowNumbers()) parts.push('var(--gog-table-num-col-width)');
     if (!this.maxHeight()) parts.push('2 * var(--gog-table-border-width)');
@@ -753,7 +778,7 @@ export class GogTableComponent<T extends object> {
   private measureColumns(): GogMeasuredColumn[] {
     this.availableWidth.set((this.elRef.nativeElement as HTMLElement).clientWidth);
     const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
-    const lead = (this.hasSelectionColumn() ? 1 : 0) + (this.showRowNumbers() ? 1 : 0);
+    const lead = this.emptyColspan() - this.orderedColumns().length;
     return this.orderedColumns().map((col, index) => ({
       field: col.field(),
       width: row?.children[index + lead]?.getBoundingClientRect().width ?? 0,
@@ -1211,7 +1236,8 @@ export class GogTableComponent<T extends object> {
     () =>
       this.orderedColumns().length +
       (this.showRowNumbers() ? 1 : 0) +
-      (this.hasSelectionColumn() ? 1 : 0),
+      (this.hasSelectionColumn() ? 1 : 0) +
+      (this.detailSlot() ? 1 : 0),
   );
 
   /**
@@ -1227,6 +1253,27 @@ export class GogTableComponent<T extends object> {
   protected isSelected(row: T): boolean {
     const key = this.rowKey(row);
     return this.selection().some((selected) => this.rowKey(selected) === key);
+  }
+
+  private readonly expandedKeys = computed(
+    () => new Set(this.expandedRows().map((row) => this.rowKey(row))),
+  );
+
+  protected canExpand(row: T): boolean {
+    return !!this.detailSlot() && (this.rowExpandable()?.(row) ?? true);
+  }
+
+  protected isExpanded(row: T): boolean {
+    return this.expandedKeys().has(this.rowKey(row)) && this.canExpand(row);
+  }
+
+  protected toggleExpanded(row: T, event: Event): void {
+    // As with the checkbox, opening a row is not also a press on it.
+    event.stopPropagation();
+    const key = this.rowKey(row);
+    const others = this.expandedRows().filter((entry) => this.rowKey(entry) !== key);
+    if (this.isExpanded(row)) this.expandedRows.set(others);
+    else this.expandedRows.set(this.expandMode() === 'single' ? [row] : [...others, row]);
   }
 
   /** All rows on the current page are selected — drives the header checkbox. */
@@ -1370,6 +1417,11 @@ export class GogTableComponent<T extends object> {
       if (!this.fullWidth()) {
         console.warn(
           '[gog-table] `virtualize` needs `fullWidth`: `fullWidth="false"` lays the table out with `table-layout: auto`, which sizes columns from the rows that are rendered — so a windowed table would move its own columns as you scroll. Windowing is off.',
+        );
+      }
+      if (this.detailSlot()) {
+        console.warn(
+          '[gog-table] `virtualize` does not work with `gogRowDetail` yet: the window measures rows, and an open detail adds height that belongs to none. Windowing is off.',
         );
       }
     });

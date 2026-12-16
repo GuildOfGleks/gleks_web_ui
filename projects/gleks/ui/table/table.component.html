@@ -30,6 +30,9 @@
       [attr.aria-label]="ariaLabel() || null"
     >
       <colgroup>
+        @if (detailSlot()) {
+          <col class="gog-table__col--expand" />
+        }
         @if (hasSelectionColumn()) {
           <col class="gog-table__col--select" />
         }
@@ -76,6 +79,10 @@
       @if (showHeader()) {
         <thead #thead>
           <tr #titleRow class="gog-table__title-row">
+            <!-- A td: the column of buttons has no title, and an empty header cell is a nameless one. -->
+            @if (detailSlot()) {
+              <td class="gog-table__th gog-table__th--expand"></td>
+            }
             @if (hasSelectionColumn()) {
               <th class="gog-table__th gog-table__th--select" scope="col">
                 <!--
@@ -166,6 +173,9 @@
           </tr>
           @if (hasFilterRow()) {
             <tr class="gog-table__filter-row">
+              @if (detailSlot()) {
+                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
+              }
               @if (hasSelectionColumn()) {
                 <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
               }
@@ -225,6 +235,7 @@
               [class.gog-table__row--striped]="striped() && rowIndexOf(i) % 2 === 1"
               [class.gog-table__row--interactive]="rowsInteractive()"
               [class.gog-table__row--selected]="isSelected(row)"
+              [class.gog-table__row--expanded]="isExpanded(row)"
               [attr.tabindex]="rowsInteractive() ? 0 : null"
               [attr.aria-selected]="hasSelection() ? isSelected(row) : null"
               [attr.aria-rowindex]="ariaRowIndex(i)"
@@ -232,6 +243,21 @@
               (click)="emitRowClick(row, rowIndexOf(i), $event)"
               (keydown)="onRowKeydown(row, rowIndexOf(i), $event)"
             >
+              @if (detailSlot()) {
+                <td class="gog-table__td gog-table__td--expand">
+                  @if (canExpand(row)) {
+                    <button
+                      type="button"
+                      class="gog-table__expand-button"
+                      [attr.aria-expanded]="isExpanded(row)"
+                      [attr.aria-label]="resolvedLabels().rowDetails"
+                      (click)="toggleExpanded(row, $event)"
+                    >
+                      <gog-icon name="chevron-down" />
+                    </button>
+                  }
+                </td>
+              }
               @if (hasSelectionColumn()) {
                 <td class="gog-table__td gog-table__td--select">
                   <!--
@@ -273,6 +299,20 @@
                 </td>
               }
             </tr>
+            @if (detailSlot(); as detail) {
+              @if (isExpanded(row)) {
+                <tr class="gog-table__detail-row">
+                  <td class="gog-table__detail" [attr.colspan]="emptyColspan()">
+                    <ng-container
+                      *ngTemplateOutlet="
+                        detail.templateRef;
+                        context: { $implicit: row, index: rowIndexOf(i) }
+                      "
+                    />
+                  </td>
+                </tr>
+              }
+            }
           }
           @if (padAfter() > 0) {
             <tr class="gog-table__spacer" aria-hidden="true" [style.height.px]="padAfter()">

@@ -3,6 +3,7 @@ import {
   GogColumnBodyDirective,
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
+  GogRowDetailDirective,
   GogTableEmptyDirective,
   GogTableComponent,
   GogTableDirective,
@@ -55,6 +56,13 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'resizable', type: 'boolean', default: 'false' },
       { name: 'resizeMode', type: 'GogTableResizeMode', default: "'expand'" },
       { name: 'columnWidths', type: 'GogColumnWidths (model)', default: '{}' },
+      { name: 'expandedRows', type: 'T[] (model)', default: '[]' },
+      { name: 'expandMode', type: 'GogTableExpandMode', default: "'multiple'" },
+      {
+        name: 'rowExpandable',
+        type: '((row: T) => boolean) | undefined',
+        default: 'undefined',
+      },
       { name: 'reorderable', type: 'boolean', default: 'false' },
       { name: 'columnOrder', type: 'readonly string[] (model)', default: '[]' },
       { name: 'striped', type: 'boolean', default: 'false' },
@@ -78,6 +86,7 @@ export const TABLE_API: readonly DocApi[] = [
     outputs: [
       { name: 'pageSizeChange', payload: 'number' },
       { name: 'selectionChange', payload: 'T[]' },
+      { name: 'expandedRowsChange', payload: 'T[]' },
       { name: 'columnWidthsChange', payload: 'GogColumnWidths' },
       { name: 'columnOrderChange', payload: 'readonly string[]' },
       { name: 'gogSortChange', payload: 'GogTableSortEvent' },
@@ -115,6 +124,13 @@ export const TABLE_API: readonly DocApi[] = [
   },
   { type: GogColumnFilterDirective, inputs: [], outputs: [] },
   { type: GogTableEmptyDirective, inputs: [], outputs: [] },
+  {
+    type: GogRowDetailDirective,
+    inputs: [
+      { name: 'gogRowDetailTypeOf', type: 'readonly T[] | undefined', default: 'undefined' },
+    ],
+    outputs: [],
+  },
   {
     type: GogTableDirective,
     inputs: [

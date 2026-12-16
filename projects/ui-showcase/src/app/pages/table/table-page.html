@@ -319,6 +319,65 @@
     </gog-table>
     <code>sort: {{ startSortLabel() }}</code>
 
+    <h3>gogRowDetail</h3>
+    <p class="table-page__note">
+      The template adds the column of buttons itself and opens under the row.
+      <code>[(expandedRows)]</code> is the open rows. "Accordion" has no owner, so
+      <code>[rowExpandable]</code> gives it no button.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="openRows.set([...rows])">open all</button>
+      <button type="button" (click)="openRows.set([])">close all</button>
+    </div>
+    <gog-table
+      id="detail-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Rows with details"
+      [striped]="true"
+      selectionMode="multiple"
+      [rowExpandable]="hasOwner"
+      [(expandedRows)]="openRows"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" />
+      <gog-column field="updated" header="Updated" />
+      <ng-template gogRowDetail [gogRowDetailTypeOf]="rows" let-row>
+        <table gogTable size="xsm">
+          <tbody>
+            <tr>
+              <th scope="row">Owner</th>
+              <td>{{ row.owner }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Last change</th>
+              <td>{{ row.updated }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </ng-template>
+    </gog-table>
+    <code>expandedRows: {{ names(openRows()) }}</code>
+
+    <h3>expandMode="single"</h3>
+    <p class="table-page__note">Opening a row closes the other. Any content fits, a table too.</p>
+    <gog-table
+      id="detail-single"
+      [value]="firstRows"
+      size="sm"
+      expandMode="single"
+      [showRowNumbers]="false"
+    >
+      <gog-column field="component" header="Component" />
+      <gog-column field="status" header="Status" />
+      <ng-template gogRowDetail>
+        <gog-table [value]="firstRows" size="xsm" ariaLabel="Nested table">
+          <gog-column field="owner" header="Owner" />
+          <gog-column field="updated" header="Updated" />
+        </gog-table>
+      </ng-template>
+    </gog-table>
+
     <h3>resizable columns</h3>
     <p class="table-page__note">
       Drag a header's edge, or Tab to it and use the arrow keys: Shift for a larger step, Home for

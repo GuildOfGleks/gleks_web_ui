@@ -147,6 +147,43 @@ export class GogTableEmptyDirective {
   readonly templateRef = inject<TemplateRef<unknown>>(TemplateRef);
 }
 
+/** What a `gogRowDetail` template is given. */
+export interface GogRowDetailContext<T> {
+  $implicit: T;
+  /** Index within the page, as everywhere else in the table. */
+  index: number;
+}
+
+/**
+ * More about a row, under it and across the whole table, behind a button the table adds:
+ *
+ * ```html
+ * <gog-table [value]="orders" dataKey="id" [(expandedRows)]="open">
+ *   <gog-column field="id" header="Order" />
+ *   <ng-template gogRowDetail [gogRowDetailTypeOf]="orders" let-order>
+ *     <app-order-lines [order]="order" />
+ *   </ng-template>
+ * </gog-table>
+ * ```
+ *
+ * Created when the row opens and destroyed when it closes, so what it loads is loaded on demand.
+ */
+@Directive({ selector: '[gogRowDetail]' })
+export class GogRowDetailDirective<T = unknown> {
+  readonly templateRef = inject<TemplateRef<GogRowDetailContext<T>>>(TemplateRef);
+
+  /** Types the template's context; never read at runtime. Bind the table's own `value`. */
+  readonly gogRowDetailTypeOf = input<readonly T[]>();
+
+  static ngTemplateContextGuard<T>(
+    _dir: GogRowDetailDirective<T>,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only used as a type guard
+    ctx: unknown,
+  ): ctx is GogRowDetailContext<T> {
+    return true;
+  }
+}
+
 /**
  * One column of `gog-table`. Cell and header markup are projected as `gogColumnBody` /
  * `gogColumnHeader` templates inside the column itself, so the column owning them is
@@ -186,7 +223,8 @@ export class GogColumn {
   /** Custom sort comparator for this column. Defaults to `defaultCompare`. */
   readonly comparator = input<((a: unknown, b: unknown) => number) | null>(null);
 
-  readonly bodyTemplate = contentChild(GogColumnBodyDirective);
-  readonly headerTemplate = contentChild(GogColumnHeaderDirective);
-  readonly filterTemplate = contentChild(GogColumnFilterDirective);
+  // Not descendants: a table inside a cell template has columns and templates of its own.
+  readonly bodyTemplate = contentChild(GogColumnBodyDirective, { descendants: false });
+  readonly headerTemplate = contentChild(GogColumnHeaderDirective, { descendants: false });
+  readonly filterTemplate = contentChild(GogColumnFilterDirective, { descendants: false });
 }

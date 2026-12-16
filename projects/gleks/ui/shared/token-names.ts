@@ -1601,10 +1601,16 @@ export type GogTokenName =
   | '--gog-table-border-color'
   | '--gog-table-border-style'
   | '--gog-table-border-width'
+  | '--gog-table-detail-bg'
+  | '--gog-table-detail-padding-h'
+  | '--gog-table-detail-padding-v'
   | '--gog-table-drop-line-width'
   | '--gog-table-empty-font-size'
   | '--gog-table-empty-line-height'
   | '--gog-table-empty-padding'
+  | '--gog-table-expand-button-radius'
+  | '--gog-table-expand-button-size'
+  | '--gog-table-expand-col-width'
   | '--gog-table-filter-padding-h'
   | '--gog-table-filter-padding-v'
   | '--gog-table-focus-ring'
@@ -3766,10 +3772,16 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-table-border-color',
       '--gog-table-border-style',
       '--gog-table-border-width',
+      '--gog-table-detail-bg',
+      '--gog-table-detail-padding-h',
+      '--gog-table-detail-padding-v',
       '--gog-table-drop-line-width',
       '--gog-table-empty-font-size',
       '--gog-table-empty-line-height',
       '--gog-table-empty-padding',
+      '--gog-table-expand-button-radius',
+      '--gog-table-expand-button-size',
+      '--gog-table-expand-col-width',
       '--gog-table-filter-padding-h',
       '--gog-table-filter-padding-v',
       '--gog-table-focus-ring',

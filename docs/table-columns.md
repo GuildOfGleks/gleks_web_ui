@@ -112,7 +112,7 @@ its code.
 | 1   | The column and row inputs above, `striped`, `showHeader`, `gogColumnFilter`               | 141     | done    |
 | 2   | `table[gogTable]`                                                                         | 18      | done    |
 | 3   | Column resizing and reordering, with outputs an app can persist (27 listen to the resize) | 37 / 26 | done    |
-| 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | planned |
+| 4   | Row expansion: a detail template, `[(expandedRows)]`, single or multiple                  | 30      | done    |
 | 5   | Global filter over named fields                                                           | 18      | planned |
 | 6   | Row context menu: `rowOf(element)`, for the `gogContextMenuResolve` that already exists   | 7       | planned |
 | 7   | Row grouping: a heading row, or one cell spanning the group                               | 6       | planned |
@@ -136,6 +136,22 @@ after iteration 1.
   Ctrl+Shift+ArrowLeft/ArrowRight, as Alt+ArrowLeft is Back in a browser. `[(columnOrder)]` is a list of
   `field`s. Mouse and pen only: a finger's drag scrolls the table.
 - **Where either is saved is the app's.** PrimeNG's `stateKey` is used once in the surveyed app.
+
+## Iteration 4 — row detail (approved by the owner, 2026-12-16; done)
+
+```html
+<gog-table [value]="orders()" dataKey="id" [(expandedRows)]="open" expandMode="single">
+  <ng-template gogRowDetail let-order><app-order-lines [order]="order" /></ng-template>
+</gog-table>
+```
+
+- **Convenience over likeness**, which is the owner's rule for all of this. Where it differs from
+  `p-table`: the open rows are a list of rows, as `selection` is, not a map of keys to `true`; the
+  button and its column come with the template, so there is no toggler directive to place and no
+  icon to switch by hand; and the detail is the content alone, with no `<tr>` and `colspan` to write.
+- **`rowExpandable`** decides per row whether there is a button.
+- **No `virtualize` with it yet.** The table warns and renders every row of the page. The window
+  measures rows, so an open detail would have to be counted with the row it follows.
 
 ## What the schematic must do (phase 5)
 

@@ -20,6 +20,7 @@ import {
   GogColumnBodyDirective,
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
+  GogRowDetailDirective,
   GogTableEmptyDirective,
   GogTableComponent,
   GogTableDirective,
@@ -65,6 +66,7 @@ interface A11yRow {
     GogColumnBodyDirective,
     GogColumnFilterDirective,
     GogColumnHeaderDirective,
+    GogRowDetailDirective,
     GogTableEmptyDirective,
     GogEmptyStateComponent,
     GogTableComponent,
@@ -133,6 +135,8 @@ export class TablePage {
   protected readonly names = (rows: readonly DemoRow[]): string =>
     rows.map((row) => row.component).join(', ') || 'nothing';
 
+  protected readonly openRows = signal<DemoRow[]>([]);
+  protected readonly hasOwner = (row: DemoRow): boolean => !!row.owner;
   protected readonly widths = signal<GogColumnWidths>({});
   protected readonly order = signal<readonly string[]>([]);
   protected readonly virtualizeRows = signal(true);

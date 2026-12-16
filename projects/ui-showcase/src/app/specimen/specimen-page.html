@@ -316,6 +316,11 @@
                     </span>
                   </ng-template>
                 </gog-column>
+                <ng-template gogRowDetail [gogRowDetailTypeOf]="sessions" let-session>
+                  <p class="specimen__muted">
+                    Signed in from {{ session.place }}, last seen {{ session.seen }}.
+                  </p>
+                </ng-template>
                 <ng-template gogTableEmpty>
                   <gog-empty-state heading="No other sessions" live="off" size="xsm">
                     You are signed in on this device only.
@@ -920,6 +925,11 @@
                 </button>
               </ng-template>
             </gog-column>
+            <ng-template gogRowDetail [gogRowDetailTypeOf]="orders()" let-order>
+              <p class="specimen__muted">
+                {{ order.customer }} is billed {{ order.total }} for order {{ order.id }}.
+              </p>
+            </ng-template>
             <ng-template gogTableEmpty>
               <gog-empty-state heading="No matching orders" [size]="size()">
                 <svg gogEmptyStateMedia width="64" height="48" viewBox="0 0 64 48" fill="none">

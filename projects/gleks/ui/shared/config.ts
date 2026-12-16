@@ -417,6 +417,8 @@ export interface GogGlobalConfig {
      * column to state it (`showSelectionColumn` off).
      */
     tableRowSelected?: string;
+    /** `gog-table`'s button that opens a row's `gogRowDetail`. */
+    rowDetails?: string;
     /** `gog-table`'s column resize handle; the column's own header follows it. */
     resizeColumn?: string;
     /** `gog-table`'s message when there are no rows; an instance's `emptyMessage` wins. */

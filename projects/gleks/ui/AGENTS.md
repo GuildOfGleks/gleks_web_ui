@@ -431,6 +431,7 @@ provideGogConfig({
     selectAllRows: 'Alle Zeilen auswählen',
     tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
     tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
+    rowDetails: 'Details', // gog-table's button that opens a gogRowDetail
     resizeColumn: 'Spaltenbreite ändern:', // gog-table's resize handle; the column's header follows
     today: 'Heute',
     thisMonth: 'Aktueller Monat',
@@ -2636,6 +2637,8 @@ total evenly. Before 21.6.0 that split clipped the widest header, and a `width` 
 the workaround — under auto layout a stated `width` is a suggestion weighed against content
 rather than a hard split, so those can usually go.
 
+**`<ng-template gogRowDetail>`** opens under a row — see _Row detail_ below.
+
 **`virtualize` renders only the rows in view**, for a table long enough that stamping every row is
 the cost. It **requires `maxHeight` and `fullWidth`**, does nothing without either, and says which
 is missing in a dev-mode warning rather than half-working:
@@ -2660,7 +2663,7 @@ the table hands out — `gogRowClick`'s `index`, the `showRowNumbers` column, an
 `GogColumnBodyContext.index` — still counts from the top of the page rather than the top of the
 window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **745 000 rows** at 45px, and a dev-mode warning says so once when a table passes it — past that the rows stay correct while the scrollbar stops reaching the end of the data.
 
-**Where `gog-table` stops.** No **frozen columns**, no **expandable rows**, no **row grouping**. `[lazy]="true"` keeps the
+**Where `gog-table` stops.** No **frozen columns**, no **row grouping**. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
 neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
@@ -2789,6 +2792,35 @@ does not reorder: a finger scrolls.
   <gog-column field="team" header="Team" />
 </gog-table>
 ```
+
+##### Row detail
+
+A `gogRowDetail` template is shown under an open row, across the whole table. Having the template is
+all it takes: the table adds the column of buttons itself, first.
+
+| Input           | Type                                 | Default                                    |
+| --------------- | ------------------------------------ | ------------------------------------------ |
+| `expandedRows`  | `model<T[]>`                         | `[]` — the open rows, two-way              |
+| `expandMode`    | `GogTableExpandMode`                 | `'multiple'`; `'single'` keeps one open    |
+| `rowExpandable` | `((row: T) => boolean) \| undefined` | every row; a row it refuses gets no button |
+
+```html
+<gog-table [value]="orders()" dataKey="id" [(expandedRows)]="open">
+  <gog-column field="id" header="Order" />
+  <ng-template gogRowDetail [gogRowDetailTypeOf]="orders()" let-order let-index="index">
+    <app-order-lines [order]="order" />
+  </ng-template>
+</gog-table>
+```
+
+- **Set `dataKey`** if the rows are ever fetched again; without it, new objects are closed rows.
+- The template is created when the row opens and destroyed when it closes, so a component in it loads
+  its data on demand. `(expandedRowsChange)` fires at the same moment.
+- The state is yours: `open.set([])` closes everything, `open.set(orders())` opens it. To open a row
+  by pressing it anywhere, set `interactiveRows` and write `expandedRows` from `gogRowClick`.
+- `gogRowDetailTypeOf` types `let-order` from the array you bind; it is never read at runtime.
+- A table inside the detail is an ordinary `gog-table`.
+- `virtualize` is off in a table with a `gogRowDetail`, with a dev-mode warning.
 
 ##### A table you write yourself — `table[gogTable]`
 

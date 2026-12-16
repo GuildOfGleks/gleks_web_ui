@@ -156,6 +156,70 @@
   vertical-align: middle;
 }
 
+.gog-table__col--expand,
+.gog-table__th--expand,
+.gog-table__td--expand {
+  width: var(--gog-table-expand-col-width);
+}
+
+.gog-table__td.gog-table__td--expand {
+  padding-inline: 0;
+  text-align: center;
+  line-height: 0;
+}
+
+.gog-table__expand-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gog-table-expand-button-size);
+  height: var(--gog-table-expand-button-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-table-expand-button-radius);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+
+  gog-icon {
+    transition: transform var(--gog-table-row-transition-duration) var(--gog-easing);
+  }
+}
+
+.gog-table__expand-button:hover,
+.gog-table__expand-button:active {
+  color: var(--gog-table-accent-color);
+}
+
+.gog-table__expand-button:focus-visible {
+  outline: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+  outline-offset: calc(var(--gog-table-focus-ring-width) * -1);
+}
+
+.gog-table__expand-button[aria-expanded='true'] gog-icon {
+  transform: rotate(180deg);
+}
+
+/* The row and its detail read as one, so the line between them goes; the detail draws the next. */
+.gog-table__row--expanded .gog-table__td {
+  border-bottom-color: transparent;
+}
+
+.gog-table__detail {
+  padding: var(--gog-table-detail-padding-v) var(--gog-table-detail-padding-h);
+  text-align: start;
+  background-color: var(--gog-table-detail-bg);
+  border-bottom: var(--gog-table-row-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+.gog-table__detail-row:last-child .gog-table__detail {
+  border-bottom: none;
+}
+
 .gog-table__th--sortable {
   cursor: pointer;
   user-select: none;
@@ -519,6 +583,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gog-table__expand-button gog-icon,
   .gog-table__row {
     transition: none;
   }

@@ -210,6 +210,7 @@ const NOT_CONCENTRIC = new Map([
     'a disc that overflows the track symmetrically; 50% is its shape, not an inset corner',
   ],
   ['input-clear', 'vertically centred and inset from the field end — it never reaches a corner'],
+  ['table-expand-button', 'centred in its cell — it never reaches a corner'],
   ['select-clear', 'vertically centred and inset from the field end — it never reaches a corner'],
   [
     'multiselect-clear',

@@ -16,6 +16,8 @@ export {
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
+  GogRowDetailDirective,
+  type GogRowDetailContext,
 } from './column';
 export type {
   GogColumnAlign,
@@ -24,6 +26,7 @@ export type {
   GogColumnHeaderContext,
 } from './column';
 export { GogTableComponent, TableComponent } from './table.component';
+export type { GogTableExpandMode } from './table.component';
 export type { GogColumnWidths, GogTableResizeMode } from './column-resize';
 export { GogTableDirective } from './table.directive';
 export type {

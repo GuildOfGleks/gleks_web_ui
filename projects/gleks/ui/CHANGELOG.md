@@ -24,6 +24,11 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **Reorderable columns in `gog-table`.** `reorderable` lets the reader drag a header with a mouse or
   pen, or press Ctrl+Shift+ArrowLeft/ArrowRight on it. `[(columnOrder)]` is the order as a list of
   `field`s, and `[]` restores the declared one. New token `--gog-table-drop-line-width`.
+- **Expandable rows in `gog-table`.** A `gogRowDetail` template opens under its row, behind a button
+  the table adds. `[(expandedRows)]` is the open rows, matched by `dataKey` as `selection` is;
+  `expandMode="single"` keeps one open, and `rowExpandable` says which rows have anything to show.
+  New label `GOG_CONFIG.labels.rowDetails`, new tokens `--gog-table-expand-*` and
+  `--gog-table-detail-*`.
 - **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
   not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
   `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.
@@ -134,6 +139,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A `gog-table` inside another's cell keeps its templates to itself.** The outer table, or the
+  column around the cell, took the inner one's `gogTableEmpty` or `gogColumnFilter` when it had none
+  of its own.
 - **`gog-scroll` notices content that grows sideways after the first render.** Its content box stays as
   wide as the viewport while a child widens past it, so the child spilled out and could not be
   scrolled to until something else caused a measurement. It now watches the projected elements too,

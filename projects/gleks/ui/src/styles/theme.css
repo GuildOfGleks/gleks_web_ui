@@ -2256,6 +2256,13 @@
   --gog-table-row-border-width: var(--gog-border-width);
   /* Sized to its checkbox; never grows with content. */
   --gog-table-select-col-width: 44px;
+  /* The column of buttons that open a `gogRowDetail`, and the detail itself. */
+  --gog-table-expand-col-width: 44px;
+  --gog-table-expand-button-size: 24px;
+  --gog-table-expand-button-radius: calc(var(--gog-radius) / 4);
+  --gog-table-detail-bg: var(--gog-table-surface);
+  --gog-table-detail-padding-v: var(--gog-space-8);
+  --gog-table-detail-padding-h: var(--gog-space-16);
   --gog-table-surface: var(--gog-surface-color);
   /* The header's own ground, so a sticky header stays distinct from the rows scrolling beneath it. */
   --gog-table-header-bg: var(--gog-hover-color);

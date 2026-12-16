@@ -89,6 +89,7 @@ import {
 import {
   GogColumn,
   GogColumnBodyDirective,
+  GogRowDetailDirective,
   GogTableEmptyDirective,
   GogColumnFilterDirective,
   GogColumnHeaderDirective,
@@ -464,6 +465,7 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogColumnBodyDirective, '[gogColumnBody]'),
       dir(GogColumnFilterDirective, '[gogColumnFilter]'),
       dir(GogTableEmptyDirective, '[gogTableEmpty]'),
+      dir(GogRowDetailDirective, '[gogRowDetail]'),
       dir(GogTableDirective, 'table[gogTable]'),
     ],
   },

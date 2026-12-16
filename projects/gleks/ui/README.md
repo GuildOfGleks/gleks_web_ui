@@ -503,7 +503,7 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 `gogMask` (formats an `<input>` you own to a fixed shape — a phone number, a postcode).
 **Services:** `DialogService`, `ToastService`, `ThemeService`.
 
-Eighteen more directives go on markup you own rather than configuring a component through an
+Nineteen more directives go on markup you own rather than configuring a component through an
 input — slots like `gogColumnBody`, `gogInputAddonStart` and `gogDropdownOption`, and the menu's
 `gogMenuTrigger` / `gogMenuItem`.
 
@@ -520,7 +520,7 @@ A few things worth knowing before you reach for a workaround:
   own stylesheet does not match them.
 
   **And here is where it stops, so you find out now rather than halfway in.** `gog-table` has no
-  **frozen columns**, no **expandable rows** and no **row
+  **frozen columns** and no **row
   grouping**.
 
   It **does** virtualize, with `virtualize` — which needs `maxHeight` and `fullWidth`, and says so
