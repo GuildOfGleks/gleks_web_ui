@@ -5,6 +5,23 @@
 checklist, turned into six phases. Its status table is the authority; this file says where to pick
 up and what is easy to miss.
 
+## Before phase 5: the owner's feedback of 2026-12-17
+
+From a look at the showcase. Each is done when its line says so.
+
+| #   | What                                                                                                   | State |
+| --- | ------------------------------------------------------------------------------------------------------ | ----- |
+| 1   | `gog-split-button`: the menu opens under the chevron, on a full-width button too                       | open  |
+| 2   | Whether the sizes `lg` and `slg` are worth keeping                                                     | open  |
+| 3   | `gog-otp`: the first click lit the last cell for a moment; a cell shape, rectangle (default) or square | open  |
+| 4   | `gog-file-upload`: choosing and dropping several files at once, as a setting                           | open  |
+| 5   | `gog-rating`: the reader can choose half stars, as a setting                                           | open  |
+| 6   | `gog-tree`: guide lines, as an option; `multiple` selected one row at a time without Ctrl              | open  |
+| 7   | `gog-table`: a dragged column's header follows the pointer                                             | open  |
+| 8   | The showcase has no example of the confirmation popup                                                  | open  |
+| 9   | A confirmation popover: a short text and two buttons                                                   | open  |
+| 10  | `gog-split-button`: a mode with no gap between its two buttons                                         | open  |
+
 ## First thing to do
 
 **Phase 5, the migration tooling.** Phase 4 has no component left to build: the tree in `gog-table`
