@@ -1854,6 +1854,18 @@
   --gog-split-button-divider-width: var(--gog-control-border-width);
   --gog-split-button-toggle-padding: var(--gog-space-8);
 
+  /* ── Splitter ──────────────────────────────────────────────────────────────── */
+  /* The room between two panes, all of it to be grabbed. */
+  --gog-splitter-handle-size: 24px;
+  --gog-splitter-line-width: var(--gog-border-width);
+  --gog-splitter-line-color: var(--gog-border-color);
+  --gog-splitter-grip-width: var(--gog-space-4);
+  --gog-splitter-grip-length: var(--gog-space-32);
+  --gog-splitter-grip-color: var(--gog-control-boundary-color);
+  --gog-splitter-active-color: var(--gog-accent-color);
+  --gog-splitter-focus-ring: var(--gog-accent-color);
+  --gog-splitter-focus-ring-width: var(--gog-focus-ring-width);
+
   /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
   --gog-otp-gap: var(--gog-space-8);
   --gog-otp-separator-color: var(--gog-muted-text-color);

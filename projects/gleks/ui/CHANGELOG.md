@@ -57,6 +57,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`gog-nav-menu`**, `gog-nav-group` and `gogNavItem`, a side navigation: your own links in a column, with
   groups that open in place. The link with `aria-current` is drawn as the current page, and the groups around
   it open by themselves. Importable from `@guildofgleks/ui/nav-menu` too. Tokens: `--gog-nav-menu-*`.
+- **`gog-splitter`** and `gog-splitter-pane`, panes whose edges the reader moves by a pointer or the arrow
+  keys: `orientation`, `[(sizes)]` in percent, `minSize` and `maxSize` in any CSS length. Importable from
+  `@guildofgleks/ui/splitter` too. Tokens: `--gog-splitter-*`; label: `GOG_CONFIG.labels.resizePane`.
 - **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,
   `disabled` and `loading` are `gog-button`'s. Importable from `@guildofgleks/ui/split-button` too. Tokens:
   `--gog-split-button-*`; label: `GOG_CONFIG.labels.splitButtonMenu`.

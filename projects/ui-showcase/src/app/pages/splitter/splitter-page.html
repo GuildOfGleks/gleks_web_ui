@@ -1,0 +1,66 @@
+<app-doc-page unit="splitter">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Panes side by side or one under another, and a handle between every two."
+  >
+    <p class="splitter-page__note">
+      Drag a handle, or Tab to it and use the arrow keys: Shift for a larger step, Home and End for
+      the limits, Escape to drop a drag. The letters are at least 160px wide here and at most 60%. A
+      splitter in a pane divides it further.
+    </p>
+    <div class="splitter-page__frame" id="splitter-demo">
+      <gog-splitter [(sizes)]="sizes">
+        <gog-splitter-pane ariaLabel="Letters" minSize="160px" maxSize="60%">
+          @for (letter of letters; track letter) {
+            <p class="splitter-page__text">{{ letter }}</p>
+          }
+        </gog-splitter-pane>
+        <gog-splitter-pane minSize="200px">
+          <gog-splitter orientation="vertical">
+            <gog-splitter-pane ariaLabel="Message" minSize="64px">
+              <p class="splitter-page__text">The message, over its attachments.</p>
+            </gog-splitter-pane>
+            <gog-splitter-pane ariaLabel="Attachments" minSize="64px">
+              <p class="splitter-page__text">budget.xlsx, notes.md</p>
+            </gog-splitter-pane>
+          </gog-splitter>
+        </gog-splitter-pane>
+      </gog-splitter>
+    </div>
+    <div class="splitter-page__actions">
+      <button type="button" (click)="sizes.set([30, 70])">sizes = [30, 70]</button>
+      <button type="button" (click)="sizes.set([])">sizes = []</button>
+    </div>
+    <code>sizes: {{ sizes() | json }}</code>
+
+    <h3>three panes</h3>
+    <p class="splitter-page__note">
+      A handle moves the edge between its two neighbours and leaves the third pane alone.
+    </p>
+    <div class="splitter-page__frame">
+      <gog-splitter [sizes]="[20, 55, 25]">
+        <gog-splitter-pane ariaLabel="Files" minSize="10%">
+          <p class="splitter-page__text">Files</p>
+        </gog-splitter-pane>
+        <gog-splitter-pane ariaLabel="Editor" minSize="20%">
+          <p class="splitter-page__text">Editor</p>
+        </gog-splitter-pane>
+        <gog-splitter-pane ariaLabel="Outline" minSize="10%">
+          <p class="splitter-page__text">Outline</p>
+        </gog-splitter-pane>
+      </gog-splitter>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A handle is a focusable role='separator', with the size of the pane before it as its value."
+  >
+    <p class="splitter-page__note">
+      <code>ariaLabel</code> on a pane names the pane and the handle after it: "Resize Letters". The
+      whole of the gap takes the pointer, 24px of it.
+    </p>
+  </app-doc-section>
+</app-doc-page>

@@ -1,0 +1,13 @@
+/* As tall as its container where that has a height, and as its panes where it has not. */
+:host {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+:host(.gog-splitter--vertical) {
+  flex-direction: column;
+}

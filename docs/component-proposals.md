@@ -9,15 +9,9 @@ differs from PrimeNG, it says so.
 
 ## Needed for the migration
 
-### 3. `gog-splitter`
+### `gog-listbox` — not chosen
 
-4 uses. Two panes or more, and handles between them.
-
-- `<gog-splitter [(sizes)]="sizes" direction="horizontal">` with `<gog-splitter-pane minSize="200px">`.
-- The handle is a `role="separator"` that the arrow keys move, at least 24px to grab whatever it looks like.
-- Remembering the sizes is the app's, through `[(sizes)]`; PrimeNG's `stateKey` writes to `localStorage` itself.
-
-### 4. `gog-listbox`
+The owner left it out on 2026-12-17. Do not start it without asking.
 
 4 uses. `gog-select`'s options, always in sight: the same `options`, `optionLabel`, `optionValue`,
 `gogDropdownOption`, `filter`, and one or several values. `gog-picklist` already draws such a list inside

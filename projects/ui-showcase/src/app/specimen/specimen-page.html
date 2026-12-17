@@ -58,6 +58,14 @@
       <a gogNavItem href="#specimen-orders">Orders</a>
     </gog-nav-group>
   </gog-nav-menu>
+  <gog-splitter class="specimen__split">
+    <gog-splitter-pane ariaLabel="Letters" minSize="20%"
+      ><p class="specimen__muted">Three letters from support.</p></gog-splitter-pane
+    >
+    <gog-splitter-pane ariaLabel="Letter" minSize="20%"
+      ><p class="specimen__muted">Your plan renews in May.</p></gog-splitter-pane
+    >
+  </gog-splitter>
 
   <div class="specimen__layout">
     <gog-panel [size]="size()">
@@ -698,6 +706,14 @@
       <a gogNavItem href="#specimen-account">Customer accounts</a>
     </gog-nav-group>
   </gog-nav-menu>
+  <gog-splitter class="specimen__split" orientation="vertical">
+    <gog-splitter-pane ariaLabel="Order" minSize="20%"
+      ><p class="specimen__muted">Order 1042, paid.</p></gog-splitter-pane
+    >
+    <gog-splitter-pane ariaLabel="History" minSize="20%"
+      ><p class="specimen__muted">Packed, then sent.</p></gog-splitter-pane
+    >
+  </gog-splitter>
   <gog-stepper
     ariaLabel="Fulfilment"
     orientation="vertical"

@@ -1628,6 +1628,15 @@ export type GogTokenName =
   | '--gog-split-button-divider-width'
   | '--gog-split-button-radius'
   | '--gog-split-button-toggle-padding'
+  | '--gog-splitter-active-color'
+  | '--gog-splitter-focus-ring'
+  | '--gog-splitter-focus-ring-width'
+  | '--gog-splitter-grip-color'
+  | '--gog-splitter-grip-length'
+  | '--gog-splitter-grip-width'
+  | '--gog-splitter-handle-size'
+  | '--gog-splitter-line-color'
+  | '--gog-splitter-line-width'
   | '--gog-stepper-complete-bg'
   | '--gog-stepper-complete-color'
   | '--gog-stepper-connector-color'
@@ -3502,6 +3511,21 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-split-button-divider-width',
       '--gog-split-button-radius',
       '--gog-split-button-toggle-padding',
+    ],
+  },
+  {
+    section: 'Splitter',
+    layer: 'component',
+    tokens: [
+      '--gog-splitter-active-color',
+      '--gog-splitter-focus-ring',
+      '--gog-splitter-focus-ring-width',
+      '--gog-splitter-grip-color',
+      '--gog-splitter-grip-length',
+      '--gog-splitter-grip-width',
+      '--gog-splitter-handle-size',
+      '--gog-splitter-line-color',
+      '--gog-splitter-line-width',
     ],
   },
   {

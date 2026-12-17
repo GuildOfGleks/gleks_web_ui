@@ -279,7 +279,8 @@ plan, `AGENTS.md` and the showcase in the same change.
 | P1       | tree select — **done**, `docs/tree-select.md`                         | 2                                         |
 | P1       | tree table — **done**, `docs/table-tree.md`                           | 3                                         |
 | P1       | panel menu — **done**, `docs/nav-menu.md`                             | 1                                         |
-| P2       | splitter, listbox                                                     | 4 / 4                                     |
+| P2       | splitter — **done**, `docs/splitter.md`                               | 4                                         |
+| P2       | listbox — not built, the owner left it out on 2026-12-17              | 4                                         |
 | P2       | colour picker, knob, dock, data view, drag-and-drop                   | ≤ 2 each — recipe in docs, not components |
 
 Shapes proposed for what is not done yet are in `docs/component-proposals.md`; none is approved.

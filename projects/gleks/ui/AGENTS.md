@@ -471,6 +471,7 @@ provideGogConfig({
     ratingValue: (value, max) => (value === null ? 'Nicht bewertet' : `${value} von ${max}`),
     menubarToggle: 'Menü', // the button gog-menubar folds into
     splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
+    resizePane: (pane) => `Größe ändern: ${pane}`, // gog-splitter's handle, after the pane it names
     treeSearch: (tree) => `Suchen: ${tree}`, // gog-tree's search box
     picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
     picklistTarget: 'Ausgewählt',
@@ -3745,6 +3746,35 @@ place, to any depth.
 - There is no mode with icons alone. Its width is its container's.
 
 Tokens: `--gog-nav-menu-*`.
+
+#### `gog-splitter` + `gog-splitter-pane`
+
+Since 21.21.0. Two panes or more, with handles between them that the reader drags or moves from the keyboard.
+
+```html
+<gog-splitter [(sizes)]="sizes" style="height: 400px">
+  <gog-splitter-pane ariaLabel="Files" minSize="200px">…</gog-splitter-pane>
+  <gog-splitter-pane ariaLabel="Preview">…</gog-splitter-pane>
+</gog-splitter>
+```
+
+| Input                           | Type                       | Default        | Notes                                               |
+| ------------------------------- | -------------------------- | -------------- | --------------------------------------------------- |
+| `orientation` (`gog-splitter`)  | `GogOrientation`           | `'horizontal'` | panes side by side; `'vertical'`, one under another |
+| `sizes` (`gog-splitter`)        | `model<readonly number[]>` | `[]`           | percent per pane, in order; empty is equal          |
+| `minSize`, `maxSize` (the pane) | `string`                   | `''`           | any CSS length, along the splitter                  |
+| `ariaLabel` (the pane)          | `string`                   | `''`           | names the pane and the handle after it              |
+
+- **It takes its container's height.** `'vertical'` needs one, its own or the container's; `'horizontal'`
+  without one is as tall as its panes.
+- **`(sizesChange)` fires once per drag, at its end**, and after each key. Nothing is stored for you: save it
+  and bind it back.
+- A handle moves the edge between its two neighbours only. A pane scrolls by itself; put a splitter in a pane
+  to divide it further.
+- Keys on a handle: the arrows along the splitter, Shift for a larger step, Home and End for the limits,
+  Escape to drop a drag. Under RTL they turn round.
+- `@if` around a pane works, and `sizes` goes by position, so set it anew if its count should match.
+- It draws no box. Label: `GOG_CONFIG.labels.resizePane`. Tokens: `--gog-splitter-*`.
 
 #### `gog-context-menu` + `[gogContextMenu]` / `gogContextMenuContent`
 

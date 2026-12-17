@@ -429,6 +429,8 @@ export interface GogGlobalConfig {
     menubarToggle?: string;
     /** `gog-split-button`'s button that opens the menu. Default `'More options'`. */
     splitButtonMenu?: string;
+    /** `gog-splitter`'s handle, given the `ariaLabel` of the pane before it. Default `"Resize Files"`. */
+    resizePane?: (pane: string) => string;
     /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
     treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */

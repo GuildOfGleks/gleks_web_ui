@@ -70,6 +70,8 @@ import {
   GogNavGroupComponent,
   GogNavItemDirective,
   GogNavMenuComponent,
+  GogSplitterComponent,
+  GogSplitterPaneComponent,
   GogSplitButtonComponent,
   GogMultiselectComponent,
   GogNumberfieldComponent,
@@ -568,6 +570,13 @@ export const UNITS: readonly GogUnit[] = [
       cmp(GogNavGroupComponent),
       dir(GogNavItemDirective, 'a[gogNavItem], button[gogNavItem]'),
     ],
+  },
+  {
+    id: 'splitter',
+    name: 'Splitter',
+    group: 'layout',
+    entry: 'root',
+    parts: [cmp(GogSplitterComponent), cmp(GogSplitterPaneComponent)],
   },
   {
     id: 'context-menu',
