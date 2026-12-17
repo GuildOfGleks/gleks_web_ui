@@ -26,7 +26,7 @@ deprecated alias, and the alias goes in 22.0.0.
 | 2     | Decisions the owner takes before phases 3–5 start           | decided     |
 | 3     | Missing capabilities in existing components                 | done        |
 | 4     | New components                                              | in progress |
-| 5     | Migration tooling (schematic, compat entry point, docs map) | planned     |
+| 5     | Migration tooling (schematic, compat entry point, docs map) | in progress |
 
 ---
 
@@ -290,7 +290,8 @@ Shapes proposed for what is not done yet are in `docs/component-proposals.md`; n
 
 ## Phase 5 — migration tooling
 
-- **`ng g @guildofgleks/ui:migrate-primeng`** — `--components`, `--path`, `--dry-run`; templates
+- **`ng g @guildofgleks/ui:migrate-primeng`** — **built 2026-12-17, `docs/migrate-primeng.md`** (it
+  uses `HtmlParser` rather than `parseTemplate`; that file says why). As planned: `--components`, `--path`, `--dry-run`; templates
   parsed with `@angular/compiler`'s `parseTemplate`, TypeScript through its AST, never regex;
   anything it cannot convert gets a `TODO(gog-migrate)` comment and a line in a generated report.
   Order of rules: button + tooltip (~1700 sites, simple) → divider/tag/chip/skeleton/badge/

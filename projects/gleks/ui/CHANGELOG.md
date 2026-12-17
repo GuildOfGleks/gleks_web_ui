@@ -9,6 +9,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`ng g @guildofgleks/ui:migrate-primeng`** — rewrites PrimeNG components in an app's templates as
+  this library's and swaps the imports: buttons, fields, tables, dialogs, tabs, tooltips, icons and more.
+  What it cannot convert stays as it was, with a `TODO(gog-migrate)` comment and a line in
+  `gog-migration-report.md`. `--path` and `--components` narrow a run, and `--dry-run` writes nothing.
 - **`gog-column` `align` and `cellClass`, `gog-table` `striped`, `rowClass`, `rowStyle` and
   `showHeader`.** `align` moves a column's header and cells together, `cellClass` and `rowClass` take
   a function of the row, and `showHeader` off leaves the rows alone. A class given to a row or a cell

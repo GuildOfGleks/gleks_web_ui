@@ -113,6 +113,22 @@ One `<gog-dynamic-dialog />` hosts every dialog (they stack) — those opened by
 every `<gog-dialog [(open)]>` alike; one `<gog-toast-container />` hosts all
 four toast corners.
 
+## Coming from PrimeNG
+
+```bash
+ng g @guildofgleks/ui:migrate-primeng --dry-run
+```
+
+It rewrites PrimeNG components in your templates as this library's and updates each component's
+`imports`. Commit first, then run it without `--dry-run`. `--path=src/app/orders` takes one folder and
+`--components=button,tooltip` takes some rules only; both libraries can run in one app, so you can go
+piece by piece.
+
+What it cannot convert stays PrimeNG and keeps working. Search the templates for `TODO(gog-migrate)`, and
+read `gog-migration-report.md` for the rest. Toasts, confirmations and dialogs opened from a service are
+only reported. Build the app afterwards: code that called a PrimeNG component through a template
+reference no longer compiles.
+
 ## Right-to-left
 
 **RTL is supported.** Set `dir="rtl"` on `<html>` (or on any subtree) and every component

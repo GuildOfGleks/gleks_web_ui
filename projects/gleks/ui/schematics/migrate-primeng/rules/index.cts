@@ -1,0 +1,104 @@
+import type { El } from '../element.cjs';
+import type { Rule, RuleSet } from '../template.cjs';
+import { BY_HAND, WITH_SERVICE } from '../by-hand.cjs';
+import * as actions from './actions.cjs';
+import { dialog } from './dialog.cjs';
+import * as display from './display.cjs';
+import * as fields from './fields.cjs';
+import * as surfaces from './surfaces.cjs';
+import { table } from './table.cjs';
+
+interface Group {
+  tags?: Readonly<Record<string, Rule>>;
+  directives?: readonly ((el: El) => void)[];
+  natives?: readonly ((el: El) => string | null | undefined)[];
+  prepare?: readonly ((el: El) => void)[];
+}
+
+/**
+ * The rules by the name `--components` takes. A wrapper is in the group of what it wraps: a
+ * `p-floatlabel` cannot go without the field inside it.
+ */
+const GROUPS: Readonly<Record<string, Group>> = {
+  button: { tags: { 'p-button': actions.button }, natives: [actions.buttonDirective] },
+  tooltip: { directives: [actions.tooltip] },
+  ripple: { natives: [actions.ripple] },
+  icon: { natives: [actions.icon] },
+  divider: { tags: { 'p-divider': display.divider } },
+  tag: { tags: { 'p-tag': display.tag } },
+  chip: { tags: { 'p-chip': display.chip } },
+  skeleton: { tags: { 'p-skeleton': display.skeleton } },
+  badge: {
+    tags: { 'p-badge': display.badge, 'p-overlaybadge': display.overlayBadge },
+    directives: [display.badgeDirective],
+  },
+  spinner: { tags: { 'p-progressspinner': display.spinner } },
+  progressbar: { tags: { 'p-progressbar': display.progressbar } },
+  avatar: { tags: { 'p-avatar': display.avatar, 'p-avatargroup': display.avatarGroup } },
+  message: { tags: { 'p-message': display.message } },
+  scroll: { tags: { 'p-scrollpanel': display.scrollPanel } },
+  card: { tags: { 'p-card': surfaces.card } },
+  panel: { tags: { 'p-panel': surfaces.panel, 'p-fieldset': surfaces.panel } },
+  accordion: {
+    tags: { 'p-accordion': surfaces.accordion, 'p-accordionpanel': surfaces.accordionPanel },
+  },
+  tabs: { tags: { 'p-tabs': surfaces.tabs } },
+  toggle: {
+    tags: { 'p-checkbox': fields.checkbox, 'p-toggleswitch': fields.toggle },
+    prepare: [fields.pairLabel],
+  },
+  radio: { tags: { 'p-radiobutton': fields.radioButton } },
+  rating: { tags: { 'p-rating': fields.rating } },
+  slider: { tags: { 'p-slider': fields.slider } },
+  field: {
+    tags: {
+      'p-floatlabel': fields.floatLabel,
+      'p-iftalabel': fields.floatLabel,
+      'p-iconfield': fields.iconField,
+      'p-inputicon': fields.inputIcon,
+      'p-inputgroup': fields.inputGroup,
+      'p-inputgroupaddon': fields.inputGroupAddon,
+      'p-inputmask': fields.inputMask,
+      'p-inputnumber': fields.inputNumber,
+      'p-inputotp': fields.inputOtp,
+      'p-password': fields.password,
+      'p-select': fields.select,
+      'p-dropdown': fields.select,
+      'p-multiselect': fields.multiselect,
+      'p-autocomplete': fields.autocomplete,
+      'p-datepicker': fields.datepicker,
+      'p-calendar': fields.datepicker,
+    },
+    natives: [fields.nativeFields],
+  },
+  selectbutton: { tags: { 'p-selectbutton': fields.selectButton } },
+  dialog: { tags: { 'p-dialog': dialog } },
+  table: { tags: { 'p-table': table } },
+};
+
+export const GROUP_NAMES: readonly string[] = Object.keys(GROUPS);
+
+/** The rules to run: the named groups, or all of them with a note on what none of them converts. */
+export function ruleSet(names: readonly string[]): RuleSet {
+  const unknown = names.filter((name) => !GROUPS[name]);
+  if (unknown.length) {
+    throw new Error(
+      `migrate-primeng: no rule called ${unknown.join(', ')}. There are: ${GROUP_NAMES.join(', ')}.`,
+    );
+  }
+  const groups = (names.length ? names : GROUP_NAMES).map((name) => GROUPS[name]);
+  const tags = new Map<string, Rule>();
+  if (!names.length) {
+    for (const [tag, why] of Object.entries(BY_HAND)) tags.set(tag, (el) => el.stuck(why));
+    for (const [tag, why] of Object.entries(WITH_SERVICE)) tags.set(tag, (el) => el.leave(why));
+  }
+  for (const group of groups) {
+    for (const [tag, rule] of Object.entries(group.tags ?? {})) tags.set(tag, rule);
+  }
+  return {
+    tags,
+    directives: groups.flatMap((group) => group.directives ?? []),
+    natives: groups.flatMap((group) => group.natives ?? []),
+    prepare: groups.flatMap((group) => group.prepare ?? []),
+  };
+}

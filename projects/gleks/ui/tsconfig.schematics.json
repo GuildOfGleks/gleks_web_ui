@@ -1,11 +1,11 @@
-/* Compiles the ng-add schematic (plain Node/CommonJS, not part of the Angular library build). */
+/* Compiles the schematics (plain Node/CommonJS, not part of the Angular library build). */
 {
   "extends": "../../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../../out-tsc/schematics",
     "rootDir": "schematics",
     "module": "commonjs",
-    "target": "es2020",
+    "target": "es2022",
     "declaration": false,
     "types": ["node"],
     "esModuleInterop": true

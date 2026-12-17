@@ -96,6 +96,9 @@ delete the section too.
 
 ## 21.21.0
 
+- **The PrimeNG migration** (CHANGELOG 21.21.0, _Added_; `docs/migrate-primeng.md`): a page for
+  `ng g @guildofgleks/ui:migrate-primeng` — its options, the report, what stays by hand — linked from the
+  comparison page and the getting-started page.
 - **Five inputs the API tables may not list** (CHANGELOG 21.21.0, _Fixed_ — `AGENTS.md` lacked
   them, and the lab's tables were written from it): `name` and `autocomplete` on the Inputfield
   page, `name` on the Textarea page, `openCalendarLabel` on the Datepicker page,

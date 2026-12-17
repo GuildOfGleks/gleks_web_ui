@@ -84,6 +84,13 @@ utility classes, so without it components render unstyled:
 ],
 ```
 
+**An app on PrimeNG**: `ng g @guildofgleks/ui:migrate-primeng` rewrites its components in templates and the
+`imports` beside them. Options: `--path` (a folder), `--components` (rules, comma-separated), `--report`
+(default `gog-migration-report.md`), `--dry-run`. Both libraries can run in one app. Then work through
+every `TODO(gog-migrate)` in the templates and the report, and build: a template reference to a converted
+component (`table.filterGlobal()`) no longer compiles. `MessageService`, `ConfirmationService` and
+`DialogService` are not converted.
+
 Import components where you use them — every one is standalone:
 
 ```ts

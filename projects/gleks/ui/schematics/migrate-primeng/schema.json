@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "GuildOfGleksUiMigratePrimeng",
+  "title": "GuildOfGleks UI migrate-primeng schema",
+  "type": "object",
+  "properties": {
+    "components": {
+      "type": "string",
+      "description": "Rules to run, separated by commas (button,tooltip). All of them by default.",
+      "default": ""
+    },
+    "path": {
+      "type": "string",
+      "description": "The folder to migrate, from the workspace root. The whole workspace by default.",
+      "default": ""
+    },
+    "report": {
+      "type": "string",
+      "description": "Where to write the report.",
+      "default": "gog-migration-report.md"
+    }
+  }
+}

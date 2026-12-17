@@ -24,7 +24,8 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-**Phase 5, the migration tooling.** Phase 4 has no component left to build: the tree in `gog-table`
+**Phase 5, the rest of the migration tooling.** The `migrate-primeng` schematic is built
+(`docs/migrate-primeng.md`). Next is `primeng-compat`, which its part 4 waits for. Phase 4 has no component left to build: the tree in `gog-table`
 (`docs/table-tree.md`), `gog-nav-menu` (`docs/nav-menu.md`) and `gog-splitter` (`docs/splitter.md`) were done on
 2026-12-17, and the owner left `gog-listbox` out. What remains of it is the recipes in
 `docs/component-proposals.md`, which can go with phase 5's mapping page.
@@ -52,10 +53,11 @@ From a look at the showcase. Each is done when its line says so.
 ## What is left, in order
 
 1. **Phase 4** — the recipes only.
-2. **Phase 5** — the `migrate-primeng` schematic, `primeng-compat` (which builds on
+2. **Phase 5** — `primeng-compat` (which builds on
    `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
    PrimeNG → gog mapping page.
-3. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point. New in
+3. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point (the new
+   schematic triggers it too). New in
    21.21.0 so far: input-group, numberfield, otp, picklist, menubar, split-button, tree, tree-select, nav-menu, splitter, and the
    internal `shared/tree`. The script's `SMOKE` table may want pages for them.
 4. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.

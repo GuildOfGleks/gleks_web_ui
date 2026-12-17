@@ -1,0 +1,332 @@
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { test } from 'node:test';
+import { Tree } from '@angular-devkit/schematics';
+import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
+
+const collectionPath = path.join(__dirname, '../collection.json');
+const HTML = '/src/app/a.html';
+const TS = '/src/app/a.ts';
+const REPORT = '/gog-migration-report.md';
+
+interface Result {
+  html: string;
+  ts: string;
+  report: string;
+  tree: Tree;
+}
+
+/** A component with a template of its own, importing these from PrimeNG: `Button from button`. */
+async function migrate(
+  template: string,
+  {
+    prime = [],
+    body = '',
+    options = {},
+  }: { prime?: string[]; body?: string; options?: object } = {},
+): Promise<Result> {
+  const names = prime.map((entry) => entry.split(' from ')[0]);
+  const tree = Tree.empty();
+  tree.create(HTML, template);
+  tree.create(
+    TS,
+    [
+      "import { Component } from '@angular/core';",
+      ...prime.map((entry) => {
+        const [name, from] = entry.split(' from ');
+        return `import { ${name} } from 'primeng/${from}';`;
+      }),
+      '',
+      '@Component({',
+      "  selector: 'app-a',",
+      `  imports: [${names.join(', ')}],`,
+      "  templateUrl: './a.html',",
+      '})',
+      `export class A {${body}}`,
+      '',
+    ].join('\n'),
+  );
+  const out = await run(tree, options);
+  return {
+    html: out.readText(HTML),
+    ts: out.readText(TS),
+    report: out.exists(REPORT) ? out.readText(REPORT) : '',
+    tree: out,
+  };
+}
+
+const run = (tree: Tree, options: object = {}): Promise<Tree> =>
+  new SchematicTestRunner('gleks-ui', collectionPath).runSchematic(
+    'migrate-primeng',
+    options,
+    tree,
+  );
+
+const flat = (text: string): string => text.replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+
+// --- The engine ----------------------------------------------------------------------
+
+test('leaves markup without PrimeNG byte for byte', async () => {
+  const template = [
+    '<!-- a comment -->',
+    '<div   class="x"',
+    '  *ngIf="a; else b" >',
+    '  @if (a && b) { {{ a | date: "x" }} } @else { &nbsp;<br> <img src="x"/> }',
+    '  @for (x of xs; track x.id) { <b [title]=x.name>{{x.id}}</b> } @empty { none }',
+    '  <svg viewBox="0 0 1 1"><path d="M0 0"/><text x="1">t</text></svg>',
+    '  {n, plural, =0 {none} other {<i>many</i>}}',
+    '</div>',
+    '<ng-template #b>b</ng-template>',
+  ].join('\n');
+  const { html, report } = await migrate(`${template}\n<p-divider />`);
+  assert.equal(html, `${template}\n<gog-divider />`);
+  assert.match(report, /Converted 1 elements in 2 files/);
+});
+
+test('keeps the line endings a file has', async () => {
+  const { html } = await migrate('<p-card header="A">\r\n  <p>b</p>\r\n</p-card>\r\n');
+  assert.doesNotMatch(html, /[^\r]\n/);
+});
+
+test('changes nothing the second time, comments included', async () => {
+  const first = await migrate(
+    '<p-button label="Go" (onClick)="go()" />\n<p-tree [value]="nodes" />\n<p-table [value]="a" editMode="row"></p-table>',
+    { prime: ['Button from button', 'Tree from tree'] },
+  );
+  const second = await run(first.tree);
+  assert.equal(second.readText(HTML), first.html);
+  assert.equal(second.readText(TS), first.ts);
+});
+
+test('leaves a template it cannot parse alone', async () => {
+  const { html, report } = await migrate('<div><p-button label="a" /></span>');
+  assert.equal(html, '<div><p-button label="a" /></span>');
+  assert.match(report, /does not parse/);
+});
+
+test('runs only the rules it is given', async () => {
+  const { html } = await migrate('<p-button label="a" /><p-divider /><p-tree />', {
+    options: { components: 'divider' },
+  });
+  assert.equal(html, '<p-button label="a" /><gog-divider /><p-tree />');
+});
+
+test('names the rules there are when asked for another', async () => {
+  await assert.rejects(
+    migrate('', { options: { components: 'buton' } }),
+    /no rule called buton.*button/,
+  );
+});
+
+test('says what stays PrimeNG, without a comment for what still works', async () => {
+  const { html, report } = await migrate('<p-toast /><p-tree />');
+  assert.match(html, /^<p-toast \/><!-- TODO\(gog-migrate\): gog-tree/);
+  assert.match(report, /## Left as PrimeNG[\s\S]*`p-toast`/);
+});
+
+// --- The component's class ------------------------------------------------------------
+
+test('swaps the imports for what the template uses now', async () => {
+  const { ts } = await migrate('<p-button label="a" /><p-tree />', {
+    prime: ['ButtonModule from button', 'Tree from tree'],
+  });
+  assert.doesNotMatch(ts, /primeng\/button/);
+  assert.match(ts, /import { Tree } from 'primeng\/tree';/);
+  assert.match(ts, /import { GogButtonComponent } from '@guildofgleks\/ui\/button';/);
+  assert.match(ts, /imports: \[Tree, GogButtonComponent\]/);
+});
+
+test('keeps a PrimeNG import the class reads, and says so', async () => {
+  const { ts, report } = await migrate('<p-select [options]="o" />', {
+    prime: ['Select from select'],
+    body: ' s = viewChild(Select); ',
+  });
+  assert.match(ts, /import { Select } from 'primeng\/select';/);
+  assert.match(ts, /imports: \[GogSelectComponent\]/);
+  assert.match(report, /the class still uses Select/);
+});
+
+test('converts an inline template, and leaves one with escapes', async () => {
+  const tree = Tree.empty();
+  const source = (template: string): string =>
+    `import { Component } from '@angular/core';\n@Component({ selector: 'a', template: ${template} })\nexport class A {}\n`;
+  tree.create('/a.ts', source("'<p-divider />'"));
+  tree.create('/b.ts', source("'<p-divider title=\"it\\'s\" />'"));
+  tree.create('/c.ts', source('`\n  <p-divider />\n`'));
+  const out = await run(tree);
+  assert.match(
+    out.readText('/a.ts'),
+    /imports: \[GogDividerComponent\],\n?\s*template: '<gog-divider \/>'/,
+  );
+  assert.match(out.readText('/b.ts'), /<p-divider/);
+  assert.match(out.readText('/c.ts'), /`\n {2}<gog-divider \/>\n`/);
+});
+
+test('tells a component that is not standalone what its module needs', async () => {
+  const tree = Tree.empty();
+  tree.create(
+    '/a.ts',
+    "import { Component } from '@angular/core';\n@Component({ standalone: false, template: '<p-divider />' })\nexport class A {}\n",
+  );
+  const out = await run(tree);
+  assert.doesNotMatch(out.readText('/a.ts'), /GogDivider/);
+  assert.match(out.readText(REPORT), /not standalone: add GogDividerComponent/);
+});
+
+// --- Rules ---------------------------------------------------------------------------
+
+test('a button: label and icon become content, severity and look become its own inputs', async () => {
+  const { html } = await migrate(
+    '<p-button label="Save" icon="pi pi-check" [text]="true" size="small" (onClick)="save()" />',
+  );
+  assert.equal(
+    flat(html),
+    '<gog-button variant="ghost" size="sm" (gogClick)="save()"><gog-icon name="check" /> Save</gog-button>',
+  );
+});
+
+test('a tooltip written with two delays keeps the bound one', async () => {
+  const { html } = await migrate('<b pTooltip="a" showDelay="500" [showDelay]="700"></b>');
+  assert.equal(html, '<b gogTooltip="a" [gogTooltipShowDelay]="700"></b>');
+});
+
+test('a float label goes into its field', async () => {
+  const { html } = await migrate(
+    '<p-floatlabel variant="on"><input pInputText id="n" [(ngModel)]="n" /><label for="n">Name</label></p-floatlabel>',
+  );
+  assert.match(html, /^<gog-inputfield /);
+  assert.match(html, /label="Name"/);
+  assert.match(html, /floatLabel="on"/);
+  assert.match(html, /inputId="n"/);
+  assert.doesNotMatch(html, /<label|p-floatlabel/);
+});
+
+test('an <input> another directive sits on stays native, with its wrapper', async () => {
+  const { html } = await migrate(
+    '<p-floatlabel><input pInputText id="n" [appMask]="m" /><label for="n">Name</label></p-floatlabel>',
+  );
+  assert.match(html, /<p-floatlabel>/);
+  assert.match(html, /<label for="n">Name<\/label>/);
+  assert.match(html, /<input pInputText id="n" \[appMask\]="m" \/>/);
+  assert.match(html, /TODO\(gog-migrate\)/);
+});
+
+test('a clear icon with a handler stays in its field', async () => {
+  const { html } = await migrate(
+    '<p-iconfield><input pInputText [(ngModel)]="q" />@if (q) {<p-inputicon class="pi pi-times mine" (click)="clear()" />}</p-iconfield>',
+  );
+  assert.match(
+    html,
+    /@if \(q\) {<span class="mine" \(click\)="clear\(\)"><gog-icon name="close" \/><\/span>}/,
+  );
+});
+
+test('clearing is the change to nothing', async () => {
+  const { html } = await migrate(
+    '<p-select [options]="o" [(ngModel)]="v" [showClear]="true" (onClear)="reset()" />',
+  );
+  assert.match(html, /\(ngModelChange\)="\$event \?\? reset\(\)"/);
+});
+
+test('a mask has 0 for a digit', async () => {
+  const { html } = await migrate('<p-inputmask mask="+380 (99) 99" [(ngModel)]="v" />');
+  assert.match(html, /mask="\+38\\0 \(00\) 00"/);
+});
+
+test('a dialog builds its body only while it is open', async () => {
+  const { html, report } = await migrate(
+    '<p-dialog header="Edit" [(visible)]="open" [modal]="true" (onShow)="load()"><p>a</p></p-dialog>',
+    { body: ' open = signal(false); ' },
+  );
+  assert.match(html, /<gog-dialog \[\(open\)\]="open" title="Edit">\s*@if \(open\(\)\) {/);
+  assert.match(html, /no counterpart for \(onShow\)="load\(\)"/);
+  assert.match(report, /gog-dynamic-dialog/);
+});
+
+test('a dialog header that names itself still does', async () => {
+  const { html } = await migrate(
+    '<p-dialog [(visible)]="open"><ng-template #header let-id="ariaLabelledBy"><h2 [id]="id">A</h2></ng-template></p-dialog>',
+  );
+  assert.match(
+    html,
+    /ariaLabelledBy="(dialog-title-\d+)"[\s\S]*@let id = '\1';\s*<h2 \[id\]="id">/,
+  );
+});
+
+const table = (head: string, body: string, attrs = ''): string =>
+  `<p-table [value]="rows"${attrs}><ng-template #header><tr>${head}</tr></ng-template>` +
+  `<ng-template #body let-row let-i="rowIndex" let-open="expanded">${body}</ng-template></p-table>`;
+
+test('a table becomes columns, paired cell for cell', async () => {
+  const { html, ts } = await migrate(
+    table(
+      '<th pSortableColumn="name" style="width: 10rem">Name</th><th class="text-right">Total</th>',
+      '<tr (click)="pick(row)" [class.old]="row.old"><td>{{ row.name }}</td><td><b>{{ row.total | number }}</b></td></tr>',
+    ),
+  );
+  assert.match(html, /<gog-column field="name" header="Name" sortable width="10rem" \/>/);
+  assert.match(
+    flat(html),
+    /<gog-column field="total" header="Total" align="end"><ng-template gogColumnBody \[gogColumnBodyTypeOf\]="rows" let-row><b>{{ row\.total \| number }}<\/b><\/ng-template><\/gog-column>/,
+  );
+  assert.match(html, /\(gogRowClick\)="pick\(\$event\.row\)"/);
+  assert.match(html, /\[rowClass\]="\(row\) => \(row\.old \? 'old' : ''\)"/);
+  assert.match(ts, /import { GogColumn, GogColumnBodyDirective, GogTableComponent }/);
+});
+
+test('a cell whose text does something keeps its template', async () => {
+  const { html } = await migrate(
+    table('<th>A</th>', '<tr><td><span (click)="copy(row.a)">{{ row.a }}</span></td></tr>'),
+  );
+  assert.match(html, /<span \(click\)="copy\(row\.a\)">{{ row\.a }}<\/span>/);
+});
+
+test('a cell that opens its row and shows something is a column', async () => {
+  const { html } = await migrate(
+    table('<th>A</th>', '<tr><td [pRowToggler]="row">@if (row.a) { <b>{{ row.a }}</b> }</td></tr>'),
+  );
+  assert.match(html, /<gog-column/);
+  assert.match(html, /@if \(row\.a\) { <b>{{ row\.a }}<\/b> }/);
+});
+
+test('columns in a loop each have a name', async () => {
+  const { html } = await migrate(
+    table(
+      '@for (c of cols; track c.id) {<th>{{ c.title }}</th>}',
+      '<tr>@for (c of cols; track c.id) {<td>{{ show(row, c) }}</td>}</tr>',
+    ),
+  );
+  assert.match(html, /@for \(c of cols; track c\.id\) {/);
+  assert.match(html, /\[field\]="'column-' \+ \$index" header="{{ c\.title }}"/);
+});
+
+for (const [why, template] of [
+  ['edited in place', table('<th>A</th>', '<tr><td>{{ row.a }}</td></tr>', ' editMode="row"')],
+  ['do not line up', table('<th>A</th>', '<tr><td>a</td><td>b</td></tr>')],
+  [
+    'some records',
+    table('<th>A</th>', '<tr>@if (row.a) {<td>a</td>}</tr>').replace(
+      /<ng-template #header>.*?<\/ng-template>/,
+      '',
+    ),
+  ],
+  ['spans several', table('<th>A</th>', '<tr><td colspan="2">a</td></tr>')],
+  [
+    'reads #p from another',
+    table('<th>A</th><th>B</th>', '<tr><td><i #p></i></td><td (click)="p.x()">b</td></tr>'),
+  ],
+]) {
+  test(`a table that columns cannot say is left whole: ${why}`, async () => {
+    const { html } = await migrate(template);
+    assert.ok(html.endsWith(template), html);
+    assert.match(html, new RegExp(`^<!-- TODO\\(gog-migrate\\): .*${why}`));
+  });
+}
+
+test('a pipe cannot go in a function, and is reported', async () => {
+  const { html } = await migrate(
+    table('<th>A</th>', '<tr [ngClass]="row.a | tone"><td>{{ row.a }}</td></tr>'),
+  );
+  assert.doesNotMatch(html, /\[rowClass\]/);
+  assert.match(html, /a pipe cannot go in one/);
+});

@@ -10,7 +10,7 @@
     "build:lib": "ng build @gleks/ui && node scripts/build-schematics.mjs --dist",
     "test:lib": "ng test @gleks/ui",
     "test:lib:coverage": "ng test @gleks/ui --configuration coverage",
-    "test:schematics": "node scripts/build-schematics.mjs && node --test out-tsc/schematics/ng-add/index.spec.cjs",
+    "test:schematics": "node scripts/build-schematics.mjs && node --test out-tsc/schematics/ng-add/index.spec.cjs out-tsc/schematics/migrate-primeng/index.spec.cjs",
     "build:showcase": "ng build ui-showcase",
     "start:lab": "ng serve gleks-ui-lab",
     "build:lab": "node scripts/generate-example-sources.mjs --check && node scripts/build-lab.mjs",

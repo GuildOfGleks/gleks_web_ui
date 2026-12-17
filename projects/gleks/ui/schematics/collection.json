@@ -5,6 +5,11 @@
       "description": "Adds the @guildofgleks/ui baseline stylesheet to your project's angular.json.",
       "factory": "./ng-add/index.cjs#ngAdd",
       "schema": "./ng-add/schema.json"
+    },
+    "migrate-primeng": {
+      "description": "Rewrites PrimeNG components in your templates as @guildofgleks/ui ones, and reports what is left.",
+      "factory": "./migrate-primeng/index.cjs#migratePrimeng",
+      "schema": "./migrate-primeng/schema.json"
     }
   }
 }
