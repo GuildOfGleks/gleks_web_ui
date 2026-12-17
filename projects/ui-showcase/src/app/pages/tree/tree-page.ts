@@ -11,6 +11,7 @@ import {
   GogTreeComponent,
   GogTreeNodeDirective,
   type GogTreeSelectionMode,
+  GogToggleComponent,
 } from '@guildofgleks/ui';
 
 import { DocPage } from '../../doc/doc-page';
@@ -39,6 +40,7 @@ interface Folder {
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
     GogMenuItemDirective,
+    GogToggleComponent,
     GogTreeComponent,
     GogTreeNodeDirective,
     DocPage,
@@ -87,6 +89,7 @@ export class TreePage {
     },
     { id: 3, name: 'Support', people: 6 },
   ];
+  protected readonly guides = signal(true);
   protected readonly open = signal<readonly number[]>([1, 2]);
   protected readonly chosen = signal<readonly number[]>([11]);
   protected readonly checked = signal<readonly number[]>([2, 121]);

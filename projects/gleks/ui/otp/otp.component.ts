@@ -32,6 +32,9 @@ import {
 /** What a code is made of: digits, or Latin letters too. */
 export type GogOtpType = 'numeric' | 'alphanumeric';
 
+/** The shape of a cell: taller than it is wide, or as wide as it is tall. */
+export type GogOtpCellShape = 'rectangle' | 'square';
+
 const REJECTED: Record<GogOtpType, RegExp> = {
   numeric: /\D/g,
   alphanumeric: /[^\da-z]/gi,
@@ -55,6 +58,7 @@ const REJECTED: Record<GogOtpType, RegExp> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': "'gog-otp--' + resolvedSize()",
+    '[class.gog-otp--square]': "cellShape() === 'square'",
     '[class.gog-otp--disabled]': 'isDisabled()',
   },
 })
@@ -65,6 +69,7 @@ export class GogOtpComponent implements ControlValueAccessor, DoCheck {
   readonly type = input<GogOtpType>('numeric');
   /** Puts a dash after every so many cells: `3` draws `123 – 456`. `0`, none. */
   readonly groupSize = input(0, { transform: numberAttribute });
+  readonly cellShape = input<GogOtpCellShape>('rectangle');
   /** Dots in place of the characters, for a PIN. */
   readonly masked = input(false, { transform: booleanAttribute });
   /** The native attribute. `one-time-code` is what makes a phone offer the code from an SMS. */
@@ -213,17 +218,20 @@ export class GogOtpComponent implements ControlValueAccessor, DoCheck {
     this.select(target[event.key]);
   }
 
-  /** The text under the cells is not laid out as they are, so a press is read off the cells. */
-  protected onClick(event: MouseEvent): void {
-    if (event.detail !== 1) {
-      this.readSelection();
-      return;
-    }
+  /**
+   * The text under the cells is not laid out as they are, so a press is read off the cells. In place
+   * of the browser's own answer, which would mark the cell it took the caret to until the release.
+   */
+  protected onMousedown(event: MouseEvent): void {
+    // A double click selects the whole code, as it does in any field.
+    if (event.button !== 0 || event.detail > 1) return;
+    event.preventDefault();
     const cells = Array.from(
       this.rowRef().nativeElement.querySelectorAll<HTMLElement>('.gog-otp__cell'),
     );
     const index = cells.findIndex((cell) => event.clientX <= cell.getBoundingClientRect().right);
     this.select(index === -1 ? cells.length : index);
+    this.inputRef().nativeElement.focus({ preventScroll: true });
   }
 
   /** Takes the character at `index`, so that a key replaces it, or stands after the last one. */

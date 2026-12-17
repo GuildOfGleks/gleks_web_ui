@@ -58,6 +58,7 @@ export function gogFileMatchesAccept(file: File, accept: string): boolean {
 /** Built-in defaults, used when `GOG_CONFIG.labels` leaves them unset. */
 const DEFAULT_LABELS = {
   fileDrop: 'Drop files here or',
+  fileDropOne: 'Drop a file here or',
   fileBrowse: 'browse',
   fileRemove: (name: string) => `Remove ${name}`,
   filesAdded: (count: number) => (count === 1 ? '1 file added' : `${count} files added`),
@@ -99,7 +100,7 @@ let nextUid = 0;
 export class GogFileUploadComponent implements ControlValueAccessor, DoCheck {
   /** The chosen files, two-way. Also what an attached form control holds. */
   readonly value = model<File[]>([]);
-  /** Off: a new file replaces the one there. */
+  /** Several files, chosen or dropped at once or one by one. Off: a new file replaces the one there. */
   readonly multiple = input(false, { transform: booleanAttribute });
   /** The native syntax (`.pdf,image/*`), enforced on every file rather than only offered to the picker. */
   readonly accept = input('');
@@ -162,7 +163,9 @@ export class GogFileUploadComponent implements ControlValueAccessor, DoCheck {
   protected readonly resolvedLabels = computed(() => {
     const configured = this.globalConfig.labels ?? {};
     return {
-      drop: resolveConfigured(undefined, configured.fileDrop, DEFAULT_LABELS.fileDrop),
+      drop: this.multiple()
+        ? (configured.fileDrop ?? DEFAULT_LABELS.fileDrop)
+        : (configured.fileDropOne ?? configured.fileDrop ?? DEFAULT_LABELS.fileDropOne),
       browse: resolveConfigured(undefined, configured.fileBrowse, DEFAULT_LABELS.fileBrowse),
       remove: configured.fileRemove ?? DEFAULT_LABELS.fileRemove,
       added: configured.filesAdded ?? DEFAULT_LABELS.filesAdded,

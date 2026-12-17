@@ -1121,14 +1121,14 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
   protected readonly reorderShortcuts = 'Control+Shift+ArrowLeft Control+Shift+ArrowRight';
   /** A header being dragged, once past the threshold, and the gap it would drop into. */
-  protected readonly reordering = signal<{ field: string; index: number; gap: number } | null>(
-    null,
-  );
-  /** The gap to mark; the two on either side of the dragged column change nothing. */
-  protected readonly dropGap = computed(() => {
-    const drag = this.reordering();
-    return !drag || drag.gap === drag.index || drag.gap === drag.index + 1 ? null : drag.gap;
-  });
+  protected readonly reordering = signal<{
+    readonly col: GogColumn;
+    readonly gap: number;
+    /** The header under the pointer, in px from the wrapper's corner and never outside the wrapper. */
+    readonly ghost: { left: number; top: number; width: number; height: number };
+    /** Where the column would land; `null` beside its own place, where a drop changes nothing. */
+    readonly line: { left: number; top: number; height: number } | null;
+  } | null>(null);
   /** Only numbers beside the column's own name, so there is nothing here to translate. */
   protected readonly moveAnnouncement = signal('');
   private readonly injector = inject(Injector);
@@ -1150,14 +1150,34 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     this.endReorder?.();
     const startX = event.clientX;
     let pointerX = startX;
+    let pointerY = event.clientY;
+    const grabbed = header.getBoundingClientRect();
+    const grip = { x: startX - grabbed.left, y: pointerY - grabbed.top };
     let frame: number | null = null;
     const rightToLeft = this.readsRightToLeft(header);
     const listeners = new AbortController();
     const viewport = header.closest<HTMLElement>('.gog-scroll__viewport');
 
     const update = () => {
+      const wrapper = this.wrapper().nativeElement;
+      const around = wrapper.getBoundingClientRect();
+      const within = (offset: number, most: number) => Math.max(0, Math.min(offset, most));
+      const { width, height } = grabbed;
       const gap = this.gapAt(pointerX, rightToLeft);
-      if (this.reordering()?.gap !== gap) this.reordering.set({ field: col.field(), index, gap });
+      this.reordering.set({
+        col,
+        gap,
+        ghost: {
+          left: within(pointerX - grip.x - around.left, around.width - width),
+          top: within(pointerY - grip.y - around.top, around.height - height),
+          width,
+          height,
+        },
+        line:
+          gap === index || gap === index + 1
+            ? null
+            : this.dropLine(gap, rightToLeft, around, viewport?.getBoundingClientRect() ?? around),
+      });
     };
     const scrollAtEdge = () => {
       frame = null;
@@ -1189,6 +1209,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
         // Released somewhere this page could not see.
         if (move.buttons === 0) return end();
         pointerX = move.clientX;
+        pointerY = move.clientY;
         if (!this.reordering() && Math.abs(pointerX - startX) < DRAG_THRESHOLD) return;
         update();
         frame ??= requestAnimationFrame(scrollAtEdge);
@@ -1252,11 +1273,27 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     );
   }
 
+  private titleCells(): Element[] {
+    const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
+    return Array.from(row?.children ?? []).slice(-this.orderedColumns().length);
+  }
+
+  /** The line at `gap`, as tall as what is in sight of the table. */
+  private dropLine(gap: number, rightToLeft: boolean, around: DOMRect, seen: DOMRect) {
+    const cells = this.titleCells();
+    const after = gap === cells.length;
+    const { left, width } = cells[after ? gap - 1 : gap].getBoundingClientRect();
+    const edge = after === rightToLeft ? left : left + width;
+    return {
+      left: Math.max(seen.left, Math.min(edge, seen.left + seen.width)) - around.left,
+      top: seen.top - around.top,
+      height: seen.height,
+    };
+  }
+
   /** The gap between columns nearest the pointer, 0 being before the first. */
   private gapAt(pointerX: number, rightToLeft: boolean): number {
-    const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
-    const cells = Array.from(row?.children ?? []).slice(-this.orderedColumns().length);
-    return cells.filter((cell) => {
+    return this.titleCells().filter((cell) => {
       const { left, width } = cell.getBoundingClientRect();
       const middle = left + width / 2;
       return rightToLeft ? pointerX < middle : pointerX > middle;
@@ -1286,6 +1323,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     () => (this.showHeader() ? 1 : 0) + (this.hasFilterRow() ? 1 : 0),
   );
 
+  private readonly wrapper = viewChild.required<ElementRef<HTMLElement>>('wrapper');
   private readonly titleRow = viewChild('titleRow', { read: ElementRef });
   /** Where a pinned filter row sticks: below the titles, whose height only layout knows. */
   protected readonly filterRowTop = signal<number | null>(null);

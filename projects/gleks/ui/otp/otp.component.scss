@@ -100,7 +100,7 @@
   justify-content: center;
   box-sizing: border-box;
   /* A width and not a flex basis: the field is as wide as its cells, and a basis is not counted. */
-  width: var(--gog-otp-cell-size);
+  width: calc(var(--gog-otp-cell-size) * var(--gog-otp-cell-ratio));
   min-width: 0;
   height: var(--gog-otp-cell-size);
   border: var(--gog-input-field-border-width) var(--gog-input-field-border-style)
@@ -114,6 +114,10 @@
   transition:
     border-color var(--gog-input-transition-duration) var(--gog-easing),
     box-shadow var(--gog-input-transition-duration) var(--gog-easing);
+}
+
+:host(.gog-otp--square) .gog-otp__cell {
+  width: var(--gog-otp-cell-size);
 }
 
 .gog-otp__cell--error {

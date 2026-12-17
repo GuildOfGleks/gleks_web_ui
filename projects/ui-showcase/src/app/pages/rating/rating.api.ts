@@ -9,6 +9,7 @@ export const RATING_API: readonly DocApi[] = [
       { name: 'value', type: 'number | null (model)', default: 'null (not rated)' },
       { name: 'max', type: 'number', default: '5' },
       { name: 'readonly', type: 'boolean', default: 'false' },
+      { name: 'allowHalf', type: 'boolean', default: 'false' },
       { name: 'clearable', type: 'boolean', default: 'false' },
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

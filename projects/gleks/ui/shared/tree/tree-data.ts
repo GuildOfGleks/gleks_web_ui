@@ -237,8 +237,6 @@ export interface GogTreeHost<TNode = unknown> {
   readonly treeId: string;
   /** The `gogTreeNode` template the consumer gave the outer component. */
   readonly nodeTemplate: Signal<TemplateRef<unknown> | undefined>;
-  /** In `'multiple'` mode a plain click adds and removes, as in a dropdown. */
-  readonly clickToggles: boolean;
 }
 
 export const GOG_TREE_HOST = new InjectionToken<GogTreeHost>('GOG_TREE_HOST');

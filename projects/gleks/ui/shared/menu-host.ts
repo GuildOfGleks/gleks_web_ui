@@ -4,8 +4,11 @@
  * either of them.
  */
 export interface GogMenuHost {
-  /** What the menu lines up with, when that is not the trigger itself. */
-  readonly anchor?: HTMLElement;
+  /**
+   * `'end'` lines the menu up with the trigger's inline end, so that it grows towards the start, and
+   * sizes it by its text alone.
+   */
+  readonly align?: 'start' | 'end';
   /** A sideways arrow the menu has no use for: `1` towards the inline end, `-1` towards the start. */
   step?(trigger: HTMLElement, by: 1 | -1): void;
   /** A command was chosen, and the menu has closed. */

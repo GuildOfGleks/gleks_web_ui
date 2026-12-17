@@ -61,6 +61,12 @@
       <code>value: {{ score() }}</code>
     </div>
 
+    <h3>allowHalf</h3>
+    <div class="rating-page__stack" id="rating-half">
+      <gog-rating label="Half a star counts" allowHalf size="lg" [(value)]="halfScore" />
+      <code>value: {{ halfScore() }}</code>
+    </div>
+
     <h3>clearable</h3>
     <div class="rating-page__stack">
       <gog-rating label="Press the chosen star again" clearable [(value)]="clearableScore" />

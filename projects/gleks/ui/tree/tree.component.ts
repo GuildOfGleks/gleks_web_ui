@@ -47,7 +47,10 @@ import {
 } from '@guildofgleks/ui/shared/tree';
 import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 
-/** What choosing a node does. `'checkbox'` carries a choice down to its children and up to its parents. */
+/**
+ * What choosing a node does. With `'multiple'` each click adds a node or takes it away, and Shift adds
+ * all the way from the last one. `'checkbox'` carries a choice down to its children and up to its parents.
+ */
 export type GogTreeSelectionMode = 'none' | 'single' | 'multiple' | 'checkbox';
 
 /** What a `gogTreeNode` template is given. */
@@ -99,6 +102,8 @@ interface Row<TNode> {
   readonly open: boolean;
   readonly position: number;
   readonly count: number;
+  /** From its second ancestor down: whether a guide runs past this row to a later sibling of it. */
+  readonly trail: readonly boolean[];
 }
 
 /** How long a pause ends a typed word, in ms. */
@@ -169,6 +174,9 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   /** The keys of the nodes that are open. */
   readonly expanded = model<readonly TKey[]>([]);
 
+  /** Draws lines from a node to its children. */
+  readonly guides = input(false, { transform: booleanAttribute });
+
   /** Puts a search box over the tree. */
   readonly filter = input(false, { transform: booleanAttribute });
   readonly filterPlaceholder = input('Search...');
@@ -210,7 +218,6 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   private readonly activeKey = signal<string | null>(null);
   /** Where a Shift range starts. */
   private anchor: string | null = null;
-  private pointerType = '';
   private typed = '';
   private typedAt = 0;
 
@@ -244,7 +251,7 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     const found = this.found();
     const toggles = this.searchToggles();
     const expanded = this.expandedKeys();
-    const add = (siblings: readonly GogTreeItem<TNode>[]): void => {
+    const add = (siblings: readonly GogTreeItem<TNode>[], trail: readonly boolean[]): void => {
       const shown = found ? siblings.filter((item) => found.kept.has(item)) : siblings;
       shown.forEach((item, index) => {
         const expandable = item.children.length > 0 || item.unknown;
@@ -253,11 +260,12 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
           (found
             ? (toggles.get(item.key) ?? (found.opened.has(item) || expanded.has(item.key)))
             : expanded.has(item.key));
-        rows.push({ item, expandable, open, position: index + 1, count: shown.length });
-        if (open) add(item.children);
+        const last = index === shown.length - 1;
+        rows.push({ item, expandable, open, position: index + 1, count: shown.length, trail });
+        if (open) add(item.children, item.parent ? [...trail, !last] : []);
       });
     };
-    add(this.items().roots);
+    add(this.items().roots, []);
     return rows;
   });
 
@@ -347,6 +355,11 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     return `calc(${row.item.level - 1} * var(--gog-tree-indent) + var(--gog-tree-row-padding-x))`;
   }
 
+  /** The middle of the arrow at `level`, which the guide to its children hangs from. */
+  protected guideAt(level: number): string {
+    return `calc(${level - 1} * var(--gog-tree-indent) + var(--gog-tree-row-padding-x) + 12px)`;
+  }
+
   protected iconOf(row: Row<TNode>): GogIconName | undefined {
     const icon = this.nodeIcon();
     return icon === null ? undefined : readOption(row.item.node, icon);
@@ -372,10 +385,6 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     if (first) this.activeKey.set(first.item.key);
   }
 
-  protected onPointerdown(event: PointerEvent): void {
-    this.pointerType = event.pointerType;
-  }
-
   protected onToggleClick(row: Row<TNode>, event: MouseEvent): void {
     // A node with nothing to open has no arrow there, and the click is the row's.
     if (!row.expandable) return;
@@ -389,9 +398,7 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     const inner = (event.target as Element).closest(GOG_FOCUSABLE);
     if (inner && (event.currentTarget as Element).contains(inner)) return;
     this.activeKey.set(row.item.key);
-    const toggle =
-      event.ctrlKey || event.metaKey || this.pointerType === 'touch' || !!this.outer?.clickToggles;
-    this.choose(row, event.shiftKey ? 'range' : toggle ? 'toggle' : 'only');
+    this.choose(row, event.shiftKey);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -437,12 +444,12 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
         }
         break;
       case 'Enter':
-        this.choose(row, this.outer?.clickToggles ? 'toggle' : 'only');
+        this.choose(row);
         break;
       case ' ':
         // Inside a typed word it is a letter of it.
         if (this.isTyping()) this.typeahead(' ', rows, index);
-        else this.choose(row, event.shiftKey ? 'range' : 'toggle', false);
+        else this.choose(row, event.shiftKey, false);
         break;
       default:
         if (event.key.length !== 1) return;
@@ -484,28 +491,26 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   }
 
   /** `activate` is a click or Enter, which also tells the app; Space only chooses. */
-  private choose(row: Row<TNode>, how: 'only' | 'toggle' | 'range', activate = true): void {
+  private choose(row: Row<TNode>, range = false, activate = true): void {
     const mode = this.selectionMode();
     if (!this.isSelectable(row)) {
       if (row.expandable) this.setOpen(row, !row.open);
     } else if (!row.item.disabled) {
       if (mode === 'checkbox') this.toggleCheck(row.item);
-      else if (mode === 'multiple' && how === 'range') this.selectRange(row);
-      else if (mode === 'multiple' && how === 'toggle') this.toggleSelected(row);
-      else {
-        this.anchor = row.item.key;
-        this.select([row]);
-      }
+      else if (mode === 'single') this.selection.set([row.item.value as TKey]);
+      else if (range) this.selectRange(row);
+      else this.toggleSelected(row);
     }
     if (activate && !row.item.disabled) this.gogNodeClick.emit(row.item.node);
   }
 
+  /** Adds `rows` to what is selected. */
   private select(rows: readonly Row<TNode>[]): void {
-    this.selection.set(
-      rows
-        .filter((row) => !row.item.disabled && this.isSelectable(row))
-        .map((row) => row.item.value as TKey),
+    const selected = this.selectedKeys();
+    const added = rows.filter(
+      (row) => !row.item.disabled && !selected.has(row.item.key) && this.isSelectable(row),
     );
+    this.selection.set([...this.selection(), ...added.map((row) => row.item.value as TKey)]);
   }
 
   private toggleSelected(row: Row<TNode>): void {
@@ -520,8 +525,7 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     const to = rows.indexOf(row);
     const from = rows.findIndex((other) => other.item.key === this.anchor);
     if (from === -1) {
-      this.anchor = row.item.key;
-      this.select([row]);
+      this.toggleSelected(row);
       return;
     }
     this.select(rows.slice(Math.min(from, to), Math.max(from, to) + 1));

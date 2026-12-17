@@ -18,6 +18,7 @@ export const SPLIT_BUTTON_API: readonly DocApi[] = [
       { name: 'disabled', type: 'boolean', default: 'false' },
       { name: 'loading', type: 'boolean', default: 'false' },
       { name: 'fullWidth', type: 'boolean', default: 'false' },
+      { name: 'joined', type: 'boolean', default: 'false' },
       { name: 'type', type: "'button' | 'submit' | 'reset'", default: "'button'" },
       { name: 'ariaLabel', type: 'string | null', default: 'null' },
       {

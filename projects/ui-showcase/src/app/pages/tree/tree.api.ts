@@ -30,6 +30,7 @@ export const TREE_API: readonly DocApi[] = [
       { name: 'leavesOnly', type: 'boolean', default: 'false' },
       { name: 'selection', type: 'readonly TKey[] (model)', default: '[]' },
       { name: 'expanded', type: 'readonly TKey[] (model)', default: '[]' },
+      { name: 'guides', type: 'boolean', default: 'false' },
       { name: 'filter', type: 'boolean', default: 'false' },
       { name: 'filterPlaceholder', type: 'string', default: "'Search...'" },
       { name: 'filterEmptyMessage', type: 'string', default: "'No matches'" },

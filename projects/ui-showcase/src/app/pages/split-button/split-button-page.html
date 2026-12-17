@@ -28,6 +28,13 @@
       }
     </div>
 
+    <h3>joined</h3>
+    <div class="split-button-page__row">
+      <gog-split-button [menu]="ways">with a gap</gog-split-button>
+      <gog-split-button [menu]="ways" joined>joined</gog-split-button>
+      <gog-split-button [menu]="ways" joined severity="danger">joined, danger</gog-split-button>
+    </div>
+
     <h3>fullWidth</h3>
     <gog-split-button [menu]="ways" fullWidth>Save</gog-split-button>
   </app-doc-section>
@@ -39,7 +46,7 @@
   >
     <p class="split-button-page__note">
       While <code>loading</code> neither button answers, and the focus stays where it was. The menu
-      lines up with the whole control.
+      opens under the small button and grows towards the main one, as wide as its longest item.
     </p>
     <div class="split-button-page__row" id="split-demo">
       <gog-split-button [menu]="saveMenu" [loading]="saving()" (gogClick)="save('save')"
@@ -48,6 +55,18 @@
       <gog-menu #saveMenu ariaLabel="Other ways to save">
         <button gogMenuItem (click)="save('save and close')">Save and close</button>
         <button gogMenuItem (click)="save('save a copy')">Save a copy</button>
+      </gog-menu>
+      <gog-split-button [menu]="shortMenu">Short items</gog-split-button>
+      <gog-menu #shortMenu ariaLabel="More">
+        <button gogMenuItem (click)="lastAction.set('copy')">Copy</button>
+        <button gogMenuItem (click)="lastAction.set('cut')">Cut</button>
+      </gog-menu>
+      <gog-split-button [menu]="longMenu">Long items</gog-split-button>
+      <gog-menu #longMenu ariaLabel="Other ways to send">
+        <button gogMenuItem (click)="lastAction.set('send')">
+          Send to everyone in the project
+        </button>
+        <button gogMenuItem (click)="lastAction.set('schedule')">Schedule</button>
       </gog-menu>
     </div>
     <code>last action: {{ lastAction() }}</code>

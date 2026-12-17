@@ -20,6 +20,12 @@
   </app-doc-section>
 
   <app-doc-section id="content" title="Content & layout">
+    <h3>cellShape</h3>
+    <div class="otp-page__row" id="otp-shapes">
+      <gog-otp label="rectangle, the default" value="0123" />
+      <gog-otp label="square" cellShape="square" value="0123" />
+    </div>
+
     <h3>length, groupSize, type, masked</h3>
     <p class="otp-page__note">
       The cells get narrower where there is no room for them. <code>groupSize</code> only draws a

@@ -75,13 +75,15 @@ describe('GogSplitButtonComponent', () => {
     expect(document.activeElement).toBe(document.querySelector('.copy'));
   });
 
-  it('lines the menu up with the whole control', async () => {
-    const host = document.querySelector('gog-split-button') as HTMLElement;
-    host.getBoundingClientRect = () =>
-      ({ top: 10, bottom: 40, left: 120, right: 300, width: 180, height: 30 }) as DOMRect;
+  it('ends the menu where the second button ends, and gives it no width of its own', async () => {
+    toggle().getBoundingClientRect = () =>
+      ({ top: 10, bottom: 40, left: 760, right: 800, width: 40, height: 30 }) as DOMRect;
+    const width = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(130);
     toggle().click();
     await settle();
-    expect(panel()?.style.left).toBe('120px');
+    expect(panel()?.style.left).toBe('670px');
+    expect(panel()?.classList).toContain('gog-menu--end');
+    width.mockRestore();
   });
 
   it('refuses both while loading, without dropping the focus', async () => {

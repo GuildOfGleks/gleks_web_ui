@@ -185,6 +185,8 @@ export class GogMenuComponent {
   private hoverTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly placement = signal<GogMenuPlacement | null>(null);
+  /** Lined up with its trigger's inline end: see `GogMenuHost.align`. */
+  protected readonly fromEnd = signal(false);
 
   /**
    * The room measured between the trigger and the viewport edge, handed to CSS as a length so
@@ -646,10 +648,11 @@ export class GogMenuComponent {
     if (!this.isBrowser) return;
 
     const point = this.anchorPoint;
-    const anchor = gogMenuHostOf(trigger)?.anchor ?? trigger;
+    const fromEnd = gogMenuHostOf(trigger)?.align === 'end' && !point;
+    this.fromEnd.set(fromEnd);
     const rect = point
       ? { top: point.y, bottom: point.y, left: point.x, right: point.x, width: 0 }
-      : anchor.getBoundingClientRect();
+      : trigger.getBoundingClientRect();
     const styles = getComputedStyle(trigger);
     const written = scopedOverlayDirection(trigger, this.document.documentElement);
     const direction = written ?? (styles.direction === 'rtl' ? 'rtl' : 'ltr');
@@ -696,7 +699,8 @@ export class GogMenuComponent {
         },
         size,
         { width: window.innerWidth, height: window.innerHeight },
-        direction,
+        // The other edge of the trigger is where a menu of the other direction starts.
+        fromEnd ? (direction === 'rtl' ? 'ltr' : 'rtl') : direction,
         this.direction(),
         /*
          * Read rather than left to `resolveMenuPlacement`'s own default, which is what it was

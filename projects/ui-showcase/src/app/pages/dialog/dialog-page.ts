@@ -12,7 +12,6 @@ import {
   GogConfirmationDialogComponent,
   type ConfirmDialogData,
   type DialogConfig,
-  ConfirmService,
   DialogService,
   GogDialogComponent,
 } from '@guildofgleks/ui/dialog';
@@ -96,9 +95,6 @@ export class DialogPage {
     { name: 'no title', config: {} },
   ];
 
-  private readonly confirms = inject(ConfirmService);
-  protected readonly lastAnswer = signal('none yet');
-  private failures = 0;
   protected readonly lastResult = signal('none yet');
 
   /** Opens the library's confirmation dialog with `row`'s config over the defaults. */
@@ -188,40 +184,6 @@ export class DialogPage {
       width: '34rem',
       data: { headingId: row.config.ariaLabelledBy },
     });
-  }
-
-  protected async ask(
-    kind: 'title' | 'danger' | 'action' | 'failing',
-    anchor?: Event,
-  ): Promise<void> {
-    const wait = () => new Promise((resolve) => setTimeout(resolve, 1500));
-    const options = {
-      title: { title: 'Archive this project?' },
-      danger: {
-        title: 'Delete this project?',
-        description: 'Its reports go with it. This cannot be undone.',
-        confirmText: 'Delete',
-        icon: 'trash' as const,
-        severity: 'danger' as const,
-      },
-      action: {
-        title: 'Publish the report?',
-        description: 'It waits for the request and closes by itself.',
-        confirmText: 'Publish',
-        icon: 'upload' as const,
-        action: wait,
-      },
-      failing: {
-        title: 'Publish the report?',
-        description: 'The first try fails, and the question stays for another.',
-        confirmText: 'Publish',
-        action: async () => {
-          await wait();
-          if (this.failures++ % 2 === 0) throw new Error('Demo: the request failed');
-        },
-      },
-    }[kind];
-    this.lastAnswer.set(`${kind} → ${await this.confirms.ask({ ...options, anchor })}`);
   }
 
   private record(what: string, afterClosed: Promise<unknown>): void {

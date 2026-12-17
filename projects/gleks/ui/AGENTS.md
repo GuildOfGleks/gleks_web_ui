@@ -463,6 +463,7 @@ provideGogConfig({
     stepError: 'fehlerhaft',
     stepOptional: 'Optional',
     fileDrop: 'Dateien hierher ziehen oder', // gog-file-upload's prompt
+    fileDropOne: 'Datei hierher ziehen oder', // the same without `multiple`
     fileBrowse: 'durchsuchen',
     fileRemove: (name) => `${name} entfernen`,
     filesAdded: (count) => `${count} Datei(en) hinzugefügt`,
@@ -693,7 +694,7 @@ While `action` runs the button is loading and the dialog cannot be closed. If it
 open for another try and the error goes to Angular's `ErrorHandler`: **show the reader your own
 message inside `action`**, then rethrow. Return the observable itself; do not subscribe to it.
 
-**Beside the button that asked**, for a small question that should not cover the page: pass the click
+**Beside the button that asked** — the confirmation popover — for a small question that should not cover the page: pass the click
 event, or the element, as `anchor`. It opens as a popover there, with everything else the same, and needs
 no outlet.
 
@@ -1035,16 +1036,17 @@ A field for a number (since 21.21.0). The value is always `number | null`, in `[
 
 A one-time code from an SMS or an authenticator, a cell to a character (since 21.21.0).
 
-| Input                                                                   | Type                                         | Default                                                  |
-| ----------------------------------------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
-| `value` (model)                                                         | `string`                                     | `''` — a string: `012345` keeps its zero                 |
-| `length`                                                                | `number`                                     | `6`                                                      |
-| `type`                                                                  | `GogOtpType` = `'numeric' \| 'alphanumeric'` | `'numeric'`                                              |
-| `groupSize`                                                             | `number`                                     | `0` — `3` draws `123 – 456`; the value has no dash       |
-| `masked`                                                                | `boolean`                                    | `false` — dots, for a PIN                                |
-| `autocomplete`                                                          | `string`                                     | `'one-time-code'` — a phone offers the code from the SMS |
-| `label`, `ariaLabel`, `name`, `inputId`, `disabled`, `readonly`, `size` |                                              | same as `gog-inputfield`                                 |
-| `errorMessage`, `errorDisplay`                                          |                                              | see conventions                                          |
+| Input                                                                   | Type                                          | Default                                                  |
+| ----------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------- |
+| `value` (model)                                                         | `string`                                      | `''` — a string: `012345` keeps its zero                 |
+| `length`                                                                | `number`                                      | `6`                                                      |
+| `type`                                                                  | `GogOtpType` = `'numeric' \| 'alphanumeric'`  | `'numeric'`                                              |
+| `groupSize`                                                             | `number`                                      | `0` — `3` draws `123 – 456`; the value has no dash       |
+| `cellShape`                                                             | `GogOtpCellShape` = `'rectangle' \| 'square'` | `'rectangle'` — taller than wide                         |
+| `masked`                                                                | `boolean`                                     | `false` — dots, for a PIN                                |
+| `autocomplete`                                                          | `string`                                      | `'one-time-code'` — a phone offers the code from the SMS |
+| `label`, `ariaLabel`, `name`, `inputId`, `disabled`, `readonly`, `size` |                                               | same as `gog-inputfield`                                 |
+| `errorMessage`, `errorDisplay`                                          |                                               | see conventions                                          |
 
 Output: `(gogComplete)` — the code, when the reader fills the last cell; not for a value set from code.
 
@@ -1056,8 +1058,8 @@ Output: `(gogComplete)` — the code, when the reader fills the last cell; not f
 - An incomplete code puts `{ gogOtp: { actual, required } }` on the form control; an empty one is
   `Validators.required`'s to judge.
 - A pasted `123-456` gives `123456`.
-- The cells are themed by `--gog-input-*`; `--gog-otp-gap`, `--gog-otp-separator-color` and
-  `--gog-otp-caret-width` are its own.
+- The cells are themed by `--gog-input-*`; `--gog-otp-gap`, `--gog-otp-cell-ratio` (a rectangle's width to
+  its height), `--gog-otp-separator-color` and `--gog-otp-caret-width` are its own.
 
 #### `gog-input-group`
 
@@ -1493,12 +1495,13 @@ file a pick or drop refused.
   file is never checked against it. The component checks every file, picked or dropped, against
   `accept`, `maxSize` and `maxFiles` (which counts files already chosen). `gogFileMatchesAccept(file,
 accept)` is exported for the same check elsewhere.
-- **Without `multiple`** it holds one file, and a new one replaces it.
+- **`multiple`** takes several files at once, chosen or dropped, and adds each pick to the last. Without it
+  the field holds one file, and a new one replaces it.
 - **The real `<input type="file">` is the control**, laid over the zone: it is focusable, named by
   `label` (or `ariaLabel`), described by `hint` and the error, and opens with Enter or Space.
 - A polite live region says what happened ("2 files added", "setup.exe was not added: its type is
   not accepted"); removing a file moves focus to the next remove button, or the input. Words come
-  from `GOG_CONFIG.labels`: `fileDrop`, `fileBrowse`, and the formatters `fileRemove(name)`,
+  from `GOG_CONFIG.labels`: `fileDrop` (and `fileDropOne`, without `multiple`), `fileBrowse`, and the formatters `fileRemove(name)`,
   `filesAdded(count)`, `fileRejected(name, reason)`.
 
 #### `gog-rating`
@@ -1515,6 +1518,7 @@ A score out of a few stars, to give or to show.
 | `value`               | `number \| null` (model; and CVA) | `null`                             |
 | `max`                 | `number`                          | `5`                                |
 | `readonly`            | `boolean`                         | `false`                            |
+| `allowHalf`           | `boolean`                         | `false`                            |
 | `clearable`           | `boolean`                         | `false`                            |
 | `label` / `ariaLabel` | `string`                          | `''`                               |
 | `errorMessage`        | `string`                          | `''`                               |
@@ -1525,6 +1529,8 @@ A score out of a few stars, to give or to show.
 - **Interactive, it is a radio group** — the stars are drawn over native radios, so it is one tab
   stop, the arrow keys move the rating, and each star is read as "3 stars". The pointer previews
   the score a press would give. `null` means not rated.
+- **`allowHalf`** (since 21.21.0): each star's leading half is a score of its own, so the reader can give
+  3.5, and an arrow key moves by half. A half is half as wide to press: prefer `size="lg"` on a phone.
 - **`clearable`**: a press on the chosen star, or Space on it, sets `null`. Off, a rating once given
   can only change.
 - **`readonly` is a picture, not a control**: one `role="img"` named "Rated 4.7 out of 5" (with
@@ -1951,18 +1957,19 @@ Since 21.21.0. A main action, and beside it a small button that opens a menu of 
 </gog-menu>
 ```
 
-| Input       | Type                              | Default                                    | Notes                                                      |
-| ----------- | --------------------------------- | ------------------------------------------ | ---------------------------------------------------------- |
-| `menu`      | `GogMenuComponent` (required)     |                                            | lines up with the whole control, not with the small button |
-| `variant`   | `GogVariant`                      | `'primary'`                                | as on `gog-button`                                         |
-| `severity`  | `GogSeverity`                     | `'accent'`                                 | as on `gog-button`                                         |
-| `size`      | `GogSize`                         | `'md'`, via `GOG_CONFIG.control.size`      |                                                            |
-| `disabled`  | `boolean`                         | `false`                                    | both buttons                                               |
-| `loading`   | `boolean`                         | `false`                                    | a spinner on the main one, and neither answers             |
-| `fullWidth` | `boolean`                         | `false`                                    |                                                            |
-| `type`      | `'button' \| 'submit' \| 'reset'` | `'button'`                                 | the main button's                                          |
-| `ariaLabel` | `string \| null`                  | `null`                                     | the main button's name, when its content is not one        |
-| `menuLabel` | `string`                          | `labels.splitButtonMenu`, `'More options'` | the second button's name                                   |
+| Input       | Type                              | Default                                    | Notes                                                           |
+| ----------- | --------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| `menu`      | `GogMenuComponent` (required)     |                                            | opens under the small button, growing towards the main one      |
+| `variant`   | `GogVariant`                      | `'primary'`                                | as on `gog-button`                                              |
+| `severity`  | `GogSeverity`                     | `'accent'`                                 | as on `gog-button`                                              |
+| `size`      | `GogSize`                         | `'md'`, via `GOG_CONFIG.control.size`      |                                                                 |
+| `disabled`  | `boolean`                         | `false`                                    | both buttons                                                    |
+| `loading`   | `boolean`                         | `false`                                    | a spinner on the main one, and neither answers                  |
+| `fullWidth` | `boolean`                         | `false`                                    |                                                                 |
+| `joined`    | `boolean`                         | `false`                                    | no gap between the two; an outlined pair shares one line anyway |
+| `type`      | `'button' \| 'submit' \| 'reset'` | `'button'`                                 | the main button's                                               |
+| `ariaLabel` | `string \| null`                  | `null`                                     | the main button's name, when its content is not one             |
+| `menuLabel` | `string`                          | `labels.splitButtonMenu`, `'More options'` | the second button's name                                        |
 
 Output: `gogClick` — the main button. The menu's items have their own `(click)`.
 
@@ -2500,6 +2507,7 @@ data.
 | `leavesOnly`         | `boolean`                                           | `false`                               | only nodes without children are in `selection`; a click on any other opens it |
 | `selection`          | `readonly TKey[]` (two-way)                         | `[]`                                  | keys, an array in every mode                                                  |
 | `expanded`           | `readonly TKey[]` (two-way)                         | `[]`                                  | keys of the open nodes                                                        |
+| `guides`             | `boolean`                                           | `false`                               | lines from a node to its children                                             |
 | `filter`             | `boolean`                                           | `false`                               | a search box; shows the matches, their parents, and what is under them        |
 | `filterMatch`        | `((node: TNode, query: string) => boolean) \| null` | `null`                                | unset, the label contains the query                                           |
 | `filterPlaceholder`  | `string`                                            | `'Search...'`                         |                                                                               |
@@ -2543,7 +2551,8 @@ row.
 **Keyboard**: one tab stop. ArrowUp/ArrowDown, Home and End move; ArrowRight opens a node, then goes into it;
 ArrowLeft closes it, then goes to its parent (the two swap in RTL); `*` opens every node beside this one; a
 letter goes to the next label it starts. Space chooses, Enter chooses and raises `gogNodeClick`. With
-`'multiple'`: Ctrl and Shift with a click, Shift+Space for a range, Ctrl+A for all in sight.
+`'multiple'`: a click adds a node or takes it away, Shift with a click or Space adds all the way from the
+last one, and Ctrl+A adds all in sight.
 
 It is not a form control, and has no drag and drop and no `virtualize`.
 

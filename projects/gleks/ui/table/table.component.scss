@@ -6,6 +6,8 @@
  * `lg` is the default size, so every chain bottoms out at --gog-table-lg-*.
  */
 .gog-table-wrapper {
+  /* What the dragged header and its drop line are placed in. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--gog-table-gap);
@@ -296,9 +298,8 @@
   position: relative;
 }
 
-/* `relative` for the drop line, as above. No `grab` cursor: a sortable header is a button first. */
+/* No `grab` cursor: a sortable header is a button first. */
 .gog-table__th--reorderable {
-  position: relative;
   user-select: none;
 }
 
@@ -316,23 +317,44 @@
   color: var(--gog-table-muted-color);
 }
 
-/* Where the column would land. */
-.gog-table__th--drop-before::before,
-.gog-table__th--drop-after::before {
-  content: '';
+/* Where the column would land, through the rows too. Centred on the edge between two columns. */
+.gog-table__drop-line {
   position: absolute;
-  inset-block: 0;
-  z-index: 1;
+  z-index: 2;
   width: var(--gog-table-drop-line-width);
   background-color: var(--gog-table-accent-bright);
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-.gog-table__th--drop-before::before {
-  inset-inline-start: 0;
+.gog-table__drag {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-inline: var(--gog-table-padding-h);
+  border: var(--gog-table-border-width) var(--gog-table-border-style) var(--gog-table-accent-color);
+  background-color: var(--gog-table-header-bg);
+  box-shadow: var(--gog-table-drag-shadow);
+  color: var(--gog-table-accent-color);
+  font-family: var(--gog-table-header-font-family);
+  font-size: var(
+    --gog-table-th-font-size,
+    var(--gog-table-size-th-font-size, var(--gog-table-lg-th-font-size))
+  );
+  font-weight: bold;
+  line-height: var(--gog-table-th-line-height);
+  letter-spacing: var(--gog-table-header-letter-spacing);
+  text-transform: var(--gog-table-header-text-transform);
+  /* The pointer goes on meeting what is under it, and the cursor is that of the header there. */
+  pointer-events: none;
 }
 
-.gog-table__th--drop-after::before {
-  inset-inline-end: 0;
+.gog-table__drag-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Inside the cell, since the cell clips. The line is what shows; the box around it is the target. */

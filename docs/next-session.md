@@ -9,18 +9,18 @@ up and what is easy to miss.
 
 From a look at the showcase. Each is done when its line says so.
 
-| #   | What                                                                                                   | State |
-| --- | ------------------------------------------------------------------------------------------------------ | ----- |
-| 1   | `gog-split-button`: the menu opens under the chevron, on a full-width button too                       | open  |
-| 2   | Whether the sizes `lg` and `slg` are worth keeping                                                     | open  |
-| 3   | `gog-otp`: the first click lit the last cell for a moment; a cell shape, rectangle (default) or square | open  |
-| 4   | `gog-file-upload`: choosing and dropping several files at once, as a setting                           | open  |
-| 5   | `gog-rating`: the reader can choose half stars, as a setting                                           | open  |
-| 6   | `gog-tree`: guide lines, as an option; `multiple` selected one row at a time without Ctrl              | open  |
-| 7   | `gog-table`: a dragged column's header follows the pointer                                             | open  |
-| 8   | The showcase has no example of the confirmation popup                                                  | open  |
-| 9   | A confirmation popover: a short text and two buttons                                                   | open  |
-| 10  | `gog-split-button`: a mode with no gap between its two buttons                                         | open  |
+| #   | What                                                                                                   | State                                                                                             |
+| --- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| 1   | `gog-split-button`: the menu opens under the chevron, on a full-width button too                       | done: from the end of the small button, as wide as its text                                       |
+| 2   | Whether the sizes `lg` and `slg` are worth keeping                                                     | the owner's to decide; see below                                                                  |
+| 3   | `gog-otp`: the first click lit the last cell for a moment; a cell shape, rectangle (default) or square | done: `cellShape`, and the press is read before the focus                                         |
+| 4   | `gog-file-upload`: choosing and dropping several files at once, as a setting                           | was there as `multiple`; now shown first in the showcase, and the prompt says "a file" without it |
+| 5   | `gog-rating`: the reader can choose half stars, as a setting                                           | done: `allowHalf`                                                                                 |
+| 6   | `gog-tree`: guide lines, as an option; `multiple` selected one row at a time without Ctrl              | done: `guides`; a click in `multiple` adds and takes away, with no Ctrl                           |
+| 7   | `gog-table`: a dragged column's header follows the pointer                                             | done                                                                                              |
+| 8   | The showcase has no example of the confirmation popup                                                  | done: a Confirmation page                                                                         |
+| 9   | A confirmation popover: a short text and two buttons                                                   | was there as `ConfirmService` with `anchor`; now on the Confirmation page                         |
+| 10  | `gog-split-button`: a mode with no gap between its two buttons                                         | done: `joined`                                                                                    |
 
 ## First thing to do
 

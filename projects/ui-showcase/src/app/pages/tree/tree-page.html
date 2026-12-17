@@ -7,8 +7,9 @@
     <h3>selectionMode</h3>
     <p class="tree-page__note">
       With <code>'none'</code> a click on a row opens it. In the others the arrow opens and the row
-      chooses. With <code>'checkbox'</code> a parent follows its children, and a disabled node stays
-      as it was.
+      chooses. With <code>'multiple'</code> a click adds a node or takes it away, and Shift adds all
+      the way from the last one. With <code>'checkbox'</code> a parent follows its children, and a
+      disabled node stays as it was.
     </p>
     <div class="tree-page__grid" id="tree-modes">
       @for (mode of modes; track mode) {
@@ -26,6 +27,18 @@
       }
     </div>
     <code>chosen: {{ chosen().join(', ') }} · checked: {{ checked().join(', ') }}</code>
+
+    <h3>guides</h3>
+    <div class="tree-page__narrow" id="tree-guides">
+      <gog-tree
+        ariaLabel="Departments with guides"
+        [nodes]="departments"
+        [guides]="guides()"
+        selectionMode="multiple"
+        [expanded]="[1, 12, 2]"
+      />
+    </div>
+    <gog-toggle label="guides" size="sm" [(checked)]="guides" />
 
     <h3>size</h3>
     <div class="tree-page__grid">

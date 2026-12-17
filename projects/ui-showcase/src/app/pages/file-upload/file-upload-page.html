@@ -20,6 +20,16 @@
       </ng-template>
     </app-doc-matrix>
 
+    <h3>multiple</h3>
+    <p class="file-upload-page__note">
+      Select several files in the picker, or drop several at once; a second pick or drop adds to the
+      first. Without <code>multiple</code> the field holds one file, and a new one replaces it.
+    </p>
+    <div class="file-upload-page__stack" id="upload-many">
+      <gog-file-upload label="Photos" hint="As many as you like" accept="image/*" multiple />
+      <gog-file-upload label="Cover" hint="One image" accept="image/*" />
+    </div>
+
     <h3>size</h3>
     <app-doc-matrix rowAxis="size" colAxis="">
       <ng-template appDocCell [rows]="sizes" [cols]="column" let-size>

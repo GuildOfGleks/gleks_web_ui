@@ -27,7 +27,6 @@
     [attr.aria-activedescendant]="activeRow()?.item?.id ?? null"
     (focus)="onFocus()"
     (keydown)="onKeydown($event)"
-    (pointerdown)="onPointerdown($event)"
   >
     @for (row of rows(); track row.item.key) {
       <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the keys are the tree's, which holds the focus -->
@@ -52,6 +51,19 @@
         [attr.aria-busy]="loading().has(row.item.key) ? 'true' : null"
         (click)="onRowClick(row, $event)"
       >
+        @if (guides() && row.item.level > 1) {
+          @for (runs of row.trail; track $index) {
+            @if (runs) {
+              <span class="gog-tree__guide" [style.inset-inline-start]="guideAt($index + 1)"></span>
+            }
+          }
+          <span
+            class="gog-tree__guide gog-tree__guide--branch"
+            [class.gog-tree__guide--last]="row.position === row.count"
+            [class.gog-tree__guide--leaf]="!row.expandable"
+            [style.inset-inline-start]="guideAt(row.item.level - 1)"
+          ></span>
+        }
         <span class="gog-tree__toggle" aria-hidden="true" (click)="onToggleClick(row, $event)">
           @if (loading().has(row.item.key)) {
             <gog-spinner size="xsm" />

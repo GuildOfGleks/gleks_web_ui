@@ -1868,6 +1868,8 @@
 
   /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
   --gog-otp-gap: var(--gog-space-8);
+  /* A cell's width to its height; `cellShape="square"` is 1. */
+  --gog-otp-cell-ratio: 0.75;
   --gog-otp-separator-color: var(--gog-muted-text-color);
   --gog-otp-caret-width: 2px;
 
@@ -1911,6 +1913,9 @@
   --gog-tree-row-selected-bg: var(--gog-accent-pale);
   --gog-tree-selected-bar-color: var(--gog-accent-color);
   --gog-tree-selected-bar-width: var(--gog-space-4);
+  /* The lines `guides` draws. */
+  --gog-tree-guide-color: var(--gog-control-boundary-color);
+  --gog-tree-guide-width: var(--gog-border-width);
   --gog-tree-transition-duration: var(--gog-duration-base);
 
   /* ── Tree select ───────────────────────────────────────────────────────────
@@ -2423,6 +2428,8 @@
   --gog-table-resize-handle-size: 24px;
   --gog-table-resize-line-width: 2px;
   --gog-table-drop-line-width: 4px;
+  /* The header that follows the pointer while its column is dragged. */
+  --gog-table-drag-shadow: var(--gog-elevation-4);
   --gog-table-filter-padding-v: var(--gog-space-4);
   --gog-table-filter-padding-h: var(--gog-space-8);
   --gog-table-th-inner-gap: var(--gog-space-8);

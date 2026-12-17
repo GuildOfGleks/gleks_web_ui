@@ -23,7 +23,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `--gog-table-resize-line-width`.
 - **Reorderable columns in `gog-table`.** `reorderable` lets the reader drag a header with a mouse or
   pen, or press Ctrl+Shift+ArrowLeft/ArrowRight on it. `[(columnOrder)]` is the order as a list of
-  `field`s, and `[]` restores the declared one. New token `--gog-table-drop-line-width`.
+  `field`s, and `[]` restores the declared one. The dragged header follows the pointer, and a line through
+  the rows marks where it would land. New tokens `--gog-table-drop-line-width` and `--gog-table-drag-shadow`.
 - **Expandable rows in `gog-table`.** A `gogRowDetail` template opens under its row, behind a button
   the table adds. `[(expandedRows)]` is the open rows, matched by `dataKey` as `selection` is;
   `expandMode="single"` keeps one open, and `rowExpandable` says which rows have anything to show.
@@ -45,7 +46,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   Importable from `@guildofgleks/ui/tree-select` too. Tokens: `--gog-tree-select-*`.
 - **`gog-tree`**, a tree of your own objects: `selectionMode` with `single`, `multiple` and `checkbox`,
   where a parent follows its children; `[(selection)]` and `[(expanded)]` as arrays of keys; `filter`;
-  `leavesOnly`; `loadChildren` for branches fetched when opened; a `gogTreeNode` row template, and the whole of it from the
+  `leavesOnly`; `guides`, lines from a node to its children; `loadChildren` for branches fetched when opened; a `gogTreeNode` row template, and the whole of it from the
   keyboard. Importable from `@guildofgleks/ui/tree` too. Tokens: `--gog-tree-*`; label:
   `GOG_CONFIG.labels.treeSearch`.
 - **Submenus in `gog-menu`**: an item with a `gogMenuTrigger` of its own opens another `gog-menu` beside
@@ -61,16 +62,17 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   keys: `orientation`, `[(sizes)]` in percent, `minSize` and `maxSize` in any CSS length. Importable from
   `@guildofgleks/ui/splitter` too. Tokens: `--gog-splitter-*`; label: `GOG_CONFIG.labels.resizePane`.
 - **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,
-  `disabled` and `loading` are `gog-button`'s. Importable from `@guildofgleks/ui/split-button` too. Tokens:
+  `disabled` and `loading` are `gog-button`'s, and `joined` closes the gap between the two. Importable from `@guildofgleks/ui/split-button` too. Tokens:
   `--gog-split-button-*`; label: `GOG_CONFIG.labels.splitButtonMenu`.
+- **`gog-rating` `allowHalf`** lets the reader give half a star.
 - **`gog-picklist`**, two lists and the moves between them. The value is one array, so it is a form
   control: the right list is what is chosen, in its order. `filter`, `reorder`, `height`, a
   `gogPicklistOption` row template, and the whole of it from the keyboard. Importable from
   `@guildofgleks/ui/picklist` too. Tokens: `--gog-picklist-*`; words: `GOG_CONFIG.labels.picklist*`.
-- **`gog-otp`**, a one-time code in a row of cells: `length`, `type`, `groupSize`, `masked`, and
+- **`gog-otp`**, a one-time code in a row of cells: `length`, `type`, `groupSize`, `cellShape`, `masked`, and
   `(gogComplete)` when the last cell is filled. One text field underneath, so a phone offers the code
   from the SMS and a paste goes in whole. Importable from `@guildofgleks/ui/otp` too. Tokens:
-  `--gog-otp-gap`, `--gog-otp-separator-color`, `--gog-otp-caret-width`.
+  `--gog-otp-gap`, `--gog-otp-cell-ratio`, `--gog-otp-separator-color`, `--gog-otp-caret-width`.
 - **`gog-numberfield`**, a field for a number: `currency`, `fractionDigits`, `grouping`, `prefix` and
   `suffix` by `locale`, `min`, `max`, `step` and `showButtons`. Formatted at rest and plain while it is
   edited; the value is always `number | null`. Importable from `@guildofgleks/ui/numberfield` too. New
@@ -161,6 +163,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Changed
 
+- **`gog-file-upload` without `multiple` says "Drop a file here or"**, in place of "files". Its word is
+  `GOG_CONFIG.labels.fileDropOne`; where only `fileDrop` is set, that is used as before.
 - **`GogDropdownBase` is two classes now.** The field half — label, size, error, clear button, placement, the
   panel — is `GogDropdownFieldBase`, which it extends, so a panel need not hold a listbox. No input, default
   or behaviour of `gog-select`, `gog-multiselect` or `gog-autocomplete` changed.

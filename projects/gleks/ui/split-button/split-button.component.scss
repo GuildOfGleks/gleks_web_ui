@@ -13,6 +13,10 @@
   }
 }
 
+:host(.gog-split-button--joined) {
+  gap: 0;
+}
+
 /* One line between the two, not two side by side. */
 :host(.gog-split-button--outline) {
   gap: 0;

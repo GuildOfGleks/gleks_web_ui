@@ -47,10 +47,16 @@ describe('gog-table — reorderable columns', () => {
       .map((td) => td.textContent?.trim());
 
   /** jsdom lays nothing out: the number column ends at 50, and each column is 100 wide. */
-  const layOut = () =>
+  const layOut = () => {
     headers().forEach((th, index) => {
-      th.getBoundingClientRect = () => ({ left: 50 + index * 100, width: 100 }) as DOMRect;
+      th.getBoundingClientRect = () => new DOMRect(50 + index * 100, 0, 100, 40);
     });
+    for (const box of all('.gog-table-wrapper, .gog-scroll__viewport')) {
+      box.getBoundingClientRect = () => new DOMRect(0, 0, 350, 120);
+    }
+  };
+  const ghost = () => all('.gog-table__drag')[0];
+  const line = () => all('.gog-table__drop-line')[0]?.style.left;
   const dispatchPointer = (
     target: EventTarget,
     type: string,
@@ -104,9 +110,15 @@ describe('gog-table — reorderable columns', () => {
     await pointer(document, 'pointermove', 102);
     expect(all('.gog-table--reordering').length).toBe(0);
     await pointer(document, 'pointermove', 220);
-    expect(headers()[2].classList).toContain('gog-table__th--drop-before');
+    expect(line()).toBe('250px');
+    expect(ghost().textContent?.trim()).toBe('Name');
+    // Held where it was taken, 50px into the header.
+    expect(ghost().style.left).toBe('170px');
+    expect(cells()).toEqual(['a', 'b', 'c']);
     await pointer(document, 'pointermove', 340);
-    expect(headers()[2].classList).toContain('gog-table__th--drop-after');
+    expect(line()).toBe('350px');
+    // Not past the table's own edge.
+    expect(ghost().style.left).toBe('250px');
 
     // A browser sends the click straight after the release.
     dispatchPointer(document, 'pointerup', 340);
@@ -141,7 +153,8 @@ describe('gog-table — reorderable columns', () => {
 
     await pointer(name, 'pointerdown', 100);
     await pointer(document, 'pointermove', 180);
-    expect(all('.gog-table__th--drop-before').length).toBe(0);
+    expect(all('.gog-table__drag').length).toBe(1);
+    expect(all('.gog-table__drop-line').length).toBe(0);
     await pointer(document, 'pointerup', 180);
     expect(host.emitted).toEqual([]);
   });

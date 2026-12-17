@@ -19,6 +19,7 @@ import { CHECKBOX_API } from './checkbox/checkbox.api';
 import { CHIP_API } from './chip/chip.api';
 import { COLLAPSIBLE_API } from './collapsible/collapsible.api';
 import { DATEPICKER_API } from './datepicker/datepicker.api';
+import { CONFIRM_API } from './confirm/confirm.api';
 import { DIALOG_API } from './dialog/dialog.api';
 import { DIVIDER_API } from './divider/divider.api';
 import { DROPDOWN_TEMPLATES_API } from './dropdown-templates/dropdown-templates.api';
@@ -349,6 +350,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
   dialog: {
     load: () => import('./dialog/dialog-page').then((m) => m.DialogPage),
     api: DIALOG_API,
+    tokens: ['Dialog'],
+  },
+  confirm: {
+    load: () => import('./confirm/confirm-page').then((m) => m.ConfirmPage),
+    api: CONFIRM_API,
     tokens: ['Dialog'],
   },
   toast: {

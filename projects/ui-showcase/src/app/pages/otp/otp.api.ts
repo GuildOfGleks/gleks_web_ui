@@ -10,6 +10,7 @@ export const OTP_API: readonly DocApi[] = [
       { name: 'length', type: 'number', default: '6' },
       { name: 'type', type: 'GogOtpType', default: "'numeric'" },
       { name: 'groupSize', type: 'number', default: '0' },
+      { name: 'cellShape', type: 'GogOtpCellShape', default: "'rectangle'" },
       { name: 'masked', type: 'boolean', default: 'false' },
       { name: 'autocomplete', type: 'string', default: "'one-time-code'" },
       { name: 'label', type: 'string', default: "''" },

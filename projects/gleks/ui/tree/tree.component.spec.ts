@@ -46,6 +46,7 @@ const DEPTS: Dept[] = [
       [nodes]="nodes()"
       [selectionMode]="mode()"
       [leavesOnly]="leavesOnly()"
+      [guides]="guides()"
       [(selection)]="selection"
       [(expanded)]="expanded"
       [loadChildren]="load()"
@@ -59,6 +60,7 @@ class Host {
   readonly nodes = signal<readonly Dept[]>(DEPTS);
   readonly mode = signal<GogTreeSelectionMode>('none');
   readonly leavesOnly = signal(false);
+  readonly guides = signal(false);
   readonly selection = signal<readonly number[]>([]);
   readonly expanded = signal<readonly number[]>([]);
   readonly load = signal<((node: Dept) => GogTreeChildren<Dept>) | null>(null);
@@ -196,20 +198,19 @@ describe('GogTreeComponent', () => {
       expect(host.clicked).toEqual(['North', 'South']);
     });
 
-    it('adds with Ctrl, takes a range with Shift past a disabled node, and all with Ctrl+A', async () => {
+    it('adds and takes away by a click, a range with Shift, and all with Ctrl+A', async () => {
       host.mode.set('multiple');
       await settle();
-      await click('Frontend');
-      await click('South', { ctrlKey: true });
-      expect(host.selection()).toEqual([11, 22]);
-      await click('South', { ctrlKey: true });
-      expect(host.selection()).toEqual([11]);
+      await click('South');
+      await click('Support');
+      await click('Support');
+      expect(host.selection()).toEqual([22]);
       await click('Frontend');
       await click('Sales', { shiftKey: true });
-      expect(host.selection()).toEqual([11, 12, 2]);
+      expect(host.selection()).toEqual([22, 11, 12, 2]);
       tree().dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', key: 'a', ctrlKey: true }));
       await settle();
-      expect(host.selection()).toEqual([1, 11, 12, 2, 21, 22, 3]);
+      expect(host.selection()).toEqual([22, 11, 12, 2, 1, 21, 3]);
     });
   });
 
@@ -265,6 +266,25 @@ describe('GogTreeComponent', () => {
       await search('');
       expect(checked('Sales')).toBe('mixed');
     });
+  });
+
+  it('draws guides when asked: past a row to its later siblings, and to the row itself', async () => {
+    host.expanded.set([1, 12, 2]);
+    await settle();
+    const guides = (name: string) =>
+      [...row(name).querySelectorAll('.gog-tree__guide')].map((guide) =>
+        ['branch', 'last', 'leaf'].filter((kind) =>
+          guide.classList.contains(`gog-tree__guide--${kind}`),
+        ),
+      );
+    expect(guides('Database')).toEqual([]);
+    host.guides.set(true);
+    await settle();
+    expect(guides('Engineering')).toEqual([]);
+    expect(guides('Backend')).toEqual([['branch']]);
+    // Archive comes after Backend, so the line runs on past what is under it.
+    expect(guides('Database')).toEqual([[], ['branch', 'last', 'leaf']]);
+    expect(guides('South')).toEqual([['branch', 'last', 'leaf']]);
   });
 
   it('keeps parents out of the selection with leavesOnly', async () => {

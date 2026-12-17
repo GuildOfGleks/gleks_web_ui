@@ -44,6 +44,7 @@
 
 /* The bar is on every row and only coloured on a selected one, so selecting does not move the text. */
 .gog-tree__row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--gog-tree-row-gap);
@@ -150,6 +151,36 @@
   width: 50%;
   height: var(--gog-checkbox-dash-height);
   background-color: currentcolor;
+}
+
+/* A line past the row, to a later child of the same ancestor. */
+.gog-tree__guide {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: var(--gog-tree-guide-width) solid var(--gog-tree-guide-color);
+  pointer-events: none;
+}
+
+/* The line to this row itself: it turns off at the middle, up to the arrow or the label. */
+.gog-tree__guide--branch::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: calc(var(--gog-tree-indent) - 12px);
+  border-block-start: var(--gog-tree-guide-width) solid var(--gog-tree-guide-color);
+}
+
+.gog-tree__guide--leaf::after {
+  width: calc(var(--gog-tree-indent) + 8px);
+}
+
+.gog-tree__guide--last {
+  inset-block-end: 50%;
+}
+
+.gog-tree__guide--last::after {
+  inset-block-start: 100%;
 }
 
 .gog-tree__content {

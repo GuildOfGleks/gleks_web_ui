@@ -168,6 +168,8 @@ delete the section too.
 - **Submenus, `gog-menubar`, `gog-split-button`** (CHANGELOG 21.21.0, _Added_): submenus on the Menu page,
   a page each for the other two, their tokens and two `GOG_CONFIG.labels` keys. The comparison page's count
   grows by two.
+- **`gog-rating` `allowHalf`** and **`gog-file-upload`'s prompt** (CHANGELOG 21.21.0): the Rating page's API
+  table and a demo; `labels.fileDropOne` in the Global Config table.
 - **`gog-splitter`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens and `labels.resizePane`. The
   comparison page's count grows.
 - **`gog-nav-menu`** (CHANGELOG 21.21.0, _Added_): a new page and its tokens. The comparison page's count

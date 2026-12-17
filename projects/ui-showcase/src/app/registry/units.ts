@@ -610,11 +610,17 @@ export const UNITS: readonly GogUnit[] = [
     entry: 'dialog',
     parts: [
       svc(DialogService),
-      svc(ConfirmService),
       cmp(GogDynamicDialogComponent),
       cmp(GogDialogComponent),
       cmp(GogConfirmationDialogComponent),
     ],
+  },
+  {
+    id: 'confirm',
+    name: 'Confirmation',
+    group: 'overlay',
+    entry: 'dialog',
+    parts: [svc(ConfirmService)],
   },
   {
     id: 'toast',

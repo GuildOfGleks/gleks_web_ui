@@ -13,6 +13,7 @@ import { GogRatingComponent } from './rating.component';
       [max]="max()"
       [readonly]="readonly()"
       [clearable]="clearable()"
+      [allowHalf]="allowHalf()"
       [formControl]="control"
     />
   `,
@@ -21,6 +22,7 @@ class Host {
   readonly max = signal(5);
   readonly readonly = signal(false);
   readonly clearable = signal(false);
+  readonly allowHalf = signal(false);
   readonly control = new FormControl<number | null>(null);
 }
 
@@ -34,7 +36,6 @@ async function render(providers: unknown[] = []) {
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   const radios = () => Array.from(root.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
-  const stars = () => Array.from(root.querySelectorAll<HTMLElement>('.gog-rating__star'));
   const fills = () =>
     Array.from(root.querySelectorAll<HTMLElement>('.gog-rating__glyph')).map((el) =>
       Number(el.style.getPropertyValue('--gog-rating-fill')),
@@ -43,7 +44,7 @@ async function render(providers: unknown[] = []) {
     await fixture.whenStable();
     fixture.detectChanges();
   };
-  return { fixture, root, radios, stars, fills, settle };
+  return { fixture, root, radios, fills, settle };
 }
 
 describe('GogRatingComponent', () => {
@@ -108,15 +109,30 @@ describe('GogRatingComponent', () => {
   });
 
   it('previews the fill under the pointer and returns to the value when it leaves', async () => {
-    const { root, stars, fills, radios, settle } = await render();
+    const { root, fills, radios, settle } = await render();
     radios()[0].click();
     await settle();
-    stars()[3].dispatchEvent(new MouseEvent('mouseenter'));
+    radios()[3].dispatchEvent(new MouseEvent('mouseenter'));
     await settle();
     expect(fills()).toEqual([1, 1, 1, 1, 0]);
     root.querySelector('[role="radiogroup"]')!.dispatchEvent(new MouseEvent('mouseleave'));
     await settle();
     expect(fills()).toEqual([1, 0, 0, 0, 0]);
+  });
+
+  it('gives half a star with allowHalf, previewed and named', async () => {
+    const { fixture, radios, fills, settle } = await render();
+    fixture.componentInstance.allowHalf.set(true);
+    await settle();
+    expect(radios().length).toBe(10);
+    expect(radios()[2].getAttribute('aria-label')).toBe('1.5 stars');
+    radios()[4].dispatchEvent(new MouseEvent('mouseenter'));
+    await settle();
+    expect(fills()).toEqual([1, 1, 0.5, 0, 0]);
+    radios()[4].click();
+    await settle();
+    expect(fixture.componentInstance.control.value).toBe(2.5);
+    expect(radios()[4].checked).toBe(true);
   });
 
   it('takes the value a form control writes, and follows its disabled state', async () => {

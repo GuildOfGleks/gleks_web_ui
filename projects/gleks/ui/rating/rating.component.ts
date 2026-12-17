@@ -29,9 +29,10 @@ const DEFAULT_LABELS = {
     value === null ? 'Not rated' : `Rated ${value} out of ${max}`,
 };
 
-/** One drawn star: its value, and how much of it is filled (0, 0.5 or 1). */
+/** One drawn star: its value, the scores it gives, and how much of it is filled (0, 0.5 or 1). */
 interface Star {
   readonly value: number;
+  readonly choices: readonly number[];
   readonly fill: number;
 }
 
@@ -64,6 +65,8 @@ export class GogRatingComponent implements ControlValueAccessor, DoCheck {
   readonly max = input(5);
   /** A picture of the score rather than a control. The value may be fractional. */
   readonly readonly = input(false, { transform: booleanAttribute });
+  /** Lets the reader give half a star: each star's leading half is a score of its own. */
+  readonly allowHalf = input(false, { transform: booleanAttribute });
   /** A press on the chosen star clears the rating. */
   readonly clearable = input(false, { transform: booleanAttribute });
   readonly label = input('');
@@ -86,7 +89,7 @@ export class GogRatingComponent implements ControlValueAccessor, DoCheck {
 
   private readonly cvaDisabled = signal(false);
   protected readonly isDisabled = computed(() => this.disabled() || this.cvaDisabled());
-  /** The star under the pointer, which the fill previews. */
+  /** The score under the pointer, which the fill previews. */
   protected readonly hovered = signal<number | null>(null);
 
   private onChange: (value: number | null) => void = () => undefined;
@@ -118,12 +121,13 @@ export class GogRatingComponent implements ControlValueAccessor, DoCheck {
   private readonly count = computed(() => Math.max(1, Math.floor(this.max())));
 
   protected readonly stars = computed<readonly Star[]>(() => {
-    // Read-only, to the nearest half; interactive, whole stars up to the hovered or chosen one.
+    // Read-only, to the nearest half; interactive, up to the hovered or chosen score.
     const shown = this.readonly()
       ? Math.round((this.value() ?? 0) * 2) / 2
       : (this.hovered() ?? this.value() ?? 0);
     return Array.from({ length: this.count() }, (_, i) => ({
       value: i + 1,
+      choices: this.allowHalf() ? [i + 0.5, i + 1] : [i + 1],
       fill: Math.min(1, Math.max(0, shown - i)),
     }));
   });

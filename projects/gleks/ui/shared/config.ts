@@ -397,6 +397,8 @@ export interface GogGlobalConfig {
      * formatters, like `page`, because they interpolate a name or a count.
      */
     fileDrop?: string;
+    /** The same for a field that takes one file. Unset, `fileDrop`, then `'Drop a file here or'`. */
+    fileDropOne?: string;
     fileBrowse?: string;
     fileRemove?: (name: string) => string;
     filesAdded?: (count: number) => string;

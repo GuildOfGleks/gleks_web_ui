@@ -129,13 +129,21 @@ describe('GogOtpComponent', () => {
     cells().forEach((cell, i) => {
       cell.getBoundingClientRect = () => ({ left: i * 10, right: i * 10 + 8 }) as DOMRect;
     });
-    input().focus();
+    const seen: number[][] = [];
+    input().addEventListener('focus', () => {
+      fixture.detectChanges();
+      seen.push(active());
+    });
     const click = async (clientX: number) => {
-      input().dispatchEvent(new MouseEvent('click', { clientX, detail: 1 }));
+      const press = new MouseEvent('mousedown', { clientX, detail: 1, cancelable: true });
+      input().dispatchEvent(press);
+      expect(press.defaultPrevented).toBe(true);
       await fixture.whenStable();
     };
     await click(14);
     expect(active()).toEqual([1]);
+    // At once, with no other cell marked before it.
+    expect(seen).toEqual([[1]]);
     await click(55);
     expect(active()).toEqual([4]);
   });
@@ -145,6 +153,15 @@ describe('GogOtpComponent', () => {
     expect(input().getAttribute('inputmode')).toBe('numeric');
     expect(input().getAttribute('autocomplete')).toBe('one-time-code');
     expect(input().getAttribute('aria-label')).toBe('Code');
+  });
+
+  it('draws square cells when asked', async () => {
+    await create();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.classList).not.toContain('gog-otp--square');
+    fixture.componentRef.setInput('cellShape', 'square');
+    await fixture.whenStable();
+    expect(host.classList).toContain('gog-otp--square');
   });
 
   it('separates groups and hides a PIN', async () => {

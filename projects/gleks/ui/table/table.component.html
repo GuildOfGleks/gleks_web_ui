@@ -1,4 +1,4 @@
-<div class="gog-table-wrapper gog-contained-layout">
+<div #wrapper class="gog-table-wrapper gog-contained-layout">
   <!--
     The vertical axis is enabled only when the table has been capped. Left on for an uncapped
     table, `gog-scroll` would make this viewport a scroll container on both axes, which puts it
@@ -119,9 +119,7 @@
                 [class.gog-table__cell--end]="col.align() === 'end'"
                 [class.gog-table__th--resizable]="showsResizeHandle($index)"
                 [class.gog-table__th--reorderable]="reorderable()"
-                [class.gog-table__th--dragged]="reordering()?.field === col.field()"
-                [class.gog-table__th--drop-before]="dropGap() === $index"
-                [class.gog-table__th--drop-after]="$last && dropGap() === $index + 1"
+                [class.gog-table__th--dragged]="reordering()?.col === col"
                 [attr.tabindex]="takesHeaderFocus(col) ? 0 : null"
                 [attr.aria-keyshortcuts]="takesHeaderFocus(col) ? reorderShortcuts : null"
                 (pointerdown)="onReorderStart(col, $index, $event)"
@@ -382,6 +380,29 @@
       </tbody>
     </table>
   </gog-scroll>
+
+  @if (reordering(); as drag) {
+    @if (drag.line; as line) {
+      <div
+        class="gog-table__drop-line"
+        [style.left.px]="line.left"
+        [style.top.px]="line.top"
+        [style.height.px]="line.height"
+      ></div>
+    }
+    <!-- The header in the pointer's hand. The size class brings the size tokens, which are the table's. -->
+    <div
+      class="gog-table__drag"
+      [class]="sizeClass()"
+      [style.left.px]="drag.ghost.left"
+      [style.top.px]="drag.ghost.top"
+      [style.width.px]="drag.ghost.width"
+      [style.height.px]="drag.ghost.height"
+      aria-hidden="true"
+    >
+      <span class="gog-table__drag-name">{{ headerName(drag.col) }}</span>
+    </div>
+  }
 
   @if (reorderable()) {
     <div class="gog-visually-hidden" aria-live="polite">{{ moveAnnouncement() }}</div>

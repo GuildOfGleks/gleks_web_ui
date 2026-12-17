@@ -42,6 +42,7 @@ import { GogMenuComponent } from '@guildofgleks/ui/menu';
   host: {
     '[class.gog-split-button--outline]': "variant() === 'outline'",
     '[class.gog-split-button--full-width]': 'fullWidth()',
+    '[class.gog-split-button--joined]': 'joined()',
   },
 })
 export class GogSplitButtonComponent {
@@ -56,6 +57,8 @@ export class GogSplitButtonComponent {
   /** The main action is running: a spinner on it, and neither button answers. */
   readonly loading = input(false, { transform: booleanAttribute });
   readonly fullWidth = input(false, { transform: booleanAttribute });
+  /** No gap between the two buttons. An outlined pair shares one line and has none to lose. */
+  readonly joined = input(false, { transform: booleanAttribute });
   /** The main button's native type. */
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   /** Names the main button, when its content does not. */
@@ -66,7 +69,6 @@ export class GogSplitButtonComponent {
   /** The main button was pressed. */
   readonly gogClick = output<MouseEvent>();
 
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly globalConfig = inject(GOG_CONFIG);
   private readonly toggle = viewChild.required<string, ElementRef<HTMLElement>>('toggle', {
     read: ElementRef,
@@ -78,8 +80,8 @@ export class GogSplitButtonComponent {
   protected readonly isOpen = computed(() => this.menu().isOpenFrom(this.toggle().nativeElement));
 
   constructor() {
-    // The menu lines up with the whole control, and not with the small button that opened it.
-    afterNextRender(() => registerGogMenuHost(this.toggle().nativeElement, { anchor: this.host }));
+    // The small button is at the control's end: from its start the menu would stick out past it.
+    afterNextRender(() => registerGogMenuHost(this.toggle().nativeElement, { align: 'end' }));
   }
 
   protected onToggle(): void {

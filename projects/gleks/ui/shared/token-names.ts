@@ -1140,6 +1140,7 @@ export type GogTokenName =
   | '--gog-nav-menu-item-radius'
   | '--gog-nav-menu-transition-duration'
   | '--gog-otp-caret-width'
+  | '--gog-otp-cell-ratio'
   | '--gog-otp-gap'
   | '--gog-otp-separator-color'
   | '--gog-paginator-ellipsis-color'
@@ -1688,6 +1689,7 @@ export type GogTokenName =
   | '--gog-table-detail-bg'
   | '--gog-table-detail-padding-h'
   | '--gog-table-detail-padding-v'
+  | '--gog-table-drag-shadow'
   | '--gog-table-drop-line-width'
   | '--gog-table-empty-font-size'
   | '--gog-table-empty-line-height'
@@ -1989,6 +1991,8 @@ export type GogTokenName =
   | '--gog-tree-color'
   | '--gog-tree-filter-gap'
   | '--gog-tree-font-family'
+  | '--gog-tree-guide-color'
+  | '--gog-tree-guide-width'
   | '--gog-tree-indent'
   | '--gog-tree-line-height'
   | '--gog-tree-row-gap'
@@ -3531,7 +3535,12 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
   {
     section: 'One-time code (`gog-otp`; its cells read --gog-input-*)',
     layer: 'component',
-    tokens: ['--gog-otp-caret-width', '--gog-otp-gap', '--gog-otp-separator-color'],
+    tokens: [
+      '--gog-otp-caret-width',
+      '--gog-otp-cell-ratio',
+      '--gog-otp-gap',
+      '--gog-otp-separator-color',
+    ],
   },
   {
     section: 'Picklist',
@@ -3565,6 +3574,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-tree-color',
       '--gog-tree-filter-gap',
       '--gog-tree-font-family',
+      '--gog-tree-guide-color',
+      '--gog-tree-guide-width',
       '--gog-tree-indent',
       '--gog-tree-line-height',
       '--gog-tree-row-gap',
@@ -4022,6 +4033,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-table-detail-bg',
       '--gog-table-detail-padding-h',
       '--gog-table-detail-padding-v',
+      '--gog-table-drag-shadow',
       '--gog-table-drop-line-width',
       '--gog-table-empty-font-size',
       '--gog-table-empty-line-height',

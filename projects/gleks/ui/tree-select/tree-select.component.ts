@@ -142,7 +142,6 @@ export class GogTreeSelectComponent<
     data: this.data,
     treeId: this.treeId,
     nodeTemplate: computed(() => this.nodeSlot()?.templateRef),
-    clickToggles: true,
   };
 
   protected readonly resolvedFilter = computed(() =>
