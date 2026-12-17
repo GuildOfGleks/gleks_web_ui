@@ -12,7 +12,7 @@ From a look at the showcase. Each is done when its line says so.
 | #   | What                                                                                                   | State                                                                                             |
 | --- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
 | 1   | `gog-split-button`: the menu opens under the chevron, on a full-width button too                       | done: from the end of the small button, as wide as its text                                       |
-| 2   | Whether the sizes `lg` and `slg` are worth keeping                                                     | the owner's to decide; see below                                                                  |
+| 2   | Whether the sizes `lg` and `slg` are worth keeping                                                     | decided: `lg` stays, `slg` is deprecated until 22.0.0                                             |
 | 3   | `gog-otp`: the first click lit the last cell for a moment; a cell shape, rectangle (default) or square | done: `cellShape`, and the press is read before the focus                                         |
 | 4   | `gog-file-upload`: choosing and dropping several files at once, as a setting                           | was there as `multiple`; now shown first in the showcase, and the prompt says "a file" without it |
 | 5   | `gog-rating`: the reader can choose half stars, as a setting                                           | done: `allowHalf`                                                                                 |

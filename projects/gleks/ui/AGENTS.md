@@ -118,6 +118,7 @@ exist.
 - **Every input has a zero-config default.** Nothing requires configuration to render something
   reasonable.
 - **`size` is `GogSize = 'xsm' | 'sm' | 'md' | 'lg' | 'slg'`**, shared by every sized component.
+  **Do not write `'slg'`**: deprecated since 21.21.0, removed in 22.0.0, use `'lg'`.
   Default is `'md'` almost everywhere — exceptions: `gog-accordion` and `gog-table` default to
   `'lg'` (their `size` means row/section density, not form-control size), `gog-paginator`
   defaults to `'sm'`.

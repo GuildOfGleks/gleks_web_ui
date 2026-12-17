@@ -272,6 +272,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
   the same path and is the same class, now tagged `@deprecated` in the typings and listed in
   `GOG_DEPRECATIONS`. Migrate by renaming the identifier: `ButtonComponent` →
   `GogButtonComponent` — except `DialogComponent`, whose replacement is `GogDynamicDialogComponent`.
+- **`size="slg"`**, on every component, and the `--gog-<component>-slg-*` tokens with it, removed in 22.0.0.
+  Use `'lg'`; where that is too small, set the component's own size tokens. `--gog-text-slg` stays. An editor
+  cannot strike out one value of a type, so `GOG_DEPRECATIONS` lists it under a new kind, `'value'`.
 
 ## [21.20.0] - 08.11.2026
 

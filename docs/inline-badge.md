@@ -24,5 +24,5 @@ Orders <gog-badge [value]="12" />
 `<p-badge [value] [severity]>` → `<gog-badge [value] [variant]>`. `success`, `info` and `danger` keep
 their names; `warn` → `warning`; `secondary` and `contrast` → `neutral`. No severity is PrimeNG's
 primary: `neutral` is the closest, and must be written out, as the default here is `danger`.
-`badgeSize` `small` / `large` / `xlarge` → `sm` / `lg` / `slg`. A `<p-badge>` with no value is a `dot`.
+`badgeSize` `small` / `large` / `xlarge` → `sm` / `lg` / `lg`. A `<p-badge>` with no value is a `dot`.
 `<p-overlaybadge>` and `pBadge` are the directive.

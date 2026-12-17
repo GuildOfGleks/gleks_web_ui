@@ -170,6 +170,8 @@ delete the section too.
   grows by two.
 - **`gog-rating` `allowHalf`** and **`gog-file-upload`'s prompt** (CHANGELOG 21.21.0): the Rating page's API
   table and a demo; `labels.fileDropOne` in the Global Config table.
+- **`size="slg"` is deprecated** (CHANGELOG 21.21.0): drop it from the demos' size rows and say so where the
+  sizes are listed. `GOG_DEPRECATIONS` has a third kind, `'value'`.
 - **`gog-splitter`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens and `labels.resizePane`. The
   comparison page's count grows.
 - **`gog-nav-menu`** (CHANGELOG 21.21.0, _Added_): a new page and its tokens. The comparison page's count

@@ -1,4 +1,5 @@
-﻿export type GogSize = 'xsm' | 'sm' | 'md' | 'lg' | 'slg';
+﻿/** **`'slg'` is deprecated** since 21.21.0 and goes in 22.0.0: use `'lg'`. */
+export type GogSize = 'xsm' | 'sm' | 'md' | 'lg' | 'slg';
 export type GogVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 /**
  * The `aria-haspopup` values that make sense on a button, matching the ARIA 1.2 enumeration.
