@@ -229,18 +229,9 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
     if (!query || !this.filter()) return null;
     const match = this.filterMatch();
     const lower = query.toLowerCase();
-    const kept = new Set<GogTreeItem<TNode>>();
-    const opened = new Set<GogTreeItem<TNode>>();
-    const visit = (item: GogTreeItem<TNode>, under: boolean): boolean => {
-      const matches = match ? match(item.node, query) : item.label.toLowerCase().includes(lower);
-      let below = false;
-      for (const child of item.children) below = visit(child, under || matches) || below;
-      if (below) opened.add(item);
-      if (below || matches || under) kept.add(item);
-      return below || matches;
-    };
-    for (const root of this.items().roots) visit(root, false);
-    return { kept, opened };
+    return this.data.search((item) =>
+      match ? match(item.node, query) : item.label.toLowerCase().includes(lower),
+    );
   });
   /** What the reader opened and closed while searching; gone with the query, and never in `expanded`. */
   private readonly searchToggles = linkedSignal<string, ReadonlyMap<string, boolean>>({
@@ -538,29 +529,14 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
 
   /** Flips everything under a node that can be flipped: what a search hides is left as it was. */
   private toggleCheck(item: GogTreeItem<TNode>): void {
-    const kept = this.found()?.kept;
-    const leavesOf = (from: GogTreeItem<TNode>): GogTreeItem<TNode>[] =>
-      from.children.length
-        ? from.children
-            .filter((child) => !child.disabled && (!kept || kept.has(child)))
-            .flatMap(leavesOf)
-        : [from];
-    const { roots, byKey } = this.items();
-    const checks = this.checks();
-    const leaves = new Set(leavesOf(item));
-    const on = ![...leaves].every((leaf) => checks.get(leaf.key) === 'on');
-
-    const visit = (from: GogTreeItem<TNode>): { on: boolean; keys: TKey[] } => {
-      const below = from.children.map(visit);
-      let checked = leaves.has(from) ? on : checks.get(from.key) === 'on';
-      if (below.length) checked = below.every((child) => child.on);
-      const keys = below.flatMap((child) => child.keys);
-      const own = checked && !(this.leavesOnly() && below.length);
-      return { on: checked, keys: own ? [from.value as TKey, ...keys] : keys };
-    };
+    const checked = this.data
+      .flip([item], this.selectedKeys(), this.found()?.kept)
+      .filter((other) => !(this.leavesOnly() && other.children.length))
+      .map((other) => other.value as TKey);
     // Keys of nodes that are not here, such as children not fetched yet, stay in the selection.
+    const { byKey } = this.items();
     const elsewhere = this.selection().filter((value) => !byKey.has(gogTreeKey(value)));
-    this.selection.set([...roots.flatMap((root) => visit(root).keys), ...elsewhere]);
+    this.selection.set([...checked, ...elsewhere]);
   }
 
   /** In `'checkbox'` mode a parent can always be checked: `leavesOnly` is about what is emitted. */

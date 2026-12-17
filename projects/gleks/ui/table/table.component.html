@@ -229,6 +229,7 @@
           }
           @for (row of renderedRows(); track rowKey(row); let i = $index) {
             @let run = rowRuns()?.get(rowIndexOf(i));
+            @let branch = treeRows()?.[rowIndexOf(i)];
             @if (run && !spanField()) {
               <tr class="gog-table__group-row">
                 <th class="gog-table__group" scope="colgroup" [attr.colspan]="emptyColspan()">
@@ -284,6 +285,7 @@
                   -->
                   <gog-checkbox
                     [checked]="isSelected(row)"
+                    [indeterminate]="isPartlySelected(row)"
                     [ariaLabel]="resolvedLabels().selectRow"
                     (click)="$event.stopPropagation()"
                     (checkedChange)="toggleRowSelection(row, $event)"
@@ -293,7 +295,7 @@
               @if (showRowNumbers()) {
                 <td class="gog-table__td gog-table__td--num">
                   <ng-container *ngTemplateOutlet="selectedState; context: { $implicit: row }" />
-                  {{ globalRowIndex(rowIndexOf(i)) }}
+                  {{ rowNumber(rowIndexOf(i)) }}
                 </td>
               }
               @for (col of orderedColumns(); track col.field()) {
@@ -303,6 +305,10 @@
                     [class]="cellClass(col, row, rowIndexOf(i))"
                     [class.gog-table__td--group]="col.field() === spanField()"
                     [class.gog-table__td--group-last]="col.field() === spanField() && run?.last"
+                    [class.gog-table__td--tree]="col.field() === treeField()"
+                    [style.--gog-table-tree-depth]="
+                      col.field() === treeField() && branch ? branch.item.level - 1 : null
+                    "
                     [attr.rowspan]="col.field() === spanField() ? run?.size : null"
                     [class.gog-table__cell--center]="col.align() === 'center'"
                     [class.gog-table__cell--end]="col.align() === 'end'"
@@ -311,6 +317,35 @@
                       <ng-container
                         *ngTemplateOutlet="selectedState; context: { $implicit: row }"
                       />
+                    }
+                    @if (branch && col.field() === treeField()) {
+                      <!--
+                        A plain table with disclosure buttons, not a `treegrid`: that role promises
+                        arrow keys from cell to cell, and `aria-level` is not allowed outside it, so
+                        the level is said in words.
+                      -->
+                      @if (branch.expandable) {
+                        @let fetching = loadingBranches().has(branch.item.key);
+                        <button
+                          type="button"
+                          class="gog-table__expand-button gog-table__branch-button"
+                          [attr.aria-expanded]="branch.open"
+                          [attr.aria-busy]="fetching ? 'true' : null"
+                          [attr.aria-label]="resolvedLabels().rowChildren"
+                          (click)="toggleBranch(branch, $event)"
+                        >
+                          @if (fetching) {
+                            <gog-spinner size="xsm" />
+                          } @else {
+                            <gog-icon name="chevron-right" />
+                          }
+                        </button>
+                      }
+                      @if (branch.item.level > 1) {
+                        <span class="gog-visually-hidden"
+                          >{{ resolvedLabels().rowLevel(branch.item.level) }},
+                        </span>
+                      }
                     }
                     @if (getBodyTemplate(col); as bodyTpl) {
                       <ng-container

@@ -33,7 +33,9 @@ import {
   configurableBooleanAttribute,
   getByPath,
   GOG_CONFIG,
+  type GogOptionAccessor,
   GogSize,
+  nextGogControlId,
   resolveConfigured,
   resolveCssLengthPx,
 } from '@guildofgleks/ui/shared';
@@ -46,8 +48,15 @@ import {
   resizeColumns,
 } from './column-resize';
 import { applyOrder, mergeOrder, moveToGap } from './column-order';
-import { filterRows } from './row-filter';
+import { filterRows, rowMatcher } from './row-filter';
 import { groupRows, runsOf } from './row-groups';
+import {
+  type GogTreeCheck,
+  type GogTreeChildren,
+  GogTreeData,
+  type GogTreeItem,
+  gogTreeKey,
+} from '@guildofgleks/ui/shared/tree';
 import { GogVariableWindow } from '@guildofgleks/ui/shared/virtual';
 import {
   GogColumn,
@@ -145,6 +154,8 @@ const DEFAULT_LABELS = {
   empty: 'No data',
   resizeColumn: 'Resize column',
   rowDetails: 'Row details',
+  rowChildren: 'Nested rows',
+  rowLevel: (level: number) => `Level ${level}`,
 } as const;
 
 /** How many rows may show their `gogRowDetail` at once. */
@@ -152,6 +163,15 @@ export type GogTableExpandMode = 'single' | 'multiple';
 
 /** How `groupBy` shows a group: under a heading row, or beside one cell that spans its rows. */
 export type GogTableGroupDisplay = 'heading' | 'span';
+
+/** A row of a table that shows a tree, as it stands on the page. */
+interface TreeRow<T> {
+  readonly item: GogTreeItem<T>;
+  readonly expandable: boolean;
+  readonly open: boolean;
+  /** Its place among its siblings, from 0. */
+  readonly position: number;
+}
 
 /** Emitted by `gogRowClick`. */
 export interface GogTableRowClickEvent<T> {
@@ -193,7 +213,7 @@ export interface GogTableRowClickEvent<T> {
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
 })
-export class GogTableComponent<T extends object> {
+export class GogTableComponent<T extends object, TKey = unknown> {
   /**
    * The single size modifier, replacing one `[class.gog-table--<size>]` binding per size.
    * Empty for `'lg'`: that is this component's default size and has no modifier rule of its own — every `gog-table--*` chain bottoms out at it.
@@ -344,6 +364,32 @@ export class GogTableComponent<T extends object> {
   /** Whether a row has anything to open. One that has not gets no button. Unset, every row does. */
   readonly rowExpandable = input<((row: T) => boolean) | undefined>(undefined);
   /**
+   * Shows the rows as a tree: `rowChildren="children"`, or a function of the row. A row with nested
+   * ones gets an arrow in `treeColumn`. Needs `dataKey`, unique in the whole tree.
+   *
+   * A sort orders each level by itself, and `filter` keeps the rows it finds with their parents and
+   * what is under them. `pageSize`, `showTotal`, the row numbers and `totalRecords` count the top
+   * level, so a page never cuts a branch. Does not work with `groupBy` and `virtualize`.
+   */
+  readonly rowChildren = input<GogOptionAccessor<T, readonly T[] | null | undefined> | null>(null);
+  /** The `field` of the column with the arrows and the indent. Unset, the first one. */
+  readonly treeColumn = input('');
+  /** The keys, by `dataKey`, of the rows whose nested rows are shown: `[(expandedKeys)]="open"`. */
+  readonly expandedKeys = model<readonly TKey[]>([]);
+  /**
+   * Fetches a row's nested rows when it is first opened: a promise or an observable. Asked only of a
+   * row whose own are `undefined` or `null`; an empty array says it has none. `value` is not changed.
+   */
+  readonly loadChildren = input<((row: T) => GogTreeChildren<T>) | null>(null);
+  /** With `loadChildren`: rows known to have nothing nested, which then have no arrow. */
+  readonly rowLeaf = input<GogOptionAccessor<T, boolean>>('leaf');
+  /**
+   * In a tree with `selectionMode="multiple"`, ties a row to those under it: checking one checks them
+   * all, and a row is checked when all under it are. `selection` then holds every checked row,
+   * parents included. Off, each row is chosen by itself.
+   */
+  readonly selectionCascade = input(false, { transform: booleanAttribute });
+  /**
    * Whether the checkbox column renders. On by default once `selectionMode` is set; turn it off
    * for a table that selects by clicking the row itself — see `selectOnRowClick`.
    */
@@ -493,6 +539,8 @@ export class GogTableComponent<T extends object> {
   readonly gogPageChange = output<number>();
   /** Fires when a row is clicked, or activated with Enter/Space on the focused row when rows are interactive. */
   readonly gogRowClick = output<GogTableRowClickEvent<T>>();
+  /** `loadChildren` failed. The row closes, so opening it again tries again. */
+  readonly gogLoadError = output<{ row: T; error: unknown }>();
 
   /** The columns as declared. `columnOrder` decides the order they are shown in. */
   readonly columns = contentChildren(GogColumn);
@@ -519,15 +567,126 @@ export class GogTableComponent<T extends object> {
 
   /** `filter` as it applies: trimmed, and nothing under `lazy`. */
   private readonly appliedFilter = computed(() => (this.lazy() ? '' : this.filter().trim()));
+  private readonly searchedFields = computed(() => [
+    ...this.columns()
+      .filter((col) => col.filterable())
+      .map((col) => col.field()),
+    ...this.filterFields(),
+  ]);
   private readonly filteredRows = computed<readonly T[]>(() => {
     const text = this.appliedFilter();
     if (!text) return this.value();
-    const columns = this.columns().filter((col) => col.filterable());
-    return filterRows(this.value(), text, [
-      ...columns.map((col) => col.field()),
-      ...this.filterFields(),
-    ]);
+    const found = this.found();
+    if (found) {
+      const roots = this.tree.items().roots;
+      return roots.filter((item) => found.kept.has(item)).map((item) => item.node);
+    }
+    return filterRows(this.value(), text, this.searchedFields());
   });
+
+  // ── Nested rows ──────────────────────────────────────────────────────────────
+  //
+  // The page is made of top-level rows as usual; `visibleRows` is then that page with the open
+  // branches written out under their rows, so all that counts rows on the page goes on working.
+
+  private readonly tree: GogTreeData<T> = new GogTreeData<T>(
+    {
+      nodes: this.value,
+      nodeLabel: signal(() => ''),
+      nodeKey: this.dataKey,
+      nodeChildren: computed(() => this.rowChildren() ?? (() => undefined)),
+      nodeDisabled: signal(() => false),
+      nodeLeaf: this.rowLeaf,
+      loadChildren: this.loadChildren,
+    },
+    nextGogControlId('gog-table'),
+  );
+  private readonly asksForTree = computed(
+    () => this.rowChildren() !== null || this.loadChildren() !== null,
+  );
+  private readonly isTree = computed(() => this.asksForTree() && !!this.dataKey());
+  /** `groupBy` as it applies: not in a tree. */
+  private readonly groupField = computed(() => (this.isTree() ? '' : this.groupBy()));
+  protected readonly loadingBranches = this.tree.loading;
+
+  private readonly found = computed(() => {
+    const text = this.appliedFilter();
+    if (!text || !this.isTree()) return null;
+    const matches = rowMatcher<T>(text, this.searchedFields());
+    return this.tree.search((item) => matches(item.node));
+  });
+  /** What the reader opened and closed under a filter; gone with it, and never in `expandedKeys`. */
+  private readonly filterToggles = linkedSignal<string, ReadonlyMap<string, boolean>>({
+    source: this.appliedFilter,
+    computation: () => new Map(),
+  });
+  private readonly openBranches = computed(() => new Set(this.expandedKeys().map(gogTreeKey)));
+
+  /** The page with its open branches, or `null` for a table without nested rows. */
+  protected readonly treeRows = computed<readonly TreeRow<T>[] | null>(() => {
+    if (!this.isTree()) return null;
+    const { byKey } = this.tree.items();
+    const found = this.found();
+    const toggles = this.filterToggles();
+    const opened = this.openBranches();
+    const compare = this.compareRows();
+    const rows: TreeRow<T>[] = [];
+    const add = (siblings: readonly GogTreeItem<T>[]): void =>
+      siblings.forEach((item, position) => {
+        const expandable = item.children.length > 0 || item.unknown;
+        const open =
+          expandable &&
+          (found
+            ? (toggles.get(item.key) ?? (found.opened.has(item) || opened.has(item.key)))
+            : opened.has(item.key));
+        rows.push({ item, expandable, open, position });
+        if (!open) return;
+        const children = item.children.filter((child) => !found || found.kept.has(child));
+        add(compare ? children.sort((a, b) => compare(a.node, b.node)) : children);
+      });
+    add(this.pageRows().flatMap((row) => byKey.get(this.treeKey(row)) ?? []));
+    return rows;
+  });
+  /** The column with the arrows, or `''`. */
+  protected readonly treeField = computed(() => {
+    if (!this.isTree()) return '';
+    const columns = this.orderedColumns();
+    const named = columns.some((col) => col.field() === this.treeColumn());
+    return named ? this.treeColumn() : (columns[0]?.field() ?? '');
+  });
+
+  private treeKey(row: T): string {
+    return gogTreeKey(this.rowKey(row));
+  }
+
+  protected toggleBranch(row: TreeRow<T>, event: Event): void {
+    // As with the checkbox, opening a branch is not also a press on its row.
+    event.stopPropagation();
+    const { key, value } = row.item;
+    if (this.found()) {
+      this.filterToggles.update((toggles) => new Map(toggles).set(key, !row.open));
+      return;
+    }
+    const others = this.expandedKeys().filter((other) => gogTreeKey(other) !== key);
+    this.expandedKeys.set(row.open ? others : [...others, value as TKey]);
+  }
+
+  /** Opens every row whose nested rows are known; with `loadChildren` it fetches nothing. */
+  expandAll(): void {
+    const items = [...this.tree.items().byKey.values()].filter((item) => item.children.length);
+    this.expandedKeys.set(items.map((item) => item.value as TKey));
+    this.filterToggles.set(new Map());
+  }
+
+  collapseAll(): void {
+    this.expandedKeys.set([]);
+    this.filterToggles.set(new Map());
+  }
+
+  /** Forgets what `loadChildren` brought for `key`, or for every row; open ones are fetched again. */
+  reloadChildren(key?: TKey): void {
+    this.tree.forget(key);
+  }
 
   /**
    * In `lazy` mode `value` is the server's answer — already sorted, already the right page — so
@@ -542,7 +701,7 @@ export class GogTableComponent<T extends object> {
 
   /** Every group whole, in the order shown. `null` without `groupBy`, or under `lazy`. */
   private readonly groups = computed(() => {
-    const field = this.groupBy();
+    const field = this.groupField();
     if (!field || this.lazy()) return null;
     const rows = this.sortedRows();
     const sortsGroups = this.sortState().field === field;
@@ -550,16 +709,22 @@ export class GogTableComponent<T extends object> {
   });
 
   private readonly sortedRows = computed(() => {
-    const { field, direction } = this.sortState();
     const rows = [...this.filteredRows()];
-    if (!field || !direction) return rows;
+    const compare = this.compareRows();
+    return compare ? rows.sort(compare) : rows;
+  });
+
+  /** The current sort as a comparison of two rows; `null` unsorted, and under `lazy`. */
+  private readonly compareRows = computed<((a: T, b: T) => number) | null>(() => {
+    const { field, direction } = this.sortState();
+    if (!field || !direction || this.lazy()) return null;
 
     const compare =
       this.columns()
         .find((col) => col.field() === field)
         ?.comparator() ?? defaultCompare;
 
-    return rows.sort((a, b) => {
+    return (a, b) => {
       const av = getByPath(a, field);
       const bv = getByPath(b, field);
       if (av == null && bv == null) return 0;
@@ -567,7 +732,7 @@ export class GogTableComponent<T extends object> {
       if (bv == null) return -1;
       const cmp = compare(av, bv);
       return direction === 'asc' ? cmp : -cmp;
-    });
+    };
   });
 
   /**
@@ -613,7 +778,7 @@ export class GogTableComponent<T extends object> {
   });
 
   /** In `lazy` mode the server already sliced the page — see `sortedData`. */
-  readonly visibleRows = computed(() => {
+  private readonly pageRows = computed(() => {
     const size = this.pageSize();
     if (this.lazy() || !size) return this.sortedData();
     const page = this.currentPage();
@@ -621,16 +786,21 @@ export class GogTableComponent<T extends object> {
     return this.sortedData().slice(start, start + size);
   });
 
+  /** The rows on the page, those of open branches included. */
+  readonly visibleRows = computed<readonly T[]>(
+    () => this.treeRows()?.map((row) => row.item.node) ?? this.pageRows(),
+  );
+
   /** The groups on this page, by the index of their first row. */
   protected readonly rowRuns = computed(() =>
-    this.groupBy() ? runsOf(this.visibleRows(), this.groupBy(), this.groups()) : null,
+    this.groupField() ? runsOf(this.visibleRows(), this.groupField(), this.groups()) : null,
   );
   /**
    * The column whose cells span. None without a column for the field, nor with row details, whose
    * rows would have to run through the spanning cell: both fall back to headings.
    */
   protected readonly spanField = computed(() => {
-    const field = this.groupBy();
+    const field = this.groupField();
     const spans =
       this.groupDisplay() === 'span' &&
       !this.detailSlot() &&
@@ -698,6 +868,12 @@ export class GogTableComponent<T extends object> {
         DEFAULT_LABELS.resizeColumn,
       ),
       rowDetails: resolveConfigured(undefined, configured.rowDetails, DEFAULT_LABELS.rowDetails),
+      rowChildren: resolveConfigured(
+        undefined,
+        configured.tableRowChildren,
+        DEFAULT_LABELS.rowChildren,
+      ),
+      rowLevel: resolveConfigured(undefined, configured.tableRowLevel, DEFAULT_LABELS.rowLevel),
       empty: resolveConfigured(this.emptyMessage(), configured.tableEmpty, DEFAULT_LABELS.empty),
     };
   });
@@ -781,6 +957,7 @@ export class GogTableComponent<T extends object> {
       this.fullWidth() &&
       !this.detailSlot() &&
       !this.groupBy() &&
+      !this.isTree() &&
       !this.loading(),
   );
 
@@ -1334,11 +1511,37 @@ export class GogTableComponent<T extends object> {
   }
 
   protected isSelected(row: T): boolean {
+    const checks = this.checks();
+    if (checks) return checks.get(this.treeKey(row)) === 'on';
     const key = this.rowKey(row);
     return this.selection().some((selected) => this.rowKey(selected) === key);
   }
 
-  private readonly expandedKeys = computed(
+  /** Every row's checkbox under `selectionCascade`, or `null` without it. */
+  private readonly checks = computed<ReadonlyMap<string, GogTreeCheck> | null>(() =>
+    this.selectionCascade() && this.selectionMode() === 'multiple' && this.isTree()
+      ? this.tree.checksOf(this.selectedKeys())
+      : null,
+  );
+  private readonly selectedKeys = computed(
+    () => new Set(this.selection().map((row) => this.treeKey(row))),
+  );
+
+  protected isPartlySelected(row: T): boolean {
+    return this.checks()?.get(this.treeKey(row)) === 'partial';
+  }
+
+  /** Under `selectionCascade`: flips what is under `rows`, and leaves what a filter hides. */
+  private flipBranches(rows: readonly T[]): void {
+    const { byKey } = this.tree.items();
+    const targets = rows.flatMap((row) => byKey.get(this.treeKey(row)) ?? []);
+    const checked = this.tree.flip(targets, this.selectedKeys(), this.found()?.kept);
+    // Rows that are not here, on another page of a `lazy` table or not fetched yet, stay selected.
+    const elsewhere = this.selection().filter((row) => !byKey.has(this.treeKey(row)));
+    this.selection.set([...checked.map((item) => item.node), ...elsewhere]);
+  }
+
+  private readonly openDetails = computed(
     () => new Set(this.expandedRows().map((row) => this.rowKey(row))),
   );
 
@@ -1347,7 +1550,7 @@ export class GogTableComponent<T extends object> {
   }
 
   protected isExpanded(row: T): boolean {
-    return this.expandedKeys().has(this.rowKey(row)) && this.canExpand(row);
+    return this.openDetails().has(this.rowKey(row)) && this.canExpand(row);
   }
 
   protected toggleExpanded(row: T, event: Event): void {
@@ -1368,12 +1571,18 @@ export class GogTableComponent<T extends object> {
   /** Some but not all — the header checkbox's indeterminate state. */
   protected readonly somePageRowsSelected = computed(() => {
     const rows = this.visibleRows();
-    return rows.some((row) => this.isSelected(row)) && !this.allPageRowsSelected();
+    const some = rows.some((row) => this.isSelected(row) || this.isPartlySelected(row));
+    return some && !this.allPageRowsSelected();
   });
 
   protected toggleRowSelection(row: T, selected: boolean): void {
     if (this.selectionMode() === 'single') {
       this.selection.set(selected ? [row] : []);
+      return;
+    }
+
+    if (this.checks()) {
+      this.flipBranches([row]);
       return;
     }
 
@@ -1388,6 +1597,11 @@ export class GogTableComponent<T extends object> {
    * inconsistent between the two modes, which is worse than either behaviour alone.
    */
   protected toggleAllOnPage(selected: boolean): void {
+    if (this.checks()) {
+      this.flipBranches(this.pageRows());
+      return;
+    }
+
     const rows = this.visibleRows();
     const pageKeys = new Set(rows.map((row) => this.rowKey(row)));
     const offPage = this.selection().filter((entry) => !pageKeys.has(this.rowKey(entry)));
@@ -1396,6 +1610,17 @@ export class GogTableComponent<T extends object> {
   }
 
   constructor() {
+    effect(() => {
+      if (!this.loadChildren()) return;
+      const waiting = this.treeRows()?.filter((row) => row.open && row.item.unknown) ?? [];
+      untracked(() => waiting.forEach((row) => this.tree.load(row.item)));
+    });
+    this.tree.onLoadError((item, error) => {
+      this.expandedKeys.set(this.expandedKeys().filter((key) => gogTreeKey(key) !== item.key));
+      this.filterToggles.update((toggles) => new Map(toggles).set(item.key, false));
+      this.gogLoadError.emit({ row: item.node, error });
+    });
+
     /*
      * The scroller's laid-out height, as soon as it has one. `(gogScroll)` reports it too, but
      * only on a scroll, and until then the window ran on `maxHeightPx`'s estimate — so a table
@@ -1525,7 +1750,27 @@ export class GogTableComponent<T extends object> {
     });
 
     effect(() => {
-      if (!isDevMode() || !this.groupBy()) return;
+      if (!isDevMode() || !this.asksForTree()) return;
+      if (!this.dataKey()) {
+        console.warn(
+          '[gog-table] `rowChildren` and `loadChildren` need `dataKey`: an open row is remembered by its key. The nested rows are not shown.',
+        );
+        return;
+      }
+      if (this.groupBy()) {
+        console.warn(
+          '[gog-table] `groupBy` does nothing in a table with nested rows: they are already grouped by their parents.',
+        );
+      }
+      if (this.virtualize()) {
+        console.warn(
+          '[gog-table] `virtualize` does not work with nested rows yet. Windowing is off.',
+        );
+      }
+    });
+
+    effect(() => {
+      if (!isDevMode() || !this.groupField()) return;
       if (this.groupDisplay() !== 'span' || this.spanField() || !this.columns().length) return;
       console.warn(
         this.detailSlot()
@@ -1579,6 +1824,7 @@ export class GogTableComponent<T extends object> {
 
     this.ownDestroyRef.onDestroy(() => {
       this.endReorder?.();
+      this.tree.cancel();
       if (this.measureFrame !== null) cancelAnimationFrame(this.measureFrame);
     });
   }
@@ -1725,6 +1971,13 @@ export class GogTableComponent<T extends object> {
   formatCellValue(row: T, field: string): string {
     const value = this.getCellValue(row, field);
     return value == null ? this.emptyPlaceholder() : String(value);
+  }
+
+  /** In a tree only the top level is numbered, which is also what the pages count. */
+  protected rowNumber(index: number): number | null {
+    const row = this.treeRows()?.[index];
+    if (!row) return this.globalRowIndex(index);
+    return row.item.level === 1 ? this.globalRowIndex(row.position) : null;
   }
 
   globalRowIndex(localIndex: number): number {

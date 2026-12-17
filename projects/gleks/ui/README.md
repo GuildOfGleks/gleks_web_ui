@@ -519,6 +519,8 @@ A few things worth knowing before you reach for a workaround:
   you give a row or a cell has to be global**: those elements belong to the table, so your component's
   own stylesheet does not match them.
 
+  Rows with nested ones are a tree in the same columns: `rowChildren="children"`, with `dataKey` set.
+
   **And here is where it stops, so you find out now rather than halfway in.** `gog-table` has no
   **frozen columns** and no collapsing of **row groups**.
 

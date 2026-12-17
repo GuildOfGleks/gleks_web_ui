@@ -41,11 +41,15 @@ import { DocPage } from '../../doc/doc-page';
 import { DocSection } from '../../doc/doc-section';
 import { TABLE_SCOPE_CONFIG, TableConfigScope } from './table-config-scope';
 import {
+  DEPARTMENTS,
+  FOLDERS,
   MANY_ROWS,
   ROWS,
   SERVER_ROWS,
   STATUS_VARIANTS,
   TALL_ROWS,
+  type DemoDepartment,
+  type DemoFolder,
   type DemoRow,
   type ServerRow,
 } from './table-data';
@@ -148,6 +152,31 @@ export class TablePage {
     rows.map((row) => row.component).join(', ') || 'nothing';
 
   protected readonly groupedRows = TALL_ROWS.slice(0, 9);
+  protected readonly departments = DEPARTMENTS;
+  protected readonly departmentSearch = signal('');
+  protected readonly openDepartments = signal<readonly number[]>([1]);
+  protected readonly pickedDepartments = signal<DemoDepartment[]>([]);
+  protected readonly departmentNames = computed(
+    () =>
+      this.pickedDepartments()
+        .map((row) => row.name)
+        .join(', ') || 'nothing',
+  );
+
+  protected readonly folders = FOLDERS;
+  protected readonly folderError = signal('none yet');
+  private archiveTries = 0;
+  protected readonly fetchFolder = (folder: DemoFolder): Promise<DemoFolder[]> =>
+    new Promise((resolve, reject) =>
+      setTimeout(() => {
+        if (folder.path === 'archive' && this.archiveTries++ === 0) return reject(new Error('503'));
+        resolve([
+          { path: `${folder.path}/old`, name: 'Old', size: '' },
+          { path: `${folder.path}/notes.txt`, name: 'notes.txt', size: '4 KB', file: true },
+        ]);
+      }, 600),
+    );
+
   protected readonly menuPick = signal('nothing yet');
   protected readonly search = signal('');
   protected readonly openRows = signal<DemoRow[]>([]);

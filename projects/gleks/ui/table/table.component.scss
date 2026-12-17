@@ -203,6 +203,36 @@
   transform: rotate(180deg);
 }
 
+/* Every row keeps the arrow's place, so the text of one level lines up. The arrow is out of the flow:
+   a cell template may be a block, and wrapped text stays clear of it. */
+.gog-table__td.gog-table__td--tree {
+  /* The template sets it inline, from the row's level. */
+  --gog-table-tree-depth: 0;
+  --gog-table-tree-start: calc(
+    var(--gog-table-padding-h) + var(--gog-table-tree-depth) * var(--gog-table-tree-indent)
+  );
+
+  position: relative;
+  padding-inline-start: calc(
+    var(--gog-table-tree-start) + var(--gog-table-expand-button-size) + var(--gog-table-tree-gap)
+  );
+}
+
+.gog-table__branch-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--gog-table-tree-start);
+  margin-block: auto;
+}
+
+.gog-table__branch-button[aria-expanded='true'] gog-icon {
+  transform: rotate(90deg);
+}
+
+:host-context([dir='rtl']) .gog-table__branch-button[aria-expanded='false'] gog-icon {
+  transform: rotate(180deg);
+}
+
 /* A group's heading. The line above it is the last row's. */
 .gog-table__group {
   padding: var(

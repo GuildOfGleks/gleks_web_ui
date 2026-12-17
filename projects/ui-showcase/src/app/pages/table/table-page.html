@@ -522,6 +522,72 @@
       <gog-column field="owner" header="Owner" />
     </gog-table>
 
+    <h3>rowChildren</h3>
+    <p class="table-page__note">
+      The rows are the app's own objects, with their nested ones in a field that
+      <code>rowChildren</code> names. A sort orders each level by itself, a filter keeps what it
+      finds with its parents, and a page holds three of the top level, whatever is open under them.
+      <code>selectionCascade</code> ties a parent's checkbox to those under it.
+    </p>
+    <gog-inputfield
+      class="table-page__search"
+      ariaLabel="Search departments"
+      placeholder="Search"
+      size="sm"
+      [clearable]="true"
+      [(value)]="departmentSearch"
+    />
+    <div class="table-page__actions">
+      <button type="button" (click)="treeTable.expandAll()">expandAll()</button>
+      <button type="button" (click)="treeTable.collapseAll()">collapseAll()</button>
+    </div>
+    <gog-table
+      #treeTable
+      id="tree-demo"
+      [value]="departments"
+      size="sm"
+      ariaLabel="Departments"
+      dataKey="id"
+      rowChildren="children"
+      [(expandedKeys)]="openDepartments"
+      [filter]="departmentSearch()"
+      [pageSize]="3"
+      [showTotal]="true"
+      selectionMode="multiple"
+      [selectionCascade]="true"
+      [(selection)]="pickedDepartments"
+    >
+      <gog-column field="name" header="Department" [sortable]="true" />
+      <gog-column field="head" header="Head" />
+      <gog-column field="people" header="People" align="end" width="120px" [sortable]="true" />
+    </gog-table>
+    <code> expandedKeys: {{ openDepartments() | json }} · selection: {{ departmentNames() }} </code>
+
+    <h3>loadChildren</h3>
+    <p class="table-page__note">
+      Nested rows fetched when their parent is first opened, here after 600ms. "Archive" answers
+      with an error the first time: it closes, and opening it again tries again.
+    </p>
+    <gog-table
+      id="tree-lazy"
+      [value]="folders"
+      size="sm"
+      ariaLabel="Folders"
+      dataKey="path"
+      [loadChildren]="fetchFolder"
+      rowLeaf="file"
+      [showRowNumbers]="false"
+      (gogLoadError)="folderError.set($event.row.path)"
+    >
+      <gog-column field="name" header="Name">
+        <ng-template gogColumnBody [gogColumnBodyTypeOf]="folders" let-folder>
+          <gog-icon [name]="folder.file ? 'file' : 'folder'" /> {{ folder.name }}
+        </ng-template>
+      </gog-column>
+      <gog-column field="size" header="Size" align="end" width="120px" />
+    </gog-table>
+    <code>gogLoadError: {{ folderError() }}</code>
+
     <h3>a context menu on the rows, with rowOf</h3>
     <p class="table-page__note">
       <code>[gogContextMenuResolve]="table.rowOf"</code> hands the menu the row. Right-click a row

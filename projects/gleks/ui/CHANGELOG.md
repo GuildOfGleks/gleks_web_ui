@@ -31,6 +31,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `--gog-table-detail-*`.
 - **`gog-table` `filter`** — `[filter]="search()"` shows the rows with that text in any column.
   `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
+- **Nested rows in `gog-table`.** `rowChildren="children"` shows the rows as a tree in the table's own
+  columns, with the open ones in `[(expandedKeys)]`. A sort works within each level, `filter` keeps a match
+  with its parents, and pages count the top level. `loadChildren` fetches a branch when it is opened,
+  `selectionCascade` ties a parent's checkbox to those under it, and `treeColumn` says which column has the
+  arrows. New labels `GOG_CONFIG.labels.tableRowChildren` and `tableRowLevel`, new tokens
+  `--gog-table-tree-indent` and `--gog-table-tree-gap`.
 - **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
   `[gogContextMenuResolve]="table.rowOf"`.
 - **`gog-tree-select`**, a form field that opens a `gog-tree`. `value` is a key, or an array of them with

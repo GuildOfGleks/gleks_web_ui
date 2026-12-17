@@ -9,37 +9,6 @@ differs from PrimeNG, it says so.
 
 ## Needed for the migration
 
-### 1. A tree in `gog-table` — shown to the owner, waiting for an answer
-
-3 uses in the surveyed app. Not a `gog-tree-table`, as PrimeNG has it: a mode of the table, so columns, cell
-templates, sizes and the sticky header are the ones that already exist.
-
-```html
-<gog-table
-  [value]="departments"
-  dataKey="id"
-  rowChildren="children"
-  [(expandedKeys)]="openIds"
-  selectionMode="multiple"
-  [(selection)]="selected"
->
-  <gog-column field="name" header="Department" sortable />
-  <gog-column field="people" header="People" sortable />
-</gog-table>
-```
-
-1. `rowChildren` turns it on. The arrow and the indent are in the first column, or in `treeColumn="name"`.
-2. Sorting works within each level; a search shows matches with their parents.
-3. Pages count the top level, so a branch is never cut by one.
-4. `selection` holds row objects, as it does in the table today. A new `selectionMode="checkbox"` ties a parent
-   to its children, as `gog-tree` does.
-5. `loadChildren` fetches a branch when it is opened.
-6. Not with `groupBy` (a dev-mode warning) and not with `virtualize` in the first version.
-
-Build it on the internal `@guildofgleks/ui/shared/tree` (`GogTreeData`). To settle in the plan: `expandedRows`
-already means the row detail, which is why the branches are `expandedKeys`; and the ARIA role becomes
-`treegrid`, which brings its own keys.
-
 ### 2. Panel menu — a side navigation
 
 1 use, and most admin apps have one. Proposal: `gog-nav-menu`, a vertical list of links whose groups open in

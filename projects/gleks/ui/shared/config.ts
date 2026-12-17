@@ -453,6 +453,10 @@ export interface GogGlobalConfig {
     tableRowSelected?: string;
     /** `gog-table`'s button that opens a row's `gogRowDetail`. */
     rowDetails?: string;
+    /** `gog-table`'s arrow that shows a row's nested rows. Default `'Nested rows'`. */
+    tableRowChildren?: string;
+    /** The hidden words before a nested row's text. Default `"Level 2"`. */
+    tableRowLevel?: (level: number) => string;
     /** `gog-table`'s column resize handle; the column's own header follows it. */
     resizeColumn?: string;
     /** `gog-table`'s message when there are no rows; an instance's `emptyMessage` wins. */

@@ -154,6 +154,10 @@ delete the section too.
 - **Expandable rows** (CHANGELOG 21.21.0, _Added_): `gogRowDetail`, `[(expandedRows)]`, `expandMode`
   and `rowExpandable` on the Table page with a live example; `labels.rowDetails` on the Global Config
   page; six tokens. The page and the FAQ must stop saying rows do not expand.
+- **Nested rows** (CHANGELOG 21.21.0, _Added_; `docs/table-tree.md`): `rowChildren`, `treeColumn`,
+  `[(expandedKeys)]`, `loadChildren`, `rowLeaf`, `selectionCascade`, `gogLoadError` and three methods on the
+  Table page, with both showcase examples; two labels and two tokens. The page and the FAQ must stop saying
+  there is no tree table.
 - **Searching the rows** (CHANGELOG 21.21.0, _Added_): `filter`, `filterFields` and the column's
   `filterable` on the Table page with a live example.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and

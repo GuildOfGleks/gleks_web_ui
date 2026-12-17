@@ -435,6 +435,8 @@ provideGogConfig({
     tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
     tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
     rowDetails: 'Details', // gog-table's button that opens a gogRowDetail
+    tableRowChildren: 'Unterzeilen', // its arrow that shows a row's nested rows
+    tableRowLevel: (level) => `Ebene ${level}`, // hidden words before a nested row's text
     resizeColumn: 'Spaltenbreite ändern:', // gog-table's resize handle; the column's header follows
     today: 'Heute',
     thisMonth: 'Aktueller Monat',
@@ -3042,7 +3044,8 @@ not. Import `GogTableEmptyDirective` from `@guildofgleks/ui/table`.
 Outputs: `gogSortChange: GogTableSortEvent` (`{ field, direction }`, `{ field: '', direction:
 null }` when the third click clears it), `gogPageChange: number` (1-based; **does not fire** on
 first render, nor for the page reset a new sort causes — that reset belongs to the sort),
-`gogRowClick: GogTableRowClickEvent<T>` (`{ row, index, originalEvent }`).
+`gogRowClick: GogTableRowClickEvent<T>` (`{ row, index, originalEvent }`), and `gogLoadError`, for
+`loadChildren` below.
 
 **`fullWidth` also picks the layout algorithm.** Left at its default the table is `100%` wide with
 `table-layout: fixed`; since 21.6.0 `[fullWidth]="false"` makes it `fit-content` with
@@ -3076,6 +3079,8 @@ of view moves focus to the scroll region, because the row it was on no longer ex
 the table hands out — `gogRowClick`'s `index`, the `showRowNumbers` column, and
 `GogColumnBodyContext.index` — still counts from the top of the page rather than the top of the
 window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **745 000 rows** at 45px, and a dev-mode warning says so once when a table passes it — past that the rows stay correct while the scrollbar stops reaching the end of the data.
+
+**Nested rows** are `rowChildren`, below.
 
 **Where `gog-table` stops.** No **frozen columns**, and no collapsing of **row groups**. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
@@ -3266,6 +3271,57 @@ needs no order of its own.
   press on it fires no `gogRowClick`, and `rowOf` gives `null`.
 - Under `lazy` the server orders the rows; the table joins neighbours, and `rows` is this page's.
 - `virtualize` is off with it, with a dev-mode warning.
+
+##### Nested rows — `rowChildren`
+
+`rowChildren="children"` shows the rows as a tree: a row with nested ones gets an arrow, and they open
+under it in the same columns. It **needs `dataKey`**, unique in the whole tree. For a tree without columns
+use `gog-tree`.
+
+| Input              | Type                                          | Default                                       |
+| ------------------ | --------------------------------------------- | --------------------------------------------- |
+| `rowChildren`      | `GogOptionAccessor<T, readonly T[]> \| null`  | `null` — a field, or a function of the row    |
+| `treeColumn`       | `string`                                      | the first column — where the arrows are       |
+| `expandedKeys`     | `model<readonly TKey[]>`                      | `[]` — `dataKey`s of the open rows, two-way   |
+| `loadChildren`     | `((row: T) => Promise \| Observable) \| null` | `null` — fetches nested rows on first opening |
+| `rowLeaf`          | `GogOptionAccessor<T, boolean>`               | `'leaf'` — with `loadChildren`: no arrow      |
+| `selectionCascade` | `boolean`                                     | `false` — ties a parent to those under it     |
+
+```html
+<gog-table
+  #table
+  [value]="departments()"
+  dataKey="id"
+  rowChildren="children"
+  [(expandedKeys)]="openIds"
+  selectionMode="multiple"
+  [selectionCascade]="true"
+  [(selection)]="selected"
+>
+  <gog-column field="name" header="Department" [sortable]="true" />
+  <gog-column field="people" header="People" [sortable]="true" />
+</gog-table>
+```
+
+- **`expandedKeys` holds keys and `expandedRows` holds rows**: the first is nested rows, the second the
+  `gogRowDetail` under a row. Both work in one table.
+- A sort orders each level by itself. `filter` keeps what it finds with its parents and what is under it,
+  opens the way to it, and never writes to `expandedKeys`.
+- **Pages count the top level**, and so do `showTotal`, the row numbers and `totalRecords`, so a page never
+  cuts a branch. `gogRowClick`'s `index` counts every row on the page.
+- **`selectionCascade`** needs `selectionMode="multiple"`. Checking a row checks all under it, and a row is
+  checked when all under it are; `selection` then holds every checked row, parents included. Without it each
+  row is chosen by itself, and select-all takes the rows in sight.
+- **`loadChildren`** is asked of a row whose own nested rows are `undefined` or `null`; `[]` says it has none.
+  The table keeps the answer and never changes `value`. A failure closes the row and emits
+  `gogLoadError: { row, error }`; opening it again tries again. `rowChildren` is then optional.
+- Methods: `expandAll()` (only what is already known), `collapseAll()`, `reloadChildren(key?)`.
+- Under `lazy`, nested rows are shown in the order they come; call `reloadChildren()` after a new sort if it
+  is to reach them.
+- `groupBy` does nothing with it and `virtualize` is off, each with a dev-mode warning.
+- It stays a plain `table` for assistive tech: the arrow is a button with `aria-expanded`
+  (`GOG_CONFIG.labels.tableRowChildren`), and a nested row's level is said in hidden words
+  (`tableRowLevel`). Tokens: `--gog-table-tree-indent`, `--gog-table-tree-gap`.
 
 ##### A context menu on the rows — `rowOf`
 

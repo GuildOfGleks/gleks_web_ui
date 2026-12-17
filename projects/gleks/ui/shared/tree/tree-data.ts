@@ -40,6 +40,14 @@ export interface GogTreeItem<TNode> {
 
 export type GogTreeCheck = 'on' | 'partial' | 'off';
 
+/** What a search leaves. */
+export interface GogTreeFound<TNode> {
+  /** The matches, the way to them and what is under them. */
+  readonly kept: ReadonlySet<GogTreeItem<TNode>>;
+  /** Those with a match somewhere under them, which the search shows open. */
+  readonly opened: ReadonlySet<GogTreeItem<TNode>>;
+}
+
 /** Forms turn ids into strings, so keys are matched as such. */
 export const gogTreeKey = (value: unknown): string => String(value);
 
@@ -112,6 +120,52 @@ export class GogTreeData<TNode> {
     };
     for (const root of this.items().roots) visit(root, false);
     return checks;
+  }
+
+  /**
+   * The checked nodes once everything under `targets` is flipped, parents before their children.
+   * Off only if all of it was on. What is disabled, or not in `kept`, stays as it was.
+   */
+  flip(
+    targets: readonly GogTreeItem<TNode>[],
+    selected: ReadonlySet<string>,
+    kept?: ReadonlySet<GogTreeItem<TNode>>,
+  ): GogTreeItem<TNode>[] {
+    const leavesOf = (from: GogTreeItem<TNode>): GogTreeItem<TNode>[] =>
+      from.children.length
+        ? from.children
+            .filter((child) => !child.disabled && (!kept || kept.has(child)))
+            .flatMap(leavesOf)
+        : [from];
+    const checks = this.checksOf(selected);
+    const leaves = new Set(targets.flatMap(leavesOf));
+    const on = ![...leaves].every((leaf) => checks.get(leaf.key) === 'on');
+
+    const visit = (
+      from: GogTreeItem<TNode>,
+    ): { on: boolean; checked: readonly GogTreeItem<TNode>[] } => {
+      const below = from.children.map(visit);
+      let own = leaves.has(from) ? on : checks.get(from.key) === 'on';
+      if (below.length) own = below.every((child) => child.on);
+      const under = below.flatMap((child) => child.checked);
+      return { on: own, checked: own ? [from, ...under] : under };
+    };
+    return this.items().roots.flatMap((root) => visit(root).checked);
+  }
+
+  search(matches: (item: GogTreeItem<TNode>) => boolean): GogTreeFound<TNode> {
+    const kept = new Set<GogTreeItem<TNode>>();
+    const opened = new Set<GogTreeItem<TNode>>();
+    const visit = (item: GogTreeItem<TNode>, under: boolean): boolean => {
+      const matched = matches(item);
+      let below = false;
+      for (const child of item.children) below = visit(child, under || matched) || below;
+      if (below) opened.add(item);
+      if (below || matched || under) kept.add(item);
+      return below || matched;
+    };
+    for (const root of this.items().roots) visit(root, false);
+    return { kept, opened };
   }
 
   /** Calls `listener` whenever a node's children fail to come; returns how to stop. */

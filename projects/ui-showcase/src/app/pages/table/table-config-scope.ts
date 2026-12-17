@@ -13,6 +13,8 @@ export const TABLE_SCOPE_CONFIG = {
     tableRowSelected: 'Ausgewählt',
     tableEmpty: 'Keine Daten',
     rowDetails: 'Details',
+    tableRowChildren: 'Unterzeilen',
+    tableRowLevel: (level: number) => `Ebene ${level}`,
     resizeColumn: 'Spaltenbreite ändern:',
   },
 };
