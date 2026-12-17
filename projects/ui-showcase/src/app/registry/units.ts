@@ -67,6 +67,9 @@ import {
   GogTreeSelectComponent,
   GogMenubarComponent,
   GogMenubarItemDirective,
+  GogNavGroupComponent,
+  GogNavItemDirective,
+  GogNavMenuComponent,
   GogSplitButtonComponent,
   GogMultiselectComponent,
   GogNumberfieldComponent,
@@ -554,6 +557,17 @@ export const UNITS: readonly GogUnit[] = [
     group: 'layout',
     entry: 'root',
     parts: [cmp(GogMenubarComponent), dir(GogMenubarItemDirective, '[gogMenubarItem]')],
+  },
+  {
+    id: 'nav-menu',
+    name: 'Nav menu',
+    group: 'layout',
+    entry: 'root',
+    parts: [
+      cmp(GogNavMenuComponent),
+      cmp(GogNavGroupComponent),
+      dir(GogNavItemDirective, 'a[gogNavItem], button[gogNavItem]'),
+    ],
   },
   {
     id: 'context-menu',

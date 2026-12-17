@@ -50,6 +50,11 @@
   scroll-margin-block-start: var(--shell-bar-height, 0);
 }
 
+.specimen__nav {
+  max-width: 20rem;
+  margin-block-end: var(--gog-space-16);
+}
+
 .specimen__scene-title {
   margin-block: 0 var(--gog-space-16);
   padding-block-end: var(--gog-space-4);

@@ -41,6 +41,7 @@ export * from '@guildofgleks/ui/tag';
 export * from '@guildofgleks/ui/select';
 export * from '@guildofgleks/ui/menu';
 export * from '@guildofgleks/ui/menubar';
+export * from '@guildofgleks/ui/nav-menu';
 export * from '@guildofgleks/ui/split-button';
 export * from '@guildofgleks/ui/multiselect';
 export * from '@guildofgleks/ui/slider';

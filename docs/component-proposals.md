@@ -9,26 +9,6 @@ differs from PrimeNG, it says so.
 
 ## Needed for the migration
 
-### 2. Panel menu — a side navigation
-
-1 use, and most admin apps have one. Proposal: `gog-nav-menu`, a vertical list of links whose groups open in
-place.
-
-```html
-<gog-nav-menu ariaLabel="Main">
-  <a gogNavItem routerLink="/orders" routerLinkActive="active">Orders</a>
-  <gog-nav-group label="Directories" icon="folder">
-    <a gogNavItem routerLink="/people">People</a>
-  </gog-nav-group>
-</gog-nav-menu>
-```
-
-- The links are the app's own `<a routerLink>`, as `gogCardLink` and `gogMenuItem` are, where PrimeNG takes a
-  `MenuItem[]`. The library does not depend on the router.
-- It is navigation, so `<nav>` with disclosure buttons, not `role="menu"`.
-- A group opens by itself when it holds the current page.
-- To ask: is a collapsed mode, icons alone with the groups in a menu beside them, wanted in the first version?
-
 ### 3. `gog-splitter`
 
 4 uses. Two panes or more, and handles between them.

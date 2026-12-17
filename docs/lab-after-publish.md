@@ -168,6 +168,8 @@ delete the section too.
 - **Submenus, `gog-menubar`, `gog-split-button`** (CHANGELOG 21.21.0, _Added_): submenus on the Menu page,
   a page each for the other two, their tokens and two `GOG_CONFIG.labels` keys. The comparison page's count
   grows by two.
+- **`gog-nav-menu`** (CHANGELOG 21.21.0, _Added_): a new page and its tokens. The comparison page's count
+  grows.
 - **`gog-picklist`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens and eleven `GOG_CONFIG.labels`
   keys. The comparison page's count grows.
 - **`gog-otp`** (CHANGELOG 21.21.0, _Added_): a new page and three tokens. The comparison page's count

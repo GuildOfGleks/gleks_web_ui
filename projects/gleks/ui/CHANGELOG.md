@@ -54,6 +54,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`gog-menubar`** and `gogMenubarItem`, an application's main menu: your own buttons and links in a row,
   with a `gog-menu` under any of them. It folds into one button when its items do not fit. Importable from
   `@guildofgleks/ui/menubar` too. Tokens: `--gog-menubar-*`; label: `GOG_CONFIG.labels.menubarToggle`.
+- **`gog-nav-menu`**, `gog-nav-group` and `gogNavItem`, a side navigation: your own links in a column, with
+  groups that open in place. The link with `aria-current` is drawn as the current page, and the groups around
+  it open by themselves. Importable from `@guildofgleks/ui/nav-menu` too. Tokens: `--gog-nav-menu-*`.
 - **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,
   `disabled` and `loading` are `gog-button`'s. Importable from `@guildofgleks/ui/split-button` too. Tokens:
   `--gog-split-button-*`; label: `GOG_CONFIG.labels.splitButtonMenu`.

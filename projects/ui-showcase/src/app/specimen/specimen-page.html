@@ -50,6 +50,14 @@
     <span *gogBreadcrumb>{{ fullName() }}</span>
   </gog-breadcrumbs>
   <h2 id="specimen-account" class="specimen__scene-title">Account settings</h2>
+  <gog-nav-menu class="specimen__nav" ariaLabel="Settings sections">
+    <a gogNavItem href="#specimen-account" aria-current="page">
+      <gog-icon name="user" /> Account
+    </a>
+    <gog-nav-group label="Workspace" icon="settings">
+      <a gogNavItem href="#specimen-orders">Orders</a>
+    </gog-nav-group>
+  </gog-nav-menu>
 
   <div class="specimen__layout">
     <gog-panel [size]="size()">
@@ -684,6 +692,12 @@
     </ng-template>
   </gog-breadcrumbs>
   <h2 id="specimen-orders" class="specimen__scene-title">Orders</h2>
+  <gog-nav-menu class="specimen__nav" ariaLabel="Order views">
+    <gog-nav-group label="Views" [open]="true">
+      <a gogNavItem href="#specimen-orders" aria-current="page">All orders</a>
+      <a gogNavItem href="#specimen-account">Customer accounts</a>
+    </gog-nav-group>
+  </gog-nav-menu>
   <gog-stepper
     ariaLabel="Fulfilment"
     orientation="vertical"

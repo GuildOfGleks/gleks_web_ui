@@ -1120,6 +1120,25 @@ export type GogTokenName =
   | '--gog-multiselect-transition-duration'
   | '--gog-multiselect-value-color'
   | '--gog-muted-text-color'
+  | '--gog-nav-menu-bar-color'
+  | '--gog-nav-menu-bar-width'
+  | '--gog-nav-menu-focus-ring'
+  | '--gog-nav-menu-focus-ring-width'
+  | '--gog-nav-menu-font-family'
+  | '--gog-nav-menu-gap'
+  | '--gog-nav-menu-indent'
+  | '--gog-nav-menu-item-color'
+  | '--gog-nav-menu-item-current-bg'
+  | '--gog-nav-menu-item-current-font-weight'
+  | '--gog-nav-menu-item-font-size'
+  | '--gog-nav-menu-item-gap'
+  | '--gog-nav-menu-item-hover-bg'
+  | '--gog-nav-menu-item-line-height'
+  | '--gog-nav-menu-item-padding-x'
+  | '--gog-nav-menu-item-padding-y'
+  | '--gog-nav-menu-item-press-bg'
+  | '--gog-nav-menu-item-radius'
+  | '--gog-nav-menu-transition-duration'
   | '--gog-otp-caret-width'
   | '--gog-otp-gap'
   | '--gog-otp-separator-color'
@@ -3449,6 +3468,31 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-menu-z',
       '--gog-menubar-gap',
       '--gog-menubar-item-radius',
+    ],
+  },
+  {
+    section: 'Navigation menu',
+    layer: 'component',
+    tokens: [
+      '--gog-nav-menu-bar-color',
+      '--gog-nav-menu-bar-width',
+      '--gog-nav-menu-focus-ring',
+      '--gog-nav-menu-focus-ring-width',
+      '--gog-nav-menu-font-family',
+      '--gog-nav-menu-gap',
+      '--gog-nav-menu-indent',
+      '--gog-nav-menu-item-color',
+      '--gog-nav-menu-item-current-bg',
+      '--gog-nav-menu-item-current-font-weight',
+      '--gog-nav-menu-item-font-size',
+      '--gog-nav-menu-item-gap',
+      '--gog-nav-menu-item-hover-bg',
+      '--gog-nav-menu-item-line-height',
+      '--gog-nav-menu-item-padding-x',
+      '--gog-nav-menu-item-padding-y',
+      '--gog-nav-menu-item-press-bg',
+      '--gog-nav-menu-item-radius',
+      '--gog-nav-menu-transition-duration',
     ],
   },
   {

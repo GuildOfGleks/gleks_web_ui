@@ -30,6 +30,7 @@ import { MENU_API } from './menu/menu.api';
 import { TREE_API } from './tree/tree.api';
 import { TREE_SELECT_API } from './tree-select/tree-select.api';
 import { MENUBAR_API } from './menubar/menubar.api';
+import { NAV_MENU_API } from './nav-menu/nav-menu.api';
 import { SPLIT_BUTTON_API } from './split-button/split-button.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
@@ -318,6 +319,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./menubar/menubar-page').then((m) => m.MenubarPage),
     api: MENUBAR_API,
     tokens: ['Menu'],
+  },
+  'nav-menu': {
+    load: () => import('./nav-menu/nav-menu-page').then((m) => m.NavMenuPage),
+    api: NAV_MENU_API,
+    tokens: ['Navigation menu'],
   },
   'context-menu': {
     load: () => import('./context-menu/context-menu-page').then((m) => m.ContextMenuPage),

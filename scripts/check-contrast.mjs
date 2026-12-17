@@ -844,6 +844,27 @@ const WASH_PAIRS = [
     4.5,
   ],
   [
+    'nav menu item hover',
+    '--gog-nav-menu-item-color',
+    '--gog-nav-menu-item-hover-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'nav menu item press',
+    '--gog-nav-menu-item-color',
+    '--gog-nav-menu-item-press-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'nav menu item current',
+    '--gog-nav-menu-item-color',
+    '--gog-nav-menu-item-current-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
     'tree row hover',
     '--gog-tree-color',
     '--gog-tree-row-hover-bg',

@@ -1,0 +1,100 @@
+<app-doc-page unit="nav-menu">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="An application's side navigation: your own links in a column, and groups of them that open in place."
+  >
+    <p class="nav-menu-page__note">
+      An entry is <code>&lt;a gogNavItem&gt;</code> with whatever you put in it. The one with
+      <code>aria-current</code> is drawn as the current page: with the router that is
+      <code>routerLinkActive ariaCurrentWhenActive="page"</code> on the link.
+    </p>
+    <div class="nav-menu-page__side" id="nav-demo">
+      <gog-nav-menu ariaLabel="Shop">
+        <a
+          gogNavItem
+          href="#dashboard"
+          [attr.aria-current]="current('dashboard')"
+          (click)="go('dashboard', $event)"
+        >
+          <gog-icon name="home" /> Dashboard
+        </a>
+        <a
+          gogNavItem
+          href="#orders"
+          [attr.aria-current]="current('orders')"
+          (click)="go('orders', $event)"
+        >
+          <gog-icon name="file" /> Orders
+          <gog-badge class="nav-menu-page__badge" [value]="12" ariaLabel="12 new" />
+        </a>
+        <gog-nav-group label="Directories" icon="folder">
+          <a
+            gogNavItem
+            href="#people"
+            [attr.aria-current]="current('people')"
+            (click)="go('people', $event)"
+            >People</a
+          >
+          <a
+            gogNavItem
+            href="#sites"
+            [attr.aria-current]="current('sites')"
+            (click)="go('sites', $event)"
+            >Sites</a
+          >
+          <gog-nav-group label="Archived directories">
+            <a
+              gogNavItem
+              href="#suppliers"
+              [attr.aria-current]="current('suppliers')"
+              (click)="go('suppliers', $event)"
+              >Suppliers with a name long enough to wrap</a
+            >
+          </gog-nav-group>
+        </gog-nav-group>
+        <button gogNavItem disabled><gog-icon name="settings" /> Settings</button>
+      </gog-nav-menu>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="A group opens by itself when it comes to hold the current page."
+  >
+    <p class="nav-menu-page__note">
+      Go to a page from here, as a link elsewhere in the app would: the groups around it open above.
+      Close one again and its heading keeps the bar, as the page is still inside.
+    </p>
+    <div class="nav-menu-page__actions">
+      <button type="button" (click)="go('sites')">go to Sites</button>
+      <button type="button" (click)="go('suppliers')">go to Suppliers</button>
+      <button type="button" (click)="go('dashboard')">go to Dashboard</button>
+    </div>
+    <code>page: {{ page() }}</code>
+
+    <h3>[(open)]</h3>
+    <div class="nav-menu-page__side">
+      <gog-nav-menu ariaLabel="Reports">
+        <gog-nav-group label="Reports" [(open)]="reportsOpen">
+          <button gogNavItem type="button">Sales by month</button>
+          <button gogNavItem type="button">Returns</button>
+        </gog-nav-group>
+      </gog-nav-menu>
+    </div>
+    <code>open: {{ reportsOpen() }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="role='navigation' named by ariaLabel, with links in it and a button over each group."
+  >
+    <p class="nav-menu-page__note">
+      It is not a <code>role="menu"</code>: Tab reaches every entry, and a closed group is out of
+      the way of both Tab and a screen reader. The heading says whether it is open with
+      <code>aria-expanded</code>.
+    </p>
+  </app-doc-section>
+</app-doc-page>

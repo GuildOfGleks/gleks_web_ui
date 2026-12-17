@@ -3709,6 +3709,43 @@ site's plain list of links reads better to a screen reader as `<nav>` with links
 Tokens: `--gog-menubar-gap`, `--gog-menubar-item-radius`; the rest is `--gog-menu-item-*`, and the folded
 list reads `--gog-menu-*`.
 
+#### `gog-nav-menu` + `gog-nav-group` / `gogNavItem`
+
+Since 21.21.0. An application's side navigation: your own links in a column, and groups of them that open in
+place, to any depth.
+
+```html
+<gog-nav-menu ariaLabel="Main">
+  <a gogNavItem routerLink="/orders" routerLinkActive ariaCurrentWhenActive="page">
+    <gog-icon name="file" /> Orders
+  </a>
+  <gog-nav-group label="Directories" icon="folder">
+    <a gogNavItem routerLink="/people" routerLinkActive ariaCurrentWhenActive="page">People</a>
+  </gog-nav-group>
+</gog-nav-menu>
+```
+
+| Input                        | Type                       | Default     | Notes                                |
+| ---------------------------- | -------------------------- | ----------- | ------------------------------------ |
+| `ariaLabel` (`gog-nav-menu`) | `string`                   | `''`        | names the navigation; give it always |
+| `label` (`gog-nav-group`)    | `string`                   | required    | the heading, which opens the group   |
+| `icon` (`gog-nav-group`)     | `GogIconName \| undefined` | `undefined` | in front of the label                |
+| `open` (`gog-nav-group`)     | `model<boolean>`           | `false`     | two-way                              |
+
+- **The current page is the link with `aria-current`.** With the router write
+  `routerLinkActive ariaCurrentWhenActive="page"` on it; a `routerLinkActive` class alone marks nothing here.
+  Without a router bind `[attr.aria-current]` yourself.
+- **A group opens by itself when it comes to hold the current page**, nested ones too. The reader can close it;
+  its heading then carries the bar of the page inside, until another page of it becomes current. This
+  happens in the browser, so a prerendered page has it closed: bind `[open]="true"` where that matters.
+- `gogNavItem` goes on an `<a>` or a `<button>` and takes `ripple`, as `gogMenuItem` does. Put an icon or a
+  `gog-badge` inside it; a disabled entry is the native `disabled` on a button.
+- It is `role="navigation"` with links in it, not a menu: Tab reaches each, and a closed group is skipped.
+  For an application's commands use `gog-menubar`.
+- There is no mode with icons alone. Its width is its container's.
+
+Tokens: `--gog-nav-menu-*`.
+
 #### `gog-context-menu` + `[gogContextMenu]` / `gogContextMenuContent`
 
 Since 21.20.0. `gog-menu` opened where the pointer right-clicks, where a touch or pen is **held

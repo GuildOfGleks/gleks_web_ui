@@ -1,0 +1,69 @@
+/*
+ * The entries of a `gog-nav-menu`, global because `gogNavItem` marks a consumer's own link, which a
+ * component's scoped stylesheet cannot reach. A group's heading is drawn by the same rules.
+ */
+.gog-nav-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gog-nav-menu-item-gap);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--gog-nav-menu-item-padding-y) var(--gog-nav-menu-item-padding-x);
+  border: 0;
+  border-radius: var(--gog-nav-menu-item-radius);
+  background: transparent;
+  color: var(--gog-nav-menu-item-color);
+  font-family: var(--gog-nav-menu-font-family);
+  font-size: var(--gog-nav-menu-item-font-size);
+  line-height: var(--gog-nav-menu-item-line-height);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--gog-nav-menu-transition-duration) var(--gog-easing);
+}
+
+.gog-nav-menu__item:hover:not(:disabled) {
+  background-color: var(--gog-nav-menu-item-hover-bg);
+}
+
+/* The page the reader is on. Before the press, which has to show over it. */
+.gog-nav-menu__item[aria-current]:not([aria-current='false']) {
+  background-color: var(--gog-nav-menu-item-current-bg);
+  font-weight: var(--gog-nav-menu-item-current-font-weight);
+}
+
+.gog-nav-menu__item.gog-nav-menu__item:active:not(:disabled) {
+  background-color: var(--gog-nav-menu-item-press-bg);
+}
+
+/* A bar too, for whoever cannot tell the tint. A closed group has it for the page inside. */
+.gog-nav-menu__item[aria-current]:not([aria-current='false'])::before,
+.gog-nav-menu__item--holds-current::before {
+  content: '';
+  position: absolute;
+  inset-block: var(--gog-nav-menu-item-padding-y);
+  inset-inline-start: 0;
+  width: var(--gog-nav-menu-bar-width);
+  background-color: var(--gog-nav-menu-bar-color);
+}
+
+.gog-nav-menu__item.gog-nav-menu__item:focus-visible {
+  outline: var(--gog-nav-menu-focus-ring-width) solid var(--gog-nav-menu-focus-ring);
+  outline-offset: calc(var(--gog-nav-menu-focus-ring-width) * -1);
+}
+
+.gog-nav-menu__item.gog-nav-menu__item:disabled {
+  opacity: var(--gog-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.gog-nav-menu__item gog-icon {
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-nav-menu__item {
+    transition: none;
+  }
+}
