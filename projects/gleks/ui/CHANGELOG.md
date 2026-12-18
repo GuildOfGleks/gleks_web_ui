@@ -230,6 +230,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 - **The tick of `gog-checkbox` stood a pixel up and to the left** where the box was not on a whole pixel.
   `--gog-checkbox-icon-size` is now the size of the tick itself, where the tick was 1.2 of it; the defaults
   moved with it.
+- **A sticky toast no longer holds the ones behind it.** Only the front toast counts down, so after a sticky
+  error every later toast stayed hidden behind it until it was closed. Timed toasts now stand in front.
 - **An empty `gog-select` or `gog-multiselect` with no placeholder was lower than a filled one.**
 - **A `gog-popover` stayed open after its trigger had left the page**, with nothing to belong to. And one
   opened from inside another closed the outer one, which took the inner one's trigger away with it.

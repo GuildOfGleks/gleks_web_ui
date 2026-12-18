@@ -3941,7 +3941,7 @@ Same pattern — place **one** `<gog-toast-container />`, typically in the root 
 `maxVisiblePerPosition` (default `5`) caps how many toasts stack at once per corner; the rest
 queue. Individual `gog-toast` instances are rendered internally by the container from
 `ToastService.toasts()` — you don't place these yourself. Toasts auto-dismiss after their
-`duration` unless `isSticky`; hovering pauses the countdown (front-of-stack toast only).
+`duration` unless `isSticky`; hovering pauses the countdown (front-of-stack toast only). Sticky toasts stand behind timed ones.
 
 Announcements come from two permanently-mounted, visually-hidden live regions the container
 owns — polite, and assertive for `error`/`warning`. The toasts themselves carry no

@@ -86,6 +86,21 @@ describe('GogToastContainerComponent', () => {
     expect(group?.toasts.map((t) => t.id)).toEqual(['a', 'b']);
   });
 
+  it('puts a timed toast in front of a sticky one, so it can count down', () => {
+    const service = TestBed.inject(ToastService);
+    service.dismissAll();
+    service.error('Not saved', { isSticky: true });
+    service.success('First');
+    service.success('Second');
+    fixture.detectChanges();
+
+    expect(component.groups()[0].toasts.map((toast) => toast.message)).toEqual([
+      'First',
+      'Second',
+      'Not saved',
+    ]);
+  });
+
   describe('live regions', () => {
     const politeRegion = () => fixture.nativeElement.querySelector('[aria-live="polite"]');
     const assertiveRegion = () => fixture.nativeElement.querySelector('[aria-live="assertive"]');

@@ -40,10 +40,12 @@ export class GogToastContainerComponent {
     POSITIONS.map((position) => ({
       position,
       // Keep the oldest toasts first: they're at the front of the queue (actively ticking),
-      // while newer arrivals wait their turn at the back of the visible stack.
+      // while newer arrivals wait their turn at the back of the visible stack. A sticky toast goes
+      // behind every timed one: in front it would hold the queue until somebody closed it.
       toasts: this.toastService
         .toasts()
         .filter((toast) => toast.position === position)
+        .sort((a, b) => Number(a.isSticky) - Number(b.isSticky))
         .slice(0, Math.max(0, this.maxVisiblePerPosition())),
     })).filter((group) => group.toasts.length > 0),
   );
