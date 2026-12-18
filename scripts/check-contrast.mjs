@@ -1246,6 +1246,8 @@ function collectVariantPairs(uiSrcDir, files) {
  * healthy count over a quarter of the data.
  */
 const CONTROL_BOUNDARIES = [
+  '.gog-carousel__arrow',
+  '.gog-image-viewer__',
   // Text-entry and dropdown controls: the border is the affordance.
   '.gog-input__field',
   '.gog-select__control',
@@ -1302,6 +1304,8 @@ const BOUNDARIES_NOT_IDENTIFYING = [
 ];
 
 const BOUNDARY_GROUNDS = new Map([
+  // The viewer is dark in every theme.
+  ['.gog-image-viewer__', ['--gog-image-viewer-bg']],
   ['.gog-select__filter-input', ['--gog-select-panel-bg']],
   ['.gog-ms__filter-input', ['--gog-multiselect-panel-bg']],
   ['.gog-calendar__time-input', ['--gog-calendar-bg']],

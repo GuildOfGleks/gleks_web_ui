@@ -433,6 +433,37 @@ export interface GogGlobalConfig {
     splitButtonMenu?: string;
     /** `gog-splitter`'s handle, given the `ariaLabel` of the pane before it. Default `"Resize Files"`. */
     resizePane?: (pane: string) => string;
+    /** `gog-carousel`'s arrows and dots, and the position it and `gog-image-viewer` read out. */
+    previousSlide?: string;
+    nextSlide?: string;
+    /** Default `"Go to slide 3"`. */
+    goToSlide?: (slide: number) => string;
+    /** Default `"3 of 12"`. */
+    slidePosition?: (slide: number, count: number) => string;
+    /** `gog-image-viewer`: its name when it has no `ariaLabel`, its buttons, and a failed image. */
+    imageViewer?: string;
+    closeImageViewer?: string;
+    previousImage?: string;
+    nextImage?: string;
+    zoomIn?: string;
+    zoomOut?: string;
+    imageError?: string;
+    /** `gog-video-player`'s controls, and what it says when the video cannot be played. */
+    videoPlay?: string;
+    videoPause?: string;
+    videoSeek?: string;
+    /** The time line's value. Default `"1:05 of 4:20"`. */
+    videoTime?: (time: string, duration: string) => string;
+    videoMute?: string;
+    videoUnmute?: string;
+    videoVolume?: string;
+    videoCaptions?: string;
+    /** No captions. Default `'Off'`. */
+    videoCaptionsOff?: string;
+    videoSpeed?: string;
+    videoFullscreen?: string;
+    videoExitFullscreen?: string;
+    videoError?: string;
     /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
     treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */

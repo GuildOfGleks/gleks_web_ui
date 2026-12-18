@@ -1,0 +1,141 @@
+<!-- The keys and the pointer only wake the bar here and reach its own controls; each of them works by itself. -->
+<div
+  #root
+  class="gog-video-player"
+  role="group"
+  [class.gog-video-player--fullscreen]="fullscreen()"
+  [class.gog-video-player--idle]="hideBar()"
+  [attr.aria-label]="ariaLabel() || null"
+  (keydown)="onKeydown($event)"
+  (pointermove)="wake()"
+  (fullscreenchange)="onFullscreenChange()"
+>
+  <div class="gog-video-player__screen" [attr.aria-busy]="state().waiting ? 'true' : null">
+    <video
+      #video
+      class="gog-video-player__video"
+      playsinline
+      [attr.src]="src() || null"
+      [attr.poster]="poster() || null"
+      [attr.preload]="preload()"
+      [attr.crossorigin]="crossorigin() ?? null"
+      [attr.autoplay]="autoplay() ? '' : null"
+      [loop]="loop()"
+      [muted]="muted()"
+      (click)="toggle()"
+      (play)="onPlay()"
+      (pause)="onPause()"
+      (ended)="onEnded()"
+      (timeupdate)="sync()"
+      (progress)="sync()"
+      (playing)="sync()"
+      (waiting)="sync()"
+      (seeked)="sync()"
+      (durationchange)="sync()"
+      (loadedmetadata)="sync(); readTracks()"
+      (loadstart)="onLoadStart()"
+      (volumechange)="sync()"
+      (ratechange)="sync()"
+    >
+      <ng-content />
+    </video>
+    @if (state().failed) {
+      <p class="gog-video-player__error" role="alert">{{ labels.videoError }}</p>
+    } @else if (state().waiting) {
+      <gog-spinner class="gog-video-player__spinner" />
+    } @else if (!started()) {
+      <!-- A larger target for the bar's own button, so it is one stop for the keyboard, not two. -->
+      <span class="gog-video-player__start gog-inline-center" aria-hidden="true">
+        <gog-icon name="play" />
+      </span>
+    }
+  </div>
+
+  <!-- A time line runs left to right in every language. -->
+  <div class="gog-video-player__bar" dir="ltr">
+    <input
+      class="gog-video-player__range gog-video-player__seek"
+      type="range"
+      min="0"
+      step="0.1"
+      [max]="state().duration || 1"
+      [value]="state().time"
+      [disabled]="!state().duration"
+      [style.--played]="played() + '%'"
+      [style.--loaded]="loaded() + '%'"
+      [attr.aria-label]="labels.videoSeek"
+      [attr.aria-valuetext]="labels.videoTime(clock().time, clock().duration)"
+      (input)="seek($event)"
+    />
+    <div class="gog-video-player__controls">
+      <button
+        type="button"
+        class="gog-video-player__button gog-inline-center"
+        [attr.aria-label]="state().paused ? labels.videoPlay : labels.videoPause"
+        (click)="toggle()"
+      >
+        <gog-icon [name]="state().paused ? 'play' : 'pause'" />
+      </button>
+      <button
+        type="button"
+        class="gog-video-player__button gog-inline-center"
+        [attr.aria-label]="silent() ? labels.videoUnmute : labels.videoMute"
+        (click)="toggleMute()"
+      >
+        <gog-icon [name]="silent() ? 'volume-off' : 'volume'" />
+      </button>
+      <input
+        class="gog-video-player__range gog-video-player__volume"
+        type="range"
+        min="0"
+        max="1"
+        step="0.05"
+        [value]="silent() ? 0 : state().volume"
+        [style.--played]="(silent() ? 0 : state().volume * 100) + '%'"
+        [style.--loaded]="'0%'"
+        [attr.aria-label]="labels.videoVolume"
+        [attr.aria-valuetext]="(silent() ? 0 : state().volume * 100).toFixed(0) + '%'"
+        (input)="changeVolume($event)"
+      />
+      <span class="gog-video-player__time" aria-hidden="true">
+        {{ clock().time }} / {{ clock().duration }}
+      </span>
+      <span class="gog-video-player__space"></span>
+      @if (tracks().length) {
+        <select
+          class="gog-video-player__select"
+          [attr.aria-label]="labels.videoCaptions"
+          (change)="selectTrack($event)"
+        >
+          <option value="-1" [selected]="track() === -1">
+            {{ labels.videoCaptions }}: {{ labels.videoCaptionsOff }}
+          </option>
+          @for (name of tracks(); track $index) {
+            <option [value]="$index" [selected]="track() === $index">{{ name }}</option>
+          }
+        </select>
+      }
+      @if (playbackRates().length > 1) {
+        <select
+          class="gog-video-player__select"
+          [attr.aria-label]="labels.videoSpeed"
+          (change)="selectRate($event)"
+        >
+          @for (rate of playbackRates(); track rate) {
+            <option [value]="rate" [selected]="rate === state().rate">{{ rate }}×</option>
+          }
+        </select>
+      }
+      @if (canFullscreen()) {
+        <button
+          type="button"
+          class="gog-video-player__button gog-inline-center"
+          [attr.aria-label]="fullscreen() ? labels.videoExitFullscreen : labels.videoFullscreen"
+          (click)="toggleFullscreen()"
+        >
+          <gog-icon [name]="fullscreen() ? 'minimize' : 'maximize'" />
+        </button>
+      }
+    </div>
+  </div>
+</div>

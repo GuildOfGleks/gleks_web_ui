@@ -81,6 +81,15 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`gog-splitter`** and `gog-splitter-pane`, panes whose edges the reader moves by a pointer or the arrow
   keys: `orientation`, `[(sizes)]` in percent, `minSize` and `maxSize` in any CSS length. Importable from
   `@guildofgleks/ui/splitter` too. Tokens: `--gog-splitter-*`; label: `GOG_CONFIG.labels.resizePane`.
+- **`gog-carousel`**, photos or a `gogCarouselItem` template in a row, moved by a swipe, the arrows, the dots or
+  the arrow keys: `[(activeIndex)]`, `itemsPerView`, `loop`, `clickable` and `indicator`. Importable from
+  `@guildofgleks/ui/carousel` too. Tokens: `--gog-carousel-*`.
+- **`gog-image-viewer`**, photos over the whole window with zoom, a swipe between them and optional thumbnails:
+  `[(open)]` and `[(activeIndex)]`, which a carousel can share. A native modal `<dialog>`, so it needs no
+  outlet. Importable from `@guildofgleks/ui/image-viewer` too. Tokens: `--gog-image-viewer-*`.
+- **`gog-video-player`**, a `<video>` with the theme's own controls: seek, volume, captions, speed and full
+  screen. `<source>` and `<track>` elements go inside it. Importable from `@guildofgleks/ui/video-player` too.
+  Tokens: `--gog-video-player-*`. The three have their words in `GOG_CONFIG.labels`.
 - **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,
   `disabled` and `loading` are `gog-button`'s, and `joined` closes the gap between the two. Importable from `@guildofgleks/ui/split-button` too. Tokens:
   `--gog-split-button-*`; label: `GOG_CONFIG.labels.splitButtonMenu`.

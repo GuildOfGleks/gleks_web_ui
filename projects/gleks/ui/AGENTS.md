@@ -497,6 +497,30 @@ provideGogConfig({
     menubarToggle: 'Menü', // the button gog-menubar folds into
     splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
     resizePane: (pane) => `Größe ändern: ${pane}`, // gog-splitter's handle, after the pane it names
+    previousSlide: 'Zurück', // gog-carousel
+    nextSlide: 'Weiter',
+    goToSlide: (slide) => `Zu Bild ${slide}`,
+    slidePosition: (slide, count) => `${slide} von ${count}`, // and gog-image-viewer
+    imageViewer: 'Bildansicht', // gog-image-viewer
+    closeImageViewer: 'Schließen',
+    previousImage: 'Vorheriges Bild',
+    nextImage: 'Nächstes Bild',
+    zoomIn: 'Vergrößern',
+    zoomOut: 'Verkleinern',
+    imageError: 'Das Bild wurde nicht geladen.',
+    videoPlay: 'Abspielen', // gog-video-player
+    videoPause: 'Pause',
+    videoSeek: 'Position',
+    videoTime: (time, duration) => `${time} von ${duration}`,
+    videoMute: 'Stumm',
+    videoUnmute: 'Ton an',
+    videoVolume: 'Lautstärke',
+    videoCaptions: 'Untertitel',
+    videoCaptionsOff: 'Aus',
+    videoSpeed: 'Geschwindigkeit',
+    videoFullscreen: 'Vollbild',
+    videoExitFullscreen: 'Vollbild beenden',
+    videoError: 'Das Video kann nicht abgespielt werden.',
     treeSearch: (tree) => `Suchen: ${tree}`, // gog-tree's search box
     picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
     picklistTarget: 'Ausgewählt',
@@ -2174,6 +2198,75 @@ directives with the component.
   by its own button, placing focus (usually on the empty state's action) is the app's.
 - No border or fill of its own: put it in a `gog-card`, `gog-panel`, or in place of a table.
 
+#### `gog-carousel` + `gogCarouselItem`
+
+Since 21.21.0. Photos, or anything else, in a row: one or a few in view, moved by a swipe, a trackpad, the
+arrows, the dots or the arrow keys.
+
+```html
+<gog-carousel [items]="photos()" [(activeIndex)]="index" ariaLabel="Photos of room 12" />
+
+<gog-carousel [items]="rooms()" [itemsPerView]="3" ariaLabel="Rooms">
+  <ng-template gogCarouselItem let-room let-index="index" let-active="active">…</ng-template>
+</gog-carousel>
+```
+
+| Input          | Type                            | Default  | Notes                                       |
+| -------------- | ------------------------------- | -------- | ------------------------------------------- |
+| `items`        | `readonly T[]`                  | `[]`     | without a template, photos: `GogImage`      |
+| `activeIndex`  | `model<number>`                 | `0`      | the first slide in view, from 0             |
+| `itemsPerView` | `number`                        | `1`      | `1.2` shows the edge of the next one        |
+| `loop`         | `boolean`                       | `false`  | next from the last goes to the first        |
+| `clickable`    | `boolean`                       | `false`  | makes every slide a button                  |
+| `showArrows`   | `boolean`                       | `true`   |                                             |
+| `indicator`    | `'dots' \| 'counter' \| 'none'` | `'dots'` | past ten slides or so use `'counter'`       |
+| `ariaLabel`    | `string`                        | `''`     | names the region; dev mode warns without it |
+
+Output: `(gogItemClick)` → `{ item, index }`, with `clickable`.
+
+- `GogImage` is `{ src, alt, caption?, thumbnail? }`. Its box is 16:9 and the photo fills it:
+  `--gog-carousel-image-aspect-ratio`, `--gog-carousel-image-fit`.
+- `[gogCarouselItemTypeOf]="rooms()"` types `let-room`. With `clickable` the template must hold no buttons or
+  links of its own.
+- To open a photo in full, share the index with `gog-image-viewer` (below).
+- It never moves by itself, on purpose. Labels: `previousSlide`, `nextSlide`, `goToSlide`, `slidePosition`.
+  Tokens: `--gog-carousel-*`.
+
+#### `gog-video-player`
+
+Since 21.21.0. A `<video>` with controls in the app's theme: play, seek, volume, captions, speed, full screen.
+
+```html
+<gog-video-player src="tour.mp4" poster="tour.jpg" ariaLabel="A tour of the building" />
+
+<gog-video-player ariaLabel="A tour of the building">
+  <source src="tour.webm" type="video/webm" />
+  <source src="tour.mp4" type="video/mp4" />
+  <track kind="captions" src="tour.en.vtt" srclang="en" label="English" default />
+</gog-video-player>
+```
+
+| Input           | Type                                            | Default                        | Notes                                       |
+| --------------- | ----------------------------------------------- | ------------------------------ | ------------------------------------------- |
+| `src`           | `string \| undefined`                           | `undefined`                    | or `<source>` elements inside               |
+| `poster`        | `string \| undefined`                           | `undefined`                    | the picture before it plays                 |
+| `ariaLabel`     | `string`                                        | `''`                           | names the player; dev mode warns without it |
+| `playbackRates` | `readonly number[]`                             | `[0.5, 0.75, 1, 1.25, 1.5, 2]` | one or none hides the choice                |
+| `preload`       | `'none' \| 'metadata' \| 'auto'`                | `'metadata'`                   | native                                      |
+| `loop`          | `boolean`                                       | `false`                        | native                                      |
+| `muted`         | `boolean`                                       | `false`                        | native                                      |
+| `autoplay`      | `boolean`                                       | `false`                        | native; browsers allow it only with `muted` |
+| `crossorigin`   | `'anonymous' \| 'use-credentials' \| undefined` | `undefined`                    | native; for a `<track>` of another origin   |
+
+Outputs: `(gogPlay)`, `(gogPause)`, `(gogEnded)`. Through a template reference: `play()`, `pause()` and `media`,
+the `<video>` itself, for the rest: `player.media.currentTime = 42`.
+
+- It is as wide as its container, and 16:9 whatever the video: `--gog-video-player-aspect-ratio`.
+- Give a video with speech a captions track. The bar is under the picture so that it does not cover them.
+- Keys with the focus inside: Space or K, the arrows for 5 seconds and the volume, M, F.
+- It plays what the browser plays. HLS or DASH need their own library, attached to `media`.
+- Labels: `GOG_CONFIG.labels.video*`. Tokens: `--gog-video-player-*`.
+
 #### `gog-spinner` / `gog-spinner-overlay`
 
 | Input                            | Type                                              | Default                                     |
@@ -3635,6 +3728,38 @@ dropdown panels and `gog-menu` sidestep it by rendering into `<body>`.
 Those `<body>` overlays — the dropdown panels, the datepicker's panel, `gog-menu` and `gogTooltip`
 — follow their trigger while the page scrolls, and close once the trigger has scrolled entirely out
 of view (past the viewport or a clipping ancestor), without moving focus (since 21.15.0).
+
+#### `gog-image-viewer`
+
+Since 21.21.0. Photos over the whole window, to look at closely: next and previous, zoom by the buttons, the
+wheel, a double click or a pinch, and a drag of the zoomed image.
+
+```html
+<gog-carousel
+  [items]="photos()"
+  [(activeIndex)]="index"
+  clickable
+  (gogItemClick)="viewing.set(true)"
+  ariaLabel="Photos of room 12"
+/>
+<gog-image-viewer [images]="photos()" [(open)]="viewing" [(activeIndex)]="index" />
+```
+
+| Input            | Type                  | Default              | Notes                                               |
+| ---------------- | --------------------- | -------------------- | --------------------------------------------------- |
+| `images`         | `readonly GogImage[]` | `[]`                 | `{ src, alt, caption?, thumbnail? }`; one is enough |
+| `open`           | `model<boolean>`      | `false`              | Escape, the button and a press beside it close it   |
+| `activeIndex`    | `model<number>`       | `0`                  | from 0                                              |
+| `loop`           | `boolean`             | `false`              |                                                     |
+| `showThumbnails` | `boolean`             | `false`              | a row of small copies, from `thumbnail` or `src`    |
+| `ariaLabel`      | `string`              | `labels.imageViewer` | names the window                                    |
+
+- A native modal `<dialog>`: put it anywhere, a `gog-dialog` included. No outlet is needed, and the focus goes
+  back to what opened it.
+- Open it from a real `<button>`, not from a click on an `<img>`.
+- Toasts and tooltips of the page are under it while it is open.
+- Dark in every theme. Labels: `imageViewer`, `closeImageViewer`, `previousImage`, `nextImage`, `zoomIn`,
+  `zoomOut`, `imageError`, `slidePosition`. Tokens: `--gog-image-viewer-*`.
 
 #### `gog-menu` + `gogMenuTrigger` / `gogMenuItem`
 

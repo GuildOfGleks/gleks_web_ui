@@ -211,3 +211,14 @@ export type GogInputMode =
  * bundle, and one that a secondary entry point cannot express at all.
  */
 export type ToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+/** A photo, as `gog-carousel` and `gog-image-viewer` take it. */
+export interface GogImage {
+  src: string;
+  /** What the picture shows, for a reader who cannot see it; `''` for one that only decorates. */
+  alt: string;
+  /** Shown under the picture. */
+  caption?: string;
+  /** A small copy for `gog-image-viewer`'s thumbnails; `src` when left out. */
+  thumbnail?: string;
+}

@@ -1157,12 +1157,8 @@ primitive at all: its rows genuinely vary in height, so it needed a second one.
    bar spanning several days instead of a piece per day, drag/resize, recurrence, resources, a
    `loading` state — is in that file's _What it does not do_, not here, until someone asks.
 
-9. **Media: a photo carousel, an image viewer and a video player.** Asked for by the owner on
-   2026-12-18, for later, so that an app's media looks like the rest of it. The carousel and the
-   viewer have a live case: the app migrated off PrimeNG that day had to write its own carousel
-   (previous/next, dots, wrapping round) and to open a photo inside a plain `gog-dialog`. The video
-   player has none yet. Needs a written plan first: whether these are one component or three, whether
-   they get their own entry point, and how much of the native `<video controls>` the player replaces.
+9. ~~Media: a photo carousel, an image viewer and a video player.~~ **Built into 21.21.0** (2026-12-18):
+   `docs/media.md`, which lists what was left out.
 
 ---
 

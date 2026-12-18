@@ -66,6 +66,28 @@
       ><p class="specimen__muted">Your plan renews in May.</p></gog-splitter-pane
     >
   </gog-splitter>
+  <div class="specimen__gallery">
+    <gog-carousel
+      [items]="photos"
+      [(activeIndex)]="photoIndex"
+      clickable
+      ariaLabel="Office photos"
+      (gogItemClick)="photosOpen.set(true)"
+    />
+    <gog-image-viewer
+      [images]="photos"
+      [(open)]="photosOpen"
+      [(activeIndex)]="photoIndex"
+      showThumbnails
+      ariaLabel="Office photos"
+    />
+    <gog-video-player
+      src="media/demo.webm"
+      preload="none"
+      [poster]="photos[0].src"
+      ariaLabel="A tour of the office"
+    />
+  </div>
 
   <div class="specimen__layout">
     <gog-panel [size]="size()">
@@ -714,6 +736,39 @@
       ><p class="specimen__muted">Packed, then sent.</p></gog-splitter-pane
     >
   </gog-splitter>
+  <div class="specimen__gallery">
+    <gog-carousel
+      [items]="photos"
+      [itemsPerView]="2"
+      loop
+      indicator="counter"
+      ariaLabel="Packing photos"
+    >
+      <ng-template gogCarouselItem let-photo [gogCarouselItemTypeOf]="photos">
+        <img class="specimen__photo" [src]="photo.src" [alt]="photo.alt" />
+      </ng-template>
+    </gog-carousel>
+    <gog-image-viewer
+      [images]="photos"
+      [(open)]="packingOpen"
+      [(activeIndex)]="photoIndex"
+      loop
+      ariaLabel="Packing photos"
+    />
+    <div>
+      <gog-video-player
+        src="media/demo.webm"
+        muted
+        preload="none"
+        [playbackRates]="[1, 2]"
+        [poster]="photos[1].src"
+        ariaLabel="How to pack an order"
+      />
+      <button type="button" gogButton variant="ghost" (click)="packingOpen.set(true)">
+        Packing photos
+      </button>
+    </div>
+  </div>
   <gog-stepper
     ariaLabel="Fulfilment"
     orientation="vertical"

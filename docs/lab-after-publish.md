@@ -182,6 +182,9 @@ delete the section too.
   table and a demo; `labels.fileDropOne` in the Global Config table.
 - **`size="slg"` is deprecated** (CHANGELOG 21.21.0): drop it from the demos' size rows and say so where the
   sizes are listed. `GOG_DEPRECATIONS` has a third kind, `'value'`.
+- **`gog-carousel`, `gog-image-viewer`, `gog-video-player`** (CHANGELOG 21.21.0, _Added_): a page each, their
+  tokens and the new `GOG_CONFIG.labels` keys. The comparison page's count grows by three. The lab needs photos
+  and a short clip of its own; the showcase draws its photos and has `public/media/demo.webm`.
 - **`gog-splitter`** (CHANGELOG 21.21.0, _Added_): a new page, its tokens and `labels.resizePane`. The
   comparison page's count grows.
 - **`gog-nav-menu`** (CHANGELOG 21.21.0, _Added_): a new page and its tokens. The comparison page's count

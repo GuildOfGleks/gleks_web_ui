@@ -1,0 +1,200 @@
+/* Every value resolves to a `--gog-carousel-*` token declared in styles/theme.css; `--per-view` is
+   the component's own, how many slides fit. */
+:host {
+  display: block;
+}
+
+.gog-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-carousel-gap);
+  color: var(--gog-carousel-color);
+  font-family: var(--gog-carousel-font-family);
+}
+
+.gog-carousel__stage {
+  position: relative;
+}
+
+/* A native scroller rather than `gog-scroll`: snapping is the component, and the dots are its
+   scrollbar. */
+.gog-carousel__viewport {
+  display: flex;
+  gap: var(--gog-carousel-slide-gap);
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  /* @legacy(chrome<121 safari<18.2) Delete this rule; `scrollbar-width` does it. */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.gog-carousel__viewport:focus-visible {
+  outline: var(--gog-carousel-focus-ring-width) solid var(--gog-carousel-focus-ring-color);
+  outline-offset: var(--gog-carousel-focus-ring-offset);
+}
+
+.gog-carousel__slide {
+  flex: none;
+  box-sizing: border-box;
+  width: calc((100% - (var(--per-view) - 1) * var(--gog-carousel-slide-gap)) / var(--per-view));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.gog-carousel__press {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.gog-carousel__press:hover {
+  opacity: var(--gog-carousel-slide-hover-opacity);
+}
+
+.gog-carousel__press:active {
+  opacity: var(--gog-carousel-slide-press-opacity);
+}
+
+/* Inside the slide: the viewport clips what is outside it. */
+.gog-carousel__press:focus-visible {
+  outline: var(--gog-carousel-focus-ring-width) solid var(--gog-carousel-focus-ring-color);
+  outline-offset: calc(var(--gog-carousel-focus-ring-width) * -1);
+}
+
+.gog-carousel__figure {
+  display: block;
+}
+
+.gog-carousel__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--gog-carousel-image-aspect-ratio);
+  object-fit: var(--gog-carousel-image-fit);
+  border-radius: var(--gog-carousel-image-radius);
+  background-color: var(--gog-carousel-image-bg);
+}
+
+.gog-carousel__caption {
+  display: block;
+  padding-block-start: var(--gog-carousel-caption-gap);
+  color: var(--gog-carousel-caption-color);
+  font-size: var(--gog-carousel-caption-font-size);
+  line-height: var(--gog-carousel-caption-line-height);
+}
+
+.gog-carousel__arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  width: var(--gog-carousel-arrow-size);
+  height: var(--gog-carousel-arrow-size);
+  padding: 0;
+  border: var(--gog-carousel-arrow-border-width) solid var(--gog-carousel-arrow-border-color);
+  border-radius: var(--gog-carousel-arrow-radius);
+  background-color: var(--gog-carousel-arrow-bg);
+  color: var(--gog-carousel-arrow-color);
+  font-size: var(--gog-carousel-arrow-font-size);
+  line-height: var(--gog-carousel-arrow-line-height);
+  cursor: pointer;
+  transition: background-color var(--gog-duration-fast) var(--gog-easing);
+}
+
+.gog-carousel__arrow--previous {
+  inset-inline-start: var(--gog-carousel-arrow-inset);
+}
+
+.gog-carousel__arrow--next {
+  inset-inline-end: var(--gog-carousel-arrow-inset);
+}
+
+:host-context([dir='rtl']) .gog-carousel__arrow gog-icon {
+  transform: scaleX(-1);
+}
+
+.gog-carousel__arrow:hover {
+  background-color: var(--gog-carousel-arrow-hover-bg);
+}
+
+.gog-carousel__arrow:active {
+  background-color: var(--gog-carousel-arrow-press-bg);
+}
+
+/* Not `disabled`, which would drop the focus of a reader who has pressed it to the end. */
+.gog-carousel__arrow[aria-disabled='true'] {
+  background-color: var(--gog-carousel-arrow-bg);
+  opacity: var(--gog-carousel-arrow-disabled-opacity);
+  cursor: default;
+}
+
+.gog-carousel__arrow:focus-visible,
+.gog-carousel__dot:focus-visible {
+  outline: var(--gog-carousel-focus-ring-width) solid var(--gog-carousel-focus-ring-color);
+  outline-offset: var(--gog-carousel-focus-ring-offset);
+}
+
+.gog-carousel__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* The target; the dot is drawn inside it. */
+.gog-carousel__dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gog-carousel-dot-target-size);
+  height: var(--gog-carousel-dot-target-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-carousel-dot-radius);
+  background: none;
+  cursor: pointer;
+}
+
+.gog-carousel__dot::before {
+  content: '';
+  width: var(--gog-carousel-dot-size);
+  height: var(--gog-carousel-dot-size);
+  border-radius: var(--gog-carousel-dot-radius);
+  background-color: var(--gog-carousel-dot-color);
+  transition:
+    background-color var(--gog-duration-fast) var(--gog-easing),
+    width var(--gog-duration-fast) var(--gog-easing);
+}
+
+.gog-carousel__dot:hover::before,
+.gog-carousel__dot:active::before {
+  background-color: var(--gog-carousel-dot-hover-color);
+}
+
+/* Longer as well as coloured, so it does not rest on colour alone. */
+.gog-carousel__dot--active::before {
+  width: var(--gog-carousel-dot-active-size);
+  background-color: var(--gog-carousel-dot-active-color);
+}
+
+.gog-carousel__counter {
+  color: var(--gog-carousel-caption-color);
+  font-size: var(--gog-carousel-caption-font-size);
+  line-height: var(--gog-carousel-caption-line-height);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-carousel__arrow,
+  .gog-carousel__dot::before {
+    transition: none;
+  }
+}

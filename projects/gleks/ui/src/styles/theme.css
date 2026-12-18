@@ -1866,6 +1866,117 @@
   --gog-splitter-focus-ring: var(--gog-accent-color);
   --gog-splitter-focus-ring-width: var(--gog-focus-ring-width);
 
+  /* ── Carousel ──────────────────────────────────────────────────────────────── */
+  --gog-carousel-color: var(--gog-text-color);
+  --gog-carousel-font-family: var(--gog-font-body);
+  --gog-carousel-gap: var(--gog-space-8);
+  --gog-carousel-slide-gap: var(--gog-space-16);
+  --gog-carousel-slide-hover-opacity: 0.92;
+  --gog-carousel-slide-press-opacity: 0.84;
+  --gog-carousel-image-aspect-ratio: 16 / 9;
+  --gog-carousel-image-fit: cover;
+  --gog-carousel-image-radius: var(--gog-panel-radius);
+  --gog-carousel-image-bg: var(--gog-border-color);
+  --gog-carousel-caption-gap: var(--gog-space-8);
+  --gog-carousel-caption-color: var(--gog-muted-text-color);
+  --gog-carousel-caption-font-size: var(--gog-text-sm);
+  --gog-carousel-caption-line-height: var(--gog-line-height-normal);
+  /* Opaque, because what it stands on is any photo at all. */
+  --gog-carousel-arrow-bg: var(--gog-surface-color);
+  --gog-carousel-arrow-hover-bg: var(--gog-hover-color);
+  --gog-carousel-arrow-press-bg: var(--gog-border-color);
+  --gog-carousel-arrow-color: var(--gog-text-color);
+  --gog-carousel-arrow-border-color: var(--gog-control-boundary-color);
+  --gog-carousel-arrow-border-width: var(--gog-border-width);
+  --gog-carousel-arrow-radius: 50%;
+  --gog-carousel-arrow-size: 40px;
+  --gog-carousel-arrow-font-size: var(--gog-text-lg);
+  --gog-carousel-arrow-line-height: var(--gog-line-height-none);
+  --gog-carousel-arrow-inset: var(--gog-space-12);
+  --gog-carousel-arrow-disabled-opacity: var(--gog-disabled-opacity);
+  --gog-carousel-dot-target-size: 24px;
+  --gog-carousel-dot-size: 8px;
+  --gog-carousel-dot-active-size: 16px;
+  --gog-carousel-dot-radius: 999px;
+  --gog-carousel-dot-color: var(--gog-control-boundary-color);
+  --gog-carousel-dot-hover-color: var(--gog-text-color);
+  --gog-carousel-dot-active-color: var(--gog-accent-color);
+  --gog-carousel-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-carousel-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-carousel-focus-ring-color: var(--gog-accent-color);
+
+  /* ── Image viewer ──────────────────────────────────────────────────────────── */
+  /* Dark in every theme, so that the photo is the brightest thing on the screen. */
+  --gog-image-viewer-bg: #0b0b0c;
+  --gog-image-viewer-color: #ffffff;
+  --gog-image-viewer-font-family: var(--gog-font-body);
+  --gog-image-viewer-font-size: var(--gog-text-sm);
+  --gog-image-viewer-line-height: var(--gog-line-height-normal);
+  --gog-image-viewer-fade-duration: var(--gog-duration-base);
+  --gog-image-viewer-zoom-duration: var(--gog-duration-base);
+  --gog-image-viewer-bar-gap: var(--gog-space-8);
+  --gog-image-viewer-bar-padding: var(--gog-space-12);
+  --gog-image-viewer-button-size: 44px;
+  --gog-image-viewer-button-radius: 50%;
+  --gog-image-viewer-button-font-size: var(--gog-text-lg);
+  --gog-image-viewer-button-line-height: var(--gog-line-height-none);
+  --gog-image-viewer-button-bg: #1f1f22;
+  --gog-image-viewer-button-hover-bg: #3a3a3f;
+  --gog-image-viewer-button-press-bg: #505056;
+  --gog-image-viewer-arrow-inset: var(--gog-space-12);
+  --gog-image-viewer-disabled-opacity: var(--gog-disabled-opacity);
+  --gog-image-viewer-caption-padding: var(--gog-space-12);
+  --gog-image-viewer-caption-max-width: 72ch;
+  --gog-image-viewer-thumbnail-gap: var(--gog-space-8);
+  --gog-image-viewer-thumbnail-width: 72px;
+  --gog-image-viewer-thumbnail-height: 48px;
+  --gog-image-viewer-thumbnail-radius: var(--gog-radius);
+  --gog-image-viewer-thumbnail-border-width: var(--gog-control-border-width);
+  --gog-image-viewer-thumbnail-opacity: 0.6;
+  --gog-image-viewer-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-image-viewer-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-image-viewer-focus-ring-color: #ffffff;
+
+  /* ── Video player ──────────────────────────────────────────────────────────── */
+  --gog-video-player-bg: var(--gog-surface-color);
+  --gog-video-player-color: var(--gog-text-color);
+  --gog-video-player-font-family: var(--gog-font-body);
+  --gog-video-player-font-size: var(--gog-text-sm);
+  --gog-video-player-line-height: var(--gog-line-height-normal);
+  --gog-video-player-border-color: var(--gog-border-color);
+  --gog-video-player-border-width: var(--gog-panel-border-width);
+  --gog-video-player-border-style: var(--gog-panel-border-style);
+  --gog-video-player-radius: var(--gog-panel-radius);
+  --gog-video-player-aspect-ratio: 16 / 9;
+  /* Behind the picture, so the bars beside a narrower one are black as everywhere else. */
+  --gog-video-player-screen-bg: #000000;
+  --gog-video-player-screen-color: #ffffff;
+  --gog-video-player-start-size: 64px;
+  --gog-video-player-start-font-size: var(--gog-text-2xl);
+  --gog-video-player-start-line-height: var(--gog-line-height-none);
+  --gog-video-player-start-bg: var(--gog-accent-color);
+  --gog-video-player-start-color: var(--gog-accent-text-color);
+  --gog-video-player-bar-gap: var(--gog-space-8);
+  --gog-video-player-bar-padding: var(--gog-space-12);
+  --gog-video-player-fade-duration: var(--gog-duration-slow);
+  --gog-video-player-button-size: 32px;
+  --gog-video-player-button-radius: var(--gog-radius);
+  --gog-video-player-button-font-size: var(--gog-text-lg);
+  --gog-video-player-button-line-height: var(--gog-line-height-none);
+  --gog-video-player-button-hover-bg: var(--gog-hover-color);
+  --gog-video-player-button-press-bg: var(--gog-border-color);
+  --gog-video-player-select-padding: var(--gog-space-8);
+  --gog-video-player-volume-width: 80px;
+  --gog-video-player-range-size: 24px;
+  --gog-video-player-track-height: 4px;
+  --gog-video-player-track-color: var(--gog-control-boundary-color);
+  --gog-video-player-track-loaded-color: var(--gog-muted-text-color);
+  --gog-video-player-track-played-color: var(--gog-accent-color);
+  --gog-video-player-thumb-size: 16px;
+  --gog-video-player-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-video-player-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-video-player-focus-ring-color: var(--gog-accent-color);
+
   /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
   --gog-otp-gap: var(--gog-space-8);
   /* A cell's width to its height; `cellShape="square"` is 1. */

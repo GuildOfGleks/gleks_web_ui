@@ -1,0 +1,74 @@
+<app-doc-page unit="carousel">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Photos in a row, moved by a swipe, a trackpad, the arrows, the dots or the arrow keys."
+  >
+    <div class="carousel-page__frame" id="carousel-demo">
+      <gog-carousel [items]="photos" [(activeIndex)]="index" ariaLabel="Landscapes" />
+    </div>
+    <code>activeIndex: {{ index() }}</code>
+
+    <h3>loop, indicator="counter"</h3>
+    <div class="carousel-page__frame">
+      <gog-carousel [items]="photos" loop indicator="counter" ariaLabel="Landscapes in a loop" />
+    </div>
+
+    <h3>no arrows, a peek at the next one</h3>
+    <div class="carousel-page__frame">
+      <gog-carousel
+        [items]="photos"
+        [itemsPerView]="1.2"
+        [showArrows]="false"
+        ariaLabel="Landscapes by swipe"
+      />
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="viewer"
+    title="With the image viewer"
+    lead="clickable makes every slide a button; the viewer opens on the same photo, and the carousel follows it."
+  >
+    <div class="carousel-page__frame" id="carousel-viewer">
+      <gog-carousel
+        [items]="photos"
+        [(activeIndex)]="viewed"
+        clickable
+        ariaLabel="Landscapes to open"
+        (gogItemClick)="viewing.set(true)"
+      />
+      <gog-image-viewer [images]="photos" [(open)]="viewing" [(activeIndex)]="viewed" />
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="template"
+    title="Your own slides"
+    lead="A gogCarouselItem template draws anything; itemsPerView says how many fit."
+  >
+    <div id="carousel-rooms">
+      <gog-carousel [items]="rooms" [itemsPerView]="3" ariaLabel="Rooms">
+        <ng-template gogCarouselItem let-room [gogCarouselItemTypeOf]="rooms">
+          <div class="carousel-page__room">
+            <strong>{{ room.name }}</strong>
+            <span>{{ room.beds }} beds</span>
+            <a href="#template">{{ room.price }} € a night</a>
+          </div>
+        </ng-template>
+      </gog-carousel>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A named region whose position is read out as it changes, and which never moves by itself."
+  >
+    <p class="carousel-page__note">
+      The row is one tab stop and takes the arrow keys, Home and End. With
+      <code>clickable</code> the slide in view is the stop. Under "reduce motion" a slide changes at
+      once.
+    </p>
+  </app-doc-section>
+</app-doc-page>

@@ -1,0 +1,21 @@
+.carousel-page__frame {
+  max-width: 40rem;
+  margin-block: var(--gog-space-12);
+}
+
+.carousel-page__note {
+  max-width: 60rem;
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+}
+
+.carousel-page__room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-space-4);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--gog-space-16);
+  border: 1px solid var(--gog-border-color);
+  background: var(--gog-surface-color);
+}

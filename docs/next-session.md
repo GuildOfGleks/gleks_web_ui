@@ -58,7 +58,7 @@ From a look at the showcase. Each is done when its line says so.
    PrimeNG → gog mapping page.
 3. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point (the new
    schematic triggers it too). New in
-   21.21.0 so far: input-group, numberfield, otp, picklist, menubar, split-button, tree, tree-select, nav-menu, splitter, and the
+   21.21.0 so far: input-group, numberfield, otp, picklist, menubar, split-button, tree, tree-select, nav-menu, splitter, carousel, image-viewer, video-player, and the
    internal `shared/tree`. The script's `SMOKE` table may want pages for them.
 4. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
    The confirm popup, the menus, the tree and the tree select were run in Chrome 109 and 149.

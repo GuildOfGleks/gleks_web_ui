@@ -1,0 +1,14 @@
+.video-player-page__frame {
+  max-width: 40rem;
+  margin-block: var(--gog-space-12);
+}
+
+.video-player-page__frame--narrow {
+  max-width: 22rem;
+}
+
+.video-player-page__note {
+  max-width: 60rem;
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+}

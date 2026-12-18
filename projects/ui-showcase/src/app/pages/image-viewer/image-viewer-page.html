@@ -1,0 +1,47 @@
+<app-doc-page unit="image-viewer">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Photos over the whole window. Press one; then the arrows, the wheel, a double click, a pinch."
+  >
+    <div class="image-viewer-page__grid" id="image-viewer-gallery">
+      @for (photo of photos; track photo.src) {
+        <button type="button" class="image-viewer-page__photo" (click)="view($index)">
+          <img [src]="photo.src" [alt]="photo.alt" />
+        </button>
+      }
+    </div>
+    <code>open: {{ gallery() }}, activeIndex: {{ index() }}</code>
+    <gog-image-viewer
+      [images]="photos"
+      [(open)]="gallery"
+      [(activeIndex)]="index"
+      showThumbnails
+      loop
+      ariaLabel="Landscapes"
+    />
+
+    <h3>one image, and one that fails</h3>
+    <div class="image-viewer-page__row">
+      <button type="button" gogButton variant="secondary" id="one" (click)="single.set(true)">
+        One image
+      </button>
+      <button type="button" gogButton variant="secondary" id="broken" (click)="failed.set(true)">
+        A broken one
+      </button>
+    </div>
+    <gog-image-viewer [images]="one" [(open)]="single" />
+    <gog-image-viewer [images]="broken" [(open)]="failed" />
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A native modal dialog: the page behind it is out of reach, and the focus comes back on closing."
+  >
+    <p class="image-viewer-page__note">
+      Arrow keys move, Home and End go to the ends, + and - zoom, 0 fits the image again, Escape
+      closes. The position and the image's <code>alt</code> are read out on every move.
+    </p>
+  </app-doc-section>
+</app-doc-page>

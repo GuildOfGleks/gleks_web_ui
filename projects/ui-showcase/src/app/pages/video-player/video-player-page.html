@@ -1,0 +1,51 @@
+<app-doc-page unit="video-player">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A native video with the library's own controls under it, over it on the full screen."
+  >
+    <div class="video-player-page__frame" id="video-demo">
+      <gog-video-player
+        ariaLabel="A bouncing ball"
+        [poster]="poster"
+        (gogPlay)="last.set('gogPlay')"
+        (gogPause)="last.set('gogPause')"
+        (gogEnded)="last.set('gogEnded')"
+      >
+        <source src="media/demo.webm" type="video/webm" />
+        <track kind="captions" src="media/demo.en.vtt" srclang="en" label="English" default />
+        <track kind="captions" src="media/demo.de.vtt" srclang="de" label="Deutsch" />
+      </gog-video-player>
+    </div>
+    <code>last output: {{ last() }}</code>
+
+    <h3>src alone, no choice of speed</h3>
+    <div class="video-player-page__frame video-player-page__frame--narrow">
+      <gog-video-player
+        src="media/demo.webm"
+        muted
+        loop
+        [playbackRates]="[]"
+        ariaLabel="A bouncing ball, muted"
+      />
+    </div>
+
+    <h3>a file that is gone</h3>
+    <div class="video-player-page__frame video-player-page__frame--narrow" id="video-broken">
+      <gog-video-player ariaLabel="A missing video">
+        <source src="data:video/mp4;base64,AA==" type="video/mp4" />
+      </gog-video-player>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="Every control is a native button, range or select. Give every video with speech a captions track."
+  >
+    <p class="video-player-page__note">
+      With the focus in the player: Space or K plays and pauses, the left and right arrows move 5
+      seconds, up and down change the volume, M mutes, F is the full screen.
+    </p>
+  </app-doc-section>
+</app-doc-page>

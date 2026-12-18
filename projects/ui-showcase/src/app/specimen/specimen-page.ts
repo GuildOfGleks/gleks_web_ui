@@ -69,6 +69,10 @@ import {
   GogNavGroupComponent,
   GogNavItemDirective,
   GogNavMenuComponent,
+  GogCarouselComponent,
+  GogCarouselItemDirective,
+  GogImageViewerComponent,
+  GogVideoPlayerComponent,
   GogSplitterComponent,
   GogSplitterPaneComponent,
   GogSplitButtonComponent,
@@ -144,6 +148,7 @@ import {
   STATUS_VARIANT,
   TAG_OPTIONS,
 } from './specimen-data';
+import { DEMO_PHOTOS } from '../doc/demo-photos';
 
 /**
  * Every component of the library at least twice, composed into two screens an app might have. The
@@ -237,6 +242,10 @@ import {
     GogNavGroupComponent,
     GogNavItemDirective,
     GogNavMenuComponent,
+    GogCarouselComponent,
+    GogCarouselItemDirective,
+    GogImageViewerComponent,
+    GogVideoPlayerComponent,
     GogSplitterComponent,
     GogSplitterPaneComponent,
     GogSplitButtonComponent,
@@ -281,6 +290,10 @@ export class SpecimenPage {
   /** The two declared dialogs, one per scene. */
   protected readonly leaveOpen = signal(false);
   protected readonly issueOpen = signal(false);
+  protected readonly photos = DEMO_PHOTOS;
+  protected readonly photoIndex = signal(0);
+  protected readonly photosOpen = signal(false);
+  protected readonly packingOpen = signal(false);
 
   // Account settings.
   protected readonly countries = COUNTRIES;

@@ -1,0 +1,249 @@
+/* Every value resolves to a `--gog-video-player-*` token declared in styles/theme.css; `--played`
+   and `--loaded` are the component's own, how far each range is filled. */
+/* The width is stated because a size container has none from its content. */
+:host {
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.gog-video-player {
+  box-sizing: border-box;
+  border: var(--gog-video-player-border-width) var(--gog-video-player-border-style)
+    var(--gog-video-player-border-color);
+  border-radius: var(--gog-video-player-radius);
+  background-color: var(--gog-video-player-bg);
+  color: var(--gog-video-player-color);
+  font-family: var(--gog-video-player-font-family);
+  font-size: var(--gog-video-player-font-size);
+  line-height: var(--gog-video-player-line-height);
+  overflow: hidden;
+}
+
+.gog-video-player__screen {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--gog-video-player-screen-bg);
+}
+
+.gog-video-player__video {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--gog-video-player-aspect-ratio);
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.gog-video-player__start,
+.gog-video-player__spinner,
+.gog-video-player__error {
+  position: absolute;
+  pointer-events: none;
+}
+
+.gog-video-player__start {
+  width: var(--gog-video-player-start-size);
+  height: var(--gog-video-player-start-size);
+  border-radius: 50%;
+  background-color: var(--gog-video-player-start-bg);
+  color: var(--gog-video-player-start-color);
+  font-size: var(--gog-video-player-start-font-size);
+  line-height: var(--gog-video-player-start-line-height);
+}
+
+.gog-video-player__error {
+  margin: 0;
+  padding: var(--gog-video-player-bar-padding);
+  background-color: var(--gog-video-player-screen-bg);
+  color: var(--gog-video-player-screen-color);
+  text-align: center;
+}
+
+.gog-video-player__bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-video-player-bar-gap);
+  padding: var(--gog-video-player-bar-padding);
+  background-color: var(--gog-video-player-bg);
+}
+
+.gog-video-player__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-video-player-bar-gap);
+}
+
+.gog-video-player__space {
+  flex: 1 1 0;
+}
+
+.gog-video-player__time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.gog-video-player__button {
+  flex: none;
+  width: var(--gog-video-player-button-size);
+  height: var(--gog-video-player-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-video-player-button-radius);
+  background: none;
+  color: inherit;
+  font-size: var(--gog-video-player-button-font-size);
+  line-height: var(--gog-video-player-button-line-height);
+  cursor: pointer;
+}
+
+.gog-video-player__button:hover {
+  background-color: var(--gog-video-player-button-hover-bg);
+}
+
+.gog-video-player__button:active {
+  background-color: var(--gog-video-player-button-press-bg);
+}
+
+.gog-video-player__button:focus-visible,
+.gog-video-player__select:focus-visible,
+.gog-video-player__range:focus-visible {
+  outline: var(--gog-video-player-focus-ring-width) solid var(--gog-video-player-focus-ring-color);
+  outline-offset: var(--gog-video-player-focus-ring-offset);
+}
+
+/* A native select: a panel of the library's own is appended to the body, which the full screen hides. */
+.gog-video-player__select {
+  flex: 0 1 auto;
+  min-width: 0;
+  height: var(--gog-video-player-button-size);
+  padding: 0 var(--gog-video-player-select-padding);
+  border: 0;
+  border-radius: var(--gog-video-player-button-radius);
+  background-color: var(--gog-video-player-bg);
+  color: var(--gog-video-player-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gog-video-player__select:hover {
+  background-color: var(--gog-video-player-button-hover-bg);
+}
+
+.gog-video-player__range {
+  box-sizing: border-box;
+  height: var(--gog-video-player-range-size);
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.gog-video-player__range:disabled {
+  cursor: default;
+}
+
+.gog-video-player__seek {
+  width: 100%;
+}
+
+.gog-video-player__volume {
+  flex: 0 1 var(--gog-video-player-volume-width);
+  width: var(--gog-video-player-volume-width);
+  min-width: 0;
+}
+
+/* One mixin for both engines: a selector list with a pseudo-element one of them does not know
+   drops the whole rule. */
+@mixin track {
+  height: var(--gog-video-player-track-height);
+  border-radius: var(--gog-video-player-track-height);
+  background: linear-gradient(
+    to right,
+    var(--gog-video-player-track-played-color) var(--played),
+    var(--gog-video-player-track-loaded-color) var(--played) max(var(--played), var(--loaded)),
+    var(--gog-video-player-track-color) max(var(--played), var(--loaded))
+  );
+}
+
+@mixin thumb {
+  box-sizing: border-box;
+  width: var(--gog-video-player-thumb-size);
+  height: var(--gog-video-player-thumb-size);
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--gog-video-player-track-played-color);
+}
+
+.gog-video-player__range::-webkit-slider-runnable-track {
+  @include track;
+}
+
+.gog-video-player__range::-moz-range-track {
+  @include track;
+}
+
+.gog-video-player__range::-webkit-slider-thumb {
+  @include thumb;
+  appearance: none;
+  margin-block-start: calc(
+    (var(--gog-video-player-track-height) - var(--gog-video-player-thumb-size)) / 2
+  );
+}
+
+.gog-video-player__range::-moz-range-thumb {
+  @include thumb;
+}
+
+.gog-video-player--fullscreen {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+}
+
+.gog-video-player--fullscreen .gog-video-player__screen {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.gog-video-player--fullscreen .gog-video-player__video {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.gog-video-player--fullscreen .gog-video-player__bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  transition: opacity var(--gog-video-player-fade-duration) var(--gog-easing);
+}
+
+/* Still in the tab order: a key that lands on it brings it back. */
+.gog-video-player--idle {
+  cursor: none;
+}
+
+.gog-video-player--idle .gog-video-player__video {
+  cursor: none;
+}
+
+.gog-video-player--idle .gog-video-player__bar {
+  opacity: 0;
+}
+
+/* The slider goes first: the mute button and the arrow keys still do its work. */
+@container (max-width: 480px) {
+  .gog-video-player__volume {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-video-player--fullscreen .gog-video-player__bar {
+    transition: none;
+  }
+}

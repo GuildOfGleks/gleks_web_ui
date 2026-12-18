@@ -33,6 +33,9 @@ import { TREE_SELECT_API } from './tree-select/tree-select.api';
 import { MENUBAR_API } from './menubar/menubar.api';
 import { NAV_MENU_API } from './nav-menu/nav-menu.api';
 import { SPLITTER_API } from './splitter/splitter.api';
+import { CAROUSEL_API } from './carousel/carousel.api';
+import { IMAGE_VIEWER_API } from './image-viewer/image-viewer.api';
+import { VIDEO_PLAYER_API } from './video-player/video-player.api';
 import { SPLIT_BUTTON_API } from './split-button/split-button.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
@@ -331,6 +334,21 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./splitter/splitter-page').then((m) => m.SplitterPage),
     api: SPLITTER_API,
     tokens: ['Splitter'],
+  },
+  carousel: {
+    load: () => import('./carousel/carousel-page').then((m) => m.CarouselPage),
+    api: CAROUSEL_API,
+    tokens: ['Carousel'],
+  },
+  'image-viewer': {
+    load: () => import('./image-viewer/image-viewer-page').then((m) => m.ImageViewerPage),
+    api: IMAGE_VIEWER_API,
+    tokens: ['Image viewer'],
+  },
+  'video-player': {
+    load: () => import('./video-player/video-player-page').then((m) => m.VideoPlayerPage),
+    api: VIDEO_PLAYER_API,
+    tokens: ['Video player'],
   },
   'context-menu': {
     load: () => import('./context-menu/context-menu-page').then((m) => m.ContextMenuPage),

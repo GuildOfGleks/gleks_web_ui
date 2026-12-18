@@ -55,6 +55,22 @@
   margin-block-end: var(--gog-space-16);
 }
 
+.specimen__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--gog-space-16);
+  align-items: start;
+  max-width: 50rem;
+  margin-block-end: var(--gog-space-16);
+}
+
+.specimen__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
 .specimen__nav {
   max-width: 20rem;
   margin-block-end: var(--gog-space-16);

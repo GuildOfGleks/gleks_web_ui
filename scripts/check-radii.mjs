@@ -76,6 +76,12 @@ const OUTERMOST = new Map([
   ],
   ['button-toggle', 'its own component — it shares a name prefix with the button, not a box'],
   ['card', 'the outermost surface'],
+  ['carousel-image', 'a photo in the consumer’s flow; nothing frames it'],
+  ['video-player', 'the player sits in the consumer’s flow; nothing frames it'],
+  [
+    'image-viewer-thumbnail',
+    'a small picture in a strip over the whole window; nothing round frames it',
+  ],
   ['checkbox', 'the box is the control'],
   ['chip', 'sits in the consumer layout'],
   ['dialog', 'floats over the page, inside nothing'],
@@ -205,6 +211,13 @@ const NOT_CONCENTRIC = new Map([
   [
     'checkbox-dash',
     'a pill-shaped mark drawn inside the box, not an inner box — 999px is its shape',
+  ],
+  ['carousel-arrow', 'a disc centred on the slide’s edge — it never reaches a corner'],
+  ['carousel-dot', 'a mark drawn inside its own target; 999px is its shape'],
+  ['image-viewer-button', 'a disc over a window with square corners; 50% is its shape'],
+  [
+    'video-player-button',
+    'a row of buttons 12px in from the player’s edge, further than its radius reaches',
   ],
   ['chip-pill', 'a variant radius of the same box, not a child of it'],
   ['tag-pill', 'a variant radius of the same box, not a child of it'],

@@ -1,0 +1,112 @@
+<div
+  #region
+  class="gog-carousel"
+  role="region"
+  [attr.aria-label]="ariaLabel() || null"
+  [style.--per-view]="perView()"
+>
+  <div class="gog-carousel__stage">
+    <!-- Focusable so that the arrow keys move it; with clickable slides, the slides are. -->
+    <div
+      #viewport
+      class="gog-carousel__viewport"
+      [attr.tabindex]="movable() && !clickable() ? 0 : null"
+      [attr.role]="movable() && !clickable() ? 'group' : null"
+      [attr.aria-label]="movable() && !clickable() ? ariaLabel() || null : null"
+      (keydown)="onKeydown($event)"
+    >
+      @for (item of items(); track $index) {
+        <div class="gog-carousel__slide" role="group" [attr.aria-label]="positionLabel($index)">
+          @if (clickable()) {
+            <button
+              type="button"
+              class="gog-carousel__press"
+              [attr.tabindex]="inView($index) ? null : -1"
+              (click)="gogItemClick.emit({ item, index: $index })"
+            >
+              <ng-container
+                [ngTemplateOutlet]="slide"
+                [ngTemplateOutletContext]="{ $implicit: item, index: $index }"
+              />
+            </button>
+          } @else {
+            <ng-container
+              [ngTemplateOutlet]="slide"
+              [ngTemplateOutletContext]="{ $implicit: item, index: $index }"
+            />
+          }
+        </div>
+      }
+    </div>
+
+    @if (showArrows() && movable()) {
+      <button
+        type="button"
+        class="gog-carousel__arrow gog-carousel__arrow--previous gog-inline-center"
+        [attr.aria-label]="previousLabel"
+        [attr.aria-disabled]="atStart() ? 'true' : null"
+        (click)="step(-1)"
+      >
+        <gog-icon name="chevron-left" />
+      </button>
+      <button
+        type="button"
+        class="gog-carousel__arrow gog-carousel__arrow--next gog-inline-center"
+        [attr.aria-label]="nextLabel"
+        [attr.aria-disabled]="atEnd() ? 'true' : null"
+        (click)="step(1)"
+      >
+        <gog-icon name="chevron-right" />
+      </button>
+    }
+  </div>
+
+  @if (movable()) {
+    @switch (indicator()) {
+      @case ('dots') {
+        <div class="gog-carousel__dots">
+          @for (index of positions(); track index) {
+            <button
+              type="button"
+              class="gog-carousel__dot"
+              [class.gog-carousel__dot--active]="index === position()"
+              [attr.aria-label]="goToLabel(index + 1)"
+              [attr.aria-current]="index === position() ? 'true' : null"
+              (click)="activeIndex.set(index)"
+            ></button>
+          }
+        </div>
+      }
+      @case ('counter') {
+        <div class="gog-carousel__counter" aria-hidden="true">
+          {{ position() + 1 }} / {{ positions().length }}
+        </div>
+      }
+    }
+    <span class="gog-visually-hidden" role="status">{{ positionLabel(position()) }}</span>
+  }
+</div>
+
+<ng-template #slide let-item let-index="index">
+  @if (itemTemplate(); as template) {
+    <ng-container
+      [ngTemplateOutlet]="template"
+      [ngTemplateOutletContext]="{ $implicit: item, index, active: inView(index) }"
+    />
+  } @else {
+    @let image = asImage(item);
+    <!-- Spans, because inside a button only phrasing content is allowed. -->
+    <span class="gog-carousel__figure">
+      <img
+        class="gog-carousel__image"
+        [attr.loading]="index === 0 ? null : 'lazy'"
+        [src]="image.src"
+        [alt]="image.alt"
+        draggable="false"
+      />
+      @if (image.caption) {
+        <span class="gog-carousel__caption">{{ image.caption }}</span>
+      }
+    </span>
+  }
+</ng-template>
