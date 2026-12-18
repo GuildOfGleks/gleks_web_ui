@@ -279,7 +279,7 @@ describe('GogCalendarComponent', () => {
       day(10).click();
       fixture.detectChanges();
 
-      day(14).dispatchEvent(new MouseEvent('mouseenter'));
+      day(14).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       fixture.detectChanges();
 
       // The preview is what tells the user what the second click will produce.

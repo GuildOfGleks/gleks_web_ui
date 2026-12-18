@@ -307,7 +307,8 @@
     </div>
 
     <gog-scroll class="gog-scheduler__body" [focusable]="false" overscrollBehavior="contain">
-      <div class="gog-scheduler__grid">
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a week has hundreds of slots, so their press is delegated here; each is a button the keyboard presses natively. -->
+      <div class="gog-scheduler__grid" (click)="onGridClick($event)">
         <div class="gog-scheduler__gutter gog-scheduler__hour-labels" aria-hidden="true">
           @for (hour of hours(); track hour.minute) {
             <div
@@ -337,7 +338,6 @@
                 [attr.data-minute]="slot.minute"
                 [tabindex]="isFocusedDay(column.date) && slot.minute === focusedMinute() ? 0 : -1"
                 [attr.aria-label]="slot.name"
-                (click)="onSlotClick(column.date, slot.minute)"
               ></button>
             }
 

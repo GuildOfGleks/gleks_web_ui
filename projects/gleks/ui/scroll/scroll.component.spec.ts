@@ -542,6 +542,28 @@ describe('GogScrollComponent', () => {
    * event alone? — because the feature is a narrow exception and the failure mode people report
    * is the opposite one: a region that swallows the wheel and makes the page feel stuck.
    */
+  it('listens for the pointer only while it has a hidden track to bring up', async () => {
+    const move = () => viewport.dispatchEvent(new Event('pointermove'));
+    const add = vi.spyOn(viewport, 'addEventListener');
+    const remove = vi.spyOn(viewport, 'removeEventListener');
+    move();
+    expect(component['interacting']()).toBe(false);
+
+    mockMetrics(viewport, { scrollHeight: 400, clientHeight: 100 });
+    fixture.componentRef.setInput('size', 'thin');
+    viewport.dispatchEvent(new Event('scroll'));
+    await settleMeasure(fixture);
+    await fixture.whenStable();
+    component['interacting'].set(false);
+    expect(add.mock.calls.map(([type]) => type).sort()).toEqual(['pointerenter', 'pointermove']);
+    move();
+    expect(component['interacting']()).toBe(true);
+
+    fixture.componentRef.setInput('autoHide', false);
+    await fixture.whenStable();
+    expect(remove.mock.calls.map(([type]) => type).sort()).toEqual(['pointerenter', 'pointermove']);
+  });
+
   describe('horizontal wheel', () => {
     /** A viewport with 300px of horizontal content in 100px, and nothing to scroll vertically. */
     function horizontalOnly(): void {

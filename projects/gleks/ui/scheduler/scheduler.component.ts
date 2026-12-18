@@ -991,7 +991,13 @@ export class GogSchedulerComponent<T = unknown> {
     });
   }
 
-  protected onSlotClick(day: Date, minute: number): void {
+  protected onGridClick(event: Event): void {
+    const target = (event.target as Element).closest<HTMLElement>('[data-kind]');
+    if (target?.dataset['kind'] !== 'slot') return;
+    this.onSlotClick(new Date(Number(target.dataset['day'])), Number(target.dataset['minute']));
+  }
+
+  private onSlotClick(day: Date, minute: number): void {
     if (this.pending()) {
       this.applyPending(day, minute);
       return;

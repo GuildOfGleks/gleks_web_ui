@@ -246,6 +246,14 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
   options. It also kept the old text when a form reset the value to `null`.
 - **`dropdownWidth` above `--gog-<block>-panel-max-width` was cut to it**, 420px by default. It holds now, up
   to the viewport's edge.
+- **An idle `gogTooltip` holds two listeners, not five**, and no longer adds a comment node beside its
+  host. The rest is attached when the pointer or focus arrives and released when the bubble is gone,
+  so a tooltip on every cell of a large grid costs less.
+- **Fewer listeners wherever a component repeats itself.** `gog-calendar`'s days and `gog-scheduler`'s
+  slots share one press handler instead of carrying one each, and the trigger of `gog-select`,
+  `gog-multiselect` and `gog-tree-select` has one `keydown` listener in place of five.
+- **`gog-scroll` no longer runs change detection on every pointer move over it** in an app with
+  zone.js, and listens for the wheel only with `horizontalWheel`, so a plain scroll never waits for it.
 - **The calendar's time reads 09:00**, in place of 9:0.
 - **The `+N` of `gog-multiselect` and `gog-tree-select` follows the text**, in place of standing at the far
   end of the field. `--gog-multiselect-overflow-gap` is 4px, was 8px.

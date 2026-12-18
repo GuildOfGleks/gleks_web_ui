@@ -511,6 +511,33 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
    * open, so a container that also answers Escape (a `gog-dialog`) closes on the next press
    * instead of on this one; on a closed dropdown it is left alone for that container.
    */
+  /** What an arrow on the trigger does. */
+  protected onTriggerArrowKeydown(_event: Event): void {
+    // Nothing here: a control whose trigger is a text field has its own keys.
+  }
+
+  /**
+   * The trigger's keys in one listener: a `(keydown.<key>)` binding each is five per field, and a
+   * form or an editable table has many fields.
+   */
+  protected onTriggerKeydown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    switch (event.key) {
+      case 'Enter':
+      case ' ':
+        this.toggle();
+        event.preventDefault();
+        break;
+      case 'Escape':
+        this.onEscapeKeydown(event, false);
+        break;
+      case 'ArrowDown':
+      case 'ArrowUp':
+        this.onTriggerArrowKeydown(event);
+        break;
+    }
+  }
+
   protected onEscapeKeydown(event: Event, refocus: boolean): void {
     if (!this.isOpen()) return;
     event.preventDefault();

@@ -499,16 +499,15 @@ export class GogCalendarComponent {
   }
 
   /** A month or a year pressed: the pick itself, or one step back towards it. */
-  protected onPickClick(pick: GogCalendarDay): void {
-    if (pick.disabled) return;
+  private onPickClick(pick: Date): void {
     if (this.picking()) {
-      this.select(pick.date);
+      this.select(pick);
       return;
     }
     const ofYears = this.view() === 'year';
     // A year keeps the month that was on screen.
-    const month = ofYears ? this.viewMonth().getMonth() : pick.date.getMonth();
-    const at = new Date(pick.date.getFullYear(), month, 1);
+    const month = ofYears ? this.viewMonth().getMonth() : pick.getMonth();
+    const at = new Date(pick.getFullYear(), month, 1);
     this.browsing.set(ofYears && this.precision() === 'day' ? 'month' : null);
     this.goTo(clampDate(at, this.wallMin(), this.wallMax()));
     if (this.view() === 'day') {
@@ -525,14 +524,26 @@ export class GogCalendarComponent {
     this.applyPendingFocus();
   }
 
-  protected onDayClick(day: GogCalendarDay): void {
-    if (day.disabled) return;
-    this.select(day.date);
+  protected onCellClick(event: Event): void {
+    const cell = this.cellOf(event);
+    if (!cell || cell.disabled) return;
+    if (this.view() === 'day') this.select(cell.date);
+    else this.onPickClick(cell.date);
   }
 
-  protected onDayHover(day: GogCalendarDay): void {
+  protected onCellHover(event: Event): void {
     if (this.selectionMode() !== 'range' || !this.picking()) return;
-    this.hoverDate.set(day.disabled ? null : day.date);
+    const cell = this.cellOf(event);
+    if (!cell) return;
+    const next = cell.disabled ? null : cell.date;
+    if (next?.getTime() !== this.hoverDate()?.getTime()) this.hoverDate.set(next);
+  }
+
+  /** The day, month or year under a delegated event; null between the cells. */
+  private cellOf(event: Event): { date: Date; disabled: boolean } | null {
+    const button = (event.target as Element).closest<HTMLButtonElement>('.gog-calendar__day');
+    if (!button) return null;
+    return { date: new Date(Number(button.dataset['date'])), disabled: button.disabled };
   }
 
   protected onGridLeave(): void {
@@ -654,7 +665,7 @@ export class GogCalendarComponent {
         const pick = this.pickView()
           .rows.flat()
           .find(({ date }) => this.isFocusedPick(date));
-        if (pick) this.onPickClick(pick);
+        if (pick && !pick.disabled) this.onPickClick(pick.date);
         return;
       }
       default:

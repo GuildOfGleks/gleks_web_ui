@@ -580,7 +580,7 @@ export abstract class GogDropdownBase<
   }
 
   /** Jumps from the trigger into the option list on ArrowDown/ArrowUp while open. */
-  protected onTriggerArrowKeydown(event: Event): void {
+  protected override onTriggerArrowKeydown(event: Event): void {
     if (!this.isOpen()) return;
     event.preventDefault();
 

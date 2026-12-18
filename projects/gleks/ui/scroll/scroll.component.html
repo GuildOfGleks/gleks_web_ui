@@ -17,9 +17,6 @@
     [attr.role]="isTabStop() ? 'region' : null"
     [attr.aria-label]="isTabStop() && ariaLabel() ? ariaLabel() : null"
     (scroll)="onScroll()"
-    (wheel)="onWheel($event)"
-    (pointerenter)="onActivity()"
-    (pointermove)="onActivity()"
   >
     <div #content class="gog-scroll__content">
       <ng-content />

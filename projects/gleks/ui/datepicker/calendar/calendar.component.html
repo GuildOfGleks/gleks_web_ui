@@ -85,7 +85,14 @@
   }
 </div>
 
-<div class="gog-calendar__months" (mouseleave)="onGridLeave()">
+<!-- The press and the hover are delegated here for the same reason as the keydown below. -->
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus, @angular-eslint/template/mouse-events-have-key-events -- the targets are the buttons inside, which Enter and Space press natively. -->
+<div
+  class="gog-calendar__months"
+  (click)="onCellClick($event)"
+  (mouseover)="onCellHover($event)"
+  (mouseleave)="onGridLeave()"
+>
   @if (view() === 'day') {
     @for (month of monthViews(); track $index) {
       <!--
@@ -133,8 +140,7 @@
                     [attr.aria-disabled]="day.disabled"
                     [attr.aria-current]="day.today ? 'date' : null"
                     [tabindex]="isFocusedDay(day.date) ? 0 : -1"
-                    (click)="onDayClick(day)"
-                    (mouseenter)="onDayHover(day)"
+                    [attr.data-date]="day.date.getTime()"
                   >
                     {{ day.label }}
                   </button>
@@ -172,8 +178,7 @@
                   [attr.aria-current]="pick.today ? 'date' : null"
                   [attr.aria-label]="pick.name"
                   [tabindex]="isFocusedPick(pick.date) ? 0 : -1"
-                  (click)="onPickClick(pick)"
-                  (mouseenter)="onDayHover(pick)"
+                  [attr.data-date]="pick.date.getTime()"
                 >
                   {{ pick.label }}
                 </button>

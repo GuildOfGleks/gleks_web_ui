@@ -41,11 +41,7 @@
     (click)="toggle()"
     (focus)="onFocusIn()"
     (blur)="onFocusOut()"
-    (keydown.enter)="toggle(); $event.preventDefault()"
-    (keydown.space)="toggle(); $event.preventDefault()"
-    (keydown.escape)="onEscapeKeydown($event, false)"
-    (keydown.arrowdown)="onTriggerArrowKeydown($event)"
-    (keydown.arrowup)="onTriggerArrowKeydown($event)"
+    (keydown)="onTriggerKeydown($event)"
   >
     @if (label() && isFloatLabelActive()) {
       <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- associated via aria-labelledby above instead, see comment -->

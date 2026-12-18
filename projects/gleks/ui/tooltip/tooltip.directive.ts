@@ -3,15 +3,15 @@ import {
   ComponentRef,
   DestroyRef,
   Directive,
+  EffectRef,
   ElementRef,
+  Injector,
   PLATFORM_ID,
   TemplateRef,
   ViewContainerRef,
-  computed,
   effect,
   inject,
   input,
-  signal,
   booleanAttribute,
 } from '@angular/core';
 
@@ -49,15 +49,16 @@ let nextUid = 0;
  * The bubble itself is a separate component (`GogTooltipBubbleComponent`) created on demand
  * and moved into `document.body` via `GogTooltipOverlay` — see that file for why a portal is
  * necessary here (clipping/position ancestors) and why it isn't built on `GogDropdownOverlay`.
+ *
+ * A tooltip sits on every cell of a grid as readily as on one button, so an idle one holds next to
+ * nothing: two listeners and its inputs. The rest (three more listeners, the effect, the view
+ * container) exists from the pointer's or focus's arrival until the bubble is gone.
  */
 @Directive({
   selector: '[gogTooltip]',
   host: {
     '(mouseenter)': 'onPointerEnter()',
-    '(mouseleave)': 'onPointerLeave()',
     '(focusin)': 'onFocusIn()',
-    '(focusout)': 'onFocusOut()',
-    '(keydown.escape)': 'onEscape($event)',
   },
 })
 export class GogTooltipDirective {
@@ -78,21 +79,14 @@ export class GogTooltipDirective {
    */
   readonly gogTooltipClass = input('');
 
-  private readonly elRef = inject(ElementRef<HTMLElement>);
-  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly elRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
   private readonly document = inject(DOCUMENT);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly globalConfig = inject(GOG_CONFIG);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  private readonly uid = `gog-tooltip-${++nextUid}`;
-  private readonly overlay = new GogTooltipOverlay(
-    this.viewContainerRef,
-    this.document,
-    this.globalConfig.theme?.attribute,
-  );
-
-  private readonly isVisible = signal(false);
+  private overlay: GogTooltipOverlay | null = null;
+  private uid = '';
   /**
    * Where the id went on show, so hide takes it back from the same element. Written by hand rather
    * than bound: a host binding owned the whole attribute and wrote `null` over any description the
@@ -100,82 +94,84 @@ export class GogTooltipDirective {
    */
   private describedEl: HTMLElement | null = null;
 
-  private readonly resolvedPosition = computed(
-    () => this.gogTooltipPosition() ?? this.globalConfig.tooltip?.position ?? DEFAULT_POSITION,
-  );
-  private readonly resolvedShowDelay = computed(
-    () => this.gogTooltipShowDelay() ?? this.globalConfig.tooltip?.showDelay ?? DEFAULT_SHOW_DELAY,
-  );
-  private readonly resolvedHideDelay = computed(
-    () => this.gogTooltipHideDelay() ?? this.globalConfig.tooltip?.hideDelay ?? DEFAULT_HIDE_DELAY,
-  );
-
+  /** Set from the pointer's or focus's arrival until nothing is shown or pending. */
+  private engaged: { listeners: AbortController; contentWatch: EffectRef } | null = null;
   private activeRef: ComponentRef<GogTooltipBubbleComponent> | null = null;
   private showTimer: ReturnType<typeof setTimeout> | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private repositionFrame: number | null = null;
-  private readonly onReflow = () => this.scheduleReposition();
-  /**
-   * Bound to the bubble itself (see `show()`) so moving the pointer off the trigger and
-   * onto the bubble — to read more of it, or to scroll one tall enough to need it — cancels
-   * the pending hide instead of racing it; leaving the bubble then re-queues the same hide
-   * delay leaving the trigger would. WCAG 2.1 SC 1.4.13 "hoverable" requires exactly this:
-   * hover-triggered content has to stay visible while the pointer is over the content, not
-   * just the trigger.
-   */
-  private readonly onBubbleMouseEnter = () => this.cancelTimers();
-  private readonly onBubbleMouseLeave = () => this.queueHide();
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.cleanup());
-    // Nothing left to say, so nothing is left showing — a hint bound to a condition included.
-    effect(() => {
-      if (!this.gogTooltip() || this.gogTooltipDisabled()) this.cleanup();
-    });
+    inject(DestroyRef).onDestroy(() => this.cleanup());
   }
 
   protected onPointerEnter(): void {
     this.queueShow();
   }
 
-  protected onPointerLeave(): void {
-    this.queueHide();
-  }
-
   protected onFocusIn(): void {
     this.queueShow();
   }
 
-  protected onFocusOut(): void {
-    this.queueHide();
+  /** Prevented only while showing: the next Escape belongs to whatever contains the trigger. */
+  private onKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape' || !this.activeRef) return;
+    event.preventDefault();
+    this.cleanup();
   }
 
-  /** Prevented only while showing: the next Escape belongs to whatever contains the trigger. */
-  protected onEscape(event: Event): void {
-    if (!this.isVisible()) return;
-    event.preventDefault();
-    this.cancelTimers();
-    this.hide();
+  private engage(): void {
+    if (this.engaged) return;
+
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    const hostEl = this.elRef.nativeElement;
+    hostEl.addEventListener('mouseleave', () => this.queueHide(), { signal });
+    hostEl.addEventListener('focusout', () => this.queueHide(), { signal });
+    hostEl.addEventListener('keydown', (event) => this.onKeydown(event), { signal });
+
+    // Nothing left to say, so nothing is left showing — a hint bound to a condition included.
+    const contentWatch = effect(
+      () => {
+        if (!this.gogTooltip() || this.gogTooltipDisabled()) this.cleanup();
+      },
+      { injector: this.injector },
+    );
+    this.engaged = { listeners, contentWatch };
+  }
+
+  private disengage(): void {
+    this.engaged?.listeners.abort();
+    this.engaged?.contentWatch.destroy();
+    this.engaged = null;
   }
 
   private queueShow(): void {
-    if (!this.isBrowser || this.gogTooltipDisabled() || !this.gogTooltip() || this.isVisible()) {
+    if (!this.isBrowser || this.gogTooltipDisabled() || !this.gogTooltip() || this.activeRef) {
       return;
     }
     this.cancelTimers();
+    this.engage();
+    const delay =
+      this.gogTooltipShowDelay() ?? this.globalConfig.tooltip?.showDelay ?? DEFAULT_SHOW_DELAY;
     this.showTimer = setTimeout(() => {
       this.showTimer = null;
       this.show();
-    }, this.resolvedShowDelay());
+    }, delay);
   }
 
   private queueHide(): void {
     this.cancelTimers();
-    if (!this.isVisible()) return;
+    if (!this.activeRef) {
+      this.disengage();
+      return;
+    }
+    const delay =
+      this.gogTooltipHideDelay() ?? this.globalConfig.tooltip?.hideDelay ?? DEFAULT_HIDE_DELAY;
     this.hideTimer = setTimeout(() => {
       this.hideTimer = null;
       this.hide();
-    }, this.resolvedHideDelay());
+    }, delay);
   }
 
   private cancelTimers(): void {
@@ -191,17 +187,28 @@ export class GogTooltipDirective {
 
   private show(): void {
     const content = this.gogTooltip();
-    if (!this.isBrowser || !content || this.isVisible()) return;
+    if (!this.engaged || !content || this.activeRef) return;
 
     const hostEl = this.elRef.nativeElement;
+    // Asked for here, not in a field: injecting it puts a comment node and a container beside
+    // every host, which on a grid of tooltips is one more node per cell.
+    this.overlay ??= new GogTooltipOverlay(
+      this.injector.get(ViewContainerRef),
+      this.document,
+      this.globalConfig.theme?.attribute,
+    );
     const ref = this.overlay.attach(hostEl);
     this.activeRef = ref;
-    this.isVisible.set(true);
 
+    // Moving the pointer off the trigger and onto the bubble — to read more of it, or to scroll one
+    // tall enough to need it — cancels the pending hide instead of racing it; leaving the bubble
+    // re-queues it. WCAG 2.1 SC 1.4.13 "hoverable" asks for exactly this.
+    const { signal } = this.engaged.listeners;
     const bubbleEl = this.overlay.bubbleElement;
-    bubbleEl?.addEventListener('mouseenter', this.onBubbleMouseEnter);
-    bubbleEl?.addEventListener('mouseleave', this.onBubbleMouseLeave);
+    bubbleEl?.addEventListener('mouseenter', () => this.cancelTimers(), { signal });
+    bubbleEl?.addEventListener('mouseleave', () => this.queueHide(), { signal });
 
+    this.uid ||= `gog-tooltip-${++nextUid}`;
     this.describedEl = gogAriaTarget(hostEl);
     gogAddIdRef(this.describedEl, 'aria-describedby', this.uid);
 
@@ -225,21 +232,19 @@ export class GogTooltipDirective {
       }
     });
 
-    window.addEventListener('scroll', this.onReflow, { passive: true, capture: true });
-    window.addEventListener('resize', this.onReflow, { passive: true });
+    const onReflow = () => this.scheduleReposition();
+    window.addEventListener('scroll', onReflow, { passive: true, capture: true, signal });
+    window.addEventListener('resize', onReflow, { passive: true, signal });
   }
 
   private hide(): void {
-    if (!this.isVisible()) return;
+    this.disengage();
+    if (!this.activeRef) return;
 
-    this.isVisible.set(false);
     this.activeRef = null;
     if (this.describedEl) gogRemoveIdRef(this.describedEl, 'aria-describedby', this.uid);
     this.describedEl = null;
-    this.overlay.detach();
-
-    window.removeEventListener('scroll', this.onReflow, { capture: true });
-    window.removeEventListener('resize', this.onReflow);
+    this.overlay?.detach();
 
     if (this.repositionFrame !== null) {
       cancelAnimationFrame(this.repositionFrame);
@@ -262,7 +267,7 @@ export class GogTooltipDirective {
   }
 
   private applyPlacement(ref: ComponentRef<GogTooltipBubbleComponent>, hostEl: HTMLElement): void {
-    const bubbleEl = this.overlay.bubbleElement;
+    const bubbleEl = this.overlay?.bubbleElement;
     if (!bubbleEl) return;
 
     const targetRect: GogTooltipTargetRect = hostEl.getBoundingClientRect();
@@ -275,7 +280,7 @@ export class GogTooltipDirective {
     const gap = resolveLengthToken(hostEl, '--gog-tooltip-gap', DEFAULT_GAP);
 
     const placement = resolveTooltipPlacement(
-      this.resolvedPosition(),
+      this.gogTooltipPosition() ?? this.globalConfig.tooltip?.position ?? DEFAULT_POSITION,
       targetRect,
       bubbleSize,
       viewport,

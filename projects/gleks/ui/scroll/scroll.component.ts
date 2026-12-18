@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   PLATFORM_ID,
   afterNextRender,
   afterRenderEffect,
@@ -242,6 +243,8 @@ export class GogScrollComponent {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly zone = inject(NgZone);
+
   private resizeObserver: ResizeObserver | null = null;
   private childObserver: MutationObserver | null = null;
   private updateFrame: number | null = null;
@@ -292,6 +295,33 @@ export class GogScrollComponent {
       );
     });
 
+    // Listened for only where it can do something. A wheel listener that may prevent the scroll makes
+    // the browser wait for it on every turn, and a move over the viewport fires constantly, so a
+    // viewport without `horizontalWheel`, or with no hidden track to bring up, has neither.
+    afterRenderEffect((onCleanup) => {
+      if (!this.resolvedHorizontalWheel()) return;
+      const el = this.viewportRef().nativeElement;
+      const onWheel = (event: WheelEvent) => this.onWheel(event);
+      el.addEventListener('wheel', onWheel, { passive: false });
+      onCleanup(() => el.removeEventListener('wheel', onWheel));
+    });
+    afterRenderEffect((onCleanup) => {
+      const hasTrack = this.resolvedShowTrack() && (this.showTrackV() || this.showTrackH());
+      if (!hasTrack || !this.resolvedAutoHide()) return;
+      const el = this.viewportRef().nativeElement;
+      const onActivity = () => this.onActivity();
+      // Outside the zone: the signal schedules its own render, and only when it changes, where
+      // inside it every pixel of movement would run change detection over the whole app.
+      this.zone.runOutsideAngular(() => {
+        el.addEventListener('pointerenter', onActivity, { passive: true });
+        el.addEventListener('pointermove', onActivity, { passive: true });
+      });
+      onCleanup(() => {
+        el.removeEventListener('pointerenter', onActivity);
+        el.removeEventListener('pointermove', onActivity);
+      });
+    });
+
     // Re-measures on axis/size changes; guarded because this also fires once before
     // afterNextRender has run, when there is nothing yet to measure.
     effect(() => {
@@ -340,7 +370,7 @@ export class GogScrollComponent {
     this.scheduleMeasure();
   }
 
-  protected onActivity(): void {
+  private onActivity(): void {
     this.interacting.set(true);
     this.restartHideTimer();
   }
@@ -349,7 +379,7 @@ export class GogScrollComponent {
    * See the `horizontalWheel` input for the rules. Every early return here hands the event back
    * to the browser untouched, which is the default this feature is a narrow exception to.
    */
-  protected onWheel(event: WheelEvent): void {
+  private onWheel(event: WheelEvent): void {
     if (!this.resolvedHorizontalWheel()) return;
     // Pinch-zoom arrives as a wheel event with ctrlKey set, on every platform.
     if (event.ctrlKey) return;

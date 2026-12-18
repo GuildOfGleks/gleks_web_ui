@@ -230,7 +230,7 @@ export class GogTreeSelectComponent<
   }
 
   /** Into the panel: its search box if it has one, the tree itself if not. */
-  protected onTriggerArrow(event: Event): void {
+  protected override onTriggerArrowKeydown(event: Event): void {
     if (!this.isOpen()) return;
     event.preventDefault();
     this.panelElement()?.querySelector<HTMLElement>('input, [role="tree"]')?.focus();
