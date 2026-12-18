@@ -6,6 +6,8 @@ import * as actions from './actions.cjs';
 import { dialog } from './dialog.cjs';
 import * as display from './display.cjs';
 import * as fields from './fields.cjs';
+import { paginator } from './paginator.cjs';
+import { popover, popoverTrigger } from './popover.cjs';
 import * as surfaces from './surfaces.cjs';
 import { table } from './table.cjs';
 
@@ -75,6 +77,8 @@ const GROUPS: Readonly<Record<string, Group>> = {
   },
   selectbutton: { tags: { 'p-selectbutton': fields.selectButton } },
   dialog: { tags: { 'p-dialog': dialog } },
+  popover: { tags: { 'p-popover': popover }, directives: [popoverTrigger] },
+  paginator: { tags: { 'p-paginator': paginator } },
   table: { tags: { 'p-table': table } },
   // Not a rule but a pass over the whole app: see `ServicePlan`.
   service: {},

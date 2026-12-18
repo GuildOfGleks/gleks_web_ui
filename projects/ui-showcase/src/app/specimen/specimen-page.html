@@ -243,6 +243,14 @@
                 >
                   <code class="specimen__code">{{ option.id }}</code> {{ label }}
                 </ng-template>
+                <ng-template
+                  gogDropdownValue
+                  [gogDropdownValueTypeOf]="countries"
+                  let-option
+                  let-label="label"
+                >
+                  <code class="specimen__code">{{ option.id }}</code> {{ label }}
+                </ng-template>
                 <ng-template gogDropdownChevron><gog-icon name="chevron-down" /></ng-template>
               </gog-select>
               <gog-autocomplete
@@ -748,6 +756,11 @@
         <img class="specimen__photo" [src]="photo.src" [alt]="photo.alt" />
       </ng-template>
     </gog-carousel>
+    <gog-carousel [items]="photos" indicator="dots" ariaLabel="Packing steps">
+      <ng-template gogCarouselItem let-photo [gogCarouselItemTypeOf]="photos">
+        <img class="specimen__photo" [src]="photo.src" [alt]="photo.alt" />
+      </ng-template>
+    </gog-carousel>
     <gog-image-viewer
       [images]="photos"
       [(open)]="packingOpen"
@@ -868,6 +881,14 @@
             <ng-template
               gogDropdownOption
               [gogDropdownOptionTypeOf]="statusOptions"
+              let-option
+              let-label="label"
+            >
+              <gog-tag size="xsm" [variant]="statusVariant[option.status]">{{ label }}</gog-tag>
+            </ng-template>
+            <ng-template
+              gogDropdownValue
+              [gogDropdownValueTypeOf]="statusOptions"
               let-option
               let-label="label"
             >

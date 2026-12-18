@@ -9,7 +9,7 @@ export const PAGINATOR_API: readonly DocApi[] = [
       { name: 'page', type: 'number (model)', default: '1' },
       { name: 'fullWidth', type: 'boolean', default: 'true' },
       { name: 'totalPages', type: 'number', default: '1' },
-      { name: 'totalRecords', type: 'number | null', default: 'null' },
+      { name: 'totalRecords', type: 'number | null | undefined', default: 'null' },
       { name: 'pageSize', type: 'number (model)', default: '10' },
       {
         name: 'showPageSizeSelect',
@@ -43,6 +43,7 @@ export const PAGINATOR_API: readonly DocApi[] = [
       },
     ],
     outputs: [
+      { name: 'gogPaginate', payload: 'GogPaginateEvent' },
       { name: 'pageChange', payload: 'number' },
       { name: 'pageSizeChange', payload: 'number' },
     ],

@@ -15,7 +15,7 @@
       [disabled]="disabled()"
       [ariaLabel]="pageLabel(item)"
       [ariaCurrent]="item === page() ? 'page' : null"
-      (gogClick)="goTo(item)"
+      (gogClick)="onPagePress(item)"
       >{{ item }}</gog-button
     >
   } @else {

@@ -632,6 +632,11 @@ export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
     this._onTouched();
   }
 
+  /** Puts the cursor in the field. */
+  focus(options?: FocusOptions): void {
+    this.fieldElement()?.nativeElement.focus(options);
+  }
+
   onFocus(): void {
     this.isFocused.set(true);
   }

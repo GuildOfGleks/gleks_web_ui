@@ -69,7 +69,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'columnWidths', type: 'GogColumnWidths (model)', default: '{}' },
       { name: 'groupBy', type: 'string', default: "''" },
       { name: 'groupDisplay', type: 'GogTableGroupDisplay', default: "'heading'" },
-      { name: 'filter', type: 'string', default: "''" },
+      { name: 'filter', type: 'string (model)', default: "''" },
       { name: 'filterFields', type: 'readonly string[]', default: '[]' },
       { name: 'expandedRows', type: 'T[] (model)', default: '[]' },
       { name: 'expandMode', type: 'GogTableExpandMode', default: "'multiple'" },
@@ -99,6 +99,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'virtualize', type: 'boolean', default: 'false' },
     ],
     outputs: [
+      { name: 'filterChange', payload: 'string' },
       { name: 'expandedKeysChange', payload: 'readonly TKey[]' },
       { name: 'gogLoadError', payload: '{ row: T; error: unknown }' },
       { name: 'pageSizeChange', payload: 'number' },

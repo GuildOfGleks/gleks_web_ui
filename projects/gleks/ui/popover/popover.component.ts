@@ -29,6 +29,7 @@ import {
   GogDropdownOverlay,
   type GogMenuPlacement,
   gogScrolledOutOfView,
+  gogTriggerOf,
   nextGogControlId,
   resolveLengthToken,
   resolveMenuPlacement,
@@ -173,6 +174,22 @@ export class GogPopoverComponent {
       });
     });
 
+    // Content that arrives after the opening makes another size of panel, which may belong elsewhere.
+    effect((onCleanup) => {
+      if (!this.isBrowser || !this.openState() || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => {
+        if (this.triggerEl) this.measure(this.triggerEl, this.panelElement());
+      });
+      afterNextRender(
+        () => {
+          const panel = this.panelElement();
+          if (panel && this.openState()) observer.observe(panel);
+        },
+        { injector: this.injector },
+      );
+      onCleanup(() => observer.disconnect());
+    });
+
     // A trigger that leaves the page — its row deleted, its route left — takes the popover with it.
     effect((onCleanup) => {
       if (!this.isBrowser || !this.openState()) return;
@@ -186,9 +203,13 @@ export class GogPopoverComponent {
     inject(DestroyRef).onDestroy(() => this.overlay.detach());
   }
 
-  /** Opens anchored to `trigger`, and moves focus inside. */
-  open(trigger: HTMLElement): void {
+  /**
+   * Opens anchored to `from`, and moves focus inside. An event stands for the element it was handled
+   * on, so a handler can pass its own: `(click)="load(); details.open($event)"`.
+   */
+  open(from: HTMLElement | Event): void {
     if (!this.isBrowser) return;
+    const trigger = gogTriggerOf(from);
     const wasOpen = this.openState();
     this.triggerEl = trigger;
     this.measure(trigger, wasOpen ? this.panelElement() : null);
@@ -219,9 +240,9 @@ export class GogPopoverComponent {
     this.gogClosed.emit();
   }
 
-  toggle(trigger: HTMLElement): void {
+  toggle(from: HTMLElement | Event): void {
     if (this.openState()) this.close();
-    else this.open(trigger);
+    else this.open(from);
   }
 
   /** True while `trigger` is the element this popover is open from. */

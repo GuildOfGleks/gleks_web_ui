@@ -63,6 +63,41 @@ export class GogDropdownChevronDirective {
   }
 }
 
+/** Context handed to a `gogDropdownValue` template. */
+export interface GogDropdownValueContext<TOption> {
+  /** The chosen option, untouched. */
+  $implicit: TOption;
+  /** Its resolved label. */
+  label: string;
+}
+
+/**
+ * Custom markup for what a closed `gog-select` shows of the chosen option; the placeholder is not
+ * affected. It stands inside the field's own button, so nothing in it can be a control:
+ *
+ * ```html
+ * <gog-select [options]="users" optionLabel="fullName" optionValue="id" [(value)]="userId">
+ *   <ng-template gogDropdownValue [gogDropdownValueTypeOf]="users" let-user>
+ *     <code>{{ user.code }}</code> {{ user.fullName }}
+ *   </ng-template>
+ * </gog-select>
+ * ```
+ */
+@Directive({ selector: '[gogDropdownValue]' })
+export class GogDropdownValueDirective<TOption = unknown> {
+  readonly templateRef = inject<TemplateRef<GogDropdownValueContext<TOption>>>(TemplateRef);
+
+  /** Types the template's context, as `gogDropdownOptionTypeOf` does; never read at runtime. */
+  readonly gogDropdownValueTypeOf = input<readonly TOption[]>();
+
+  static ngTemplateContextGuard<TOption>(
+    _dir: GogDropdownValueDirective<TOption>,
+    _context: unknown,
+  ): _context is GogDropdownValueContext<TOption> {
+    return true;
+  }
+}
+
 /** Context handed to a `gogDropdownOption` template. */
 export interface GogDropdownOptionContext<TOption> {
   /** The consumer's own option object, untouched. */

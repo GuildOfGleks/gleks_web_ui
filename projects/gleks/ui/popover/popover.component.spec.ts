@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { GogPopoverTriggerDirective, GogPopoverComponent } from './popover.component';
 
@@ -91,6 +92,20 @@ describe('GogPopoverComponent', () => {
         relatedTarget: document.getElementById('outside'),
       }),
     );
+    await settle();
+    expect(panel()).toBeNull();
+  });
+
+  it('opens and toggles from the event of a press, as its own element would', async () => {
+    const popover = fixture.debugElement.query(By.directive(GogPopoverComponent))
+      .componentInstance as GogPopoverComponent;
+    const outside = document.getElementById('outside')!;
+    const press = (event: Event) => popover.toggle(event);
+    outside.addEventListener('click', press);
+    outside.click();
+    await settle();
+    expect(popover.isOpenFrom(outside)).toBe(true);
+    outside.click();
     await settle();
     expect(panel()).toBeNull();
   });

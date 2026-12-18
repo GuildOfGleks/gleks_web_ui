@@ -137,13 +137,13 @@ test('swaps the imports for what the template uses now', async () => {
 });
 
 test('keeps a PrimeNG import the class reads, and says so', async () => {
-  const { ts, report } = await migrate('<p-select [options]="o" />', {
-    prime: ['Select from select'],
-    body: ' s = viewChild(Select); ',
+  const { ts, report } = await migrate('<p-tag value="a" />', {
+    prime: ['Tag from tag'],
+    body: ' s = viewChild(Tag); ',
   });
-  assert.match(ts, /import { Select } from 'primeng\/select';/);
-  assert.match(ts, /imports: \[GogSelectComponent\]/);
-  assert.match(report, /the class still uses Select/);
+  assert.match(ts, /import { Tag } from 'primeng\/tag';/);
+  assert.match(ts, /imports: \[GogTagComponent\]/);
+  assert.match(report, /the class still uses Tag/);
 });
 
 test('converts an inline template, and leaves one with escapes', async () => {
@@ -477,4 +477,184 @@ test('carousel: the rest of its inputs, and what has no counterpart', async () =
   for (const todo of [/numScroll/, /vertical/, /responsiveOptions/, /"header" template/]) {
     assert.match(html, todo);
   }
+});
+
+// --- What a class holds ---------------------------------------------------------------
+
+test('a popover keeps what opens and closes it', async () => {
+  const { html, ts } = await migrate(
+    [
+      '<p-button label="a" (onClick)="pop.toggle($event)" />',
+      '<a (click)="load(); pop.toggle($event)">b</a>',
+      '<p-popover #pop appendTo="body" (onHide)="left()"><b (click)="pop.hide()">c</b></p-popover>',
+    ].join('\n'),
+    {
+      prime: ['Popover from popover', 'Button from button'],
+      body: [
+        '',
+        "  @ViewChild('pop') pop?: Popover;",
+        '  shut(other: Popover, event: Event): void {',
+        '    this.pop?.hide();',
+        '    other.show(event, this.at);',
+        '    other.toggle(event, event.currentTarget);',
+        '  }',
+        '',
+      ].join('\n'),
+    },
+  );
+  assert.match(html, /<gog-button \[gogPopoverTrigger\]="pop">a/);
+  assert.match(html, /\(click\)="load\(\); pop\.toggle\(\$event\)"/);
+  assert.match(html, /<gog-popover #pop \(gogClosed\)="left\(\)"><b \(click\)="pop\.close\(\)">/);
+  assert.match(ts, /pop\?: GogPopoverComponent;/);
+  assert.match(ts, /other: GogPopoverComponent, event/);
+  assert.match(ts, /this\.pop\?\.close\(\);/);
+  assert.match(ts, /other\.open\(this\.at\);/);
+  assert.match(ts, /other\.toggle\(event\);/);
+  assert.doesNotMatch(ts, /primeng/);
+});
+
+test('a paginator asks for rows once, in the words its handler knows', async () => {
+  const { html, ts } = await migrate(
+    '<p-paginator #pager [first]="0" [rows]="size" [rowsPerPageOptions]="[10, 50]" (onPageChange)="load($event)" />' +
+      '<p-paginator [first]="from" [rows]="20" (onPageChange)="from = $event.first; at = $event.page" />',
+    {
+      prime: ['PaginatorModule from paginator', 'Paginator from paginator'],
+      body: [
+        '',
+        "  pager = viewChild<Paginator>('pager');",
+        '  search(): void {',
+        '    if ((this.pager()?.currentPage() ?? 0) === 0) this.load({ rows: this.pager()!.rows });',
+        '    else this.pager()?.changePage(0);',
+        '  }',
+        '',
+      ].join('\n'),
+    },
+  );
+  assert.match(
+    html,
+    /<gog-paginator #pager \[pageSizeOptions\]="\[10, 50\]" \[pageSize\]="size" showPageSizeSelect \(gogPaginate\)="load\(\{ first: \$event\.first, rows: \$event\.pageSize, page: \$event\.page - 1 \}\)"/,
+  );
+  assert.match(html, /\[page\]="from \/ 20 \+ 1"/);
+  assert.match(html, /from = \$event\.first; at = \(\$event\.page - 1\)/);
+  assert.match(ts, /viewChild<GogPaginatorComponent>\('pager'\)/);
+  assert.match(ts, /if \(\(\(\(this\.pager\(\)\?\.page\(\) \?\? 1\) - 1\)\) === 0\)/);
+  assert.match(ts, /rows: this\.pager\(\)!\.pageSize\(\)/);
+  assert.match(ts, /this\.pager\(\)\?\.goTo\(1\)/);
+});
+
+test('a table the class holds has the type of what is there, and only then', async () => {
+  const body = [
+    '',
+    "  @ViewChild('t') table!: Table;",
+    '  find(text: string): void {',
+    "    this.table.filterGlobal(text, 'contains');",
+    '    this.table.clear();',
+    '    this.table.exportCSV();',
+    '  }',
+    '',
+  ].join('\n');
+  const prime = ['TableModule from table', 'Table from table'];
+  const rows =
+    '<ng-template #header><tr><th>A</th></tr></ng-template><ng-template #body let-r><tr><td>{{ r.a }}</td></tr></ng-template>';
+  const moved = await migrate(`<p-table #t [value]="v">${rows}</p-table>`, { prime, body });
+  assert.match(moved.ts, /table!: GogTableComponent<any>;/);
+  assert.match(moved.ts, /this\.table\.filter\.set\(text\)/);
+  // Not a member there is: the compiler has to say it.
+  assert.match(moved.ts, /this\.table\.reset\(\);\s+this\.table\.exportCSV\(\)/);
+  assert.doesNotMatch(moved.ts, /primeng/);
+
+  const stuck = await migrate(`<p-table #t editMode="row" [value]="v">${rows}</p-table>`, {
+    prime,
+    body,
+  });
+  assert.match(stuck.ts, /table!: Table;/);
+  assert.match(stuck.ts, /this\.table\.filterGlobal\(text, 'contains'\)/);
+});
+
+test('an <input> a class held as an element is held as the field', async () => {
+  const { html, ts } = await migrate(
+    '<input pInputText #box /><b (click)="go(box.value); box.value = \'\'">{{ box.value }}</b>',
+    {
+      prime: ['InputText from inputtext'],
+      body: [
+        '',
+        "  @ViewChild('box') box!: ElementRef<HTMLInputElement>;",
+        '  go(): void {',
+        '    this.box.nativeElement.focus();',
+        '    this.say(this.box?.nativeElement?.value);',
+        '  }',
+        '',
+      ].join('\n'),
+    },
+  );
+  assert.match(html, /go\(box\.value\(\)\); box\.value\.set\(''\)"/);
+  assert.match(html, /{{ box\.value\(\) }}/);
+  assert.match(ts, /box!: GogInputfieldComponent;/);
+  assert.match(ts, /this\.box\.focus\(\);/);
+  assert.match(ts, /this\.say\(this\.box\?\.value\(\)\);/);
+});
+
+test('a select shows the chosen option with its template', async () => {
+  const { html, ts } = await migrate(
+    '<p-select [options]="o" optionLabel="n"><ng-template #selectedItem let-x><b>{{ x.n }}</b></ng-template></p-select>',
+    { prime: ['Select from select'] },
+  );
+  assert.match(
+    html,
+    /<ng-template gogDropdownValue \[gogDropdownValueTypeOf\]="o" let-x><b>{{ x\.n }}<\/b><\/ng-template>/,
+  );
+  assert.match(ts, /GogDropdownValueDirective/);
+});
+
+test('a module imports what the components it declares use', async () => {
+  const tree = Tree.empty();
+  tree.create(
+    TS,
+    "import { Component } from '@angular/core';\n@Component({ standalone: false, template: '<p-divider />' })\nexport class A {}\n",
+  );
+  tree.create(
+    '/src/app/a.module.ts',
+    "import { NgModule } from '@angular/core';\nimport { A } from './a';\n@NgModule({ declarations: [A], imports: [X] })\nexport class M {}\n",
+  );
+  const out = await run(tree);
+  const module = out.readText('/src/app/a.module.ts');
+  assert.match(module, /imports: \[X, GogDividerComponent\]/);
+  assert.match(module, /import { GogDividerComponent } from '@guildofgleks\/ui\/divider';/);
+  assert.doesNotMatch(out.readText(REPORT), /not standalone/);
+});
+
+test('names what still looks for the markup of PrimeNG', async () => {
+  const tree = Tree.empty();
+  tree.create(
+    TS,
+    "import { Component } from '@angular/core';\n@Component({ imports: [], template: '<p-popover /><p-dialog header=\"a\" [(visible)]=\"v\" />' })\nexport class A { x = document.querySelector('.p-dialog .p-dialog-header'); y = '.p-2'; }\n",
+  );
+  const directive = (selector: string, body = ''): string =>
+    `import { Directive } from '@angular/core';\n${body}@Directive({ selector: '${selector}' })\nexport class D {}\n`;
+  tree.create('/src/app/b.ts', directive('p-popover[appB], [appC]'));
+  tree.create(
+    '/src/app/c.ts',
+    directive('p-dialog[appD]', "import { ConfirmDialog } from 'primeng/confirmdialog';\n"),
+  );
+  tree.create('/src/a.scss', '// .p-old\n:host ::ng-deep .p-dialog { .p-2 { color: red } }');
+  const out = await run(tree);
+  const report = out.readText(REPORT);
+  assert.match(out.readText('/src/app/b.ts'), /selector: 'gog-popover\[appB\], \[appC\]'/);
+  assert.match(out.readText('/src/app/c.ts'), /selector: 'p-dialog\[appD\]'/);
+  assert.match(report, /`p-dialog\[appD\]`: the directive looks for an element/);
+  assert.match(report, /`\.p-dialog, \.p-dialog-header`: a class of PrimeNG's markup/);
+  assert.match(report, /- \/src\/a\.scss: \.p-dialog\n/);
+});
+
+test("an autocomplete's search handler takes what the search passes", async () => {
+  const { html, ts } = await migrate(
+    '<p-autocomplete [suggestions]="o" (completeMethod)="find($event)" />',
+    {
+      prime: ['AutoComplete from autocomplete', 'AutoCompleteCompleteEvent from autocomplete'],
+      body: ' find(event: AutoCompleteCompleteEvent): void { this.q = event.query; } ',
+    },
+  );
+  assert.match(html, /\(gogSearch\)="find\(\{ query: \$event \}\)"/);
+  assert.match(ts, /find\(event: \{ query: string \}\)/);
+  assert.doesNotMatch(ts, /primeng/);
 });

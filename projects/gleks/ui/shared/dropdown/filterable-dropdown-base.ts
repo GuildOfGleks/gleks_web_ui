@@ -73,7 +73,8 @@ export abstract class GogFilterableDropdownBase<
   /** Current search text. Cleared whenever the panel closes, so reopening starts fresh. */
   protected readonly filterQuery = signal('');
 
-  protected override readonly visibleOptions: Signal<readonly TOption[]> = computed(() => {
+  /** The options the search text leaves: all of them without one. */
+  override readonly visibleOptions: Signal<readonly TOption[]> = computed(() => {
     const query = this.filterQuery().trim();
     if (!this.resolvedFilter() || query === '') return this.options();
 
@@ -83,6 +84,12 @@ export abstract class GogFilterableDropdownBase<
     const needle = query.toLowerCase();
     return this.options().filter((option) => this.labelOf(option).toLowerCase().includes(needle));
   });
+
+  /** Empties the search box of an open panel. Closing the panel does it too. */
+  resetFilter(): void {
+    this.filterQuery.set('');
+    this.resetPanelScroll();
+  }
 
   protected onFilterInput(event: Event): void {
     this.filterQuery.set((event.target as HTMLInputElement).value);

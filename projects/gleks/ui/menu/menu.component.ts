@@ -27,6 +27,7 @@ import {
   DEFAULT_MENU_PANEL_GAP,
   GOG_CONFIG,
   gogAriaTarget,
+  gogTriggerOf,
   type GogDropdownDirection,
   GogDropdownOverlay,
   gogMenuHostOf,
@@ -359,9 +360,11 @@ export class GogMenuComponent {
   /**
    * Opens anchored to `trigger`, focusing the first item — or the last, for ArrowUp; `'none'`
    * leaves the focus where it is. From an item of another `gog-menu` it opens as a submenu, beside it.
+   * An event stands for the element it was handled on.
    */
-  open(trigger: HTMLElement, focus: 'first' | 'last' | 'none' = 'first'): void {
+  open(from: HTMLElement | Event, focus: 'first' | 'last' | 'none' = 'first'): void {
     if (!this.isBrowser) return;
+    const trigger = gogTriggerOf(from);
 
     const parentPanel = trigger.closest('.gog-menu');
     const parent = (parentPanel && MENU_OF_PANEL.get(parentPanel)) ?? null;
@@ -447,12 +450,12 @@ export class GogMenuComponent {
     this.gogClosed.emit();
   }
 
-  toggle(trigger: HTMLElement): void {
+  toggle(from: HTMLElement | Event): void {
     if (this.openState()) {
       this.close();
       return;
     }
-    this.open(trigger);
+    this.open(from);
   }
 
   /** True while `trigger` is the element this menu is currently open from. */

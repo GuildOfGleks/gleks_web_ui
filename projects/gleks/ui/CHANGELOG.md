@@ -9,6 +9,20 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`gogPaginate` on `gog-paginator`** — `{ page, pageSize, first }`, once per press, size change or
+  `goTo(page)`, and never for a page the app bound itself. One place to load rows from, where `pageChange`
+  and `pageSizeChange` made two. `totalRecords` also takes `undefined`, for a response not here yet.
+- **`gogDropdownValue` on `gog-select`** — a template for the chosen option in the closed field.
+- **Methods for code that holds a component.** `focus()` on `gog-inputfield`, `gog-textarea` and every
+  dropdown; `openPanel()` and `closePanel()` on the dropdowns, with `resetFilter()` and `visibleOptions()`
+  where there is a search box; `reset()` and `scrollToTop()` on `gog-table`, whose `filter` is a model now.
+- **`gog-popover` and `gog-menu` open from an event**: `pop.toggle($event)`, with no template reference on
+  the button. A popover is placed again when its content changes size.
+- **`migrate-primeng` converts popovers and paginators, and what a class holds.** `@ViewChild('t') t: Table`
+  gets the type of the component that is there now, and calls such as `t.filterGlobal()` or `pop.hide()` the
+  names they have here: before, they compiled and failed in front of a reader. Components declared in an
+  `NgModule` get their imports there. The report names directives, `querySelector` strings and stylesheets
+  that still look for PrimeNG's markup.
 - **`ng g @guildofgleks/ui:migrate-primeng`** — rewrites PrimeNG components in an app's templates as
   this library's and swaps the imports: buttons, fields, tables, dialogs, tabs, tooltips, icons and more.
   What it cannot convert stays as it was, with a `TODO(gog-migrate)` comment and a line in
@@ -244,6 +258,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A floating label covered what the browser had filled in.** A saved login arrives without an event, so the
+  label stayed over the text until the first press on the page. It moves up now, in every field that floats one.
 - **A dropdown panel with `appendToBody` ignored `--gog-dropdown-z` and its own height cap.** With
   `--gog-z-base` set the panel could open under the page; and opening down, it took all the room below the
   field instead of `--gog-<block>-panel-max-height`. Both hold now in `gog-select`, `gog-multiselect`,

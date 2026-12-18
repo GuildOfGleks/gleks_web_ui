@@ -2,7 +2,7 @@
   <app-doc-section
     id="content"
     title="Content & layout"
-    lead="Two marker directives: each holds an ng-template the host component renders in place of something it draws itself."
+    lead="Three marker directives: each holds an ng-template the host component renders in place of something it draws itself."
   >
     <h3>gogDropdownOption — the inside of one row</h3>
     <p class="dropdown-templates-page__note">
@@ -43,6 +43,33 @@
       </div>
       <div class="dropdown-templates-page__demo">
         <code>value: {{ name(picked()) }}</code>
+      </div>
+    </div>
+
+    <h3>gogDropdownValue — the chosen option in the closed field</h3>
+    <p class="dropdown-templates-page__note">
+      <code>gog-select</code> only. It gets the option and its label, and is drawn in place of the
+      label. The placeholder is still the field's own.
+    </p>
+    <div class="dropdown-templates-page__row">
+      <div class="dropdown-templates-page__field">
+        <gog-select
+          label="gogDropdownValue"
+          placeholder="Pick a reviewer"
+          [options]="members"
+          [optionLabel]="memberLabel"
+          [optionValue]="null"
+          [(value)]="picked"
+        >
+          <ng-template
+            gogDropdownValue
+            [gogDropdownValueTypeOf]="members"
+            let-option
+            let-label="label"
+          >
+            {{ label }} · {{ option.profile.role }}
+          </ng-template>
+        </gog-select>
       </div>
     </div>
 

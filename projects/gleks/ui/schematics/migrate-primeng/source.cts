@@ -1,5 +1,6 @@
 import type * as typescript from 'typescript';
 import type { Parsers } from './parsers.cjs';
+import { classTypes } from './classes.cjs';
 import type { EntryKind, Report } from './report.cjs';
 import { normalizeTag } from './element.cjs';
 import { serviceCalls } from './service-calls.cjs';
@@ -61,6 +62,14 @@ const TAGS: Readonly<Record<string, readonly string[]>> = {
 const TABLE =
   /^(pSortableColumn|pResizableColumn|pReorderable|pRowToggler|pSelectableRow|pEditable|pContextMenuRow|pRowGroupHeader|pFrozenColumn|p(Init|Save|Cancel)EditableRow)/;
 
+/** A component that is not standalone, and what the module declaring it has to import. */
+export interface Waiting {
+  name: string;
+  uses: ReadonlyMap<string, string>;
+  /** Says it in the report, when no module turned out to declare it. */
+  unmet: () => void;
+}
+
 /** Migrates the components of one TypeScript file, with the templates they point at. */
 export class SourceFile {
   private readonly ts: Parsers['ts'];
@@ -70,6 +79,7 @@ export class SourceFile {
   private readonly prime = new Map<string, Imported>();
   /** The component being read is the one the app starts with. */
   private root = false;
+  private readonly components: { node: typescript.ClassDeclaration; template: Template }[] = [];
 
   constructor(
     private readonly path: string,
@@ -82,6 +92,7 @@ export class SourceFile {
       /** Templates two components share are converted once. */
       done: Map<string, Template | null>;
       plan: ServicePlan;
+      waiting: Waiting[];
     },
   ) {
     const { ts } = context.parsers;
@@ -108,12 +119,19 @@ export class SourceFile {
     };
     // A spec's components are its own: only what the app provides has to match there.
     if (!this.path.endsWith('.spec.ts')) visit(this.file);
-    const moved = this.services(needed);
+    const typed = classTypes(this.file, {
+      ts,
+      prime: this.prime,
+      components: this.components,
+      freed,
+      converts: (tag) => this.context.rules.tags.has(tag),
+      edit: (edit) => this.edits.push(edit),
+      need: (component, entry) => needed.set(component, entry),
+    });
+    const moved = new Set([...this.services(needed), ...typed]);
     if (freed.size || moved.size) this.dropImports(freed, moved);
     if (needed.size) this.addImports(needed);
-    if (!this.edits.length) return;
-    this.context.files.write(this.path, apply(this.text, this.edits));
-    this.context.report.files.add(this.path);
+    this.save();
   }
 
   // --- Services -------------------------------------------------------------------
@@ -176,17 +194,22 @@ export class SourceFile {
     if (inline && ts.isStringLiteralLike(inline)) template = this.inline(inline, signals);
     else if (url && ts.isStringLiteralLike(url)) template = this.external(url.text, signals);
     if (!template) return;
+    this.components.push({ node, template });
 
     const imports = property('imports');
     const standalone = property('standalone')?.kind !== ts.SyntaxKind.FalseKeyword;
     const uses = [...template.uses].sort(([a], [b]) => a.localeCompare(b));
     if (!standalone || (imports && !ts.isArrayLiteralExpression(imports))) {
       if (uses.length) {
-        this.say(
-          node,
-          node.name?.text ?? 'component',
-          `${standalone ? 'its imports are not a list here' : 'it is not standalone'}: add ${uses.map(([name]) => name).join(', ')} where it gets its imports`,
-        );
+        const name = node.name?.text ?? 'component';
+        const unmet = (): void =>
+          this.say(
+            node,
+            name,
+            `${standalone ? 'its imports are not a list here' : 'it is not standalone'}: add ${uses.map(([use]) => use).join(', ')} where it gets its imports`,
+          );
+        if (standalone) unmet();
+        else this.context.waiting.push({ name, uses: template.uses, unmet });
       }
       return;
     }
@@ -201,6 +224,16 @@ export class SourceFile {
     for (const [name, entry] of uses) needed.set(name, entry);
 
     const texts = [...keep.map((e) => e.getText()), ...added];
+    this.writeList(imports, texts, url ?? inline, metadata);
+  }
+
+  /** Writes a decorator's `imports`, in the layout it had. */
+  private writeList(
+    imports: typescript.Expression | undefined,
+    texts: readonly string[],
+    beside: typescript.Expression | undefined,
+    metadata: typescript.ObjectLiteralExpression,
+  ): void {
     if (imports) {
       const multiline = imports.getText().includes('\n');
       const indent =
@@ -217,11 +250,64 @@ export class SourceFile {
             : `[${texts.join(', ')}]`,
       });
     } else {
-      const anchor = (url ?? inline)?.parent;
+      const anchor = beside?.parent;
       const at = anchor?.getStart() ?? metadata.getStart() + 1;
       const indent = /\n([ \t]*)$/.exec(this.text.slice(0, at))?.[1] ?? '';
       this.edits.push({ start: at, end: at, text: `imports: [${texts.join(', ')}],\n${indent}` });
     }
+  }
+
+  /** Adds to this file's modules what the components they declare have come to use. */
+  provide(waiting: readonly Waiting[]): Waiting[] {
+    const { ts } = this;
+    const met: Waiting[] = [];
+    const needed = new Map<string, string>();
+    const visit = (node: typescript.Node): void => {
+      ts.forEachChild(node, visit);
+      if (!ts.isClassDeclaration(node)) return;
+      const metadata = ts
+        .getDecorators(node)
+        ?.map((d) => d.expression)
+        .find(
+          (e): e is typescript.CallExpression =>
+            ts.isCallExpression(e) && e.expression.getText() === 'NgModule',
+        )?.arguments[0];
+      if (!metadata || !ts.isObjectLiteralExpression(metadata)) return;
+      const list = (name: string): typescript.Expression | undefined =>
+        metadata.properties.find(
+          (p): p is typescript.PropertyAssignment =>
+            ts.isPropertyAssignment(p) && p.name.getText() === name,
+        )?.initializer;
+      const names = (of: typescript.Expression | undefined): string[] =>
+        of && ts.isArrayLiteralExpression(of) ? of.elements.map((e) => e.getText()) : [];
+      const imports = list('imports');
+      if (imports && !ts.isArrayLiteralExpression(imports)) return;
+      const declared = names(list('declarations'));
+      const here = waiting.filter(({ name }) => declared.includes(name));
+      if (!here.length) return;
+      met.push(...here);
+      const have = names(imports);
+      const added = new Set<string>();
+      for (const { uses } of here) {
+        for (const [name, entry] of uses) {
+          needed.set(name, entry);
+          if (!have.includes(name)) added.add(name);
+        }
+      }
+      if (added.size) {
+        this.writeList(imports, [...have, ...[...added].sort()], list('declarations'), metadata);
+      }
+    };
+    visit(this.file);
+    if (needed.size) this.addImports(needed);
+    this.save();
+    return met;
+  }
+
+  private save(): void {
+    if (!this.edits.length) return;
+    this.context.files.write(this.path, apply(this.text, this.edits));
+    this.context.report.files.add(this.path);
   }
 
   private inline(node: typescript.StringLiteralLike, signals: Set<string>): Template | null {

@@ -113,6 +113,30 @@ export class Expressions {
     return possible ? this.apply(statement, edits) : null;
   }
 
+  /**
+   * A handler whose event is another object now: `properties` says what each one it read is called,
+   * and `whole` is the old object, for a handler that passes it on. `null` when it reads another.
+   */
+  mapEvent(
+    statement: string,
+    properties: Readonly<Record<string, string>>,
+    whole: string,
+  ): string | null {
+    const { ts } = this;
+    const edits: Edit[] = [];
+    let possible = true;
+    this.walk(statement, (node) => {
+      if (!ts.isIdentifier(node) || node.text !== '$event') return;
+      const { parent } = node;
+      if (ts.isPropertyAccessExpression(parent) && parent.expression === node) {
+        const text = properties[parent.name.text];
+        if (text) edits.push({ start: parent.getStart(), end: parent.end, text });
+        else possible = false;
+      } else edits.push({ start: node.getStart(), end: node.end, text: whole });
+    });
+    return possible ? this.apply(statement, edits) : null;
+  }
+
   /** Renames a variable everywhere the text reads it, and not where a property has its name. */
   rename(expression: string, from: string, to: string): string {
     const { ts } = this;

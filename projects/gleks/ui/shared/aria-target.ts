@@ -13,6 +13,16 @@ export function gogAriaTarget(host: HTMLElement): HTMLElement {
   return host.querySelector<HTMLElement>(GOG_FOCUSABLE) ?? host;
 }
 
+/**
+ * What an overlay opens from, given the element or the event of the press on it. An event read later
+ * than its own dispatch has no `currentTarget` any more, and its `target` is as close as it gets.
+ */
+export function gogTriggerOf(trigger: HTMLElement | Event): HTMLElement {
+  return trigger instanceof Event
+    ? ((trigger.currentTarget ?? trigger.target) as HTMLElement)
+    : trigger;
+}
+
 /** Adds `id` to an id-list attribute (`aria-describedby`, `aria-controls`), keeping the rest. */
 export function gogAddIdRef(element: Element, attribute: string, id: string): void {
   const ids = idList(element, attribute);

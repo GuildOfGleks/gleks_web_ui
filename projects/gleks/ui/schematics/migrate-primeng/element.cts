@@ -1,6 +1,7 @@
 import type * as ng from '@angular/compiler';
 import { Attrs, type Attr } from './attrs.cjs';
 import type { Expressions } from './expressions.cjs';
+import { KIN } from './members.cjs';
 import type { Template } from './template.cjs';
 
 /** An element of the template, with its attributes open for editing. One object per node. */
@@ -12,6 +13,8 @@ export class El {
   readonly todos: string[] = [];
   /** Set once a rule has turned this into a component of this library. */
   converted = false;
+  /** The tag it was written back under, when it was. */
+  now: string | null = null;
 
   private readonly tail: string;
   /** The attributes as they came in, to tell whether a rule touched them. */
@@ -187,6 +190,7 @@ export class El {
   /** Writes the element back under another tag, with the attributes as they now are. */
   emit(tag: string, inner = this.inner()): string {
     this.converted = true;
+    this.now = tag;
     return this.write(tag, inner);
   }
 
@@ -221,7 +225,8 @@ export class El {
 
   /** A `#ref` now points at another component: worth saying where the template reads it. */
   private checkRefs(): void {
-    if (!this.converted) return;
+    // Where the members are known they are rewritten, and the compiler names the rest.
+    if (!this.converted || KIN[this.now ?? '']) return;
     for (const { name, value } of this.attrs.refs()) {
       if (value === null && this.template.reads(name)) {
         this.todo(`#${name} is a different component now: check what reads it`);

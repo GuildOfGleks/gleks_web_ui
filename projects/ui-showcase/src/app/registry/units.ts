@@ -39,6 +39,7 @@ import {
   GogCollapsibleTriggerDirective,
   GogDropdownChevronDirective,
   GogDropdownOptionDirective,
+  GogDropdownValueDirective,
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
   GogMaskDirective,
@@ -276,6 +277,7 @@ export const UNITS: readonly GogUnit[] = [
     entry: 'root',
     parts: [
       dir(GogDropdownOptionDirective, '[gogDropdownOption]'),
+      dir(GogDropdownValueDirective, '[gogDropdownValue]'),
       dir(GogDropdownChevronDirective, '[gogDropdownChevron]'),
     ],
   },

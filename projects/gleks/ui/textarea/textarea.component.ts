@@ -311,6 +311,11 @@ export class GogTextareaComponent implements ControlValueAccessor, DoCheck {
     this.fieldRef().nativeElement.focus();
   }
 
+  /** Puts the cursor in the field. */
+  focus(options?: FocusOptions): void {
+    this.fieldRef().nativeElement.focus(options);
+  }
+
   onFocus(): void {
     this.isFocused.set(true);
   }

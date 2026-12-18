@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { GogPaginatorComponent } from './paginator.component';
+import { type GogPaginateEvent, GogPaginatorComponent } from './paginator.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
 describe('GogPaginatorComponent', () => {
@@ -453,6 +453,52 @@ describe('GogPaginatorComponent', () => {
 
       // Otherwise the trigger would render empty for a perfectly valid programmatic size.
       expect(select(f)?.textContent).toContain('15');
+    });
+  });
+
+  describe('gogPaginate', () => {
+    let asked: GogPaginateEvent[];
+    const press = (label: string) =>
+      pageButtons()
+        .find((button) => button.textContent?.trim() === label)!
+        .click();
+
+    beforeEach(() => {
+      asked = [];
+      component.gogPaginate.subscribe((event) => asked.push(event));
+      fixture.componentRef.setInput('totalRecords', 95);
+      fixture.detectChanges();
+    });
+
+    it('asks for the rows of the page pressed, and not for the one being shown', () => {
+      press('3');
+      fixture.detectChanges();
+      press('3');
+      expect(asked).toEqual([{ page: 3, pageSize: 10, first: 20 }]);
+    });
+
+    it('asks once for a new page size, from the first page', () => {
+      component.goTo(4);
+      fixture.detectChanges();
+      (component as unknown as { onPageSizeChange(size: number): void }).onPageSizeChange(50);
+      fixture.detectChanges();
+      expect(asked.slice(1)).toEqual([{ page: 1, pageSize: 50, first: 0 }]);
+      expect(component.page()).toBe(1);
+    });
+
+    it('asks again when goTo() names the page being shown, and never for one there is not', () => {
+      component.goTo(1);
+      component.goTo(11);
+      expect(asked).toEqual([{ page: 1, pageSize: 10, first: 0 }]);
+    });
+
+    it('says nothing of a page that was bound or clamped', () => {
+      fixture.componentRef.setInput('page', 9);
+      fixture.detectChanges();
+      fixture.componentRef.setInput('totalRecords', 20);
+      fixture.detectChanges();
+      expect(component.page()).toBe(2);
+      expect(asked).toEqual([]);
     });
   });
 });

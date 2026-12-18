@@ -4,6 +4,7 @@ import {
   Component,
   TemplateRef,
   computed,
+  contentChild,
   input,
   model,
   viewChild,
@@ -12,6 +13,7 @@ import {
 import { configurableBooleanAttribute } from '@guildofgleks/ui/shared';
 import {
   type GogDropdownOption,
+  GogDropdownValueDirective,
   GogFilterableDropdownBase,
 } from '@guildofgleks/ui/shared/dropdown';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
@@ -88,6 +90,9 @@ export class GogSelectComponent<
    */
   protected override readonly panelMaxHeightToken = '--gog-select-panel-max-height';
   protected override readonly optionHeightToken = '--gog-select-option-height';
+
+  /** Projected `gogDropdownValue` template, if the consumer supplied one. */
+  protected readonly valueSlot = contentChild(GogDropdownValueDirective);
 
   protected readonly triggerId = computed(() => this.inputId() || `gog-select-${this.uid}`);
   protected readonly listboxId = computed(() => `${this.triggerId()}-listbox`);

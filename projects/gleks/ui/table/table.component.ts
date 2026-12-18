@@ -282,8 +282,11 @@ export class GogTableComponent<T extends object, TKey = unknown> {
    * It looks at the field's value and not at what a `gogColumnBody` draws from it, so a date is
    * found as the data holds it. A column opts out with `[filterable]="false"`. Under `lazy` it does
    * nothing, since the other pages are on the server: send the text with the request.
+   *
+   * A search box in the same template needs no field in the class:
+   * `(valueChange)="table.filter.set($event)"`.
    */
-  readonly filter = input('');
+  readonly filter = model('');
   /** Fields that have no column and `filter` looks in as well, as dot-paths: `['client.phone']`. */
   readonly filterFields = input<readonly string[]>([]);
   /**
@@ -669,6 +672,26 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     }
     const others = this.expandedKeys().filter((other) => gogTreeKey(other) !== key);
     this.expandedKeys.set(row.open ? others : [...others, value as TKey]);
+  }
+
+  /**
+   * Back to how the table opened: no search text, the sort it was given, the first page. Says what
+   * changed with the same outputs a reader's press has.
+   */
+  reset(): void {
+    this.filter.set('');
+    const sort = this.sort() ?? UNSORTED;
+    const { field, direction } = this.sortState();
+    if (field !== sort.field || direction !== sort.direction) {
+      this.sortState.set(sort);
+      this.gogSortChange.emit(sort);
+    }
+    this.currentPage.set(1);
+  }
+
+  /** Scrolls the rows back to the first one, where `maxHeight` makes them scroll. */
+  scrollToTop(behavior: ScrollBehavior = 'auto'): void {
+    this.scrollArea()?.scrollToTop(behavior);
   }
 
   /** Opens every row whose nested rows are known; with `loadChildren` it fetches nothing. */
@@ -1330,6 +1353,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
   /** The table's own scroller, measured for the window's viewport — see the constructor. */
   private readonly scroller = viewChild('scroller', { read: ElementRef });
+  private readonly scrollArea = viewChild('scroller', { read: GogScrollComponent });
   private readonly thead = viewChild('thead', { read: ElementRef });
 
   /** The pinned header's height, measured while one is pinned — see the constructor. */

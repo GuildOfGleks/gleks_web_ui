@@ -1,6 +1,7 @@
 import type * as ng from '@angular/compiler';
 import { El } from './element.cjs';
 import { Expressions } from './expressions.cjs';
+import { KIN, applyEdits, memberEdits, type Edit, type Kin } from './members.cjs';
 import type { Parsers } from './parsers.cjs';
 import type { EntryKind, Report } from './report.cjs';
 
@@ -93,9 +94,95 @@ export class Template {
     }
     const out = this.renderAll(rootNodes, 0, this.source.length);
     for (const tag of this.done) this.report.count(tag);
-    this.output = out;
+    this.settle();
+    this.output = this.renameMembers(out);
     this.converted = out !== this.source;
     return out;
+  }
+
+  // --- What became of it --------------------------------------------------------
+
+  /** PrimeNG's tags that are all converted, and those with one that is not. */
+  readonly gone = new Set<string>();
+  readonly left = new Set<string>();
+
+  private settle(): void {
+    for (const el of this.elementsIn(this.roots)) {
+      if (el.tag.startsWith('p-')) (el.converted ? this.gone : this.left).add(el.tag);
+    }
+    for (const tag of this.left) this.gone.delete(tag);
+  }
+
+  /** The elements that have a `#ref` and were converted. A name two kinds have is left out. */
+  refs(): ReadonlyMap<string, { now: string; native: boolean }> {
+    const found = new Map<string, { now: string; native: boolean } | null>();
+    for (const el of this.elementsIn(this.roots)) {
+      for (const { name, value } of el.attrs.refs()) {
+        if (value !== null) continue;
+        const now = el.now?.startsWith('gog-') ? el.now : null;
+        const same = !found.has(name) || found.get(name)?.now === now;
+        found.set(name, now && same ? { now, native: !el.tag.startsWith('p-') } : null);
+      }
+    }
+    return new Map([...found].flatMap(([name, at]) => (at ? [[name, at] as const] : [])));
+  }
+
+  /** Whether every element with this `#ref` has this tag, and there is one. */
+  isRefOf(ref: string, tag: string): boolean {
+    const held = this.elementsIn(this.roots).filter((el) =>
+      el.attrs.refs().some(({ name, value }) => name === ref && value === null),
+    );
+    return held.length > 0 && held.every((el) => el.tag === tag);
+  }
+
+  /** `pop.hide()` in a handler, after `#pop` became a component that calls it `close()`. */
+  private renameMembers(out: string): string {
+    const kin = new Map<string, Kin>();
+    for (const [name, { now }] of this.refs()) if (KIN[now]) kin.set(name, KIN[now]);
+    if (!kin.size) return out;
+    const { ng, ts } = this.context.parsers;
+    const edits: Edit[] = [];
+    const read = (text: string, at: number, statements = false): void => {
+      // An object literal on its own would read as a block.
+      const code = statements ? ` ${text}\n` : `(${text}\n)`;
+      const file = ts.createSourceFile('e.ts', code, ts.ScriptTarget.Latest, true);
+      for (const edit of memberEdits(ts, file, (name, own) => (own ? undefined : kin.get(name)))) {
+        edits.push({ ...edit, start: edit.start - 1 + at, end: edit.end - 1 + at });
+      }
+    };
+    const walk = (nodes: readonly ng.Node[]): void => {
+      for (const node of nodes) {
+        if (node instanceof ng.Text) {
+          const start = this.startOf(node);
+          const text = out.slice(start, node.sourceSpan.end.offset);
+          for (const found of text.matchAll(/\{\{([\s\S]*?)\}\}/g)) {
+            read(found[1], start + found.index + 2);
+          }
+        } else if (node instanceof ng.LetDeclaration) {
+          read(node.value, node.valueSpan.start.offset);
+        } else if (node instanceof ng.Block) {
+          for (const { expression, sourceSpan } of node.parameters) {
+            read(expression, sourceSpan.start.offset);
+          }
+        } else if (node instanceof ng.Element) {
+          for (const { name, sourceSpan } of node.attrs) {
+            if (!/^[[(*]/.test(name)) continue;
+            const start = sourceSpan.start.offset;
+            const found = /^[^=]*=\s*(["'])([\s\S]*)\1$/.exec(
+              out.slice(start, sourceSpan.end.offset),
+            );
+            if (!found) continue;
+            read(found[2], sourceSpan.end.offset - 1 - found[2].length, name.startsWith('('));
+          }
+        }
+        walk(this.childrenOf(node));
+      }
+    };
+    const options = { tokenizeBlocks: true, tokenizeLet: true, tokenizeExpansionForms: true };
+    const { rootNodes, errors } = new ng.HtmlParser().parse(out, this.context.file, options);
+    if (errors.length) return out;
+    walk(rootNodes);
+    return applyEdits(out, edits);
   }
 
   // --- Reading ----------------------------------------------------------------

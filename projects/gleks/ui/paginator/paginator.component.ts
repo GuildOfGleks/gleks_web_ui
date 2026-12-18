@@ -6,6 +6,7 @@ import {
   inject,
   input,
   model,
+  output,
   untracked,
   booleanAttribute,
 } from '@angular/core';
@@ -35,6 +36,15 @@ const DEFAULT_LABELS = {
   // saying it in the name as well would be heard twice.
   page: (page: number, isCurrent: boolean) => (isCurrent ? `Page ${page}` : `Go to page ${page}`),
 };
+
+/** What `gogPaginate` asks for, in the forms a request for rows takes. */
+export interface GogPaginateEvent {
+  /** 1-based, as `page` is. */
+  page: number;
+  pageSize: number;
+  /** The index of the page's first record, from 0. */
+  first: number;
+}
 
 @Component({
   selector: 'gog-paginator',
@@ -118,6 +128,12 @@ export class GogPaginatorComponent {
    */
   readonly ariaLabel = input<string | undefined>(undefined);
 
+  /**
+   * The rows to fetch, once per press on a page or a size and per `goTo()` call. `page` and `pageSize`
+   * change separately, and a new size changes both, so loading from those would ask twice.
+   */
+  readonly gogPaginate = output<GogPaginateEvent>();
+
   private readonly globalConfig = inject(GOG_CONFIG);
   protected readonly resolvedSize = computed(() =>
     resolveConfigured(this.size(), this.globalConfig.paginator?.size, 'sm' as GogSize),
@@ -187,7 +203,7 @@ export class GogPaginatorComponent {
    */
   protected readonly resolvedTotalPages = computed(() => {
     const records = this.totalRecords();
-    if (records === null) return Math.max(1, this.totalPages());
+    if (records == null) return Math.max(1, this.totalPages());
     return Math.max(1, Math.ceil(Math.max(0, records) / Math.max(1, this.pageSize())));
   });
 
@@ -272,9 +288,15 @@ export class GogPaginatorComponent {
     return typeof value === 'number';
   }
 
-  protected goTo(target: number): void {
-    if (this.disabled() || target < 1 || target > this.resolvedTotalPages()) return;
-    this.page.set(target);
+  /** Goes to a page, the current one included, and asks for its rows with `gogPaginate`. */
+  goTo(page: number): void {
+    if (page < 1 || page > this.resolvedTotalPages()) return;
+    this.page.set(page);
+    this.emitPaginate();
+  }
+
+  protected onPagePress(page: number): void {
+    if (page !== this.page()) this.goTo(page);
   }
 
   protected prev(): void {
@@ -286,7 +308,16 @@ export class GogPaginatorComponent {
   }
 
   protected onPageSizeChange(size: number | null): void {
-    if (size !== null) this.pageSize.set(size);
+    if (size === null || size === this.pageSize()) return;
+    this.pageSize.set(size);
+    this.page.set(1);
+    this.emitPaginate();
+  }
+
+  private emitPaginate(): void {
+    const page = this.page();
+    const pageSize = this.pageSize();
+    this.gogPaginate.emit({ page, pageSize, first: (page - 1) * pageSize });
   }
 }
 

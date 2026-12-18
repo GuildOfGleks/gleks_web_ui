@@ -442,6 +442,16 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     }
   }
 
+  /** Opens the panel, unless the field is disabled. */
+  openPanel(): void {
+    this.open();
+  }
+
+  /** Closes the panel, leaving the focus where it is. */
+  closePanel(): void {
+    this.close();
+  }
+
   protected open(): void {
     if (this.isDisabled() || this.isOpen()) return;
 
@@ -545,10 +555,15 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     if (refocus) this.focusTrigger();
   }
 
-  protected focusTrigger(): void {
+  /** Focuses the field, without opening its panel unless the field opens on focus. */
+  focus(options?: FocusOptions): void {
     (this.elRef.nativeElement as HTMLElement)
       .querySelector<HTMLElement>(`.${this.triggerClass}`)
-      ?.focus();
+      ?.focus(options);
+  }
+
+  protected focusTrigger(): void {
+    this.focus();
   }
 
   private attachOverlay(): void {

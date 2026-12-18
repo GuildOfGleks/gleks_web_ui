@@ -1,7 +1,5 @@
 /** Why a component is still PrimeNG's, and what to use instead. */
 export const BY_HAND: Readonly<Record<string, string>> = {
-  'p-popover':
-    'gog-popover with [gogPopoverTrigger] on what opens it: there is no toggle($event) to call',
   'p-menu': 'gog-menu with [gogMenuTrigger], its items written as markup',
   'p-tieredmenu': 'gog-menu with [gogMenuTrigger], its items written as markup',
   'p-contextmenu': 'gog-context-menu, its items written as markup',
@@ -11,7 +9,6 @@ export const BY_HAND: Readonly<Record<string, string>> = {
   'p-splitbutton': 'gog-split-button with a gog-menu',
   'p-picklist': 'gog-picklist: [options] is both lists together and [(value)] the chosen ones',
   'p-splitter': 'gog-splitter with a gog-splitter-pane for each panel',
-  'p-paginator': 'gog-paginator: [(page)] counts pages from 1, where [first] counted records',
   'p-fileupload': 'gog-file-upload: it holds the files, and the app sends them',
   'p-tree': 'gog-tree: its selection holds keys, not nodes',
   'p-treeselect': 'gog-tree-select: its value holds keys, not nodes',

@@ -1,12 +1,13 @@
 // Runs inside the Angular CLI of the app being migrated; see `ng-add` for why the packages it needs
 // are not dependencies of this one.
 import type { DirEntry, Rule, SchematicContext, Tree } from '@angular-devkit/schematics';
+import { leftovers } from './leftovers.cjs';
 import { loadParsers } from './parsers.cjs';
 import { Report } from './report.cjs';
 import { ruleSet } from './rules/index.cjs';
 import { ServicePlan } from './services.cjs';
 import type { Schema } from './schema.cjs';
-import { SourceFile, type Files } from './source.cjs';
+import { SourceFile, type Files, type Waiting } from './source.cjs';
 import type { Template } from './template.cjs';
 
 const SKIP = new Set(['node_modules', 'dist', '.git', '.angular', 'coverage', 'out-tsc']);
@@ -32,7 +33,8 @@ export function migratePrimeng(options: Schema): Rule {
     };
 
     const start = `/${(options.path ?? '').replaceAll('\\', '/').replace(/^\.?\/+|\/+$/g, '')}`;
-    const paths = [...sources(tree.getDir(start))];
+    const all = [...sources(tree.getDir(start))];
+    const paths = all.filter((path) => /\.(ts|html)$/.test(path));
     const everything = start === '/' || start === '/src';
     if (everything && (!names.length || names.includes('service'))) {
       for (const path of paths) plan.scan(tree.readText(path));
@@ -47,9 +49,18 @@ export function migratePrimeng(options: Schema): Rule {
       .map((entry) => ({ ...entry, root: isRoot(entry.text) }))
       // The root last: it gets the outlets the rest turned out to need.
       .sort((a, b) => Number(a.root) - Number(b.root));
-    for (const { path, text } of classes) {
-      new SourceFile(path, text, { files, parsers, rules, report, done, plan }).migrate();
+    let waiting: Waiting[] = [];
+    const shared = { files, parsers, rules, report, done, plan, waiting };
+    for (const { path, text } of classes) new SourceFile(path, text, shared).migrate();
+    for (const path of paths) {
+      if (!waiting.length) break;
+      const text = path.endsWith('.ts') ? tree.readText(path) : '';
+      if (!text.includes('@NgModule')) continue;
+      const met = new SourceFile(path, text, shared).provide(waiting);
+      waiting = waiting.filter((component) => !met.includes(component));
     }
+    for (const { unmet } of waiting) unmet();
+    if (report.total) leftovers(all, { ts: parsers.ts, files, report });
     if (plan.moving.size && !plan.placed) {
       report.add({
         kind: 'todo',
@@ -78,7 +89,7 @@ export function migratePrimeng(options: Schema): Rule {
 
 function* sources(dir: DirEntry): Generator<string> {
   for (const file of dir.subfiles) {
-    if ((file.endsWith('.ts') && !file.endsWith('.d.ts')) || file.endsWith('.html')) {
+    if (/\.(ts|html|css|scss|sass|less)$/.test(file) && !file.endsWith('.d.ts')) {
       yield dir.path === '/' ? `/${file}` : `${dir.path}/${file}`;
     }
   }

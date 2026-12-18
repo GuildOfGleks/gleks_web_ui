@@ -49,7 +49,20 @@
       (keydown)="onTriggerKeydown($event)"
     >
       <span class="gog-select__value" [class.gog-select__value--placeholder]="!selectedOption()">
-        {{ selectedLabel() || effectivePlaceholder() }}
+        @if (valueSlot(); as slot) {
+          @if (selectedOption(); as option) {
+            <ng-container
+              *ngTemplateOutlet="
+                slot.templateRef;
+                context: { $implicit: option, label: selectedLabel() }
+              "
+            />
+          } @else {
+            {{ effectivePlaceholder() }}
+          }
+        } @else {
+          {{ selectedLabel() || effectivePlaceholder() }}
+        }
       </span>
 
       <span

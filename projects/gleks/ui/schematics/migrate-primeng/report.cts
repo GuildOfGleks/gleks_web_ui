@@ -16,6 +16,8 @@ export class Report {
   readonly converted = new Map<string, number>();
   readonly looks = new Map<string, number>();
   readonly files = new Set<string>();
+  /** Stylesheets that name classes of PrimeNG's markup, with the classes. */
+  readonly styles = new Map<string, ReadonlySet<string>>();
   /** A `gog-dialog` was written, and it draws through an outlet the app has to have. */
   needsOutlet = false;
 
@@ -83,6 +85,18 @@ export class Report {
         '| --- | --- |',
       );
       for (const [name, n] of ranked(this.looks)) out.push(`| \`${name}\` | ${n} |`);
+      out.push('');
+    }
+    if (this.styles.size) {
+      out.push(
+        '## Stylesheets that name PrimeNG',
+        '',
+        'These rules find nothing in a converted component. Most looks are a `--gog-*` token now.',
+        '',
+      );
+      for (const [file, names] of [...this.styles].sort(([a], [b]) => a.localeCompare(b))) {
+        out.push(`- ${file}: ${[...names].sort().join(', ')}`);
+      }
       out.push('');
     }
     return out.join('\n');

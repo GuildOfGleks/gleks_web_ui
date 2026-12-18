@@ -1162,6 +1162,18 @@ primitive at all: its rows genuinely vary in height, so it needed a second one.
 
 ---
 
+### What a second PrimeNG app asked for (2026-12-18)
+
+Counted by `migrate-primeng` over an app with 355 templates; each number is places left to a person
+because the library has no counterpart. Additive, and none is decided.
+
+- **The end of a column resize as an output of `gog-table`** (15), so an app can save the widths.
+- **`maximizable` on `gog-dialog`** (11), with an output for the change. One app component resizes a PDF by it.
+- **A second title row in `gog-table`** (8), and a column's own comparison function (10).
+- **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
+- **`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
+  `p-contextmenu` (12), `p-picklist` (14) and `p-togglebutton` (8). The components exist; the rules do not.
+
 ## What is not here
 
 - **The lab's deferred work** lives in `docs/lab-after-publish.md`, because it is keyed to

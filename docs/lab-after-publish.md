@@ -230,6 +230,9 @@ delete the section too.
   `zIndex` row reads `--gog-dialog-z`), plus the lazy-route case — the showcase's Behaviour section
   has a live version. If the lab has a lazily-routed page that opens a dialog, check whether it
   worked around this.
+- **Paginator, Popover, Menu, Select, Table, Inputfield and Textarea pages** (CHANGELOG 21.21.0, _Added_):
+  `gogPaginate` and `goTo()`; `open($event)`; `gogDropdownValue`, also on the dropdown-templates page;
+  the methods `focus`, `openPanel`, `closePanel`, `resetFilter`, `reset`, `scrollToTop`; `filter` as a model.
 - **Component classes are `Gog*`** (CHANGELOG 21.21.0, _Changed_ and _Deprecated_): every
   `*Component` the lab imports or quotes moves to its `Gog` name — about 2270 occurrences in 476
   files, nearly all in the examples' TS tabs and the lab's own imports, so a word-bounded rename of

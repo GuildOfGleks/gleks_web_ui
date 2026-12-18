@@ -9,8 +9,9 @@ Target: 21.21.0. Phase 5 of `docs/primeng-migration.md`. The code is in
 | 2   | Rules for what converts by a tool                                     | done 2026-12-17                           |
 | 3   | A run over a copy of a real app, compiled with AOT                    | done 2026-12-17                           |
 | 4   | Messages, confirmations and `DialogService`                           | done 2026-12-18, `docs/primeng-compat.md` |
-| 5   | Menus, popover, paginator, radio, tree, pick list                     | by hand; a rule where one is worth it     |
-| 6   | The converted app looked at in a browser                              | not done                                  |
+| 5   | Popover, paginator, what a class holds, module imports, leftovers     | done 2026-12-18                           |
+| 6   | Context menu, radio, toggle button, pick list, chart                  | by hand; a rule where one is worth it     |
+| 7   | The converted app looked at in a browser                              | one app done; the second one, login page  |
 
 ## What it does
 
@@ -70,6 +71,25 @@ report more.
 Two checks found what the compiler could not. Comparing every `{{ }}` and handler before and after
 showed cells lost because they held a `pRowToggler`, and a click lost with the `<span>` it was on.
 Running it twice showed `pBadge` skipped on a button. Both are in the spec now.
+
+### The second run over it, 2026-12-18
+
+The rules of part 5 came out of that run. With them: 4101 elements in 563 files, and 457 places for a
+person against 613, counted the same way. The report then lists 52 more it used to miss: directives and
+`querySelector` strings that look for PrimeNG's markup.
+
+The build still named 88 errors, 52 of them `panelRef.el.nativeElement.id`. The number did not fall because
+calls that used to compile and throw at runtime are errors now. The app built after edits by hand in 24
+files, theme setup included.
+
+- **A class that holds a component is converted with its template.** Where `strictTemplates` is off, a
+  `Table` that is really a `GogTableComponent` compiles and throws on the first press. So a member gets its
+  new type, the calls that have a name here get it, and the rest are left for the compiler to name.
+- **What names the markup from outside is only reported**, except a directive's selector when nothing in
+  the file is PrimeNG's any more. `p-dialog[appDrag]` matches nothing after a run and nothing says so; the
+  build's only hint is "not used within the template".
+- The app also uses Angular Material, beside PrimeNG in the same templates. The two do not get in each
+  other's way, so it can stay.
 
 ## Limits worth knowing
 

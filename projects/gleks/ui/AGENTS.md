@@ -996,7 +996,7 @@ toggles) — this is a real ARIA distinction, not cosmetic.
 | `maskValue`                               | `GogMaskValue`         | `'raw'`                             | what the **form** gets: slot characters only (`'raw'`) or the text as shown (`'formatted'`)       |
 
 Model: `value: string` (always a string, even for `type="number"` — the _form control_ value is
-`number | null`, but the `[(value)]` model mirrors the raw text). CVA: yes.
+`number | null`, but the `[(value)]` model mirrors the raw text). Method `focus(options?)`, since 21.21.0. CVA: yes.
 
 Slots: project `<span gogInputAddonStart>`/`<span gogInputAddonEnd>` (or a `<button>`) for
 custom leading/trailing markup — a normal DOM element with its own `aria-label`, click handler
@@ -1199,7 +1199,7 @@ Types: `GogMask`, `GogMaskTokens`, `GogMaskValue`, `GogMaskState`.
 | `errorMessage`, `errorDisplay`, `disabled`, `size`, `fullWidth`          |                                                                               | same shape as inputfield                       |
 | `clearable`, `clearAriaLabel`, `floatLabel`, `floatLabelShowPlaceholder` |                                                                               | same shape as inputfield                       |
 
-Model: `value: string`. CVA: yes.
+Model: `value: string`. Method `focus(options?)`, since 21.21.0. CVA: yes.
 
 ```html
 <gog-textarea label="Notes" formControlName="notes" [rows]="6" resize="vertical" />
@@ -1247,7 +1247,13 @@ CVA: yes, both. Slots (shared): `<ng-template gogDropdownChevron let-open>` (cus
 `open` is `GogDropdownChevronContext`'s, since 21.15.0 — the library turns only its own chevron, so a
 custom one draws its open state from `open`, the rule `gogAccordionChevron` follows),
 `<ng-template gogDropdownOption [gogDropdownOptionTypeOf]="options" let-opt let-selected="selected" let-label="label">`
-(custom option row, on all three — the `TypeOf` binding types `opt`). Multiselect adds `<ng-template gogMultiselectClearIcon>`.
+(custom option row, on all three — the `TypeOf` binding types `opt`). `gog-select` also takes
+`<ng-template gogDropdownValue [gogDropdownValueTypeOf]="options" let-opt let-label="label">`, since
+21.21.0: what the closed field shows for the chosen option, in place of its label. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
+
+Methods (via template ref), since 21.21.0: `focus(options?)`, `openPanel()`, `closePanel()` on every
+dropdown field, and, where there is a search box, `resetFilter()` and the signal `visibleOptions()` — what
+the search leaves.
 
 **`virtualize` for a list in the thousands, and only when you mean it.** Unwindowed, 10 000
 options build 10 000 DOM rows to show about six: measured in Chrome that is 512ms before the panel
@@ -3135,6 +3141,11 @@ should not say "current" in the name as well, or it is heard twice.
 
 Models: `page: number` (1-based, self-clamps) and `pageSize: number`.
 
+**`gogPaginate` is the one event to load rows from**, since 21.21.0: `GogPaginateEvent`
+(`{ page, pageSize, first }`, `first` being the 0-based index of the page's first row). It comes once
+for a press, a new page size or `goTo(page)`, and not when the app binds `page` or the page is clamped.
+`pageChange` and `pageSizeChange` both fire when a new size returns to page 1.
+
 **Give it `totalRecords` instead of `totalPages` when you know the row count** — it then derives
 the page count from `pageSize` itself, which is what removes the
 `computed(() => Math.ceil(total / size))` a consumer would otherwise have to write _and_ keep in
@@ -3567,6 +3578,8 @@ field the reader types into is yours, wherever it stands.
 
 - **It searches the data, not the screen.** A `gogColumnBody` that draws a date or a status name is
   not read, so add the text to the row if it has to be found.
+- `filter` is a model since 21.21.0, so a page that holds the table can write `table.filter.set(text)`.
+  `table.reset()` clears the text, the sort and the page; `table.scrollToTop()` scrolls the rows back.
 - A new text goes to page 1, without `gogPageChange`; `showTotal` counts what was found.
 - A selected or open row that is filtered out stays in `selection` and `expandedRows`.
 - Put a `gog-empty-state` in `gogTableEmpty`, so that finding nothing is announced.
@@ -3805,6 +3818,9 @@ a shortcut hint without an input per piece:
 | ----------- | -------------------------- | -------- | ---------------------------------------------------------------------------- |
 | `direction` | `'auto' \| 'up' \| 'down'` | `'auto'` | `'auto'` drops down whenever the panel fits and flips up only when it cannot |
 | `ariaLabel` | `string`                   | `''`     | Names the panel itself                                                       |
+
+Methods `open(trigger)`, `close()`, `toggle(trigger)`: the trigger is the element or, since 21.21.0, the
+event of the press.
 
 **There is no `appendToBody`.** The panel always renders into `<body>` and is placed from the
 trigger's measured rect, so a menu inside `gog-scroll`, `gog-table` or any `overflow: hidden`
@@ -4049,7 +4065,9 @@ the trigger's `--gog-dropdown-z`.
 | `ariaLabelledby` | `string`                   | `''`     | or the id of a heading inside it          |
 
 Outputs `gogOpened`, `gogClosed`. Methods `open(trigger)`, `close(restoreFocus?)`,
-`toggle(trigger)`; signal `isOpen`. The trigger gets `aria-haspopup="dialog"`, `aria-expanded` and,
+`toggle(trigger)`; signal `isOpen`. `open` and `toggle` take the element or, since 21.21.0, the event of
+the press: `(click)="load(row); details.toggle($event)"`, which suits one popover shared by many rows.
+The panel is placed again when its content changes size. A `gogPopoverTrigger` gets `aria-haspopup="dialog"`, `aria-expanded` and,
 while open, `aria-controls`. Tokens `--gog-popover-*`; the width is a measure,
 `min(52ch, calc(100vw - 32px))`, and the height caps at `--gog-popover-max-height` and the room
 beside the trigger, scrolling inside.

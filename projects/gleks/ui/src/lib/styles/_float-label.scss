@@ -50,6 +50,12 @@
   $rest-top: 50%,
   $rest-centered: true
 ) {
+  /*
+   * A browser fills a saved login before the reader touches the page, and tells the script nothing
+   * until they do: the stylesheet is the only place that knows there is text under the label.
+   */
+  $up: ':is(#{$block}--floated, :has(:autofill))';
+
   #{$label} {
     position: absolute;
     inset-inline-start: #{$pad-x};
@@ -100,7 +106,7 @@
     }
   }
 
-  #{$block}--float-in#{$block}--floated #{$label} {
+  #{$block}--float-in#{$up} #{$label} {
     top: var(--gog-#{$prefix}-float-label-in-top);
     @if $rest-centered {
       transform: translateY(0);
@@ -108,7 +114,7 @@
     @include floated-typography($prefix);
   }
 
-  #{$block}--float-on#{$block}--floated #{$label} {
+  #{$block}--float-on#{$up} #{$label} {
     top: 0;
     transform: translateY(-50%);
     @include floated-typography($prefix);
@@ -119,7 +125,7 @@
     inset-inline-start: calc(#{$pad-x} - 4px);
   }
 
-  #{$block}--float-over#{$block}--floated #{$label} {
+  #{$block}--float-over#{$up} #{$label} {
     top: calc(-1 * var(--gog-#{$prefix}-float-label-over-gap));
     transform: translateY(-100%);
     @include floated-typography($prefix);

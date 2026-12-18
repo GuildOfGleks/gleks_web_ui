@@ -8,6 +8,7 @@ export {
   GogDropdownChevronDirective,
   GogDropdownFieldBase,
   GogDropdownOptionDirective,
+  GogDropdownValueDirective,
   GogFilterableDropdownBase,
 } from '@guildofgleks/ui/shared/dropdown';
 export { GogFloatLabelState } from '@guildofgleks/ui/shared';
@@ -22,6 +23,7 @@ export type {
   GogDropdownChevronContext,
   GogDropdownOption,
   GogDropdownOptionContext,
+  GogDropdownValueContext,
 } from '@guildofgleks/ui/shared/dropdown';
 export type {
   GogDropdownDirection,

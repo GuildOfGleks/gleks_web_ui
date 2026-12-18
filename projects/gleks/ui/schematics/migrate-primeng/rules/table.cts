@@ -665,10 +665,10 @@ function tableInputs(el: El, { selects }: Plan): void {
       : "'asc'";
     attrs.bind('sort', `{ field: ${is.expression(field)}, direction: ${direction} }`);
   }
-  if (attrs.take('globalFilterFields')) {
-    el.todo(
-      'filterGlobal() is [filter] here: bind the search text, and the columns are the fields',
-    );
+  // The columns are searched anyway; these may name a field that has none.
+  const searched = attrs.rename('globalFilterFields', 'filterFields');
+  if (searched && !attrs.refs().length) {
+    el.todo('filterGlobal() is [filter] here: bind the search text');
   }
   if (attrs.take('customSort') || attrs.event('sortFunction')) {
     const sorter = attrs.takeEvent('sortFunction');

@@ -526,6 +526,8 @@ function dropdown(el: El): string {
 
   const item = el.takeSlot('item');
   const chevron = el.takeSlot('dropdownicon');
+  const single = el.tag === 'p-select' || el.tag === 'p-dropdown';
+  const shown = single ? el.takeSlot('selecteditem') : undefined;
   if (el.takeSlot('selecteditem', 'selecteditems')) {
     el.todo('its #selectedItem template went: the field shows the label of the option');
   }
@@ -540,8 +542,10 @@ function dropdown(el: El): string {
   el.leftoverSlots();
   if (item) el.use('dropdown', 'GogDropdownOptionDirective');
   if (chevron) el.use('dropdown', 'GogDropdownChevronDirective');
+  if (shown) el.use('dropdown', 'GogDropdownValueDirective');
   return stack(
     el,
+    shown && slotAs(el, shown, 'gogDropdownValue', 'gogDropdownValueTypeOf'),
     item && slotAs(el, item, 'gogDropdownOption', 'gogDropdownOptionTypeOf'),
     chevron && slotAs(el, chevron, 'gogDropdownChevron'),
     el.inner(),
