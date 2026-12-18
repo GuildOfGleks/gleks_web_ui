@@ -167,6 +167,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Changed
 
+- **`floatLabel="on"` no longer makes the field taller.** The label rests in the middle and moves onto the
+  border, so the field keeps the height it has without one. `'in'` still grows, as its label stays inside.
 - **`gog-file-upload` without `multiple` says "Drop a file here or"**, in place of "files". Its word is
   `GOG_CONFIG.labels.fileDropOne`; where only `fileDrop` is set, that is used as before.
 - **`GogDropdownBase` is two classes now.** The field half — label, size, error, clear button, placement, the
@@ -217,6 +219,18 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A dropdown panel with `appendToBody` ignored `--gog-dropdown-z` and its own height cap.** With
+  `--gog-z-base` set the panel could open under the page; and opening down, it took all the room below the
+  field instead of `--gog-<block>-panel-max-height`. Both hold now in `gog-select`, `gog-multiselect`,
+  `gog-autocomplete` and `gog-tree-select`. For a taller list, raise the token or set `dropdownMaxHeight`.
+- **The `+N` of `gog-multiselect` and `gog-tree-select` follows the text**, in place of standing at the far
+  end of the field. `--gog-multiselect-overflow-gap` is 4px, was 8px.
+- **The tooltip with the whole selection no longer opens over the open panel**, and any `gogTooltip` closes
+  when its text goes away or it is disabled while showing.
+- **The tick of `gog-checkbox` stood a pixel up and to the left** where the box was not on a whole pixel.
+  `--gog-checkbox-icon-size` is now the size of the tick itself, where the tick was 1.2 of it; the defaults
+  moved with it.
+- **An empty `gog-select` or `gog-multiselect` with no placeholder was lower than a filled one.**
 - **A `gog-popover` stayed open after its trigger had left the page**, with nothing to belong to. And one
   opened from inside another closed the outer one, which took the inner one's trigger away with it.
 - **Dragging a dialog opened by `DialogService` created its content again**, so anything typed into it

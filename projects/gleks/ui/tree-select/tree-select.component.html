@@ -14,7 +14,7 @@
   }
 
   <div
-    [gogTooltip]="summary().hidden > 0 ? chosenListTpl : null"
+    [gogTooltip]="summary().hidden > 0 && !isOpen() ? chosenListTpl : null"
     class="gog-ms"
     role="combobox"
     aria-haspopup="tree"
@@ -42,16 +42,14 @@
       <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- as above -->
       <label class="gog-ms__label gog-ms__label--float" [id]="labelId">{{ label() }}</label>
     }
-    <span
-      #valueEl
-      class="gog-ms__value"
-      [class.gog-ms__value--placeholder]="chosenLabels().length === 0"
-    >
-      {{ summary().text || effectivePlaceholder() }}
+    <span #summaryEl class="gog-ms__summary">
+      <span class="gog-ms__value" [class.gog-ms__value--placeholder]="chosenLabels().length === 0">
+        {{ summary().text || effectivePlaceholder() }}
+      </span>
+      @if (summary().hidden > 0) {
+        <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
+      }
     </span>
-    @if (summary().hidden > 0) {
-      <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
-    }
 
     <span class="gog-ms__actions">
       <span

@@ -30,10 +30,13 @@ export function fitLabels(
   width: number,
 
   measure: (text: string) => number,
+
+  /** Room a `+N` badge takes, with the gap before it; measured as text unless the caller knows better. */
+  badgeWidth: (count: number) => number = (count) => measure(` +${count}`),
 ): GogMultiselectSummary {
   // Room the "+N" badge will need; reserved up front so adding it can't cause a second overflow.
 
-  const reserve = labels.length > 1 ? measure(` +${labels.length}`) : 0;
+  const reserve = labels.length > 1 ? badgeWidth(labels.length) : 0;
 
   let text = '';
 

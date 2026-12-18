@@ -151,15 +151,10 @@
   /* A label floating inside its field makes the box taller. */
   .gog-input-group:has(
     .gog-input-wrapper--float-in,
-    .gog-input-wrapper--float-on,
     .gog-select--float-in,
-    .gog-select--float-on,
     .gog-ms-wrapper--float-in,
-    .gog-ms-wrapper--float-on,
     .gog-autocomplete--float-in,
-    .gog-autocomplete--float-on,
-    .gog-datepicker--float-in,
-    .gog-datepicker--float-on
+    .gog-datepicker--float-in
   ) {
     --gog-input-group-reserve: var(--gog-field-float-label-reserve);
   }

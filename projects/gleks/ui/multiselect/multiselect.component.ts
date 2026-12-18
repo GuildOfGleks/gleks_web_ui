@@ -163,9 +163,9 @@ export class GogMultiselectComponent<
   /** Comma-joined selection — the full text, before any overflow trimming. */
   readonly selectedNames = computed(() => this.selectedLabels().join(', '));
 
-  private readonly valueRef = viewChild<ElementRef<HTMLElement>>('valueEl');
+  private readonly summaryRef = viewChild<ElementRef<HTMLElement>>('summaryEl');
   /** What of the selection fits on one line, and how much of it does not. */
-  protected readonly summary = gogLabelSummary(this.selectedLabels, this.valueRef);
+  protected readonly summary = gogLabelSummary(this.selectedLabels, this.summaryRef);
   protected readonly hasFloatValue = computed(() => this.value().length > 0);
 
   protected isSelected(option: TOption): boolean {

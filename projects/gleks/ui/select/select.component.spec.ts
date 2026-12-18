@@ -758,6 +758,25 @@ describe('GogSelectComponent', () => {
       expect(panel.style.zIndex).toBe('1500');
     });
 
+    it('keeps the panel to its own cap when there is more room below than that', async () => {
+      fixture.componentRef.setInput('options', [{ id: 'a', name: 'Alpha' }]);
+      fixture.componentRef.setInput('appendToBody', true);
+      fixture.componentRef.setInput('dropdownDirection', 'down');
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const host = fixture.nativeElement as HTMLElement;
+      host.style.setProperty('--gog-select-panel-max-height', '180px');
+      const trigger = host.querySelector('.gog-select__control') as HTMLElement;
+      stubRect(trigger, { top: 10, bottom: 50, left: 20, width: 200 });
+      trigger.click();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const panel = document.body.querySelector('[role="listbox"]') as HTMLElement;
+      expect(panel.style.maxHeight).toBe('180px');
+    });
+
     it('selecting an option from the portal updates the value and closes it', async () => {
       fixture.componentRef.setInput('options', [
         { id: 'a', name: 'Alpha' },

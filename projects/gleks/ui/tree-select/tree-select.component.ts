@@ -118,7 +118,7 @@ export class GogTreeSelectComponent<
   protected readonly panelTemplate = viewChild<TemplateRef<unknown>>('panelTpl');
   protected readonly chevronSlot = contentChild(GogDropdownChevronDirective);
   private readonly nodeSlot = contentChild(GogTreeNodeDirective);
-  private readonly valueRef = viewChild<ElementRef<HTMLElement>>('valueEl');
+  private readonly summaryRef = viewChild<ElementRef<HTMLElement>>('summaryEl');
   private readonly injector = inject(Injector);
 
   protected readonly triggerClass = 'gog-ms';
@@ -174,7 +174,7 @@ export class GogTreeSelectComponent<
     const missing = this.keys().filter((key) => !byKey.has(gogTreeKey(key)));
     return [...this.chosen().map((item) => item.label), ...missing.map((key) => name(key))];
   });
-  protected readonly summary = gogLabelSummary(this.chosenLabels, this.valueRef);
+  protected readonly summary = gogLabelSummary(this.chosenLabels, this.summaryRef);
 
   /** An appended panel that opens upwards hangs from its bottom edge, so it may grow and shrink. */
   protected readonly panelBottom = computed(() => {

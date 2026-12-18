@@ -151,7 +151,7 @@ exist.
 - **`floatLabel: GogFloatLabelVariant = 'none' | 'in' | 'on' | 'over'`** (default `'none'`) on
   the six field controls: inputfield, textarea, select, multiselect, autocomplete, datepicker.
   `'in'` floats up but stays inside the border, `'on'` floats to sit centered on the top border
-  line, `'over'` floats fully above the field. Pair with `floatLabelShowPlaceholder` (default
+  line, `'over'` floats fully above the field. Only `'in'` makes the field taller. Pair with `floatLabelShowPlaceholder` (default
   `false`) to reveal the field's own `placeholder` once the label has floated clear. It is the
   whole of a PrimeNG `p-floatlabel`: there is no wrapper element, and an input group — a
   `gog-inputfield` with `gogInputAddonStart`/`gogInputAddonEnd` — floats its label the same way,

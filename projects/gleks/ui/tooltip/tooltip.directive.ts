@@ -8,6 +8,7 @@ import {
   TemplateRef,
   ViewContainerRef,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -127,6 +128,10 @@ export class GogTooltipDirective {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.cleanup());
+    // Nothing left to say, so nothing is left showing — a hint bound to a condition included.
+    effect(() => {
+      if (!this.gogTooltip() || this.gogTooltipDisabled()) this.cleanup();
+    });
   }
 
   protected onPointerEnter(): void {

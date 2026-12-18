@@ -21,6 +21,7 @@ import {
   readOption,
   resolveConfigured,
   resolveCssLengthPx,
+  resolveLengthToken,
   resolveRipple,
   type RovingFocusKey,
 } from '@guildofgleks/ui/shared';
@@ -697,9 +698,8 @@ export abstract class GogDropdownBase<
   /** The row metrics as well, and with them the window's first numbers. */
   protected override refreshPanelMetrics(): void {
     super.refreshPanelMetrics();
-    const styles = this.isBrowser ? getComputedStyle(this.elRef.nativeElement) : null;
     const read = (token: string, fallback: number): number =>
-      styles ? readPx(styles.getPropertyValue(token), fallback) : fallback;
+      this.isBrowser ? resolveLengthToken(this.elRef.nativeElement, token, fallback) : fallback;
     this.optionGap = read(this.optionGapToken, 0);
     this.optionsPadding = read(this.optionsPaddingToken, 0);
     this.optionHeight = read(this.optionHeightToken, FALLBACK_OPTION_HEIGHT);

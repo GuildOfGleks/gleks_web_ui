@@ -129,10 +129,10 @@
   --gog-control-checkbox-label-size-lg: 1.0625rem;
   --gog-control-checkbox-label-size-slg: 1.1875rem;
   --gog-control-checkbox-icon-size-xsm: 10px;
-  --gog-control-checkbox-icon-size-sm: 12px;
-  --gog-control-checkbox-icon-size-md: 14px;
-  --gog-control-checkbox-icon-size-lg: 18px;
-  --gog-control-checkbox-icon-size-slg: 22px;
+  --gog-control-checkbox-icon-size-sm: 14px;
+  --gog-control-checkbox-icon-size-md: 16px;
+  --gog-control-checkbox-icon-size-lg: 22px;
+  --gog-control-checkbox-icon-size-slg: 26px;
 
   /* ── Field sizing ───────────────────────────────────────────────────────────────
      One scale for every text field — input, textarea, select, multiselect, autocomplete and
@@ -1761,7 +1761,7 @@
   --gog-multiselect-overflow-font-size: var(--gog-text-sm);
   /* Sits on the value's baseline, so it takes the field text leading. */
   --gog-multiselect-overflow-line-height: var(--gog-field-line-height);
-  --gog-multiselect-overflow-gap: var(--gog-space-8);
+  --gog-multiselect-overflow-gap: var(--gog-space-4);
   --gog-multiselect-min-width: 120px;
   --gog-multiselect-panel-max-width: 420px;
   --gog-multiselect-actions-inset: var(--gog-control-icon-offset);

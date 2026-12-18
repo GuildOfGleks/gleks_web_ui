@@ -35,6 +35,8 @@ import {
   resolveConfigured,
   resolveCssLengthPx,
   resolveDropdownPlacement,
+  resolveLengthToken,
+  resolveNumberToken,
 } from '@guildofgleks/ui/shared';
 
 /** Gap between the trigger and the panel. */
@@ -130,8 +132,8 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
    * Fixed panel max-height as any CSS length, applied only when `appendToBody` is set.
    * `px`, `%` and `vh` also feed the up/down placement math (see `resolveCssLengthPx`); any
    * other unit still renders correctly but is invisible to that heuristic, so the panel may
-   * pick the "wrong" side close to a viewport edge. Left unset the panel keeps the existing
-   * viewport-derived, auto-flipping height.
+   * pick the "wrong" side close to a viewport edge. Left unset the panel is as tall as its
+   * `--gog-<block>-panel-max-height` token allows, or as the room on its side does.
    */
   readonly dropdownMaxHeight = input<string | null>(null);
   /** Unset, falls back to `GOG_CONFIG.dropdown.appendToBody`, then to `false`. */
@@ -279,7 +281,7 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     const width = this.panelPlacement()?.width;
     return width != null ? `${width}px` : null;
   });
-  /** `dropdownMaxHeight`, or the viewport-derived max-height from `panelPlacement`. */
+  /** `dropdownMaxHeight`, or the panel's own cap held to the room there is. */
   protected readonly resolvedPanelMaxHeight = computed(() => {
     const maxHeight = this.panelPlacement()?.maxHeight;
     return this.dropdownMaxHeight() ?? (maxHeight != null ? `${maxHeight}px` : null);
@@ -535,12 +537,12 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
       return;
     }
 
-    const styles = getComputedStyle(this.elRef.nativeElement);
-    this.maxPanelHeight = readPx(
-      styles.getPropertyValue(this.panelMaxHeightToken),
+    this.maxPanelHeight = resolveLengthToken(
+      this.elRef.nativeElement,
+      this.panelMaxHeightToken,
       FALLBACK_MAX_PANEL_HEIGHT,
     );
-    this.panelZIndex.set(this.resolvedAppendToBody() ? this.resolvePanelZIndex(styles) : null);
+    this.panelZIndex.set(this.resolvedAppendToBody() ? this.resolvePanelZIndex() : null);
   }
 
   /**
@@ -568,20 +570,22 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     return host.querySelector<HTMLElement>(`.${this.triggerClass}`) ?? host;
   }
 
-  /** The stacking order the panel would have had if it were still inside the subtree. */
-  private resolvePanelZIndex(triggerStyles: CSSStyleDeclaration): number {
-    const inherited = triggerStyles.getPropertyValue('--gog-dropdown-z').trim();
-    if (inherited) {
-      return readPx(inherited, DEFAULT_PANEL_Z_INDEX);
+  /**
+   * The stacking order the panel would have had if it were still inside the subtree. Resolved, not
+   * parsed: the token is a `calc()` of `--gog-z-base`, which a parse turns into the fallback.
+   */
+  private resolvePanelZIndex(): number {
+    const host = this.elRef.nativeElement as HTMLElement;
+    if (getComputedStyle(host).getPropertyValue('--gog-dropdown-z').trim()) {
+      return resolveNumberToken(host, '--gog-dropdown-z', DEFAULT_PANEL_Z_INDEX);
     }
 
     // Not every DOM implementation resolves inherited custom properties through
     // getComputedStyle (jsdom does not), so also look for an inline declaration up the
     // tree — which is exactly how gog-dialog hands its stacking order to nested dropdowns.
-    for (let el: HTMLElement | null = this.elRef.nativeElement; el; el = el.parentElement) {
-      const declared = el.style.getPropertyValue('--gog-dropdown-z').trim();
-      if (declared) {
-        return readPx(declared, DEFAULT_PANEL_Z_INDEX);
+    for (let el: HTMLElement | null = host; el; el = el.parentElement) {
+      if (el.style.getPropertyValue('--gog-dropdown-z').trim()) {
+        return resolveNumberToken(el, '--gog-dropdown-z', DEFAULT_PANEL_Z_INDEX);
       }
     }
 
@@ -601,7 +605,11 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     );
 
     this.dropdownDirectionState.set(placement.direction);
-    this.panelPlacement.set(placement);
+    // A panel opening down is given all the room below it, which is a limit and not a size.
+    this.panelPlacement.set({
+      ...placement,
+      maxHeight: Math.min(placement.maxHeight, this.maxPanelHeight),
+    });
   }
 }
 

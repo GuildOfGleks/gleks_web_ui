@@ -76,26 +76,24 @@
   }
 
   /*
-   * 'in' and 'on' keep the label inside/on the border at all times, so — unlike 'over', which
-   * floats fully clear of the box — they need genuine headroom above the text the whole time
-   * the variant is active, not only once floated. Without this the floated label (font-size
-   * shrunk, pinned near the top) simply overlaps the vertically-centered text instead of
-   * clearing it. `padding-top` grows (not both edges) so the extra room lands above the text;
+   * 'in' keeps the floated label inside the box, so it needs genuine headroom above the text the
+   * whole time the variant is active, not only once floated. Without this the floated label
+   * (font-size shrunk, pinned near the top) simply overlaps the vertically-centered text instead
+   * of clearing it. 'on' and 'over' put the label on the border and above it, and leave the
+   * field the height it has without a label.
+   * `padding-top` grows (not both edges) so the extra room lands above the text;
    * the resting label's `top` is pinned to that same grown offset instead of the box's true
    * center so it still lines up with the (now off-center) text at rest.
    */
-  #{$block}--float-in,
-  #{$block}--float-on {
+  #{$block}--float-in {
     --gog-#{$prefix}-float-top-padding: calc(#{$pad-y} + var(--gog-#{$prefix}-float-label-reserve));
   }
 
-  #{$block}--float-in #{$field},
-  #{$block}--float-on #{$field} {
+  #{$block}--float-in #{$field} {
     padding-top: var(--gog-#{$prefix}-float-top-padding);
   }
 
-  #{$block}--float-in #{$label},
-  #{$block}--float-on #{$label} {
+  #{$block}--float-in #{$label} {
     top: var(--gog-#{$prefix}-float-top-padding);
     @if $rest-centered {
       transform: none;

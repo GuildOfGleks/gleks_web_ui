@@ -23,7 +23,7 @@
   }
 
   <div
-    [gogTooltip]="summary().hidden > 0 ? selectedListTpl : null"
+    [gogTooltip]="summary().hidden > 0 && !isOpen() ? selectedListTpl : null"
     class="gog-ms"
     role="combobox"
     [attr.tabindex]="isDisabled() ? -1 : 0"
@@ -51,16 +51,19 @@
       <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- associated via aria-labelledby above instead, see comment -->
       <label class="gog-ms__label gog-ms__label--float" [id]="labelId()">{{ label() }}</label>
     }
-    <span #valueEl class="gog-ms__value" [class.gog-ms__value--placeholder]="!selectedNames()">
-      {{ summary().text || effectivePlaceholder() }}
+    <span #summaryEl class="gog-ms__summary">
+      <span class="gog-ms__value" [class.gog-ms__value--placeholder]="!selectedNames()">
+        {{ summary().text || effectivePlaceholder() }}
+      </span>
+      <!--
+        Only what fits is shown; the rest is collapsed into a count. The tooltip is the way to read
+        the whole selection back, so it is bound only while something is actually hidden, and not
+        over the open panel, which shows the selection itself.
+      -->
+      @if (summary().hidden > 0) {
+        <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
+      }
     </span>
-    <!--
-      Only what fits is shown; the rest is collapsed into a count. The tooltip is the way to read
-      the whole selection back, so it is bound only while something is actually hidden.
-    -->
-    @if (summary().hidden > 0) {
-      <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
-    }
 
     <span class="gog-ms__actions">
       <!-- Only the default chevron turns; a custom one gets `open` and draws the state itself. -->
