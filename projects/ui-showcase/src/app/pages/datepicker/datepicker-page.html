@@ -476,6 +476,26 @@
       </p>
       <gog-calendar class="datepicker-page__stretched" />
     </div>
+
+    <h3>several days, and highlightedDates</h3>
+    <p class="datepicker-page__note">
+      <code>selectionMode="multiple"</code> adds a day on a press and takes it back on a second one;
+      the days are in <code>[(dates)]</code>. <code>highlightedDates</code> takes a function of the
+      date and washes those days without picking them, as here between the two ends of a stay.
+    </p>
+    <div class="datepicker-page__row">
+      <div class="datepicker-page__demo">
+        <gog-calendar
+          size="sm"
+          selectionMode="multiple"
+          [(dates)]="severalDays"
+          [showTodayButton]="false"
+        />
+        <code>{{ severalDays() | json }}</code>
+      </div>
+      <gog-calendar size="sm" [(value)]="stayFrom" [highlightedDates]="inStay" />
+      <gog-calendar size="sm" [(value)]="stayTo" [highlightedDates]="inStay" />
+    </div>
   </app-doc-section>
 
   <app-doc-section

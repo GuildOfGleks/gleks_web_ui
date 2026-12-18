@@ -63,6 +63,7 @@ export interface GogCalendarDay {
   rangeStart: boolean;
   rangeEnd: boolean;
   inRange: boolean;
+  highlighted?: boolean;
 }
 
 /** A month or a year to pick. `name` is what assistive tech reads where `label` is shortened. */
@@ -102,6 +103,7 @@ const DEFAULT_LABELS = {
  * ```html
  * <gog-calendar [(value)]="date" [min]="today" />
  * <gog-calendar selectionMode="range" [(value)]="range" [numberOfMonths]="2" />
+ * <gog-calendar selectionMode="multiple" [(dates)]="days" />
  * ```
  *
  * Split out from the field deliberately: `gog-datepicker` is three widgets (a date, a range
@@ -121,7 +123,13 @@ const DEFAULT_LABELS = {
 export class GogCalendarComponent {
   /** Two-way bindable selection: a `Date` in `'single'` mode, a `GogDateRange` in `'range'`. */
   readonly value = model<GogDatepickerValue>(null);
-  readonly selectionMode = input<GogDateSelectionMode>('single');
+  /**
+   * `'multiple'` picks any number of separate days: a press adds one and a second press takes it
+   * back. They are in `dates`, not in `value`, and there is no time section.
+   */
+  readonly selectionMode = input<GogDateSelectionMode | 'multiple'>('single');
+  /** The days picked with `selectionMode="multiple"`, earliest first. */
+  readonly dates = model<readonly Date[]>([]);
   /**
    * What is picked: a day, a whole month or a whole year. A month is its first day and a year its
    * first of January, both at midnight, so `value` is a `Date` whichever it is. `min` and `max`
@@ -136,6 +144,12 @@ export class GogCalendarComponent {
    * or "public holidays" without the consumer materialising every date in range first.
    */
   readonly disabledDates = input<((date: Date) => boolean) | null>(null);
+  /**
+   * Days to wash with the range colour, which changes nothing about picking them: the stay that
+   * two calendars pick the ends of, or the days that are partly booked. The colour is all it is, so
+   * say what it means in text as well.
+   */
+  readonly highlightedDates = input<((date: Date) => boolean) | null>(null);
   /**
    * BCP-47 tag driving the month and weekday names. Unset, falls back to
    * `GOG_CONFIG.datepicker.locale`, then to `'en-US'`.
@@ -288,10 +302,14 @@ export class GogCalendarComponent {
   });
   /** Whether what is on screen is what gets picked, rather than a way to it. */
   private readonly picking = computed(() => this.view() === this.precision());
-  protected readonly timeVisible = computed(() => this.showTime() && this.precision() === 'day');
+  protected readonly timeVisible = computed(
+    () => this.showTime() && this.precision() === 'day' && this.selectionMode() !== 'multiple',
+  );
 
   /** Drives the range preview while the second end is still being chosen. */
   protected readonly hoverDate = signal<Date | null>(null);
+  /** Several days have no one anchor, so the view follows them only until it has opened on them. */
+  private openedOnDates = false;
   /** Whether a focus move should also pull the DOM focus over — only after a keypress. */
   private pendingFocus = false;
 
@@ -350,8 +368,9 @@ export class GogCalendarComponent {
     }
     return current;
   });
+  private readonly wallDates = computed(() => this.dates().map((date) => this.toWall(date)));
   private readonly singleDate = computed<Date | null>(() => {
-    const current = this.wallValue();
+    const current = this.selectionMode() === 'single' ? this.wallValue() : null;
     return current instanceof Date ? current : null;
   });
 
@@ -438,6 +457,10 @@ export class GogCalendarComponent {
     // snap straight back — the next/previous buttons and PageUp/PageDown would all appear to
     // do nothing. It must react to the anchor changing, never to the view changing.
     effect(() => {
+      if (this.selectionMode() === 'multiple' && this.dates().length > 0) {
+        if (this.openedOnDates) return;
+        this.openedOnDates = true;
+      }
       const anchor = this.selectionAnchor() ?? this.toWall(this.defaultMonth());
       if (!anchor) return;
 
@@ -520,7 +543,8 @@ export class GogCalendarComponent {
     if (this.isDayDisabled(today)) return;
 
     this.browsing.set(null);
-    this.select(today);
+    // The button adds today to several days; it never takes it back.
+    if (!this.isPicked(today)) this.select(today);
     this.focusedDateState.set(today);
     this.viewMonthState.set(today);
   }
@@ -692,7 +716,18 @@ export class GogCalendarComponent {
   }
 
   private selectionAnchor(): Date | null {
+    if (this.selectionMode() === 'multiple') return this.wallDates()[0] ?? null;
     return this.selectionMode() === 'range' ? this.range().start : this.singleDate();
+  }
+
+  /** Whether `date` is one of the several days picked. */
+  private isPicked(date: Date): boolean {
+    return this.selectionMode() === 'multiple' && this.pickIndex(date) !== -1;
+  }
+
+  private pickIndex(date: Date): number {
+    const precision = this.precision();
+    return this.wallDates().findIndex((other) => isSameDay(date, floorTo(other, precision)));
   }
 
   private isDayDisabled(date: Date): boolean {
@@ -716,10 +751,11 @@ export class GogCalendarComponent {
           disabled: this.isDayDisabled(date),
           selected: isRange
             ? isSameDay(date, start) || isSameDay(date, end)
-            : isSameDay(date, selected),
+            : isSameDay(date, selected) || this.isPicked(date),
           rangeStart: isRange && isSameDay(date, orderedStart(start, end)),
           rangeEnd: isRange && isSameDay(date, orderedEnd(start, end)),
           inRange: isRange && isInRange(date, start, end),
+          highlighted: this.highlightedDates()?.(this.fromWall(date)) ?? false,
         })),
     );
   }
@@ -748,7 +784,7 @@ export class GogCalendarComponent {
         (this.picking() && (this.disabledDates()?.(this.fromWall(date)) ?? false)),
       selected: isRange
         ? isSameDay(date, from) || isSameDay(date, to)
-        : isSameDay(date, floor(this.singleDate())),
+        : isSameDay(date, floor(this.singleDate())) || (this.picking() && this.isPicked(date)),
       rangeStart: isRange && isSameDay(date, from),
       rangeEnd: isRange && isSameDay(date, to),
       inRange: isRange && isInRange(date, from, to),
@@ -756,6 +792,15 @@ export class GogCalendarComponent {
   }
 
   private select(date: Date): void {
+    if (this.selectionMode() === 'multiple') {
+      const index = this.pickIndex(date);
+      const next =
+        index === -1
+          ? [...this.dates(), this.fromWall(date)]
+          : this.dates().filter((_, other) => other !== index);
+      this.dates.set(next.sort((a, b) => a.getTime() - b.getTime()));
+      return;
+    }
     if (this.selectionMode() === 'single') {
       const time = this.precision() === 'day' ? this.singleDate() : null;
       // Picking a different day must not reset a time the user already set.

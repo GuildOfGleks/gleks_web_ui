@@ -655,4 +655,60 @@ describe('GogCalendarComponent', () => {
       expect(weekdayRow(f)[0]?.toLowerCase()).toContain('su');
     });
   });
+
+  describe('several days', () => {
+    const numbers = () => component.dates().map((date) => date.getDate());
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('selectionMode', 'multiple');
+      fixture.detectChanges();
+    });
+
+    function press(number: number): void {
+      day(number).click();
+      fixture.detectChanges();
+    }
+
+    it('adds a day on a press and takes it back on a second one, earliest first', () => {
+      press(20);
+      press(3);
+      expect(numbers()).toEqual([3, 20]);
+      expect(day(3).closest('td')?.getAttribute('aria-selected')).toBe('true');
+      expect(component.value()).toBeNull();
+
+      press(3);
+      expect(numbers()).toEqual([20]);
+      expect(day(3).closest('td')?.getAttribute('aria-selected')).toBe('false');
+    });
+
+    it('does not turn the page to the first day when another is added', async () => {
+      fixture.componentRef.setInput('dates', [new Date(2026, 5, 1)]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      host().querySelector<HTMLElement>('[aria-label="Next month"]')!.click();
+      fixture.detectChanges();
+      expect(title()).toContain('July');
+
+      press(9);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(title()).toContain('July');
+    });
+
+    it('has no time section', () => {
+      fixture.componentRef.setInput('showTime', true);
+      fixture.detectChanges();
+      expect(host().querySelector('.gog-calendar__time')).toBeNull();
+    });
+  });
+
+  it('washes the highlighted days and still lets them be picked', () => {
+    fixture.componentRef.setInput('highlightedDates', (date: Date) => date.getDate() === 10);
+    fixture.detectChanges();
+    expect(day(10).classList).toContain('gog-calendar__day--highlighted');
+    expect(day(11).classList).not.toContain('gog-calendar__day--highlighted');
+
+    day(10).click();
+    expect((component.value() as Date).getDate()).toBe(10);
+  });
 });

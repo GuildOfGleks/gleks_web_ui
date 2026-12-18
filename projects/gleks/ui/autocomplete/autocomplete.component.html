@@ -117,7 +117,7 @@
       (gogScroll)="onPanelScroll($event)"
     >
       @if (visibleOptions().length === 0) {
-        <p class="gog-autocomplete__empty">{{ emptyMessage() }}</p>
+        <p class="gog-autocomplete__empty">{{ resolvedEmptyMessage() }}</p>
       }
 
       <!--

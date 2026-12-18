@@ -52,7 +52,7 @@ export function blocked(el: El): string | null {
     case 'p-calendar': {
       const mode = attrs.get('selectionMode');
       if (mode && is.literal(mode) !== 'single') {
-        return 'a range is { start, end } here and not an array, and several separate days cannot be picked';
+        return 'a range is { start, end } here and not an array, and several separate days are gog-calendar with selectionMode="multiple" and [(dates)]';
       }
       return on('timeOnly') || on('dataType')
         ? 'gog-datepicker has no time-only mode and always gives a Date'

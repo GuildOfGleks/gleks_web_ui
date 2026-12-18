@@ -96,6 +96,10 @@ delete the section too.
 
 ## 21.21.0
 
+- **Five more icons, 141 in all**: the count on the Icon page.
+- **Several days, `highlightedDates`, two labels** (CHANGELOG 21.21.0, _Added_): the Datepicker page gets
+  `selectionMode="multiple"` with `[(dates)]` and `highlightedDates`; the Global Config page
+  `labels.filterPlaceholder` and `labels.filterEmpty`.
 - **`primeng-compat` and what came with it** (CHANGELOG 21.21.0, _Added_; `docs/primeng-compat.md`): the
   migration page gets the services; the Toast page `title`; the Dialog page `closeOnBackdrop`,
   `closeOnEscape`, `height` and `inputs`; the Confirmation page `dismiss()`. The lab installs `rxjs` already.

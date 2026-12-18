@@ -40,14 +40,24 @@ export const SELECT_API: readonly DocApi[] = [
         default: 'false',
         config: 'GOG_CONFIG.dropdown.filter',
       },
-      { name: 'filterPlaceholder', type: 'string', default: "'Search...'" },
+      {
+        name: 'filterPlaceholder',
+        type: 'string | undefined',
+        default: "'Search...'",
+        config: 'GOG_CONFIG.labels.filterPlaceholder',
+      },
       {
         name: 'filterPosition',
         type: 'GogDropdownFilterPosition | undefined',
         default: "'top'",
         config: 'GOG_CONFIG.dropdown.filterPosition',
       },
-      { name: 'filterEmptyMessage', type: 'string', default: "'No matches'" },
+      {
+        name: 'filterEmptyMessage',
+        type: 'string | undefined',
+        default: "'No matches'",
+        config: 'GOG_CONFIG.labels.filterEmpty',
+      },
       {
         name: 'filterMatch',
         type: '((option: TOption, query: string) => boolean) | null',

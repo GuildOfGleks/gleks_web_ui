@@ -141,7 +141,7 @@
         <input
           type="text"
           class="gog-ms__filter-input"
-          [placeholder]="filterPlaceholder()"
+          [placeholder]="resolvedFilterPlaceholder()"
           [value]="filterQuery()"
           (input)="onFilterInput($event)"
           (click)="$event.stopPropagation()"
@@ -158,7 +158,7 @@
     >
       <div class="gog-ms__options">
         @if (visibleOptions().length === 0) {
-          <p class="gog-ms__empty">{{ filterEmptyMessage() }}</p>
+          <p class="gog-ms__empty">{{ resolvedFilterEmpty() }}</p>
         }
         <!--
           The windowed list's spacers — see GogVirtualWindow. This list is the one of the three
@@ -217,7 +217,7 @@
         <input
           type="text"
           class="gog-ms__filter-input"
-          [placeholder]="filterPlaceholder()"
+          [placeholder]="resolvedFilterPlaceholder()"
           [value]="filterQuery()"
           (input)="onFilterInput($event)"
           (click)="$event.stopPropagation()"

@@ -185,8 +185,10 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
 
   /** Puts a search box over each list. Moving "all" then moves what was found. */
   readonly filter = input(false, { transform: booleanAttribute });
-  readonly filterPlaceholder = input('Search...');
-  readonly filterEmptyMessage = input('No matches');
+  /** Unset, falls back to `GOG_CONFIG.labels.filterPlaceholder`, then to `'Search...'`. */
+  readonly filterPlaceholder = input<string | undefined>(undefined);
+  /** Unset, falls back to `GOG_CONFIG.labels.filterEmpty`, then to `'No matches'`. */
+  readonly filterEmptyMessage = input<string | undefined>(undefined);
   /** How an option is matched; unset, its label contains the query, case aside. */
   readonly filterMatch = input<((option: TOption, query: string) => boolean) | null>(null);
   /** Lets the reader put the right list in order, with buttons and `Alt` + arrows. */
@@ -203,6 +205,12 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
 
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly config = inject(GOG_CONFIG);
+  protected readonly resolvedFilterPlaceholder = computed(
+    () => this.filterPlaceholder() ?? this.config.labels?.filterPlaceholder ?? 'Search...',
+  );
+  protected readonly resolvedFilterEmpty = computed(
+    () => this.filterEmptyMessage() ?? this.config.labels?.filterEmpty ?? 'No matches',
+  );
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 

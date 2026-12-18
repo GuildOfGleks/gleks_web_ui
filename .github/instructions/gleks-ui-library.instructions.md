@@ -28,6 +28,7 @@ with a generic recommendation, **these win**.
 - **Change detection: `OnPush`** and **`standalone: true`** are enforced by schematics.
   Keep `changeDetection: ChangeDetectionStrategy.OnPush` in the decorator; never write
   `standalone: true` (it is the default in v20+).
+  `gog-dynamic-dialog` is the one exception: it creates the app's own content in its view.
 - Build: `@angular/build:ng-packagr` (entry `src/public-api.ts`, output `dist/gleks/ui`).
 - Unit tests: `@angular/build:unit-test` (**Vitest**), tsConfig `tsconfig.spec.json`.
 

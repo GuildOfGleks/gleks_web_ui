@@ -37,21 +37,31 @@ export abstract class GogFilterableDropdownBase<
   readonly filter = input<boolean | undefined, unknown>(undefined, {
     transform: configurableBooleanAttribute,
   });
-  readonly filterPlaceholder = input('Search...');
+  /** Unset, falls back to `GOG_CONFIG.labels.filterPlaceholder`, then to `'Search...'`. */
+  readonly filterPlaceholder = input<string | undefined>(undefined);
   /**
    * Which end of the panel the search box sticks to. Named to match `gog-multiselect`'s
    * `controlsPosition`, which is the same idea for its select-all row. Unset, falls back to
    * `GOG_CONFIG.dropdown.filterPosition`, then to `'top'`.
    */
   readonly filterPosition = input<GogDropdownFilterPosition | undefined>(undefined);
-  /** Shown in place of the list when the query matches nothing. */
-  readonly filterEmptyMessage = input('No matches');
+  /**
+   * Shown in place of the list when the query matches nothing. Unset, falls back to
+   * `GOG_CONFIG.labels.filterEmpty`, then to `'No matches'`.
+   */
+  readonly filterEmptyMessage = input<string | undefined>(undefined);
 
   /** Projected `gogDropdownChevron` template, replacing the built-in chevron. */
   protected readonly chevronSlot = contentChild(GogDropdownChevronDirective);
 
   protected readonly resolvedFilter = computed(() =>
     resolveConfigured(this.filter(), this.globalConfig.dropdown?.filter, DEFAULT_FILTER),
+  );
+  protected readonly resolvedFilterPlaceholder = computed(
+    () => this.filterPlaceholder() ?? this.globalConfig.labels?.filterPlaceholder ?? 'Search...',
+  );
+  protected readonly resolvedFilterEmpty = computed(
+    () => this.filterEmptyMessage() ?? this.globalConfig.labels?.filterEmpty ?? 'No matches',
   );
   protected readonly resolvedFilterPosition = computed(() =>
     resolveConfigured(

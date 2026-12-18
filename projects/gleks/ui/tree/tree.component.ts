@@ -179,8 +179,10 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
 
   /** Puts a search box over the tree. */
   readonly filter = input(false, { transform: booleanAttribute });
-  readonly filterPlaceholder = input('Search...');
-  readonly filterEmptyMessage = input('No matches');
+  /** Unset, falls back to `GOG_CONFIG.labels.filterPlaceholder`, then to `'Search...'`. */
+  readonly filterPlaceholder = input<string | undefined>(undefined);
+  /** Unset, falls back to `GOG_CONFIG.labels.filterEmpty`, then to `'No matches'`. */
+  readonly filterEmptyMessage = input<string | undefined>(undefined);
   /** How a node is matched; unset, its label contains the query, case aside. */
   readonly filterMatch = input<((node: TNode, query: string) => boolean) | null>(null);
 
@@ -197,6 +199,12 @@ export class GogTreeComponent<TNode = Record<string, unknown>, TKey = string | n
   readonly gogLoadError = output<{ node: TNode; error: unknown }>();
 
   private readonly config = inject(GOG_CONFIG);
+  protected readonly resolvedFilterPlaceholder = computed(
+    () => this.filterPlaceholder() ?? this.config.labels?.filterPlaceholder ?? 'Search...',
+  );
+  protected readonly resolvedFilterEmpty = computed(
+    () => this.filterEmptyMessage() ?? this.config.labels?.filterEmpty ?? 'No matches',
+  );
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');

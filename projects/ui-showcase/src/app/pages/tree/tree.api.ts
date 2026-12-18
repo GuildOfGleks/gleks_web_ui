@@ -32,8 +32,18 @@ export const TREE_API: readonly DocApi[] = [
       { name: 'expanded', type: 'readonly TKey[] (model)', default: '[]' },
       { name: 'guides', type: 'boolean', default: 'false' },
       { name: 'filter', type: 'boolean', default: 'false' },
-      { name: 'filterPlaceholder', type: 'string', default: "'Search...'" },
-      { name: 'filterEmptyMessage', type: 'string', default: "'No matches'" },
+      {
+        name: 'filterPlaceholder',
+        type: 'string | undefined',
+        default: "'Search...'",
+        config: 'GOG_CONFIG.labels.filterPlaceholder',
+      },
+      {
+        name: 'filterEmptyMessage',
+        type: 'string | undefined',
+        default: "'No matches'",
+        config: 'GOG_CONFIG.labels.filterEmpty',
+      },
       {
         name: 'filterMatch',
         type: '((node: TNode, query: string) => boolean) | null',

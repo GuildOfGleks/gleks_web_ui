@@ -21,6 +21,13 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`title` on a toast** — a heading above the message, read out with it.
 - **`closeOnBackdrop`, `closeOnEscape` and `height` on `gog-dialog` and `DialogConfig`, and
   `DialogConfig.inputs`.** `closeOnBackdrop: false` keeps a form open when the reader presses beside it.
+- **`gog-calendar` picks several separate days**: `selectionMode="multiple"` with `[(dates)]`.
+- **Five more icons, 141 in all**: `chevrons-up`, `chevrons-down`, `file-plus`, `folder-plus` and
+  `graduation-cap`.
+- **`highlightedDates` on `gog-calendar` and `gog-datepicker`** — a function of the date that washes days
+  with the range colour, such as the stay two calendars pick the ends of.
+- **`GOG_CONFIG.labels.filterPlaceholder` and `filterEmpty`** translate "Search..." and "No matches" once for
+  every dropdown, tree and picklist. They were set on each control.
 - **`ConfirmService.dismiss()`** takes back a question that is open, with "no" for an answer.
 - **`gog-column` `align` and `cellClass`, `gog-table` `striped`, `rowClass`, `rowStyle` and
   `showHeader`.** `align` moves a column's header and cells together, `cellClass` and `rowClass` take
@@ -232,6 +239,11 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
   `--gog-z-base` set the panel could open under the page; and opening down, it took all the room below the
   field instead of `--gog-<block>-panel-max-height`. Both hold now in `gog-select`, `gog-multiselect`,
   `gog-autocomplete` and `gog-tree-select`. For a taller list, raise the token or set `dropdownMaxHeight`.
+- **A dialog did not redraw content that keeps its state in plain fields.** Without `OnPush` or signals in
+  that content, a request's answer stayed invisible until the next press inside the dialog.
+- **`gog-autocomplete` showed an empty field for a value its list did not hold**, also where the value is
+  the option itself (`[optionValue]="null"`): before the first search, or after one that returned other
+  options. It also kept the old text when a form reset the value to `null`.
 - **The `+N` of `gog-multiselect` and `gog-tree-select` follows the text**, in place of standing at the far
   end of the field. `--gog-multiselect-overflow-gap` is 4px, was 8px.
 - **The tooltip with the whole selection no longer opens over the open panel**, and any `gogTooltip` closes

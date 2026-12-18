@@ -112,6 +112,8 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
   readonly disabledDates = input<((date: Date) => boolean) | null>(null);
+  /** Days to wash with the range colour. It changes nothing about picking them. */
+  readonly highlightedDates = input<((date: Date) => boolean) | null>(null);
   readonly defaultMonth = input<Date | null>(null);
   readonly numberOfMonths = input(1);
   readonly showTime = input(false, { transform: booleanAttribute });

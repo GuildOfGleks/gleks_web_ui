@@ -455,6 +455,8 @@ provideGogConfig({
     selectRow: 'Zeile auswählen',
     selectAllRows: 'Alle Zeilen auswählen',
     tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
+    filterPlaceholder: 'Suchen...', // the search box in select, multiselect, tree-select, tree and picklist
+    filterEmpty: 'Keine Treffer', // those and autocomplete, when nothing matches
     tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
     rowDetails: 'Details', // gog-table's button that opens a gogRowDetail
     tableRowChildren: 'Unterzeilen', // its arrow that shows a row's nested rows
@@ -1346,6 +1348,10 @@ Outputs: `gogSearch: string` (debounced query — wire your server lookup here),
 
 Model: `value: TValue | null`. CVA: yes.
 
+**With a server behind it, set `[optionValue]="null"`** and keep the whole option as the value: the field
+can then show it while `options` does not hold it, before the first search or after another one (since
+21.21.0). An id alone shows nothing until its option is loaded.
+
 **`forceSelection` matters.** On (default): the field always ends up reflecting a real
 selection — free-typed text that matches nothing snaps back on blur/Escape. Off: what the user
 typed is itself meaningful (a create-as-you-type flow), so neither blur nor Escape touches the
@@ -1590,6 +1596,7 @@ schedule or a month of appointments wants `gog-scheduler` (`@guildofgleks/ui/sch
 | `selectionMode`                                       | `GogDateSelectionMode` (`'single'\|'range'`)  | `'single'`                    |                                                                                            |
 | `precision`                                           | `GogDatePrecision` (`'day'\|'month'\|'year'`) | `'day'`                       | what is picked — see below (21.21.0)                                                       |
 | `min`, `max`                                          | `Date \| null`                                | `null`                        |                                                                                            |
+| `highlightedDates`                                    | `((date: Date) => boolean) \| null`           | `null`                        | days to wash with the range colour; picking is unchanged (21.21.0)                         |
 | `disabledDates`                                       | `((date: Date) => boolean) \| null`           | `null`                        | predicate, not a list                                                                      |
 | `defaultMonth`                                        | `Date \| null`                                | `null`                        | which month opens when nothing is selected                                                 |
 | `numberOfMonths`                                      | `number`                                      | `1`                           | `2` is what makes a range picker usable                                                    |
@@ -1640,6 +1647,14 @@ honours an app-wide locale without being handed one; its navigation, shortcut an
 (`todayLabel`, `thisMonthLabel`, `previousMonthLabel`, `nextMonthLabel`, `previousYearLabel`,
 `nextYearLabel`, `hoursLabel`, `minutesLabel`, `secondsLabel`) resolve through
 `GOG_CONFIG.labels` the same way.
+
+**Several separate days** (21.21.0) are `gog-calendar` only: `selectionMode="multiple"` with the model
+`dates: readonly Date[]`, earliest first. A press adds a day and a second press takes it back; `value`,
+`gogDateSelect` and the time section are not used. `gog-datepicker` has no such mode.
+
+```html
+<gog-calendar selectionMode="multiple" [(dates)]="days" />
+```
 
 **Months and years** (21.21.0). The title over the days is a button: it opens the year's months,
 and the year over those opens a decade of years. That is a way around the calendar and picks
@@ -1710,25 +1725,25 @@ Decorative by default. `[ariaHidden]="false"` makes it a named image — `role="
 `aria-label` from `title`, else from `name` — for an icon that carries meaning no text beside it
 repeats. Inside a button with no text, name the button instead (`ariaLabel` on `gog-button`).
 
-The package ships **136** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
+The package ships **141** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
 and inlined so the package keeps zero runtime dependencies:
 
-| Group                | Names                                                                                                                                                                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chevrons & arrows    | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `arrow-left`, `arrow-right`                                                                                                                                              |
-| Confirm & dismiss    | `check`, `close`, `checkbox`, `checkbox-checked`                                                                                                                                                                                        |
-| Status               | `success`, `error`, `warning`, `info`                                                                                                                                                                                                   |
-| Sorting              | `sort`, `sort-up`, `sort-down`, `filter`                                                                                                                                                                                                |
-| Actions              | `search`, `plus`, `minus`, `trash`, `pencil`, `copy`, `download`, `upload`, `refresh`, `external-link`                                                                                                                                  |
-| Chrome               | `menu`, `more-horizontal`, `more-vertical`, `settings`                                                                                                                                                                                  |
-| Objects & state      | `user`, `lock`, `mail`, `calendar`, `clock`, `eye`, `eye-off`, `star`, `star-filled`                                                                                                                                                    |
-| Navigation & layout  | `home`, `arrow-up`, `arrow-down`, `arrow-up-right`, `chevrons-left`, `chevrons-right`, `chevrons-up-down`, `log-in`, `log-out`, `grid`, `list`, `dashboard`, `layers`, `sliders`, `drag`, `maximize`, `minimize`, `zoom-in`, `zoom-out` |
-| More actions         | `save`, `share`, `link`, `send`, `printer`, `archive`, `bookmark`, `flag`, `pin`, `undo`, `redo`, `clipboard`, `power`                                                                                                                  |
-| Files & media        | `file`, `file-text`, `folder`, `folder-open`, `paperclip`, `image`, `camera`, `video`, `mic`, `play`, `pause`, `volume`, `volume-off`, `cloud`, `database`, `code`, `terminal`                                                          |
-| Communication        | `bell`, `bell-off`, `message`, `inbox`, `phone`, `at-sign`, `globe`, `map-pin`                                                                                                                                                          |
-| People & status      | `users`, `user-plus`, `heart`, `thumbs-up`, `thumbs-down`, `help`, `ban`, `shield`, `shield-check`, `key`, `unlock`, `history`, `hourglass`, `zap`, `sparkles`, `lightbulb`                                                             |
-| Commerce & data      | `shopping-cart`, `credit-card`, `wallet`, `tag`, `gift`, `package`, `truck`, `building`, `briefcase`, `percent`, `chart-bar`, `chart-pie`, `trending-up`, `trending-down`, `activity`                                                   |
-| Appearance & devices | `sun`, `moon`, `monitor`, `smartphone`, `wifi`, `wifi-off`, `book-open`                                                                                                                                                                 |
+| Group                | Names                                                                                                                                                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chevrons & arrows    | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `arrow-left`, `arrow-right`                                                                                                                                                                              |
+| Confirm & dismiss    | `check`, `close`, `checkbox`, `checkbox-checked`                                                                                                                                                                                                                        |
+| Status               | `success`, `error`, `warning`, `info`                                                                                                                                                                                                                                   |
+| Sorting              | `sort`, `sort-up`, `sort-down`, `filter`                                                                                                                                                                                                                                |
+| Actions              | `search`, `plus`, `minus`, `trash`, `pencil`, `copy`, `download`, `upload`, `refresh`, `external-link`                                                                                                                                                                  |
+| Chrome               | `menu`, `more-horizontal`, `more-vertical`, `settings`                                                                                                                                                                                                                  |
+| Objects & state      | `user`, `lock`, `mail`, `calendar`, `clock`, `eye`, `eye-off`, `star`, `star-filled`                                                                                                                                                                                    |
+| Navigation & layout  | `home`, `arrow-up`, `arrow-down`, `arrow-up-right`, `chevrons-left`, `chevrons-right`, `chevrons-up`, `chevrons-down`, `chevrons-up-down`, `log-in`, `log-out`, `grid`, `list`, `dashboard`, `layers`, `sliders`, `drag`, `maximize`, `minimize`, `zoom-in`, `zoom-out` |
+| More actions         | `save`, `share`, `link`, `send`, `printer`, `archive`, `bookmark`, `flag`, `pin`, `undo`, `redo`, `clipboard`, `power`                                                                                                                                                  |
+| Files & media        | `file`, `file-text`, `file-plus`, `folder`, `folder-open`, `folder-plus`, `paperclip`, `image`, `camera`, `video`, `mic`, `play`, `pause`, `volume`, `volume-off`, `cloud`, `database`, `code`, `terminal`                                                              |
+| Communication        | `bell`, `bell-off`, `message`, `inbox`, `phone`, `at-sign`, `globe`, `map-pin`                                                                                                                                                                                          |
+| People & status      | `users`, `user-plus`, `heart`, `thumbs-up`, `thumbs-down`, `help`, `ban`, `shield`, `shield-check`, `key`, `unlock`, `history`, `hourglass`, `zap`, `sparkles`, `lightbulb`                                                                                             |
+| Commerce & data      | `shopping-cart`, `credit-card`, `wallet`, `tag`, `gift`, `package`, `truck`, `building`, `briefcase`, `percent`, `chart-bar`, `chart-pie`, `trending-up`, `trending-down`, `activity`                                                                                   |
+| Appearance & devices | `sun`, `moon`, `monitor`, `smartphone`, `wifi`, `wifi-off`, `book-open`, `graduation-cap`                                                                                                                                                                               |
 
 A few names are shorter than Lucide's own, for the word an app reaches for: `home` (Lucide's
 `house`), `grid` (`layout-grid`), `dashboard` (`layout-dashboard`), `sliders`

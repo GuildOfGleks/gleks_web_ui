@@ -463,6 +463,16 @@ export interface GogGlobalConfig {
     tableRowLevel?: (level: number) => string;
     /** `gog-table`'s column resize handle; the column's own header follows it. */
     resizeColumn?: string;
+    /**
+     * The placeholder of the search box inside `gog-select`, `gog-multiselect`, `gog-tree-select`,
+     * `gog-tree` and `gog-picklist`. Default `'Search...'`; an instance's `filterPlaceholder` wins.
+     */
+    filterPlaceholder?: string;
+    /**
+     * What those, and `gog-autocomplete`, say when nothing matches. Default `'No matches'`; an
+     * instance's `filterEmptyMessage` or `emptyMessage` wins.
+     */
+    filterEmpty?: string;
     /** `gog-table`'s message when there are no rows; an instance's `emptyMessage` wins. */
     tableEmpty?: string;
     /** `gog-calendar` navigation and shortcuts; `today` is also `gog-scheduler`'s Today button. */

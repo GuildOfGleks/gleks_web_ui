@@ -112,8 +112,11 @@ export class GogAutocompleteComponent<
   readonly searchDebounce = input<number | undefined>(undefined);
   /** Shows a spinner in the trailing slot — for a server-backed source that is still loading. */
   readonly loading = input(false, { transform: booleanAttribute });
-  /** Shown in place of the list when nothing matches. */
-  readonly emptyMessage = input('No matches');
+  /**
+   * Shown in place of the list when nothing matches. Unset, falls back to
+   * `GOG_CONFIG.labels.filterEmpty`, then to `'No matches'`.
+   */
+  readonly emptyMessage = input<string | undefined>(undefined);
 
   /**
    * Whether free text that matches no option is discarded when the field loses focus.
@@ -159,6 +162,9 @@ export class GogAutocompleteComponent<
 
   private readonly config = inject(GOG_CONFIG);
   private readonly ownDestroyRef = inject(DestroyRef);
+  protected readonly resolvedEmptyMessage = computed(
+    () => this.emptyMessage() ?? this.config.labels?.filterEmpty ?? 'No matches',
+  );
 
   protected readonly triggerId = computed(() => this.inputId() || `gog-autocomplete-${this.uid}`);
   protected readonly listboxId = computed(() => `${this.triggerId()}-listbox`);
@@ -205,10 +211,14 @@ export class GogAutocompleteComponent<
    */
   protected readonly activeIndex = signal(-1);
 
-  protected readonly selectedOption = computed(
-    () =>
-      this.options().find((option) => this.sameValue(this.valueOf(option), this.value())) ?? null,
-  );
+  protected readonly selectedOption = computed<TOption | null>(() => {
+    const value = this.value();
+    const listed = this.options().find((option) => this.sameValue(this.valueOf(option), value));
+    // With `optionValue` null the value is an option itself, so it can be named when the list does
+    // not hold it: one set before the first search, or one the next search did not return.
+    const own = this.optionValue() === null && typeof value === 'object' ? value : null;
+    return listed ?? (own as TOption | null);
+  });
   protected readonly selectedLabel = computed(() => {
     const option = this.selectedOption();
     return option === null ? '' : this.labelOf(option);
@@ -258,11 +268,13 @@ export class GogAutocompleteComponent<
     // Keep the field showing the selection whenever the user is not mid-edit. Covers a value
     // written by a form, a `[(value)]` set from outside, and the options arriving after the
     // value did — which is the normal order for a server-backed control. All three change
-    // `selectedLabel()`, which is the only signal this reads, so it runs when the *value* moves
-    // and never merely because the panel opened or closed.
+    // what this reads, so it runs when the *value* moves and never merely because the panel opened
+    // or closed. A value dropped from outside, as by a form's reset, takes the text with it;
+    // without `forceSelection` the text is the reader's own and stays.
     effect(() => {
       const label = this.selectedLabel();
-      if (label !== '' && !this.editing) {
+      const dropped = this.value() == null && this.forceSelection();
+      if ((label !== '' || dropped) && !this.editing) {
         this.query.set(label);
       }
     });

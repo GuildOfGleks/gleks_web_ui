@@ -107,8 +107,10 @@ export class GogTreeSelectComponent<
   readonly filter = input<boolean | undefined, unknown>(undefined, {
     transform: configurableBooleanAttribute,
   });
-  readonly filterPlaceholder = input('Search...');
-  readonly filterEmptyMessage = input('No matches');
+  /** Unset, falls back to `GOG_CONFIG.labels.filterPlaceholder`, then to `'Search...'`. */
+  readonly filterPlaceholder = input<string | undefined>(undefined);
+  /** Unset, falls back to `GOG_CONFIG.labels.filterEmpty`, then to `'No matches'`. */
+  readonly filterEmptyMessage = input<string | undefined>(undefined);
   /** How a node is matched; unset, its label contains the query, case aside. */
   readonly filterMatch = input<((node: TNode, query: string) => boolean) | null>(null);
 

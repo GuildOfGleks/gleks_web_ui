@@ -34,7 +34,12 @@ const DEFAULT_CLOSE_LABEL = 'Close dialog';
   imports: [NgComponentOutlet, GogIconComponent, GogScrollComponent],
   templateUrl: './dynamic-dialog.component.html',
   styleUrl: './dynamic-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  /*
+   * The one component here that is not `OnPush`: what it renders is the app's own content, created in
+   * this view. Content that keeps its state in plain fields is checked only when this view is, so
+   * under `OnPush` a request's answer stayed invisible until the next press inside the dialog.
+   */
+  changeDetection: ChangeDetectionStrategy.Default,
 })
 export class GogDynamicDialogComponent {
   protected readonly dialogService = inject(DialogService);

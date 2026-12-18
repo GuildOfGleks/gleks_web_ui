@@ -91,6 +91,8 @@ export type GogBuiltinIconName =
   | 'arrow-up-right'
   | 'chevrons-left'
   | 'chevrons-right'
+  | 'chevrons-up'
+  | 'chevrons-down'
   | 'chevrons-up-down'
   | 'log-in'
   | 'log-out'
@@ -121,8 +123,10 @@ export type GogBuiltinIconName =
   // Files & media
   | 'file'
   | 'file-text'
+  | 'file-plus'
   | 'folder'
   | 'folder-open'
+  | 'folder-plus'
   | 'paperclip'
   | 'image'
   | 'camera'
@@ -185,7 +189,8 @@ export type GogBuiltinIconName =
   | 'smartphone'
   | 'wifi'
   | 'wifi-off'
-  | 'book-open';
+  | 'book-open'
+  | 'graduation-cap';
 
 /**
  * Any icon `gog-icon` can render: one of the built-ins, or a name registered through

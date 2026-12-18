@@ -37,8 +37,18 @@ export const TREE_SELECT_API: readonly DocApi[] = [
         default: 'false',
         config: 'GOG_CONFIG.dropdown.filter',
       },
-      { name: 'filterPlaceholder', type: 'string', default: "'Search...'" },
-      { name: 'filterEmptyMessage', type: 'string', default: "'No matches'" },
+      {
+        name: 'filterPlaceholder',
+        type: 'string | undefined',
+        default: "'Search...'",
+        config: 'GOG_CONFIG.labels.filterPlaceholder',
+      },
+      {
+        name: 'filterEmptyMessage',
+        type: 'string | undefined',
+        default: "'No matches'",
+        config: 'GOG_CONFIG.labels.filterEmpty',
+      },
       {
         name: 'filterMatch',
         type: '((node: TNode, query: string) => boolean) | null',

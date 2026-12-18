@@ -579,6 +579,34 @@ describe('GogAutocompleteComponent', () => {
     expect(host().querySelector('gog-spinner')).toBeTruthy();
   });
 
+  it('names a value that is an option itself when the list does not hold it', async () => {
+    fixture.componentRef.setInput('optionValue', null);
+    fixture.componentRef.setInput('options', []);
+    fixture.componentRef.setInput('value', { id: 9, name: 'Delta' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(field().value).toBe('Delta');
+
+    // A search that returned something else, and then a change of mind.
+    type('a');
+    fixture.componentRef.setInput('options', OPTIONS);
+    fixture.detectChanges();
+    field().dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+    expect(field().value).toBe('Delta');
+  });
+
+  it('takes the empty message from GOG_CONFIG', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [{ provide: GOG_CONFIG, useValue: { labels: { filterEmpty: 'Nichts' } } }],
+    });
+    fixture = TestBed.createComponent<DefaultAutocomplete>(GogAutocompleteComponent);
+    fixture.detectChanges();
+    type('zzz');
+    expect(document.querySelector('.gog-autocomplete__empty')?.textContent).toBe('Nichts');
+  });
+
   it('should emit the option object itself when optionValue is null', () => {
     fixture.componentRef.setInput('optionValue', null);
     fixture.detectChanges();
@@ -700,5 +728,13 @@ describe('GogAutocompleteComponent — Reactive Forms', () => {
     fixture.detectChanges();
 
     expect(field().disabled).toBe(true);
+  });
+
+  it('empties the text when the form drops the value', async () => {
+    hostComponent.control.setValue(null);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(field().value).toBe('');
   });
 });

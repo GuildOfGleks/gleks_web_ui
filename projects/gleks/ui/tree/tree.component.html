@@ -4,7 +4,7 @@
     floatLabel="none"
     clearable
     [size]="resolvedSize()"
-    [placeholder]="filterPlaceholder()"
+    [placeholder]="resolvedFilterPlaceholder()"
     [ariaLabel]="searchLabel()"
     [value]="query()"
     (valueChange)="query.set($event)"
@@ -108,6 +108,6 @@
     }
   </ul>
   @if (!rows().length && query().trim()) {
-    <p class="gog-tree__empty">{{ filterEmptyMessage() }}</p>
+    <p class="gog-tree__empty">{{ resolvedFilterEmpty() }}</p>
   }
 </gog-scroll>

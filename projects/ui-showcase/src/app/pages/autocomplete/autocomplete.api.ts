@@ -29,7 +29,12 @@ export const AUTOCOMPLETE_API: readonly DocApi[] = [
         type: '((option: TOption, query: string) => boolean) | null',
         default: 'null',
       },
-      { name: 'emptyMessage', type: 'string', default: "'No matches'" },
+      {
+        name: 'emptyMessage',
+        type: 'string | undefined',
+        default: "'No matches'",
+        config: 'GOG_CONFIG.labels.filterEmpty',
+      },
       {
         name: 'minLength',
         type: 'number | undefined',

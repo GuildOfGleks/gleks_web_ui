@@ -95,7 +95,7 @@
         floatLabel="none"
         clearable
         [size]="resolvedSize()"
-        [placeholder]="filterPlaceholder()"
+        [placeholder]="resolvedFilterPlaceholder()"
         [ariaLabel]="labels.search(titleOf(side))"
         [disabled]="isDisabled()"
         [value]="side.query()"
@@ -151,7 +151,7 @@
         }
       </ul>
       @if (side.rows().length && !side.visible().length) {
-        <p class="gog-picklist__empty">{{ filterEmptyMessage() }}</p>
+        <p class="gog-picklist__empty">{{ resolvedFilterEmpty() }}</p>
       }
     </gog-scroll>
   </div>

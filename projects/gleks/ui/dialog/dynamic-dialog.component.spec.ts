@@ -46,6 +46,17 @@ class ScopedContentComponent {
 @Component({ standalone: true, template: `<p class="static-text">Nothing to focus</p>` })
 class StaticContentComponent {}
 
+/** Keeps its state in a plain field, as content written without `OnPush` does. */
+@Component({ standalone: true, template: `<p class="plain">{{ state }}</p>` })
+class PlainFieldContentComponent {
+  static last: PlainFieldContentComponent;
+  state = 'loading';
+
+  constructor() {
+    PlainFieldContentComponent.last = this;
+  }
+}
+
 describe('GogDynamicDialogComponent', () => {
   let component: GogDynamicDialogComponent;
   let fixture: ComponentFixture<GogDynamicDialogComponent>;
@@ -86,6 +97,18 @@ describe('GogDynamicDialogComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('refreshes content that changes a plain field with no event of its own', async () => {
+    dialogService.open({ component: PlainFieldContentComponent });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    // What a request's answer does in an app with zone.js: a pass, and nothing marked dirty.
+    PlainFieldContentComponent.last.state = 'loaded';
+    fixture.changeDetectorRef.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.plain').textContent).toBe('loaded');
   });
 
   // The audit that produced docs/hardening-21.5.0.md found the focus trap covered and the

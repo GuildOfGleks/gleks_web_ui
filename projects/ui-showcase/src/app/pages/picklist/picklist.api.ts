@@ -34,8 +34,18 @@ export const PICKLIST_API: readonly DocApi[] = [
         config: 'GOG_CONFIG.labels.picklistTarget',
       },
       { name: 'filter', type: 'boolean', default: 'false' },
-      { name: 'filterPlaceholder', type: 'string', default: "'Search...'" },
-      { name: 'filterEmptyMessage', type: 'string', default: "'No matches'" },
+      {
+        name: 'filterPlaceholder',
+        type: 'string | undefined',
+        default: "'Search...'",
+        config: 'GOG_CONFIG.labels.filterPlaceholder',
+      },
+      {
+        name: 'filterEmptyMessage',
+        type: 'string | undefined',
+        default: "'No matches'",
+        config: 'GOG_CONFIG.labels.filterEmpty',
+      },
       {
         name: 'filterMatch',
         type: '((option: TOption, query: string) => boolean) | null',

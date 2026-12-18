@@ -134,7 +134,7 @@
         <input
           type="text"
           class="gog-select__filter-input"
-          [placeholder]="filterPlaceholder()"
+          [placeholder]="resolvedFilterPlaceholder()"
           [value]="filterQuery()"
           (input)="onFilterInput($event)"
           (click)="$event.stopPropagation()"
@@ -151,7 +151,7 @@
     >
       <div class="gog-select__options">
         @if (visibleOptions().length === 0) {
-          <p class="gog-select__empty">{{ filterEmptyMessage() }}</p>
+          <p class="gog-select__empty">{{ resolvedFilterEmpty() }}</p>
         }
         <!--
           The windowed list's spacers. Filler in normal flow rather than absolute positioning, so
@@ -212,7 +212,7 @@
         <input
           type="text"
           class="gog-select__filter-input"
-          [placeholder]="filterPlaceholder()"
+          [placeholder]="resolvedFilterPlaceholder()"
           [value]="filterQuery()"
           (input)="onFilterInput($event)"
           (click)="$event.stopPropagation()"
