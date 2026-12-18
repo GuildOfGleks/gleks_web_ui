@@ -436,6 +436,9 @@ export interface GogGlobalConfig {
     /** `gog-carousel`'s arrows and dots, and the position it and `gog-image-viewer` read out. */
     previousSlide?: string;
     nextSlide?: string;
+    /** The button that stops `gog-carousel`'s `autoplayInterval`, and starts it again. */
+    pauseSlides?: string;
+    playSlides?: string;
     /** Default `"Go to slide 3"`. */
     goToSlide?: (slide: number) => string;
     /** Default `"3 of 12"`. */

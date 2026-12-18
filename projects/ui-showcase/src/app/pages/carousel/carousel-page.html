@@ -20,6 +20,16 @@
       <gog-carousel [items]="photos" loop indicator="counter" ariaLabel="Landscapes in a loop" />
     </div>
 
+    <h3>autoplayInterval, with loop</h3>
+    <div class="carousel-page__frame" id="carousel-auto">
+      <gog-carousel
+        [items]="photos"
+        loop
+        [autoplayInterval]="3000"
+        ariaLabel="Landscapes that change by themselves"
+      />
+    </div>
+
     <h3>no arrows, a peek at the next one</h3>
     <div class="carousel-page__frame">
       <gog-carousel
@@ -69,12 +79,14 @@
   <app-doc-section
     id="accessibility"
     title="Accessibility"
-    lead="A named region whose position is read out as it changes, and which never moves by itself."
+    lead="A named region whose position is read out as it changes."
   >
     <p class="carousel-page__note">
       The row is one tab stop and takes the arrow keys, Home and End. With
       <code>clickable</code> the slide in view is the stop. Under "reduce motion" a slide changes at
-      once.
+      once. With <code>autoplayInterval</code> there is a button that stops the slides; they also
+      wait under the pointer, under the keyboard's focus and behind a modal, start paused under
+      "reduce motion", and are not read out while they move.
     </p>
   </app-doc-section>
 </app-doc-page>

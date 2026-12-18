@@ -1,5 +1,6 @@
+import { write } from '../attrs.cjs';
 import type { El } from '../element.cjs';
-import { common, size } from '../fields.cjs';
+import { common, size, unwrapEvent } from '../fields.cjs';
 import { iconName } from '../icons.cjs';
 import { severity } from '../severity.cjs';
 import { asContent, iconMarkup } from './actions.cjs';
@@ -43,6 +44,76 @@ function leadingIcon(el: El, slot: string, use: () => void): string {
   }
   use();
   return `<ng-template ${slot}>${iconMarkup(el, attr)}</ng-template>`;
+}
+
+export function carousel(el: El): string {
+  const { attrs, is } = el;
+  common(el);
+  for (const name of ['aria-label', 'attr.aria-label']) attrs.rename(name, 'ariaLabel');
+  const items = attrs.rename('value', 'items');
+
+  const visible = attrs.get('numVisible');
+  if (visible && String(is.literal(visible)) === '1') attrs.remove(visible);
+  else el.number('numVisible', 'itemsPerView');
+  const scroll = attrs.take('numScroll');
+  if (scroll && String(is.literal(scroll)) !== '1') {
+    el.todo(`it moved by numScroll="${scroll.value}" slides: it moves by one here`);
+  }
+  const circular = attrs.take('circular');
+  if (circular && is.isOn(circular)) attrs.set('loop');
+  else if (circular && !is.isOff(circular)) attrs.bind('loop', is.expression(circular));
+  el.number('autoplayInterval');
+  if (attrs.has('autoplayInterval') && !attrs.has('loop')) {
+    el.check('it went round while it played: without loop it stops at the last slide');
+  }
+
+  const dots = attrs.take('showIndicators');
+  if (dots && is.literal(dots) === undefined) {
+    attrs.bind('indicator', `${is.expression(dots)} ? 'dots' : 'none'`);
+  } else if (dots && is.isOff(dots)) attrs.set('indicator', 'none');
+  const arrows = attrs.rename('showNavigators', 'showArrows');
+  if (arrows && is.isOn(arrows)) attrs.remove(arrows);
+
+  const page = attrs.rename('page', 'activeIndex');
+  if (page?.kind === 'static') page.kind = 'input';
+  unwrapEvent(el, 'onPage', 'activeIndexChange', 'page');
+  const orientation = attrs.take('orientation');
+  if (orientation && is.literal(orientation) !== 'horizontal') {
+    el.todo('a vertical carousel has no counterpart: this one is horizontal');
+  }
+  const responsive = attrs.take('responsiveOptions');
+  if (responsive) {
+    el.todo(`[responsiveOptions]="${responsive.value}" is gone: bind itemsPerView to the width`);
+  }
+  el.dropLooks(
+    'verticalViewPortHeight',
+    'contentClass',
+    'indicatorsContentClass',
+    'indicatorsContentStyle',
+    'indicatorStyleClass',
+    'indicatorStyle',
+    'prevButtonProps',
+    'nextButtonProps',
+  );
+
+  const slide = el.takeSlot('item');
+  let inner = '';
+  if (slide) {
+    const name = slide.variable();
+    const typed =
+      items?.kind === 'input' ? ` ${write({ ...items, name: 'gogCarouselItemTypeOf' })}` : '';
+    el.use('carousel', 'GogCarouselItemDirective');
+    inner = `<ng-template gogCarouselItem${typed}${name ? ` let-${name}` : ''}>${slide.inner()}</ng-template>`;
+  } else {
+    el.todo(
+      'its items are drawn as photos, { src, alt, caption }: give it a gogCarouselItem template',
+    );
+  }
+  el.leftoverSlots();
+  if (!attrs.has('ariaLabel'))
+    el.check('give the carousel an ariaLabel, such as "Photos of the room"');
+  el.use('carousel', 'GogCarouselComponent');
+  return el.emit('gog-carousel', inner + el.inner());
 }
 
 export function chip(el: El): string {

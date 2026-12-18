@@ -439,3 +439,42 @@ test('files without a component move too, specs included', async () => {
     assert.match(out.readText(path), /from '@guildofgleks\/ui\/primeng-compat'/);
   }
 });
+
+test('carousel', async () => {
+  const { html, ts, report } = await migrate(
+    `<p-carousel [value]="images" [numVisible]="1" [numScroll]="1" [circular]="true">
+      <ng-template #item let-img><img [src]="img.url" (click)="show(img)" /></ng-template>
+    </p-carousel>`,
+    { prime: ['CarouselModule from carousel'] },
+  );
+  assert.equal(
+    flat(html),
+    '<gog-carousel [items]="images" loop><ng-template gogCarouselItem [gogCarouselItemTypeOf]="images" let-img><img [src]="img.url" (click)="show(img)" /></ng-template></gog-carousel>',
+  );
+  assert.match(ts, /imports: \[GogCarouselComponent, GogCarouselItemDirective\]/);
+  assert.match(ts, /from '@guildofgleks\/ui\/carousel'/);
+  assert.doesNotMatch(ts, /primeng/);
+  assert.match(report, /ariaLabel/);
+});
+
+test('carousel: the rest of its inputs, and what has no counterpart', async () => {
+  const { html } = await migrate(
+    `<p-carousel [value]="rooms" [numVisible]="3" [numScroll]="3" [(page)]="at" (onPage)="moved($event.page)" [circular]="round" [autoplayInterval]="3000" [showIndicators]="many" [showNavigators]="false" [responsiveOptions]="sizes" orientation="vertical" aria-label="Rooms"><ng-template pTemplate="header">a</ng-template><ng-template pTemplate="item" let-room>{{ room.name }}</ng-template></p-carousel>`,
+  );
+  for (const part of [
+    '[itemsPerView]="3"',
+    '[(activeIndex)]="at"',
+    '(activeIndexChange)="moved($event)"',
+    '[loop]="round"',
+    '[autoplayInterval]="3000"',
+    `[indicator]="many ? 'dots' : 'none'"`,
+    '[showArrows]="false"',
+    'ariaLabel="Rooms"',
+    '>{{ room.name }}</ng-template>',
+  ]) {
+    assert.ok(html.includes(part), `${part} in ${html}`);
+  }
+  for (const todo of [/numScroll/, /vertical/, /responsiveOptions/, /"header" template/]) {
+    assert.match(html, todo);
+  }
+});

@@ -25,6 +25,7 @@ const PHOTOS = [1, 2, 3, 4, 5].map((n) => ({
       [loop]="loop()"
       [clickable]="clickable()"
       [indicator]="indicator()"
+      [autoplayInterval]="interval()"
       ariaLabel="Photos"
       (gogItemClick)="clicked = $event"
     />
@@ -36,6 +37,7 @@ class Host {
   readonly perView = signal(1);
   readonly loop = signal(false);
   readonly clickable = signal(false);
+  readonly interval = signal(0);
   readonly indicator = signal<GogCarouselIndicator>('dots');
   clicked: GogCarouselItemClick<unknown> | null = null;
 }
@@ -256,6 +258,69 @@ describe('GogCarouselComponent', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('autoplayInterval', () => {
+    beforeEach(() => void vi.useFakeTimers());
+    afterEach(() => void vi.useRealTimers());
+
+    function moving(change: (host: Host) => void = () => undefined) {
+      const all = setup();
+      all.host.interval.set(1000);
+      change(all.host);
+      all.fixture.detectChanges();
+      const wait = (ms: number) => {
+        for (let passed = 0; passed < ms; passed += 100) {
+          vi.advanceTimersByTime(100);
+          all.fixture.detectChanges();
+        }
+        return all.host.index();
+      };
+      const region = all.root.querySelector('[role="region"]')!;
+      return { ...all, wait, region };
+    }
+
+    it('moves by itself, and stops at the last slide', () => {
+      const { host, root, wait, press, all } = moving((host) => host.index.set(2));
+      expect(root.querySelector('[role="status"]')?.getAttribute('aria-live')).toBe('off');
+      expect(wait(900)).toBe(2);
+      expect(wait(200)).toBe(3);
+      expect(wait(5000)).toBe(4);
+      const toggle = all('.gog-carousel__toggle')[0];
+      expect(toggle.getAttribute('aria-label')).toBe('Play the slides');
+      expect(root.querySelector('[role="status"]')?.hasAttribute('aria-live')).toBe(false);
+      press('.gog-carousel__toggle');
+      expect(host.index()).toBe(0);
+      expect(wait(1100)).toBe(1);
+      press('.gog-carousel__toggle');
+      expect(wait(3000)).toBe(1);
+    });
+
+    it('goes round with loop', () => {
+      const { wait } = moving((host) => {
+        host.loop.set(true);
+        host.index.set(4);
+      });
+      expect(wait(1100)).toBe(0);
+    });
+
+    it('waits under the pointer, and behind a modal', () => {
+      const { wait, region } = moving();
+      region.dispatchEvent(new Event('pointerenter'));
+      expect(wait(3000)).toBe(0);
+      region.dispatchEvent(new Event('pointerleave'));
+      const dialog = document.body.appendChild(document.createElement('dialog'));
+      dialog.setAttribute('open', '');
+      expect(wait(2500)).toBe(0);
+      dialog.remove();
+      expect(wait(700)).toBe(1);
+    });
+
+    it('is off by default, with no button', () => {
+      const { wait, all } = moving((host) => host.interval.set(0));
+      expect(wait(5000)).toBe(0);
+      expect(all('.gog-carousel__toggle')).toEqual([]);
+    });
   });
 
   it('draws a gogCarouselItem template, and leaves the keys in it alone', () => {

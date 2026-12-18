@@ -5,6 +5,10 @@
   role="region"
   [attr.aria-label]="ariaLabel() || null"
   [style.--per-view]="perView()"
+  (pointerenter)="hovered.set(true)"
+  (pointerleave)="hovered.set(false)"
+  (focusin)="onFocusIn($event)"
+  (focusout)="focused.set(false)"
 >
   <div class="gog-carousel__stage">
     <!-- Focusable so that the arrow keys move it; with clickable slides, the slides are. -->
@@ -68,28 +72,43 @@
   </div>
 
   @if (movable()) {
-    @switch (indicator()) {
-      @case ('dots') {
-        <div class="gog-carousel__dots">
-          @for (index of positions(); track index) {
-            <button
-              type="button"
-              class="gog-carousel__dot"
-              [class.gog-carousel__dot--active]="index === position()"
-              [attr.aria-label]="goToLabel(index + 1)"
-              [attr.aria-current]="index === position() ? 'true' : null"
-              (click)="activeIndex.set(index)"
-            ></button>
-          }
-        </div>
+    <div class="gog-carousel__foot">
+      @if (autoplays()) {
+        <button
+          type="button"
+          class="gog-carousel__toggle gog-inline-center"
+          [attr.aria-label]="playing() ? pauseLabel : playLabel"
+          (click)="togglePlaying()"
+        >
+          <gog-icon [name]="playing() ? 'pause' : 'play'" />
+        </button>
       }
-      @case ('counter') {
-        <div class="gog-carousel__counter" aria-hidden="true">
-          {{ position() + 1 }} / {{ positions().length }}
-        </div>
+      @switch (indicator()) {
+        @case ('dots') {
+          <div class="gog-carousel__dots">
+            @for (index of positions(); track index) {
+              <button
+                type="button"
+                class="gog-carousel__dot"
+                [class.gog-carousel__dot--active]="index === position()"
+                [attr.aria-label]="goToLabel(index + 1)"
+                [attr.aria-current]="index === position() ? 'true' : null"
+                (click)="activeIndex.set(index)"
+              ></button>
+            }
+          </div>
+        }
+        @case ('counter') {
+          <div class="gog-carousel__counter" aria-hidden="true">
+            {{ position() + 1 }} / {{ positions().length }}
+          </div>
+        }
       }
-    }
-    <span class="gog-visually-hidden" role="status">{{ positionLabel(position()) }}</span>
+    </div>
+    <!-- Silent while it moves by itself, or it would talk over everything else. -->
+    <span class="gog-visually-hidden" role="status" [attr.aria-live]="running() ? 'off' : null">{{
+      positionLabel(position())
+    }}</span>
   }
 </div>
 

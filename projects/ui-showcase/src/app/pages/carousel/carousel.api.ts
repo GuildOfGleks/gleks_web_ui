@@ -10,6 +10,7 @@ export const CAROUSEL_API: readonly DocApi[] = [
       { name: 'activeIndex', type: 'number (model)', default: '0' },
       { name: 'itemsPerView', type: 'number', default: '1' },
       { name: 'loop', type: 'boolean', default: 'false' },
+      { name: 'autoplayInterval', type: 'number', default: '0 (never)' },
       { name: 'clickable', type: 'boolean', default: 'false' },
       { name: 'showArrows', type: 'boolean', default: 'true' },
       { name: 'indicator', type: 'GogCarouselIndicator', default: "'dots'" },

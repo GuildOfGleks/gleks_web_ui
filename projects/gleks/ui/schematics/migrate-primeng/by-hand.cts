@@ -25,8 +25,8 @@ export const BY_HAND: Readonly<Record<string, string>> = {
   'p-knob': 'no counterpart: gog-slider or gog-progressbar',
   'p-dataview': 'no counterpart: an @for over gog-card, or gog-table',
   'p-editor': 'no counterpart: use Quill directly',
-  'p-carousel': 'no counterpart',
-  'p-galleria': 'no counterpart',
+  'p-galleria': 'gog-carousel, and gog-image-viewer for the full screen',
+  'p-image': 'an <img>, and gog-image-viewer for its preview',
   'p-timeline': 'no counterpart',
   'p-orderlist': 'no counterpart: gog-picklist orders its right list',
 };

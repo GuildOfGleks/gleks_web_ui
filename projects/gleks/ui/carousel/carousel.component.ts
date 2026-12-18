@@ -9,6 +9,7 @@ import {
   contentChild,
   DestroyRef,
   Directive,
+  effect,
   ElementRef,
   inject,
   input,
@@ -31,6 +32,8 @@ const DEFAULT_LABELS = {
   nextSlide: 'Next slide',
   goToSlide: (slide: number) => `Go to slide ${slide}`,
   slidePosition: (slide: number, count: number) => `${slide} of ${count}`,
+  pauseSlides: 'Pause the slides',
+  playSlides: 'Play the slides',
 };
 
 /** How long the scroll has to be still to count as over, where the browser has no `scrollend`. */
@@ -90,7 +93,7 @@ export class GogCarouselItemDirective<T = unknown> {
  * a scroll container with snapping, and the buttons and dots scroll the same container. Without a
  * `gogCarouselItem` template the items are photos, `GogImage`.
  *
- * It never moves by itself.
+ * It moves by itself only with `autoplayInterval`, and then has a button that stops it.
  */
 @Component({
   selector: 'gog-carousel',
@@ -110,6 +113,12 @@ export class GogCarouselComponent<T = GogImage> {
    * and `activeIndex` starts over. Without it the row stops at its ends.
    */
   readonly loop = input(false, { transform: booleanAttribute });
+  /**
+   * Goes on to the next slide by itself every so many milliseconds; `0` never does. It waits while the
+   * pointer or the keyboard's focus is on it, and starts paused for a reader who asked for less
+   * motion. Without `loop` it stops at the last slide.
+   */
+  readonly autoplayInterval = input(0, { transform: numberAttribute });
   /** Makes every slide a button, which emits `gogItemClick`. */
   readonly clickable = input(false, { transform: booleanAttribute });
   readonly showArrows = input(true, { transform: booleanAttribute });
@@ -131,6 +140,8 @@ export class GogCarouselComponent<T = GogImage> {
 
   protected readonly previousLabel = this.labels?.previousSlide ?? DEFAULT_LABELS.previousSlide;
   protected readonly nextLabel = this.labels?.nextSlide ?? DEFAULT_LABELS.nextSlide;
+  protected readonly pauseLabel = this.labels?.pauseSlides ?? DEFAULT_LABELS.pauseSlides;
+  protected readonly playLabel = this.labels?.playSlides ?? DEFAULT_LABELS.playSlides;
   protected readonly goToLabel = this.labels?.goToSlide ?? DEFAULT_LABELS.goToSlide;
 
   protected readonly perView = computed(() => Math.max(1, this.itemsPerView() || 1));
@@ -169,6 +180,16 @@ export class GogCarouselComponent<T = GogImage> {
   protected readonly atStart = computed(() => !this.loop() && this.position() === 0);
   protected readonly atEnd = computed(() => !this.loop() && this.position() === this.lastStart());
 
+  protected readonly autoplays = computed(() => this.autoplayInterval() > 0 && this.movable());
+  /** What the button says: the reader's wish, which the pointer and the focus only interrupt. */
+  protected readonly playing = signal(true);
+  protected readonly hovered = signal(false);
+  protected readonly focused = signal(false);
+  protected readonly running = computed(
+    () =>
+      this.autoplays() && this.rendered() && this.playing() && !this.hovered() && !this.focused(),
+  );
+
   private placed = false;
   /** A scroll of the component's own is under way; the reader's hand takes it over. */
   private moving = false;
@@ -188,8 +209,23 @@ export class GogCarouselComponent<T = GogImage> {
       this.heading = 0;
     });
 
+    // Each slide gets its whole time, whoever brought it.
+    effect((onCleanup) => {
+      const interval = this.autoplayInterval();
+      this.position();
+      this.items();
+      if (!this.running()) return;
+      let timer: ReturnType<typeof setTimeout>;
+      const wait = () => {
+        timer = setTimeout(() => (this.canBeSeen() ? this.advance() : wait()), interval);
+      };
+      this.zone.runOutsideAngular(wait);
+      onCleanup(() => clearTimeout(timer));
+    });
+
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
+      if (this.lessMotion()) this.playing.set(false);
       this.rendered.set(true);
       gogWarnIfUnnamed(
         this.region().nativeElement,
@@ -234,6 +270,38 @@ export class GogCarouselComponent<T = GogImage> {
     this.heading = by;
   }
 
+  protected togglePlaying(): void {
+    if (!this.playing() && this.atEnd()) this.activeIndex.set(0);
+    this.playing.update((playing) => !playing);
+  }
+
+  /** The keyboard's focus holds the slides, except on the button that starts them. */
+  protected onFocusIn(event: FocusEvent): void {
+    const target = event.target as HTMLElement;
+    this.focused.set(
+      !target.classList.contains('gog-carousel__toggle') && target.matches(':focus-visible'),
+    );
+  }
+
+  private advance(): void {
+    if (!this.atEnd()) this.step(1);
+    if (this.atEnd()) this.playing.set(false);
+  }
+
+  /** Not in another tab, out of sight, or behind a modal, which may be showing the same photo. */
+  private canBeSeen(): boolean {
+    const region = this.region().nativeElement;
+    const { top, bottom } = region.getBoundingClientRect();
+    const behind = Array.from(document.querySelectorAll('dialog[open]')).some(
+      (dialog) => !dialog.contains(region),
+    );
+    return !document.hidden && !behind && bottom >= 0 && top <= innerHeight;
+  }
+
+  private lessMotion(): boolean {
+    return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  }
+
   protected onKeydown(event: KeyboardEvent): void {
     // Keys pressed in a slide's own content are that content's.
     const target = event.target as HTMLElement;
@@ -275,8 +343,7 @@ export class GogCarouselComponent<T = GogImage> {
     const left = this.distance(slide);
     if (Math.abs(left) < 1) return;
     this.moving = true;
-    const still = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    this.move(left, smooth && !still ? 'smooth' : 'instant');
+    this.move(left, smooth && !this.lessMotion() ? 'smooth' : 'instant');
   }
 
   /**

@@ -498,6 +498,8 @@ provideGogConfig({
     splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
     resizePane: (pane) => `Größe ändern: ${pane}`, // gog-splitter's handle, after the pane it names
     previousSlide: 'Zurück', // gog-carousel
+    pauseSlides: 'Bilder anhalten',
+    playSlides: 'Bilder abspielen',
     nextSlide: 'Weiter',
     goToSlide: (slide) => `Zu Bild ${slide}`,
     slidePosition: (slide, count) => `${slide} von ${count}`, // and gog-image-viewer
@@ -2213,16 +2215,17 @@ arrows, the dots or the arrow keys.
 </gog-carousel>
 ```
 
-| Input          | Type                            | Default  | Notes                                                                               |
-| -------------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------- |
-| `items`        | `readonly T[]`                  | `[]`     | without a template, photos: `GogImage`                                              |
-| `activeIndex`  | `model<number>`                 | `0`      | the first slide in view, from 0                                                     |
-| `itemsPerView` | `number`                        | `1`      | `1.2` shows the edge of the next one                                                |
-| `loop`         | `boolean`                       | `false`  | an endless row: after the last slide the first again, and `activeIndex` starts over |
-| `clickable`    | `boolean`                       | `false`  | makes every slide a button                                                          |
-| `showArrows`   | `boolean`                       | `true`   |                                                                                     |
-| `indicator`    | `'dots' \| 'counter' \| 'none'` | `'dots'` | past ten slides or so use `'counter'`                                               |
-| `ariaLabel`    | `string`                        | `''`     | names the region; dev mode warns without it                                         |
+| Input              | Type                            | Default  | Notes                                                                               |
+| ------------------ | ------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `items`            | `readonly T[]`                  | `[]`     | without a template, photos: `GogImage`                                              |
+| `activeIndex`      | `model<number>`                 | `0`      | the first slide in view, from 0                                                     |
+| `itemsPerView`     | `number`                        | `1`      | `1.2` shows the edge of the next one                                                |
+| `loop`             | `boolean`                       | `false`  | an endless row: after the last slide the first again, and `activeIndex` starts over |
+| `autoplayInterval` | `number`                        | `0`      | milliseconds between slides; `0` never moves by itself                              |
+| `clickable`        | `boolean`                       | `false`  | makes every slide a button                                                          |
+| `showArrows`       | `boolean`                       | `true`   |                                                                                     |
+| `indicator`        | `'dots' \| 'counter' \| 'none'` | `'dots'` | past ten slides or so use `'counter'`                                               |
+| `ariaLabel`        | `string`                        | `''`     | names the region; dev mode warns without it                                         |
 
 Output: `(gogItemClick)` → `{ item, index }`, with `clickable`.
 
@@ -2235,7 +2238,9 @@ Output: `(gogItemClick)` → `{ item, index }`, with `clickable`.
   copies past its ends; they are `inert`, but a template runs for them too, so keep ids out of it.
 - The arrows show while the pointer or the focus is on the slides, and always on a touch screen.
   `--gog-carousel-arrow-idle-opacity: 1` keeps them in sight.
-- It never moves by itself, on purpose. Labels: `previousSlide`, `nextSlide`, `goToSlide`, `slidePosition`.
+- `autoplayInterval` waits under the pointer, under the keyboard's focus and behind a modal, stops at the last
+  slide without `loop`, starts paused under "reduce motion", and always has a button that stops it.
+- Labels: `pauseSlides`, `playSlides`, `previousSlide`, `nextSlide`, `goToSlide`, `slidePosition`.
   Tokens: `--gog-carousel-*`.
 
 #### `gog-video-player`

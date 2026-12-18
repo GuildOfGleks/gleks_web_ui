@@ -82,7 +82,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   keys: `orientation`, `[(sizes)]` in percent, `minSize` and `maxSize` in any CSS length. Importable from
   `@guildofgleks/ui/splitter` too. Tokens: `--gog-splitter-*`; label: `GOG_CONFIG.labels.resizePane`.
 - **`gog-carousel`**, photos or a `gogCarouselItem` template in a row, moved by a swipe, the arrows, the dots or
-  the arrow keys: `[(activeIndex)]`, `itemsPerView`, `loop`, `clickable` and `indicator`. Importable from
+  the arrow keys: `[(activeIndex)]`, `itemsPerView`, `loop`, `autoplayInterval`, `clickable` and `indicator`. Importable from
   `@guildofgleks/ui/carousel` too. Tokens: `--gog-carousel-*`.
 - **`gog-image-viewer`**, photos over the whole window with zoom, a swipe between them and optional thumbnails:
   `[(open)]` and `[(activeIndex)]`, which a carousel can share. A native modal `<dialog>`, so it needs no

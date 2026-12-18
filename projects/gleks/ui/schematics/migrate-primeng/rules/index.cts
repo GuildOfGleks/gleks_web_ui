@@ -28,6 +28,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
   divider: { tags: { 'p-divider': display.divider } },
   tag: { tags: { 'p-tag': display.tag } },
   chip: { tags: { 'p-chip': display.chip } },
+  carousel: { tags: { 'p-carousel': display.carousel } },
   skeleton: { tags: { 'p-skeleton': display.skeleton } },
   badge: {
     tags: { 'p-badge': display.badge, 'p-overlaybadge': display.overlayBadge },

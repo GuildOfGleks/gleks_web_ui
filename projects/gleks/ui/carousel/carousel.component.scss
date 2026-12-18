@@ -163,9 +163,43 @@
 }
 
 .gog-carousel__arrow:focus-visible,
+.gog-carousel__toggle:focus-visible,
 .gog-carousel__dot:focus-visible {
   outline: var(--gog-carousel-focus-ring-width) solid var(--gog-carousel-focus-ring-color);
   outline-offset: var(--gog-carousel-focus-ring-offset);
+}
+
+.gog-carousel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gog-carousel-gap);
+}
+
+.gog-carousel__foot:empty {
+  display: none;
+}
+
+.gog-carousel__toggle {
+  flex: none;
+  width: var(--gog-carousel-toggle-size);
+  height: var(--gog-carousel-toggle-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-carousel-arrow-radius);
+  background: none;
+  color: var(--gog-carousel-color);
+  font-size: var(--gog-carousel-toggle-font-size);
+  line-height: var(--gog-carousel-toggle-line-height);
+  cursor: pointer;
+}
+
+.gog-carousel__toggle:hover {
+  background-color: var(--gog-carousel-arrow-hover-bg);
+}
+
+.gog-carousel__toggle:active {
+  background-color: var(--gog-carousel-arrow-press-bg);
 }
 
 .gog-carousel__dots {

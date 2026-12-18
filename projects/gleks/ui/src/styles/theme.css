@@ -1896,6 +1896,9 @@
   /* Until the pointer or the focus is on the slides. 1 keeps them in sight. */
   --gog-carousel-arrow-idle-opacity: 0;
   --gog-carousel-arrow-disabled-opacity: var(--gog-disabled-opacity);
+  --gog-carousel-toggle-size: 32px;
+  --gog-carousel-toggle-font-size: var(--gog-text-md);
+  --gog-carousel-toggle-line-height: var(--gog-line-height-none);
   --gog-carousel-dot-target-size: 24px;
   --gog-carousel-dot-size: 8px;
   --gog-carousel-dot-active-size: 16px;

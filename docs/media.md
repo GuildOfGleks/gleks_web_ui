@@ -18,8 +18,10 @@ Target: 21.21.0. Asked for by the owner on 2026-12-18 (`docs/backlog.md`, Featur
    each end, and when the row rests on one, or before a move, it is shifted by its whole length, which nobody
    can see. The copies are `inert` unless one is in view in place of its original, and are drawn only in the
    browser, so that the server's page starts with the first slide.
-5. **No autoplay.** Content that moves by itself needs a pause control (WCAG 2.2.2) and hides what the reader
-   was about to press.
+5. **Autoplay is off by default**, `autoplayInterval` in milliseconds; the owner asked for the option on
+   2026-12-18. It comes with a button that stops it, which WCAG 2.2.2 requires and no input hides. It waits under
+   the pointer, under the keyboard's focus, in another tab, out of sight and behind a modal: a viewer opened from
+   the carousel shares its `activeIndex`, and would change its photo.
 6. **The viewer is a native modal `<dialog>`**, not a `DialogService` window. Its top layer covers everything
    from wherever the tag stands, including inside a `gog-dialog` or a `contain`ed box; the rest of the page is
    inert, the focus returns by itself, and it needs no outlet. The page behind does not scroll because the
@@ -38,7 +40,7 @@ Target: 21.21.0. Asked for by the owner on 2026-12-18 (`docs/backlog.md`, Featur
 12. **Quality is a list of files**, `qualities`. The player changes `src` and goes on from the same second; there is no "auto", which needs a streaming library. One can still fill the list: an entry without a `src` only reports the choice.
 13. **The buttons over a photo come and go**: in the carousel with the pointer, in the viewer with a still mouse. They stay for a finger, which cannot hover, and for the keyboard. The viewer's arrows are placed by the window, and the caption's row is kept for every image, so nothing moves under the pointer.
 
-Left out: autoplay of the carousel, dragging it with a mouse, rotation and download in the viewer, streaming
+Left out: dragging the carousel with a mouse, rotation and download in the viewer, streaming
 formats and picture-in-picture in the player. None has a case yet.
 
 ## Checked
@@ -49,8 +51,7 @@ player's keys, selects, captions, seek and the real full screen. `npm run check:
 passed on 2026-12-18. **Not checked**: a real phone, Safari and
 Firefox, and a screen reader.
 
-## For the schematic
+## In the schematic
 
-Not written. `<p-carousel [value] [numVisible] [circular]>` → `[items]`, `[itemsPerView]`, `loop`, with its
-`#item` template as `gogCarouselItem`; `<p-galleria [value] [(visible)] fullScreen>` → `gog-image-viewer`;
-`<p-image [preview]>` needs a state in the class, so a `TODO`.
+`migrate-primeng` converts `p-carousel`, with its `#item` template. `numScroll` past 1, `responsiveOptions` and a
+vertical one become a `TODO`. `p-galleria` and `p-image` are done by hand: their preview needs a state in the class.

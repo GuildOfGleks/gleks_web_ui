@@ -571,6 +571,9 @@ export type GogTokenName =
   | '--gog-carousel-slide-gap'
   | '--gog-carousel-slide-hover-opacity'
   | '--gog-carousel-slide-press-opacity'
+  | '--gog-carousel-toggle-font-size'
+  | '--gog-carousel-toggle-line-height'
+  | '--gog-carousel-toggle-size'
   | '--gog-checkbox-bg'
   | '--gog-checkbox-border-color'
   | '--gog-checkbox-border-style'
@@ -3702,6 +3705,9 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-carousel-slide-gap',
       '--gog-carousel-slide-hover-opacity',
       '--gog-carousel-slide-press-opacity',
+      '--gog-carousel-toggle-font-size',
+      '--gog-carousel-toggle-line-height',
+      '--gog-carousel-toggle-size',
     ],
   },
   {
