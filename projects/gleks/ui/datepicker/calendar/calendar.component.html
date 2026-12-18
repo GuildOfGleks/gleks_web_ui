@@ -195,7 +195,7 @@
       class="gog-calendar__time-input"
       [min]="minHour()"
       [max]="maxHour()"
-      [value]="hours()"
+      [value]="twoDigits(hours())"
       [attr.aria-label]="resolvedLabels().hours"
       (input)="onHourInput($event)"
     />
@@ -206,7 +206,7 @@
       min="0"
       max="59"
       [step]="minuteStep()"
-      [value]="minutes()"
+      [value]="twoDigits(minutes())"
       [attr.aria-label]="resolvedLabels().minutes"
       (input)="onMinuteInput($event)"
     />
@@ -218,7 +218,7 @@
         class="gog-calendar__time-input"
         min="0"
         max="59"
-        [value]="seconds()"
+        [value]="twoDigits(seconds())"
         [attr.aria-label]="resolvedLabels().seconds"
         (input)="onSecondInput($event)"
       />

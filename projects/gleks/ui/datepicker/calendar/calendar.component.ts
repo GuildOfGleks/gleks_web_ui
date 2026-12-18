@@ -443,6 +443,11 @@ export class GogCalendarComponent {
     if (this.hourFormat() === '24') return raw;
     return raw % 12 === 0 ? 12 : raw % 12;
   });
+  /** 9 as "09", the way a clock is read. */
+  protected twoDigits(value: number): string {
+    return String(value).padStart(2, '0');
+  }
+
   protected readonly minutes = computed(() => this.timeSource()?.getMinutes() ?? 0);
   protected readonly seconds = computed(() => this.timeSource()?.getSeconds() ?? 0);
   protected readonly isPm = computed(() => (this.timeSource()?.getHours() ?? 0) >= 12);

@@ -695,6 +695,7 @@ describe('GogSelectComponent', () => {
 
       const panel = document.body.querySelector('[role="listbox"]') as HTMLElement;
       expect(panel.style.width).toBe('320px');
+      expect(panel.style.maxWidth).toMatch(/^calc\(100vw - /);
       expect(panel.style.maxHeight).toBe('20%');
     });
 

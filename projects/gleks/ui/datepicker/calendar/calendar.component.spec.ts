@@ -374,7 +374,7 @@ describe('GogCalendarComponent', () => {
     }
 
     it('should render hours and minutes from the value', () => {
-      expect(timeInputs()[0].value).toBe('9');
+      expect(timeInputs()[0].value).toBe('09');
       expect(timeInputs()[1].value).toBe('30');
     });
 

@@ -281,6 +281,14 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     const width = this.panelPlacement()?.width;
     return width != null ? `${width}px` : null;
   });
+  /**
+   * With `dropdownWidth` set, the room to the viewport's edge replaces the theme's
+   * `--gog-<block>-panel-max-width`, which would cut a wider value short.
+   */
+  protected readonly resolvedPanelMaxWidth = computed(() => {
+    const left = this.panelPlacement()?.left;
+    return this.dropdownWidth() && left != null ? `calc(100vw - ${left + 8}px)` : null;
+  });
   /** `dropdownMaxHeight`, or the panel's own cap held to the room there is. */
   protected readonly resolvedPanelMaxHeight = computed(() => {
     const maxHeight = this.panelPlacement()?.maxHeight;

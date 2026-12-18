@@ -244,6 +244,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 - **`gog-autocomplete` showed an empty field for a value its list did not hold**, also where the value is
   the option itself (`[optionValue]="null"`): before the first search, or after one that returned other
   options. It also kept the old text when a form reset the value to `null`.
+- **`dropdownWidth` above `--gog-<block>-panel-max-width` was cut to it**, 420px by default. It holds now, up
+  to the viewport's edge.
+- **The calendar's time reads 09:00**, in place of 9:0.
 - **The `+N` of `gog-multiselect` and `gog-tree-select` follows the text**, in place of standing at the far
   end of the field. `--gog-multiselect-overflow-gap` is 4px, was 8px.
 - **The tooltip with the whole selection no longer opens over the open panel**, and any `gogTooltip` closes

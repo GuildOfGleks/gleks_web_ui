@@ -120,6 +120,7 @@
     [style.left.px]="resolvedAppendToBody() ? panelPlacement()?.left : null"
     [style.width]="resolvedAppendToBody() ? resolvedPanelWidth() : null"
     [style.min-width]="resolvedAppendToBody() ? resolvedPanelMinWidth() : null"
+    [style.max-width]="resolvedAppendToBody() ? resolvedPanelMaxWidth() : null"
     [style.max-height]="resolvedAppendToBody() ? resolvedPanelMaxHeight() : null"
     [style.z-index]="dropdownZIndex() ?? panelZIndex()"
     role="listbox"

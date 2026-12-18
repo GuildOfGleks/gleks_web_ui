@@ -622,6 +622,11 @@ a page and inside a card.
 
 Each is additive: nothing here breaks an existing consumer, and none blocks another.
 
+- **`gog-autocomplete` is short of four things a lookup needs.** Found 2026-12-18 by running a real
+  app with PrimeNG removed: no output when the panel opens, no panel footer (the app had a
+  "load more" row there), no dropdown button, and no `dataKey`/`compareWith` for object values, so
+  a selected option that arrives again as a new object is not highlighted.
+
 - ~~**`gog-context-menu` has no touch gesture of its own, so on iOS it never opens**~~ **Done
   2026-11-07, for 21.20.0.** Found while adding drag-and-drop to `gog-scheduler`: the trigger only
   listened for `contextmenu`, which iOS Safari never fires. It now times a touch or pen press itself
@@ -1151,6 +1156,13 @@ primitive at all: its rows genuinely vary in height, so it needed a second one.
    drag-and-drop, in its own entry point `@guildofgleks/ui/scheduler`. What it left for later — a
    bar spanning several days instead of a piece per day, drag/resize, recurrence, resources, a
    `loading` state — is in that file's _What it does not do_, not here, until someone asks.
+
+9. **Media: a photo carousel, an image viewer and a video player.** Asked for by the owner on
+   2026-12-18, for later, so that an app's media looks like the rest of it. The carousel and the
+   viewer have a live case: the app migrated off PrimeNG that day had to write its own carousel
+   (previous/next, dots, wrapping round) and to open a photo inside a plain `gog-dialog`. The video
+   player has none yet. Needs a written plan first: whether these are one component or three, whether
+   they get their own entry point, and how much of the native `<video controls>` the player replaces.
 
 ---
 
