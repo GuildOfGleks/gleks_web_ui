@@ -38,6 +38,9 @@ const DOUBLE_CLICK_ZOOM = 2.5;
 const DRAG_PX = 6;
 const SWIPE_PX = 56;
 
+/** How long a still mouse leaves the buttons over the photo. */
+const IDLE_MS = 2500;
+
 interface Point {
   readonly x: number;
   readonly y: number;
@@ -116,6 +119,11 @@ export class GogImageViewerComponent {
   });
   protected readonly dragging = signal(false);
   protected readonly zoomed = computed(() => this.view().zoom > 1);
+  /** Keeps the caption's row for every image, so that moving on does not shift the photo. */
+  protected readonly captioned = computed(() => this.images().some((image) => !!image.caption));
+  /** The mouse has been still: the buttons fade out. Never for the keyboard or a finger. */
+  protected readonly idle = signal(false);
+  private idleTimer: ReturnType<typeof setTimeout> | undefined;
   protected readonly atMaxZoom = computed(() => this.view().zoom >= MAX_ZOOM);
 
   private readonly pointers = new Map<number, Point>();
@@ -135,6 +143,7 @@ export class GogImageViewerComponent {
     });
     // Closed rather than removed, so that the browser gives the focus back.
     inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.idleTimer);
       const dialog = this.dialog().nativeElement;
       if (dialog.open) dialog.close();
     });
@@ -177,7 +186,14 @@ export class GogImageViewerComponent {
     return `translate(${x}px, ${y}px) scale(${zoom})`;
   }
 
+  protected wake(byMouse: boolean): void {
+    clearTimeout(this.idleTimer);
+    this.idle.set(false);
+    if (byMouse) this.idleTimer = setTimeout(() => this.idle.set(true), IDLE_MS);
+  }
+
   protected close(): void {
+    this.wake(false);
     this.open.set(false);
   }
 
@@ -199,6 +215,7 @@ export class GogImageViewerComponent {
   protected onKeydown(event: KeyboardEvent): void {
     // The window is modal: a `gog-dialog` it stands in must not act on the same key.
     event.stopPropagation();
+    this.wake(false);
     if (event.ctrlKey || event.metaKey || event.altKey) return;
 
     const rtl = getComputedStyle(this.dialog().nativeElement).direction === 'rtl';

@@ -1893,6 +1893,8 @@
   --gog-carousel-arrow-font-size: var(--gog-text-lg);
   --gog-carousel-arrow-line-height: var(--gog-line-height-none);
   --gog-carousel-arrow-inset: var(--gog-space-12);
+  /* Until the pointer or the focus is on the slides. 1 keeps them in sight. */
+  --gog-carousel-arrow-idle-opacity: 0;
   --gog-carousel-arrow-disabled-opacity: var(--gog-disabled-opacity);
   --gog-carousel-dot-target-size: 24px;
   --gog-carousel-dot-size: 8px;
@@ -1956,6 +1958,23 @@
   --gog-video-player-start-line-height: var(--gog-line-height-none);
   --gog-video-player-start-bg: var(--gog-accent-color);
   --gog-video-player-start-color: var(--gog-accent-text-color);
+  /* The bar lies over the video, so it is white on a shade in every theme. */
+  --gog-video-player-bar-bg: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85),
+    rgba(0, 0, 0, 0.6) 65%,
+    transparent
+  );
+  --gog-video-player-bar-color: #ffffff;
+  --gog-video-player-bar-shade: var(--gog-space-24);
+  --gog-video-player-flash-bg: rgba(0, 0, 0, 0.75);
+  --gog-video-player-flash-padding: var(--gog-space-12) var(--gog-space-24);
+  --gog-video-player-flash-radius: 999px;
+  --gog-video-player-flash-font-size: var(--gog-text-lg);
+  --gog-video-player-flash-line-height: var(--gog-line-height-normal);
+  --gog-video-player-flash-duration: 700ms;
+  --gog-video-player-tip-padding: var(--gog-space-4) var(--gog-space-8);
+  --gog-video-player-tip-radius: var(--gog-radius);
   --gog-video-player-bar-gap: var(--gog-space-8);
   --gog-video-player-bar-padding: var(--gog-space-12);
   --gog-video-player-fade-duration: var(--gog-duration-slow);
@@ -1963,19 +1982,31 @@
   --gog-video-player-button-radius: var(--gog-radius);
   --gog-video-player-button-font-size: var(--gog-text-lg);
   --gog-video-player-button-line-height: var(--gog-line-height-none);
-  --gog-video-player-button-hover-bg: var(--gog-hover-color);
-  --gog-video-player-button-press-bg: var(--gog-border-color);
-  --gog-video-player-select-padding: var(--gog-space-8);
+  --gog-video-player-button-hover-bg: rgba(255, 255, 255, 0.18);
+  --gog-video-player-button-press-bg: rgba(255, 255, 255, 0.32);
+  --gog-video-player-muted-color: var(--gog-muted-text-color);
+  --gog-video-player-captions-bar-height: 2px;
+  --gog-video-player-captions-bar-inset: var(--gog-space-8);
+  --gog-video-player-menu-min-width: 200px;
+  --gog-video-player-menu-max-height: 280px;
+  --gog-video-player-menu-radius: var(--gog-radius);
+  --gog-video-player-menu-shadow: var(--gog-panel-shadow);
+  --gog-video-player-item-padding: var(--gog-space-8) var(--gog-space-16);
+  --gog-video-player-item-hover-bg: var(--gog-hover-color);
+  --gog-video-player-item-press-bg: var(--gog-border-color);
+  --gog-video-player-item-focus-ring-color: var(--gog-accent-color);
   --gog-video-player-volume-width: 80px;
+  --gog-video-player-volume-min-width: 40px;
   --gog-video-player-range-size: 24px;
   --gog-video-player-track-height: 4px;
-  --gog-video-player-track-color: var(--gog-control-boundary-color);
-  --gog-video-player-track-loaded-color: var(--gog-muted-text-color);
+  --gog-video-player-track-color: rgba(255, 255, 255, 0.3);
+  --gog-video-player-track-loaded-color: rgba(255, 255, 255, 0.55);
   --gog-video-player-track-played-color: var(--gog-accent-color);
   --gog-video-player-thumb-size: 16px;
+  --gog-video-player-thumb-color: #ffffff;
   --gog-video-player-focus-ring-width: var(--gog-focus-ring-width);
   --gog-video-player-focus-ring-offset: var(--gog-focus-ring-offset);
-  --gog-video-player-focus-ring-color: var(--gog-accent-color);
+  --gog-video-player-focus-ring-color: #ffffff;
 
   /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
   --gog-otp-gap: var(--gog-space-8);

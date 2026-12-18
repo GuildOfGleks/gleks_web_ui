@@ -57,7 +57,9 @@
   font-size: var(--gog-image-viewer-button-font-size);
   line-height: var(--gog-image-viewer-button-line-height);
   cursor: pointer;
-  transition: background-color var(--gog-duration-fast) var(--gog-easing);
+  transition:
+    background-color var(--gog-duration-fast) var(--gog-easing),
+    opacity var(--gog-image-viewer-fade-duration) var(--gog-easing);
 }
 
 .gog-image-viewer__button--first {
@@ -77,6 +79,10 @@
   background-color: var(--gog-image-viewer-button-bg);
   opacity: var(--gog-image-viewer-disabled-opacity);
   cursor: default;
+}
+
+.gog-image-viewer--idle .gog-image-viewer__button:not(:hover, :focus-visible) {
+  opacity: 0;
 }
 
 .gog-image-viewer__button:focus-visible,
@@ -152,7 +158,9 @@
 
 .gog-image-viewer__caption {
   flex: none;
+  box-sizing: content-box;
   max-width: var(--gog-image-viewer-caption-max-width);
+  min-height: calc(var(--gog-image-viewer-line-height) * 1em);
   margin: 0;
   margin-inline: auto;
   padding: var(--gog-image-viewer-caption-padding);

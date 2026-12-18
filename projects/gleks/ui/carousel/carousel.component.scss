@@ -45,6 +45,11 @@
   scroll-snap-align: start;
 }
 
+/* One slide a swipe, or a hard one would run out of copies. */
+.gog-carousel--loop .gog-carousel__slide {
+  scroll-snap-stop: always;
+}
+
 .gog-carousel__press {
   display: block;
   width: 100%;
@@ -106,7 +111,23 @@
   font-size: var(--gog-carousel-arrow-font-size);
   line-height: var(--gog-carousel-arrow-line-height);
   cursor: pointer;
-  transition: background-color var(--gog-duration-fast) var(--gog-easing);
+  opacity: var(--gog-carousel-arrow-idle-opacity);
+  transition:
+    background-color var(--gog-duration-fast) var(--gog-easing),
+    opacity var(--gog-duration-base) var(--gog-easing);
+}
+
+.gog-carousel__stage:hover .gog-carousel__arrow,
+.gog-carousel__viewport:focus-visible ~ .gog-carousel__arrow,
+.gog-carousel__arrow:focus-visible {
+  opacity: 1;
+}
+
+/* Nothing hovers there, so they would never be seen. */
+@media (hover: none) {
+  .gog-carousel__arrow {
+    opacity: 1;
+  }
 }
 
 .gog-carousel__arrow--previous {
@@ -132,8 +153,13 @@
 /* Not `disabled`, which would drop the focus of a reader who has pressed it to the end. */
 .gog-carousel__arrow[aria-disabled='true'] {
   background-color: var(--gog-carousel-arrow-bg);
-  opacity: var(--gog-carousel-arrow-disabled-opacity);
   cursor: default;
+}
+
+.gog-carousel__stage:hover .gog-carousel__arrow[aria-disabled='true'],
+.gog-carousel__viewport:focus-visible ~ .gog-carousel__arrow[aria-disabled='true'],
+.gog-carousel__arrow[aria-disabled='true']:focus-visible {
+  opacity: var(--gog-carousel-arrow-disabled-opacity);
 }
 
 .gog-carousel__arrow:focus-visible,

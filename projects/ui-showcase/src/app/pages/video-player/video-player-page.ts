@@ -14,5 +14,10 @@ import { DocSection } from '../../doc/doc-section';
 })
 export class VideoPlayerPage {
   protected readonly poster = DEMO_PHOTOS[3].src;
+  protected readonly qualities = [
+    { label: '360p', src: 'media/demo.webm' },
+    { label: '180p', src: 'media/demo-180.webm' },
+  ];
+  protected readonly quality = signal<string | undefined>(undefined);
   protected readonly last = signal('none');
 }

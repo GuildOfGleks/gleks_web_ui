@@ -7,6 +7,8 @@ export const VIDEO_PLAYER_API: readonly DocApi[] = [
     type: GogVideoPlayerComponent,
     inputs: [
       { name: 'src', type: 'string | undefined', default: 'undefined' },
+      { name: 'qualities', type: 'readonly GogVideoQuality[]', default: '[]' },
+      { name: 'quality', type: 'string | undefined (model)', default: 'undefined (the first)' },
       { name: 'poster', type: 'string | undefined', default: 'undefined' },
       { name: 'ariaLabel', type: 'string', default: "''" },
       {
@@ -25,6 +27,7 @@ export const VIDEO_PLAYER_API: readonly DocApi[] = [
       },
     ],
     outputs: [
+      { name: 'qualityChange', payload: 'string | undefined' },
       { name: 'gogPlay', payload: 'void' },
       { name: 'gogPause', payload: 'void' },
       { name: 'gogEnded', payload: 'void' },

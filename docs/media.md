@@ -14,24 +14,32 @@ Target: 21.21.0. Asked for by the owner on 2026-12-18 (`docs/backlog.md`, Featur
    slides on the way to one does not report them.
 3. **`itemsPerView` is an input** although it only reaches CSS, because the number of positions, and so the
    dots and the ends, depend on it.
-4. **No autoplay.** Content that moves by itself needs a pause control (WCAG 2.2.2) and hides what the reader
+4. **`loop` is an endless row, off by default**; the owner asked for both on 2026-12-18. A few copies stand past
+   each end, and when the row rests on one, or before a move, it is shifted by its whole length, which nobody
+   can see. The copies are `inert` unless one is in view in place of its original, and are drawn only in the
+   browser, so that the server's page starts with the first slide.
+5. **No autoplay.** Content that moves by itself needs a pause control (WCAG 2.2.2) and hides what the reader
    was about to press.
-5. **The viewer is a native modal `<dialog>`**, not a `DialogService` window. Its top layer covers everything
+6. **The viewer is a native modal `<dialog>`**, not a `DialogService` window. Its top layer covers everything
    from wherever the tag stands, including inside a `gog-dialog` or a `contain`ed box; the rest of the page is
    inert, the focus returns by itself, and it needs no outlet. The page behind does not scroll because the
    stage takes the wheel and the touches, so `body` is not touched.
-6. **The viewer is dark in every theme**; its colours are literals in `theme.css`.
-7. **The player's bar stands under the picture.** Over it, it would hide the captions and need an auto-hide and
-   a scrim. On the full screen there is nowhere else, so there it lies over the picture and goes away after 3
-   seconds of a playing video.
-8. **Captions and speed are native selects.** A panel of the library's own is appended to `<body>`, which
-   nothing shows while another element is on the full screen.
-9. **`<source>` and `<track>` are projected**, so several formats and captions need no types of our own, and
-   `media` is the `<video>` itself for what has no input: resuming at a second, picture-in-picture.
-10. **Eight glyphs moved to the eager icon set** (`check:icon-core`), because components draw them now: 37 of 141. That is the cost of these components for an app that does not use them.
+7. **The viewer is dark in every theme**; its colours are literals in `theme.css`.
+8. **The player's bar lies over the picture**, as on YouTube; the owner asked for it on 2026-12-18, in place of a
+   bar under the picture. It goes away after 3 seconds of a still pointer while the video plays, and stays while
+   it is paused. The captions are lifted over it by each cue's `line`. A finger cannot hover, so its first tap
+   brings the bar back instead of pausing. Shortcuts go by the key's place where the layout has no Latin letters.
+9. **One settings menu inside the player** for quality, captions and speed, and a button beside it that turns the
+   captions on and off; the owner asked for YouTube's shape on 2026-12-18. It is not a `gog-menu`, whose panel is
+   appended to `<body>`: nothing there is shown while another element is on the full screen.
+10. **`<source>` and `<track>` are projected**, so several formats and captions need no types of our own, and
+    `media` is the `<video>` itself for what has no input: resuming at a second, picture-in-picture.
+11. **Ten glyphs moved to the eager icon set** (`check:icon-core`), because components draw them now: 39 of 142. That is the cost of these components for an app that does not use them.
+12. **Quality is a list of files**, `qualities`. The player changes `src` and goes on from the same second; there is no "auto", which needs a streaming library. One can still fill the list: an entry without a `src` only reports the choice.
+13. **The buttons over a photo come and go**: in the carousel with the pointer, in the viewer with a still mouse. They stay for a finger, which cannot hover, and for the keyboard. The viewer's arrows are placed by the window, and the caption's row is kept for every image, so nothing moves under the pointer.
 
-Left out: autoplay of the carousel, dragging it with a mouse, rotation and download in the viewer, quality
-levels, streaming formats and picture-in-picture in the player. None has a case yet.
+Left out: autoplay of the carousel, dragging it with a mouse, rotation and download in the viewer, streaming
+formats and picture-in-picture in the player. None has a case yet.
 
 ## Checked
 

@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { GogVideoPlayerComponent } from './video-player.component';
+import { GogVideoPlayerComponent, type GogVideoQuality } from './video-player.component';
 
 @Component({
   imports: [GogVideoPlayerComponent],
@@ -10,6 +10,8 @@ import { GogVideoPlayerComponent } from './video-player.component';
       ariaLabel="A tour"
       src="tour.mp4"
       [playbackRates]="rates"
+      [qualities]="qualities"
+      [(quality)]="quality"
       crossorigin="anonymous"
       loop
       (gogPlay)="log.push('play')"
@@ -22,6 +24,8 @@ import { GogVideoPlayerComponent } from './video-player.component';
 })
 class Host {
   rates: readonly number[] = [1, 2];
+  qualities: readonly GogVideoQuality[] = [];
+  quality: string | undefined;
   readonly log: string[] = [];
 }
 
@@ -84,8 +88,26 @@ function setup(change: (host: Host) => void = () => undefined, over?: Record<str
     named(label).click();
     fixture.detectChanges();
   };
+  const rows = () => Array.from(root.querySelectorAll<HTMLElement>('[role="menu"] button'));
+  const textOf = (row: HTMLElement) => row.textContent!.replace(/\s+/g, ' ').trim();
+  const items = () => rows().map(textOf);
+  const pick = (text: string) => {
+    rows()
+      .find((row) => textOf(row) === text)!
+      .click();
+    fixture.detectChanges();
+  };
   const host = fixture.componentInstance;
-  return { fixture, host, root, video, state, named, player, key, press };
+  return { fixture, host, root, video, state, named, player, key, press, items, pick };
+}
+
+/** A finger on the picture, `share` of the way across it. */
+function tap(video: HTMLVideoElement, share: number) {
+  video.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+  const down = new Event('pointerdown', { bubbles: true });
+  Object.defineProperty(down, 'pointerType', { value: 'touch' });
+  video.dispatchEvent(down);
+  video.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: share * 100 }));
 }
 
 describe('GogVideoPlayerComponent', () => {
@@ -112,6 +134,41 @@ describe('GogVideoPlayerComponent', () => {
     expect(named('Play')).not.toBeNull();
     video.dispatchEvent(new Event('ended'));
     expect(host.log).toEqual(['play', 'pause', 'ended']);
+  });
+
+  it('is the full screen on a double click, but not for a finger', () => {
+    const { video, player } = setup();
+    player.requestFullscreen = vi.fn(() => Promise.resolve());
+    video.dispatchEvent(new Event('dblclick'));
+    expect(player.requestFullscreen).toHaveBeenCalledTimes(1);
+    tap(video, 0.5);
+    video.dispatchEvent(new Event('dblclick'));
+    expect(player.requestFullscreen).toHaveBeenCalledTimes(1);
+  });
+
+  it('answers a finger with the bar first, and moves by two taps at a side', () => {
+    const { fixture, root, video, state, player, press } = setup();
+    const hidden = () => {
+      fixture.detectChanges();
+      return player.classList.contains('gog-video-player--idle');
+    };
+    tap(video, 0.5);
+    expect(state['paused']).toBe(false);
+    tap(video, 0.5);
+    expect([state['paused'], hidden()]).toEqual([false, true]);
+    tap(video, 0.5);
+    expect(hidden()).toBe(false);
+    tap(video, 0.9);
+    tap(video, 0.9);
+    tap(video, 0.9);
+    fixture.detectChanges();
+    expect(state['currentTime']).toBe(20);
+    expect(root.querySelector('.gog-video-player__flash--right')?.textContent?.trim()).toBe('+20');
+    press('Pause');
+    tap(video, 0.1);
+    expect([state['paused'], state['currentTime']]).toEqual([true, 20]);
+    tap(video, 0.1);
+    expect([state['paused'], state['currentTime']]).toEqual([true, 10]);
   });
 
   it('stays paused when the browser refuses to start', async () => {
@@ -145,6 +202,58 @@ describe('GogVideoPlayerComponent', () => {
     );
   });
 
+  it('takes the other keys of a player, in a layout without Latin letters too', () => {
+    const { state, player, key } = setup();
+    key('l');
+    expect(state['currentTime']).toBe(10);
+    key('J');
+    expect(state['currentTime']).toBe(0);
+    key('5');
+    expect(state['currentTime']).toBe(100);
+    key('End');
+    expect(state['currentTime']).toBe(200);
+    key('Home');
+    expect(state['currentTime']).toBe(0);
+    player.dispatchEvent(new KeyboardEvent('keydown', { key: '\u043b', code: 'KeyK' }));
+    expect(state['paused']).toBe(false);
+  });
+
+  it('shows the time under the pointer on the line', () => {
+    const { fixture, root, named } = setup();
+    const seek = named('Seek');
+    seek.getBoundingClientRect = () => new DOMRect(0, 0, 400, 24);
+    seek.dispatchEvent(new MouseEvent('pointermove', { clientX: 100 }));
+    fixture.detectChanges();
+    expect(root.querySelector('.gog-video-player__tip')?.textContent?.trim()).toBe('0:50');
+    seek.dispatchEvent(new Event('pointerleave'));
+    fixture.detectChanges();
+    expect(root.querySelector('.gog-video-player__tip')).toBeNull();
+  });
+
+  it('lifts the captions over the bar, except those with a place of their own', () => {
+    const cues = [
+      { text: 'One\ntwo', line: 'auto' },
+      { text: 'Placed', line: 10 },
+    ];
+    const track = { kind: 'captions', label: 'English', mode: 'showing', activeCues: cues };
+    const { fixture, root, video, player, press } = setup(undefined, {
+      textTracks: [track],
+      clientHeight: 500,
+    });
+    const bar = root.querySelector('.gog-video-player__bar')!;
+    Object.defineProperty(bar, 'offsetHeight', { value: 90 });
+    press('Play');
+    press('Captions');
+    press('Captions');
+    expect(cues.map((cue) => cue.line)).toEqual([-5, 10]);
+    const leave = new MouseEvent('pointerleave');
+    Object.defineProperty(leave, 'pointerType', { value: 'mouse' });
+    player.dispatchEvent(leave);
+    fixture.detectChanges();
+    expect(cues.map((cue) => cue.line)).toEqual(['auto', 10]);
+    expect(video.paused).toBe(false);
+  });
+
   it('cannot seek where there is no length, as in a live stream', () => {
     const { state, named, key } = setup(undefined, { duration: Infinity });
     expect(named<HTMLInputElement>('Seek').disabled).toBe(true);
@@ -174,30 +283,89 @@ describe('GogVideoPlayerComponent', () => {
     expect(key('ArrowLeft', slider).defaultPrevented).toBe(false);
   });
 
-  it('offers captions and subtitles, and none of the other tracks', () => {
-    const { video, named } = setup();
-    const select = named<HTMLSelectElement>('Captions');
-    expect(Array.from(select.options, (option) => option.text.trim())).toEqual([
-      'Captions: Off',
-      'English',
-      'de',
-    ]);
+  it('turns the captions on and off, and back to the language picked', () => {
+    const { video, named, press, key, items, pick } = setup();
     const modes = () => Array.from(video.textTracks, (track) => track.mode);
-    select.value = '1';
-    select.dispatchEvent(new Event('change'));
+    expect(named('Captions').getAttribute('aria-pressed')).toBe('false');
+    press('Captions');
+    expect(modes()).toEqual(['showing', 'disabled', 'disabled']);
+    expect(named('Captions').getAttribute('aria-pressed')).toBe('true');
+
+    press('Settings');
+    expect(items()).toEqual(['Captions English', 'Playback speed 1×']);
+    pick('Captions English');
+    expect(items()).toEqual(['Captions', 'Off', 'English', 'de']);
+    pick('de');
     expect(modes()).toEqual(['disabled', 'showing', 'disabled']);
-    select.value = '-1';
-    select.dispatchEvent(new Event('change'));
+    expect(items()[0]).toBe('Captions de');
+    key('c');
     expect(modes()).toEqual(['disabled', 'disabled', 'disabled']);
+    key('c');
+    expect(modes()).toEqual(['disabled', 'showing', 'disabled']);
   });
 
-  it('changes the speed, and hides the choice without one', () => {
-    const { video, named } = setup();
-    const select = named<HTMLSelectElement>('Playback speed');
-    select.value = '2';
-    select.dispatchEvent(new Event('change'));
-    expect(video.playbackRate).toBe(2);
-    expect(setup((host) => (host.rates = [])).named('Playback speed')).toBeNull();
+  it('changes the speed, and has no settings with nothing to set', () => {
+    const { video, press, pick } = setup();
+    press('Settings');
+    pick('Playback speed 1×');
+    pick('2×');
+    expect([video.playbackRate, video.defaultPlaybackRate]).toEqual([2, 2]);
+    const bare = setup((host) => (host.rates = []), { textTracks: [] });
+    expect(bare.named('Settings')).toBeNull();
+    expect(bare.named('Captions')).toBeNull();
+  });
+
+  it('works the settings from the keyboard', () => {
+    const { fixture, root, named, press, key, items } = setup();
+    document.body.append(root);
+    const focused = () => document.activeElement?.textContent?.replace(/\s+/g, ' ').trim();
+    const send = (name: string) => key(name, document.activeElement as HTMLElement);
+    press('Settings');
+    expect(focused()).toBe('Captions Off');
+    send('ArrowDown');
+    expect(focused()).toBe('Playback speed 1×');
+    send('ArrowRight');
+    expect(items()).toEqual(['Playback speed', '1×', '2×']);
+    expect(focused()).toBe('1×');
+    send('Escape');
+    expect(focused()).toBe('Playback speed 1×');
+    send('Escape');
+    expect(root.querySelector('[role="menu"]')).toBeNull();
+    expect(document.activeElement).toBe(named('Settings'));
+
+    press('Settings');
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(root.querySelector('[role="menu"]')).toBeNull();
+    root.remove();
+  });
+
+  it('goes on from the same second in another quality', () => {
+    const { fixture, host, root, video, state, press, pick } = setup((host) => {
+      host.qualities = [
+        { label: '1080p', src: 'high.mp4' },
+        { label: '480p', src: 'low.mp4' },
+      ];
+    });
+    expect(video.getAttribute('src')).toBe('high.mp4');
+    press('Play');
+    state['currentTime'] = 65;
+    video.dispatchEvent(new Event('timeupdate'));
+    press('Settings');
+    pick('Quality 1080p');
+    pick('480p');
+    expect(video.getAttribute('src')).toBe('low.mp4');
+    expect(host.quality).toBe('480p');
+
+    // What a browser does to the element when its source changes.
+    Object.assign(state, { paused: true, currentTime: 0 });
+    video.dispatchEvent(new Event('loadstart'));
+    fixture.detectChanges();
+    expect(root.querySelector('.gog-video-player__time')?.textContent).toContain('1:05');
+    video.dispatchEvent(new Event('loadedmetadata'));
+    fixture.detectChanges();
+    expect([state['currentTime'], state['paused']]).toEqual([65, false]);
+    expect(host.log).toEqual(['play']);
   });
 
   it('leaves Space to a focused button, and letters with a modifier to the browser', () => {

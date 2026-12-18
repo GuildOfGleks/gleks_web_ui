@@ -26,5 +26,6 @@ function draw([, far, near, sky]: (typeof SCENES)[number], width: number, height
 export const DEMO_PHOTOS: readonly GogImage[] = SCENES.map((scene, index) => ({
   src: index === 2 ? draw(scene, 900, 1400) : draw(scene, 1600, 900),
   alt: scene[0],
-  caption: index % 2 === 0 ? `${scene[0]}, photo ${index + 1}` : undefined,
+  // One without, to see that the rest do not move.
+  caption: index === 3 ? undefined : `${scene[0]}, photo ${index + 1}`,
 }));

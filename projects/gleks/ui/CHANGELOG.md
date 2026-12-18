@@ -22,8 +22,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`closeOnBackdrop`, `closeOnEscape` and `height` on `gog-dialog` and `DialogConfig`, and
   `DialogConfig.inputs`.** `closeOnBackdrop: false` keeps a form open when the reader presses beside it.
 - **`gog-calendar` picks several separate days**: `selectionMode="multiple"` with `[(dates)]`.
-- **Five more icons, 141 in all**: `chevrons-up`, `chevrons-down`, `file-plus`, `folder-plus` and
-  `graduation-cap`.
+- **Six more icons, 142 in all**: `chevrons-up`, `chevrons-down`, `file-plus`, `folder-plus`,
+  `graduation-cap` and `captions`.
 - **`highlightedDates` on `gog-calendar` and `gog-datepicker`** — a function of the date that washes days
   with the range colour, such as the stay two calendars pick the ends of.
 - **`GOG_CONFIG.labels.filterPlaceholder` and `filterEmpty`** translate "Search..." and "No matches" once for
@@ -87,7 +87,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`gog-image-viewer`**, photos over the whole window with zoom, a swipe between them and optional thumbnails:
   `[(open)]` and `[(activeIndex)]`, which a carousel can share. A native modal `<dialog>`, so it needs no
   outlet. Importable from `@guildofgleks/ui/image-viewer` too. Tokens: `--gog-image-viewer-*`.
-- **`gog-video-player`**, a `<video>` with the theme's own controls: seek, volume, captions, speed and full
+- **`gog-video-player`**, a `<video>` with the theme's own controls: seek, volume, captions, quality, speed and full
   screen. `<source>` and `<track>` elements go inside it. Importable from `@guildofgleks/ui/video-player` too.
   Tokens: `--gog-video-player-*`. The three have their words in `GOG_CONFIG.labels`.
 - **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,

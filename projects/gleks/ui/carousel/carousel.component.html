@@ -1,6 +1,7 @@
 <div
   #region
   class="gog-carousel"
+  [class.gog-carousel--loop]="loop()"
   role="region"
   [attr.aria-label]="ariaLabel() || null"
   [style.--per-view]="perView()"
@@ -15,24 +16,29 @@
       [attr.aria-label]="movable() && !clickable() ? ariaLabel() || null : null"
       (keydown)="onKeydown($event)"
     >
-      @for (item of items(); track $index) {
-        <div class="gog-carousel__slide" role="group" [attr.aria-label]="positionLabel($index)">
+      @for (cell of cells(); track cell.at) {
+        <div
+          class="gog-carousel__slide"
+          role="group"
+          [attr.aria-label]="positionLabel(cell.index)"
+          [attr.inert]="isSpare(cell) ? '' : null"
+        >
           @if (clickable()) {
             <button
               type="button"
               class="gog-carousel__press"
-              [attr.tabindex]="inView($index) ? null : -1"
-              (click)="gogItemClick.emit({ item, index: $index })"
+              [attr.tabindex]="inView(cell.index) ? null : -1"
+              (click)="gogItemClick.emit({ item: cell.item, index: cell.index })"
             >
               <ng-container
                 [ngTemplateOutlet]="slide"
-                [ngTemplateOutletContext]="{ $implicit: item, index: $index }"
+                [ngTemplateOutletContext]="{ $implicit: cell.item, index: cell.index }"
               />
             </button>
           } @else {
             <ng-container
               [ngTemplateOutlet]="slide"
-              [ngTemplateOutletContext]="{ $implicit: item, index: $index }"
+              [ngTemplateOutletContext]="{ $implicit: cell.item, index: cell.index }"
             />
           }
         </div>

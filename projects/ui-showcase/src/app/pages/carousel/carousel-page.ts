@@ -3,6 +3,7 @@ import {
   GogCarouselComponent,
   GogCarouselItemDirective,
   GogImageViewerComponent,
+  GogToggleComponent,
 } from '@guildofgleks/ui';
 
 import { DEMO_PHOTOS } from '../../doc/demo-photos';
@@ -15,6 +16,7 @@ import { DocSection } from '../../doc/doc-section';
     GogCarouselComponent,
     GogCarouselItemDirective,
     GogImageViewerComponent,
+    GogToggleComponent,
     DocPage,
     DocSection,
   ],
@@ -25,6 +27,7 @@ import { DocSection } from '../../doc/doc-section';
 export class CarouselPage {
   protected readonly photos = DEMO_PHOTOS;
   protected readonly index = signal(0);
+  protected readonly loop = signal(false);
   protected readonly viewed = signal(1);
   protected readonly viewing = signal(false);
   protected readonly rooms = [

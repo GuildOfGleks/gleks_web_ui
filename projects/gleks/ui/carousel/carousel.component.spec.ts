@@ -112,6 +112,47 @@ describe('GogCarouselComponent', () => {
     expect(all('[aria-disabled]')).toEqual([]);
   });
 
+  it('has copies past both ends with loop, and each slide live once', () => {
+    const { fixture, host, all } = setup();
+    expect(all('.gog-carousel__slide')).toHaveLength(5);
+    host.loop.set(true);
+    host.perView.set(2);
+    fixture.detectChanges();
+    const live = () =>
+      all('.gog-carousel__slide:not([inert])').map((slide) => slide.getAttribute('aria-label'));
+    expect(all('.gog-carousel__slide')).toHaveLength(15);
+    expect(live()).toEqual([1, 2, 3, 4, 5].map((n) => `${n} of 5`));
+    expect(all('.gog-carousel__dot')).toHaveLength(5);
+
+    // The last slide and, after it, a copy of the first.
+    host.index.set(4);
+    fixture.detectChanges();
+    expect(live()).toEqual([2, 3, 4, 5, 1].map((n) => `${n} of 5`));
+  });
+
+  it('turns an endless row first, so that next from the last goes on forwards', () => {
+    const { fixture, host, all, press } = setup();
+    host.loop.set(true);
+    host.index.set(4);
+    fixture.detectChanges();
+    const viewport = all('.gog-carousel__viewport')[0];
+    // Four copies, four slides, and the fifth is in view.
+    let left = 800;
+    viewport.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+    all('.gog-carousel__slide').forEach((slide, i) => {
+      slide.getBoundingClientRect = () => new DOMRect(i * 100 - left, 0, 100, 50);
+    });
+    const moves: ScrollToOptions[] = [];
+    Object.defineProperty(viewport, 'scrollLeft', { get: () => left });
+    viewport.scrollTo = ((options: ScrollToOptions) => {
+      moves.push(options);
+      left = options.left!;
+    }) as typeof viewport.scrollTo;
+    press('.gog-carousel__arrow--next');
+    expect(moves.map((move) => move.left)).toEqual([300, 400]);
+    expect(moves[0].behavior).toBe('instant');
+  });
+
   it('marks the current dot and reads the position out', () => {
     const { host, root, all, press } = setup();
     press('.gog-carousel__dot', 2);
@@ -187,6 +228,34 @@ describe('GogCarouselComponent', () => {
     viewport.dispatchEvent(new Event('scroll'));
     viewport.dispatchEvent(new Event('scrollend'));
     await vi.waitFor(() => expect(host.index()).toBe(2));
+  });
+
+  it('does not take a move cut short by the next one for the reader’s', () => {
+    const { fixture, host, all } = setup();
+    const viewport = all('.gog-carousel__viewport')[0];
+    viewport.scrollTo = vi.fn();
+    Object.defineProperty(viewport, 'clientWidth', { value: 100 });
+    Object.defineProperty(viewport, 'scrollWidth', { value: 500 });
+    viewport.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+    all('.gog-carousel__slide').forEach((slide, i) => {
+      slide.getBoundingClientRect = () => new DOMRect(i * 100, 0, 100, 50);
+    });
+    vi.useFakeTimers();
+    try {
+      host.index.set(1);
+      fixture.detectChanges();
+      viewport.dispatchEvent(new Event('scroll'));
+      viewport.dispatchEvent(new Event('scrollend'));
+      vi.advanceTimersByTime(200);
+      expect(host.index()).toBe(1);
+      viewport.dispatchEvent(new Event('wheel'));
+      viewport.dispatchEvent(new Event('scroll'));
+      viewport.dispatchEvent(new Event('scrollend'));
+      vi.advanceTimersByTime(200);
+      expect(host.index()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('draws a gogCarouselItem template, and leaves the keys in it alone', () => {

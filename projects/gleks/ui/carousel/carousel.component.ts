@@ -16,6 +16,7 @@ import {
   NgZone,
   numberAttribute,
   output,
+  signal,
   TemplateRef,
   untracked,
   viewChild,
@@ -34,6 +35,16 @@ const DEFAULT_LABELS = {
 
 /** How long the scroll has to be still to count as over, where the browser has no `scrollend`. */
 const SETTLE_MS = 150;
+
+/** Copies past each end of an endless row beyond those in view: room for a few quick presses. */
+const SPARE_COPIES = 3;
+
+/** A rendered slide. `at` is its place in the row, below 0 and past the end for the copies. */
+interface Cell<T> {
+  readonly at: number;
+  readonly index: number;
+  readonly item: T;
+}
 
 /** What says where the reader is: a dot for each position, `"2 / 12"`, or nothing. */
 export type GogCarouselIndicator = 'dots' | 'counter' | 'none';
@@ -94,7 +105,10 @@ export class GogCarouselComponent<T = GogImage> {
   readonly activeIndex = model(0);
   /** How many slides fit in view. `1.2` shows the edge of the next one. */
   readonly itemsPerView = input(1, { transform: numberAttribute });
-  /** Next from the last slide goes to the first, and back. */
+  /**
+   * An endless row: past the last slide comes the first again, for a swipe as well as for the arrows,
+   * and `activeIndex` starts over. Without it the row stops at its ends.
+   */
   readonly loop = input(false, { transform: booleanAttribute });
   /** Makes every slide a button, which emits `gogItemClick`. */
   readonly clickable = input(false, { transform: booleanAttribute });
@@ -120,33 +134,63 @@ export class GogCarouselComponent<T = GogImage> {
   protected readonly goToLabel = this.labels?.goToSlide ?? DEFAULT_LABELS.goToSlide;
 
   protected readonly perView = computed(() => Math.max(1, this.itemsPerView() || 1));
-  /** The last slide that can be the first in view. */
-  private readonly lastStart = computed(() =>
-    Math.max(0, Math.ceil(this.items().length - this.perView())),
-  );
+  protected readonly movable = computed(() => this.items().length > this.perView());
+  /** The last slide that can be the first in view; in an endless row any can. */
+  private readonly lastStart = computed(() => {
+    const count = this.items().length;
+    if (!this.movable()) return 0;
+    return this.loop() ? count - 1 : Math.ceil(count - this.perView());
+  });
   protected readonly position = computed(() =>
     Math.min(Math.max(0, Math.trunc(this.activeIndex()) || 0), this.lastStart()),
   );
   protected readonly positions = computed(() =>
     Array.from({ length: this.lastStart() + 1 }, (_, index) => index),
   );
-  protected readonly movable = computed(() => this.lastStart() > 0);
+
+  /** Not before the browser has it: a row that starts with copies would first show those. */
+  private readonly rendered = signal(false);
+  /** How many copies stand before the first slide, and after the last. */
+  private readonly copies = computed(() =>
+    this.loop() && this.movable() && this.rendered()
+      ? Math.min(this.items().length, Math.ceil(this.perView()) + SPARE_COPIES)
+      : 0,
+  );
+  protected readonly cells = computed<readonly Cell<T>[]>(() => {
+    const items = this.items();
+    const copies = this.copies();
+    return Array.from({ length: items.length + 2 * copies }, (_, i) => {
+      const at = i - copies;
+      const index = (at + items.length) % items.length;
+      return { at, index, item: items[index] };
+    });
+  });
+
   protected readonly atStart = computed(() => !this.loop() && this.position() === 0);
   protected readonly atEnd = computed(() => !this.loop() && this.position() === this.lastStart());
 
   private placed = false;
+  /** A scroll of the component's own is under way; the reader's hand takes it over. */
+  private moving = false;
+  /** Which way the reader asked to go, for a row where both lead to the same slide. */
+  private heading: 1 | -1 | 0 = 0;
 
   constructor() {
+    let copies = 0;
     afterRenderEffect(() => {
       const index = this.position();
       this.perView();
       this.items();
-      untracked(() => this.scrollTo(index, this.placed));
+      const smooth = this.placed && copies === this.copies();
+      copies = this.copies();
+      untracked(() => this.scrollTo(index, smooth));
       this.placed = true;
+      this.heading = 0;
     });
 
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
+      this.rendered.set(true);
       gogWarnIfUnnamed(
         this.region().nativeElement,
         'gog-carousel',
@@ -162,7 +206,10 @@ export class GogCarouselComponent<T = GogImage> {
   }
 
   protected inView(index: number): boolean {
-    return index >= this.position() && index < this.position() + this.perView();
+    const count = this.items().length;
+    const ahead = index - this.position();
+    const steps = this.loop() ? (ahead + count) % count : ahead;
+    return steps >= 0 && steps < this.perView();
   }
 
   /** A slide with no template of its own is a photo. */
@@ -170,11 +217,21 @@ export class GogCarouselComponent<T = GogImage> {
     return item as unknown as GogImage;
   }
 
+  /** A slide and its copies are one to the reader: only the one in view, or else the original, is live. */
+  protected isSpare({ at }: Cell<T>): boolean {
+    const count = this.items().length;
+    const end = this.position() + this.perView();
+    if (!this.copies()) return false;
+    return at < 0 || (at >= count ? at >= end : at + count < end);
+  }
+
   protected step(by: 1 | -1): void {
     const last = this.lastStart();
     const next = this.position() + by;
     if (next >= 0 && next <= last) this.activeIndex.set(next);
     else if (this.loop()) this.activeIndex.set(next < 0 ? last : 0);
+    else return;
+    this.heading = by;
   }
 
   protected onKeydown(event: KeyboardEvent): void {
@@ -197,14 +254,14 @@ export class GogCarouselComponent<T = GogImage> {
   }
 
   private slide(index: number): HTMLElement | undefined {
-    return this.viewport().nativeElement.children[index] as HTMLElement | undefined;
+    return this.viewport().nativeElement.children[index + this.copies()] as HTMLElement | undefined;
   }
 
   private isRtl(): boolean {
     return getComputedStyle(this.viewport().nativeElement).direction === 'rtl';
   }
 
-  /** How far the slide's start edge is from the viewport's, in the direction `scrollBy` takes. */
+  /** How far the slide's start edge is from the viewport's, in the direction `scrollLeft` grows. */
   private distance(slide: HTMLElement): number {
     const from = this.viewport().nativeElement.getBoundingClientRect();
     const to = slide.getBoundingClientRect();
@@ -214,13 +271,48 @@ export class GogCarouselComponent<T = GogImage> {
   private scrollTo(index: number, smooth: boolean): void {
     const slide = this.slide(index);
     if (!slide) return;
+    if (this.copies()) this.turn(index);
     const left = this.distance(slide);
     if (Math.abs(left) < 1) return;
+    this.moving = true;
     const still = matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    this.viewport().nativeElement.scrollBy?.({
-      left,
-      behavior: smooth && !still ? 'smooth' : 'instant',
-    });
+    this.move(left, smooth && !still ? 'smooth' : 'instant');
+  }
+
+  /**
+   * Moves an endless row by its whole length, which nobody can see, so that the way to the slide is
+   * the one asked for, or else the shorter one.
+   */
+  private turn(index: number): void {
+    const count = this.items().length;
+    const start = this.distance(this.slide(0)!);
+    const length = this.distance(this.slide(count)!) - start;
+    if (!length) return;
+    const now = (-start / length) * count;
+    const copies = this.copies();
+    const ways = [0, -1, 1]
+      .map((turns) => ({ turns, from: now + turns * count }))
+      .filter(
+        ({ turns, from }) => !turns || (from >= -copies && from <= count + copies - this.perView()),
+      )
+      .map(({ turns, from }) => ({ turns, way: index - from }));
+    const asked = ways.filter(({ way }) => way * this.heading > 0.01);
+    const { turns } = (asked.length ? asked : ways).reduce((best, next) =>
+      Math.abs(next.way) < Math.abs(best.way) - 0.01 ? next : best,
+    );
+    if (turns) this.shift(turns * length);
+  }
+
+  /** Without snapping, which would also straighten a row that is between two slides. */
+  private shift(left: number): void {
+    this.viewport().nativeElement.style.scrollSnapType = 'none';
+    this.move(left, 'instant');
+  }
+
+  /** Not `scrollBy`, which `scroll-snap-stop` holds at the next slide. */
+  private move(by: number, behavior: ScrollBehavior): void {
+    const viewport = this.viewport().nativeElement;
+    viewport.scrollTo?.({ left: viewport.scrollLeft + by, behavior });
   }
 
   /** Follows the reader's own scrolling, and keeps the slide in place when the width changes. */
@@ -233,10 +325,24 @@ export class GogCarouselComponent<T = GogImage> {
     const settled = () => {
       if (!viewport.clientWidth || !this.movable()) return;
       const atEnd =
+        !this.copies() &&
         Math.abs(viewport.scrollLeft) + viewport.clientWidth >= viewport.scrollWidth - 1;
       const index = atEnd ? this.lastStart() : this.nearest();
-      if (index !== this.position()) this.activeIndex.set(index);
+      if (index === this.position()) {
+        this.moving = false;
+        // Back from a copy to the slide itself, so that there is always more to come.
+        if (this.copies()) this.scrollTo(index, false);
+        viewport.style.scrollSnapType = '';
+      }
+      // Still on its way: one move cut short by the next one ends between slides.
+      else if (!this.moving) this.activeIndex.set(index);
     };
+    const taken = () => {
+      this.moving = false;
+      viewport.style.scrollSnapType = '';
+    };
+    viewport.addEventListener('wheel', taken, listen);
+    viewport.addEventListener('touchstart', taken, listen);
     if ('onscrollend' in viewport) {
       viewport.addEventListener('scrollend', settled, listen);
     } else {
@@ -276,6 +382,9 @@ export class GogCarouselComponent<T = GogImage> {
       const distance = Math.abs(this.distance(slide as HTMLElement));
       if (distance < least) [nearest, least] = [index, distance];
     });
-    return Math.min(nearest, this.lastStart());
+    const count = this.items().length;
+    return this.copies()
+      ? (nearest - this.copies() + count) % count
+      : Math.min(nearest, this.lastStart());
   }
 }

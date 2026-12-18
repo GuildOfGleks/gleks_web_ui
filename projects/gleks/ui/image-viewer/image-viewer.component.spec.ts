@@ -236,6 +236,38 @@ describe('GogImageViewerComponent', () => {
     expect(root.querySelector('.gog-image-viewer__counter')).toBeNull();
   });
 
+  it('keeps the caption’s row for an image without one', () => {
+    const { one, open, press } = setup();
+    open();
+    expect(one('.gog-image-viewer__caption').textContent).toBe('');
+    press('Next image');
+    expect(one('.gog-image-viewer__caption').textContent).toBe('The second');
+  });
+
+  it('fades the buttons out behind a still mouse, and not for a finger or a key', () => {
+    vi.useFakeTimers();
+    try {
+      const { fixture, dialog, open, key } = setup();
+      open();
+      const idleAfter = (pointerType: string) => {
+        const move = new Event('pointermove');
+        Object.defineProperty(move, 'pointerType', { value: pointerType });
+        dialog.dispatchEvent(move);
+        vi.advanceTimersByTime(3000);
+        fixture.detectChanges();
+        return dialog.classList.contains('gog-image-viewer--idle');
+      };
+      expect(idleAfter('touch')).toBe(false);
+      expect(idleAfter('mouse')).toBe(true);
+      key('ArrowRight');
+      vi.advanceTimersByTime(3000);
+      fixture.detectChanges();
+      expect(dialog.classList.contains('gog-image-viewer--idle')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('closes the dialog when it is removed, so that the focus goes back', () => {
     const { fixture, host, dialog, open } = setup();
     open();

@@ -214,6 +214,9 @@ const NOT_CONCENTRIC = new Map([
   ],
   ['carousel-arrow', 'a disc centred on the slide’s edge — it never reaches a corner'],
   ['carousel-dot', 'a mark drawn inside its own target; 999px is its shape'],
+  ['video-player-flash', 'a pill over the picture, clear of every edge'],
+  ['video-player-tip', 'floats over the line, at the pointer'],
+  ['video-player-menu', 'floats over the picture, 12px in from the player’s edge'],
   ['image-viewer-button', 'a disc over a window with square corners; 50% is its shape'],
   [
     'video-player-button',

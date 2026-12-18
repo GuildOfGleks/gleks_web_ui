@@ -4,8 +4,14 @@
     title="States"
     lead="Photos in a row, moved by a swipe, a trackpad, the arrows, the dots or the arrow keys."
   >
+    <gog-toggle [(checked)]="loop" label="loop: an endless row" />
     <div class="carousel-page__frame" id="carousel-demo">
-      <gog-carousel [items]="photos" [(activeIndex)]="index" ariaLabel="Landscapes" />
+      <gog-carousel
+        [items]="photos"
+        [(activeIndex)]="index"
+        [loop]="loop()"
+        ariaLabel="Landscapes"
+      />
     </div>
     <code>activeIndex: {{ index() }}</code>
 
@@ -45,10 +51,10 @@
   <app-doc-section
     id="template"
     title="Your own slides"
-    lead="A gogCarouselItem template draws anything; itemsPerView says how many fit."
+    lead="A gogCarouselItem template draws anything; itemsPerView says how many fit. The loop switch above works here too."
   >
     <div id="carousel-rooms">
-      <gog-carousel [items]="rooms" [itemsPerView]="3" ariaLabel="Rooms">
+      <gog-carousel [items]="rooms" [itemsPerView]="3" [loop]="loop()" ariaLabel="Rooms">
         <ng-template gogCarouselItem let-room [gogCarouselItemTypeOf]="rooms">
           <div class="carousel-page__room">
             <strong>{{ room.name }}</strong>

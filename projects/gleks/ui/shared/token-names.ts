@@ -541,6 +541,7 @@ export type GogTokenName =
   | '--gog-carousel-arrow-disabled-opacity'
   | '--gog-carousel-arrow-font-size'
   | '--gog-carousel-arrow-hover-bg'
+  | '--gog-carousel-arrow-idle-opacity'
   | '--gog-carousel-arrow-inset'
   | '--gog-carousel-arrow-line-height'
   | '--gog-carousel-arrow-press-bg'
@@ -2075,8 +2076,11 @@ export type GogTokenName =
   | '--gog-tree-selected-bar-width'
   | '--gog-tree-transition-duration'
   | '--gog-video-player-aspect-ratio'
+  | '--gog-video-player-bar-bg'
+  | '--gog-video-player-bar-color'
   | '--gog-video-player-bar-gap'
   | '--gog-video-player-bar-padding'
+  | '--gog-video-player-bar-shade'
   | '--gog-video-player-bg'
   | '--gog-video-player-border-color'
   | '--gog-video-player-border-style'
@@ -2087,29 +2091,49 @@ export type GogTokenName =
   | '--gog-video-player-button-press-bg'
   | '--gog-video-player-button-radius'
   | '--gog-video-player-button-size'
+  | '--gog-video-player-captions-bar-height'
+  | '--gog-video-player-captions-bar-inset'
   | '--gog-video-player-color'
   | '--gog-video-player-fade-duration'
+  | '--gog-video-player-flash-bg'
+  | '--gog-video-player-flash-duration'
+  | '--gog-video-player-flash-font-size'
+  | '--gog-video-player-flash-line-height'
+  | '--gog-video-player-flash-padding'
+  | '--gog-video-player-flash-radius'
   | '--gog-video-player-focus-ring-color'
   | '--gog-video-player-focus-ring-offset'
   | '--gog-video-player-focus-ring-width'
   | '--gog-video-player-font-family'
   | '--gog-video-player-font-size'
+  | '--gog-video-player-item-focus-ring-color'
+  | '--gog-video-player-item-hover-bg'
+  | '--gog-video-player-item-padding'
+  | '--gog-video-player-item-press-bg'
   | '--gog-video-player-line-height'
+  | '--gog-video-player-menu-max-height'
+  | '--gog-video-player-menu-min-width'
+  | '--gog-video-player-menu-radius'
+  | '--gog-video-player-menu-shadow'
+  | '--gog-video-player-muted-color'
   | '--gog-video-player-radius'
   | '--gog-video-player-range-size'
   | '--gog-video-player-screen-bg'
   | '--gog-video-player-screen-color'
-  | '--gog-video-player-select-padding'
   | '--gog-video-player-start-bg'
   | '--gog-video-player-start-color'
   | '--gog-video-player-start-font-size'
   | '--gog-video-player-start-line-height'
   | '--gog-video-player-start-size'
+  | '--gog-video-player-thumb-color'
   | '--gog-video-player-thumb-size'
+  | '--gog-video-player-tip-padding'
+  | '--gog-video-player-tip-radius'
   | '--gog-video-player-track-color'
   | '--gog-video-player-track-height'
   | '--gog-video-player-track-loaded-color'
   | '--gog-video-player-track-played-color'
+  | '--gog-video-player-volume-min-width'
   | '--gog-video-player-volume-width'
   | '--gog-warning-color'
   | '--gog-warning-shade'
@@ -3648,6 +3672,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-carousel-arrow-disabled-opacity',
       '--gog-carousel-arrow-font-size',
       '--gog-carousel-arrow-hover-bg',
+      '--gog-carousel-arrow-idle-opacity',
       '--gog-carousel-arrow-inset',
       '--gog-carousel-arrow-line-height',
       '--gog-carousel-arrow-press-bg',
@@ -3719,8 +3744,11 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     layer: 'component',
     tokens: [
       '--gog-video-player-aspect-ratio',
+      '--gog-video-player-bar-bg',
+      '--gog-video-player-bar-color',
       '--gog-video-player-bar-gap',
       '--gog-video-player-bar-padding',
+      '--gog-video-player-bar-shade',
       '--gog-video-player-bg',
       '--gog-video-player-border-color',
       '--gog-video-player-border-style',
@@ -3731,29 +3759,49 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-video-player-button-press-bg',
       '--gog-video-player-button-radius',
       '--gog-video-player-button-size',
+      '--gog-video-player-captions-bar-height',
+      '--gog-video-player-captions-bar-inset',
       '--gog-video-player-color',
       '--gog-video-player-fade-duration',
+      '--gog-video-player-flash-bg',
+      '--gog-video-player-flash-duration',
+      '--gog-video-player-flash-font-size',
+      '--gog-video-player-flash-line-height',
+      '--gog-video-player-flash-padding',
+      '--gog-video-player-flash-radius',
       '--gog-video-player-focus-ring-color',
       '--gog-video-player-focus-ring-offset',
       '--gog-video-player-focus-ring-width',
       '--gog-video-player-font-family',
       '--gog-video-player-font-size',
+      '--gog-video-player-item-focus-ring-color',
+      '--gog-video-player-item-hover-bg',
+      '--gog-video-player-item-padding',
+      '--gog-video-player-item-press-bg',
       '--gog-video-player-line-height',
+      '--gog-video-player-menu-max-height',
+      '--gog-video-player-menu-min-width',
+      '--gog-video-player-menu-radius',
+      '--gog-video-player-menu-shadow',
+      '--gog-video-player-muted-color',
       '--gog-video-player-radius',
       '--gog-video-player-range-size',
       '--gog-video-player-screen-bg',
       '--gog-video-player-screen-color',
-      '--gog-video-player-select-padding',
       '--gog-video-player-start-bg',
       '--gog-video-player-start-color',
       '--gog-video-player-start-font-size',
       '--gog-video-player-start-line-height',
       '--gog-video-player-start-size',
+      '--gog-video-player-thumb-color',
       '--gog-video-player-thumb-size',
+      '--gog-video-player-tip-padding',
+      '--gog-video-player-tip-radius',
       '--gog-video-player-track-color',
       '--gog-video-player-track-height',
       '--gog-video-player-track-loaded-color',
       '--gog-video-player-track-played-color',
+      '--gog-video-player-volume-min-width',
       '--gog-video-player-volume-width',
     ],
   },

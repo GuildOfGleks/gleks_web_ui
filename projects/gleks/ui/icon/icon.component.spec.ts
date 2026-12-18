@@ -72,7 +72,7 @@ describe('GogIconComponent', () => {
           CORE_ICON_DEFS[name as keyof typeof CORE_ICON_DEFS],
         );
       }
-      expect(Object.keys(ICON_DEFS).length).toBe(141);
+      expect(Object.keys(ICON_DEFS).length).toBe(142);
     });
   });
 

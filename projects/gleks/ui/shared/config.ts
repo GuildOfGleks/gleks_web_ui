@@ -460,6 +460,8 @@ export interface GogGlobalConfig {
     videoCaptions?: string;
     /** No captions. Default `'Off'`. */
     videoCaptionsOff?: string;
+    videoSettings?: string;
+    videoQuality?: string;
     videoSpeed?: string;
     videoFullscreen?: string;
     videoExitFullscreen?: string;

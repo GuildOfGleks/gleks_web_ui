@@ -517,6 +517,8 @@ provideGogConfig({
     videoVolume: 'Lautstärke',
     videoCaptions: 'Untertitel',
     videoCaptionsOff: 'Aus',
+    videoSettings: 'Einstellungen',
+    videoQuality: 'Qualität',
     videoSpeed: 'Geschwindigkeit',
     videoFullscreen: 'Vollbild',
     videoExitFullscreen: 'Vollbild beenden',
@@ -1749,7 +1751,7 @@ Decorative by default. `[ariaHidden]="false"` makes it a named image — `role="
 `aria-label` from `title`, else from `name` — for an icon that carries meaning no text beside it
 repeats. Inside a button with no text, name the button instead (`ariaLabel` on `gog-button`).
 
-The package ships **141** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
+The package ships **142** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
 and inlined so the package keeps zero runtime dependencies:
 
 | Group                | Names                                                                                                                                                                                                                                                                   |
@@ -2211,16 +2213,16 @@ arrows, the dots or the arrow keys.
 </gog-carousel>
 ```
 
-| Input          | Type                            | Default  | Notes                                       |
-| -------------- | ------------------------------- | -------- | ------------------------------------------- |
-| `items`        | `readonly T[]`                  | `[]`     | without a template, photos: `GogImage`      |
-| `activeIndex`  | `model<number>`                 | `0`      | the first slide in view, from 0             |
-| `itemsPerView` | `number`                        | `1`      | `1.2` shows the edge of the next one        |
-| `loop`         | `boolean`                       | `false`  | next from the last goes to the first        |
-| `clickable`    | `boolean`                       | `false`  | makes every slide a button                  |
-| `showArrows`   | `boolean`                       | `true`   |                                             |
-| `indicator`    | `'dots' \| 'counter' \| 'none'` | `'dots'` | past ten slides or so use `'counter'`       |
-| `ariaLabel`    | `string`                        | `''`     | names the region; dev mode warns without it |
+| Input          | Type                            | Default  | Notes                                                                               |
+| -------------- | ------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `items`        | `readonly T[]`                  | `[]`     | without a template, photos: `GogImage`                                              |
+| `activeIndex`  | `model<number>`                 | `0`      | the first slide in view, from 0                                                     |
+| `itemsPerView` | `number`                        | `1`      | `1.2` shows the edge of the next one                                                |
+| `loop`         | `boolean`                       | `false`  | an endless row: after the last slide the first again, and `activeIndex` starts over |
+| `clickable`    | `boolean`                       | `false`  | makes every slide a button                                                          |
+| `showArrows`   | `boolean`                       | `true`   |                                                                                     |
+| `indicator`    | `'dots' \| 'counter' \| 'none'` | `'dots'` | past ten slides or so use `'counter'`                                               |
+| `ariaLabel`    | `string`                        | `''`     | names the region; dev mode warns without it                                         |
 
 Output: `(gogItemClick)` → `{ item, index }`, with `clickable`.
 
@@ -2229,6 +2231,10 @@ Output: `(gogItemClick)` → `{ item, index }`, with `clickable`.
 - `[gogCarouselItemTypeOf]="rooms()"` types `let-room`. With `clickable` the template must hold no buttons or
   links of its own.
 - To open a photo in full, share the index with `gog-image-viewer` (below).
+- With `loop` any slide can be the first in view, so there are as many dots as slides. The row is drawn with
+  copies past its ends; they are `inert`, but a template runs for them too, so keep ids out of it.
+- The arrows show while the pointer or the focus is on the slides, and always on a touch screen.
+  `--gog-carousel-arrow-idle-opacity: 1` keeps them in sight.
 - It never moves by itself, on purpose. Labels: `previousSlide`, `nextSlide`, `goToSlide`, `slidePosition`.
   Tokens: `--gog-carousel-*`.
 
@@ -2246,25 +2252,35 @@ Since 21.21.0. A `<video>` with controls in the app's theme: play, seek, volume,
 </gog-video-player>
 ```
 
-| Input           | Type                                            | Default                        | Notes                                       |
-| --------------- | ----------------------------------------------- | ------------------------------ | ------------------------------------------- |
-| `src`           | `string \| undefined`                           | `undefined`                    | or `<source>` elements inside               |
-| `poster`        | `string \| undefined`                           | `undefined`                    | the picture before it plays                 |
-| `ariaLabel`     | `string`                                        | `''`                           | names the player; dev mode warns without it |
-| `playbackRates` | `readonly number[]`                             | `[0.5, 0.75, 1, 1.25, 1.5, 2]` | one or none hides the choice                |
-| `preload`       | `'none' \| 'metadata' \| 'auto'`                | `'metadata'`                   | native                                      |
-| `loop`          | `boolean`                                       | `false`                        | native                                      |
-| `muted`         | `boolean`                                       | `false`                        | native                                      |
-| `autoplay`      | `boolean`                                       | `false`                        | native; browsers allow it only with `muted` |
-| `crossorigin`   | `'anonymous' \| 'use-credentials' \| undefined` | `undefined`                    | native; for a `<track>` of another origin   |
+| Input           | Type                                            | Default                        | Notes                                                         |
+| --------------- | ----------------------------------------------- | ------------------------------ | ------------------------------------------------------------- |
+| `src`           | `string \| undefined`                           | `undefined`                    | or `<source>` elements inside                                 |
+| `qualities`     | `readonly GogVideoQuality[]`                    | `[]`                           | copies to choose from, `{ label, src? }`, the first one plays |
+| `quality`       | `model<string \| undefined>`                    | `undefined`                    | the `label` that plays; unset is the first                    |
+| `poster`        | `string \| undefined`                           | `undefined`                    | the picture before it plays                                   |
+| `ariaLabel`     | `string`                                        | `''`                           | names the player; dev mode warns without it                   |
+| `playbackRates` | `readonly number[]`                             | `[0.5, 0.75, 1, 1.25, 1.5, 2]` | one or none hides the choice                                  |
+| `preload`       | `'none' \| 'metadata' \| 'auto'`                | `'metadata'`                   | native                                                        |
+| `loop`          | `boolean`                                       | `false`                        | native                                                        |
+| `muted`         | `boolean`                                       | `false`                        | native                                                        |
+| `autoplay`      | `boolean`                                       | `false`                        | native; browsers allow it only with `muted`                   |
+| `crossorigin`   | `'anonymous' \| 'use-credentials' \| undefined` | `undefined`                    | native; for a `<track>` of another origin                     |
 
 Outputs: `(gogPlay)`, `(gogPause)`, `(gogEnded)`. Through a template reference: `play()`, `pause()` and `media`,
 the `<video>` itself, for the rest: `player.media.currentTime = 42`.
 
 - It is as wide as its container, and 16:9 whatever the video: `--gog-video-player-aspect-ratio`.
-- Give a video with speech a captions track. The bar is under the picture so that it does not cover them.
-- Keys with the focus inside: Space or K, the arrows for 5 seconds and the volume, M, F.
-- It plays what the browser plays. HLS or DASH need their own library, attached to `media`.
+- The bar lies over the picture, white on a shade in every theme, and goes away while the video plays and the
+  pointer is still. Captions move up while it is there, except cues with a `line` of their own.
+- A press on the picture plays and pauses, a double one is the full screen. A finger's first tap brings the bar;
+  two taps at a side move 10 seconds.
+- Keys with the focus inside: Space or K, the arrows for 5 seconds and the volume, J and L for 10 seconds, 0–9,
+  Home and End, M, C, F.
+- Give a video with speech a captions track.
+- The captions button turns them on and off; language, quality and speed are in the settings menu. Another
+  quality goes on from the same second. All copies should be the same cut.
+- It plays what the browser plays. HLS or DASH need their own library, attached to `media`; list its levels in
+  `qualities` without a `src` and switch it from `(qualityChange)`.
 - Labels: `GOG_CONFIG.labels.video*`. Tokens: `--gog-video-player-*`.
 
 #### `gog-spinner` / `gog-spinner-overlay`
@@ -3758,6 +3774,7 @@ wheel, a double click or a pinch, and a drag of the zoomed image.
   back to what opened it.
 - Open it from a real `<button>`, not from a click on an `<img>`.
 - Toasts and tooltips of the page are under it while it is open.
+- The buttons fade out behind a still mouse. If any image has a caption, every image keeps the room for one.
 - Dark in every theme. Labels: `imageViewer`, `closeImageViewer`, `previousImage`, `nextImage`, `zoomIn`,
   `zoomOut`, `imageError`, `slidePosition`. Tokens: `--gog-image-viewer-*`.
 

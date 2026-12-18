@@ -1,11 +1,13 @@
 <dialog
   #dialog
   class="gog-image-viewer"
+  [class.gog-image-viewer--idle]="idle()"
   tabindex="-1"
   [attr.aria-label]="name()"
   (cancel)="onCancel($event)"
   (close)="close()"
   (keydown)="onKeydown($event)"
+  (pointermove)="wake($event.pointerType === 'mouse')"
 >
   @if (open()) {
     <div class="gog-image-viewer__bar">
@@ -79,31 +81,32 @@
           <p class="gog-image-viewer__error" role="alert">{{ labels.imageError }}</p>
         }
       </div>
-
-      @if (several()) {
-        <button
-          type="button"
-          class="gog-image-viewer__button gog-image-viewer__button--previous gog-inline-center"
-          [attr.aria-label]="labels.previousImage"
-          [attr.aria-disabled]="atStart() ? 'true' : null"
-          (click)="step(-1)"
-        >
-          <gog-icon name="chevron-left" />
-        </button>
-        <button
-          type="button"
-          class="gog-image-viewer__button gog-image-viewer__button--next gog-inline-center"
-          [attr.aria-label]="labels.nextImage"
-          [attr.aria-disabled]="atEnd() ? 'true' : null"
-          (click)="step(1)"
-        >
-          <gog-icon name="chevron-right" />
-        </button>
-      }
     </div>
 
-    @if (current()?.caption; as caption) {
-      <p class="gog-image-viewer__caption">{{ caption }}</p>
+    <!-- Placed by the window, not by the photo, so that they stay under the pointer. -->
+    @if (several()) {
+      <button
+        type="button"
+        class="gog-image-viewer__button gog-image-viewer__button--previous gog-inline-center"
+        [attr.aria-label]="labels.previousImage"
+        [attr.aria-disabled]="atStart() ? 'true' : null"
+        (click)="step(-1)"
+      >
+        <gog-icon name="chevron-left" />
+      </button>
+      <button
+        type="button"
+        class="gog-image-viewer__button gog-image-viewer__button--next gog-inline-center"
+        [attr.aria-label]="labels.nextImage"
+        [attr.aria-disabled]="atEnd() ? 'true' : null"
+        (click)="step(1)"
+      >
+        <gog-icon name="chevron-right" />
+      </button>
+    }
+
+    @if (captioned()) {
+      <p class="gog-image-viewer__caption">{{ current().caption }}</p>
     }
     @if (showThumbnails() && several()) {
       <div #strip class="gog-image-viewer__thumbnails">
