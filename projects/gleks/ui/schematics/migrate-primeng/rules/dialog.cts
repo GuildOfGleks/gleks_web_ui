@@ -72,10 +72,13 @@ export function dialog(el: El): string | null {
   const modal = attrs.take('modal');
   if (is.isOff(modal)) attrs.bind('modal', 'false');
   else if (modal && !is.isOn(modal)) attrs.bind('modal', modal.value ?? '');
-  if (is.isOff(attrs.take('dismissableMask')) && !is.isOff(modal)) {
-    el.check('a press on the backdrop closes it now, unless closable is off');
+  const mask = attrs.take('dismissableMask');
+  if (mask && is.isOff(mask)) attrs.bind('closeOnBackdrop', 'false');
+  else if (!mask && modal && !is.isOff(modal)) {
+    el.check('a press on the backdrop closes it now: [closeOnBackdrop]="false" keeps it open');
   }
-  attrs.take('closeOnEscape');
+  const escape = attrs.take('closeOnEscape');
+  if (escape && is.isOff(escape)) attrs.bind('closeOnEscape', 'false');
   attrs.take('appendTo');
   el.dropLooks(
     'resizable',

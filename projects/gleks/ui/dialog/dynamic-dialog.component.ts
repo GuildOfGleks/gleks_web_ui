@@ -123,24 +123,19 @@ export class GogDynamicDialogComponent {
     this.dialogService.close(dialog, undefined);
   }
 
-  protected closeIfClosable(dialog: OpenDialog): void {
-    if (dialog.config.closable !== false) this.close(dialog);
-  }
-
   protected panelZ(dialog: OpenDialog): number {
     return dialog.zIndex;
   }
 
   /** A press outside closes a modal dialog only; outside a non-modal one the page is live. */
   protected onBackdropPointerDown(event: PointerEvent, dialog: OpenDialog): void {
-    if (dialog.config.closable === false || dialog.config.modal === false) return;
+    if (dialog.config.modal === false || !closes(dialog.config.closeOnBackdrop, dialog)) return;
     if (event.target === event.currentTarget) {
       this.backdropPress.add(dialog.id);
     }
   }
 
   protected onBackdropPointerUp(event: PointerEvent, dialog: OpenDialog): void {
-    if (dialog.config.closable === false) return;
     const shouldClose = this.backdropPress.has(dialog.id) && event.target === event.currentTarget;
     this.backdropPress.delete(dialog.id);
     if (shouldClose) {
@@ -154,7 +149,7 @@ export class GogDynamicDialogComponent {
       // prevented it; closing the dialog as well would spend one key press on two things.
       if (event.defaultPrevented) return;
       event.preventDefault();
-      this.closeIfClosable(dialog);
+      if (closes(dialog.config.closeOnEscape, dialog)) this.close(dialog);
       return;
     }
 
@@ -252,6 +247,11 @@ export class GogDynamicDialogComponent {
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0;
   }
+}
+
+/** One way of closing: its own setting, or else whether the dialog can be closed at all. */
+function closes(setting: boolean | undefined, dialog: OpenDialog): boolean {
+  return setting ?? dialog.config.closable !== false;
 }
 
 /** @deprecated since 21.21.0 (2026-12-14) — use `GogDynamicDialogComponent`. Removed in 22.0.0. */

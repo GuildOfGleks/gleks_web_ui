@@ -69,6 +69,17 @@ export class ToastPage {
       toast: { message: 'Report exported.', actions: [], isSticky: true, duration: 4000 },
     },
     {
+      name: 'title',
+      isFront: true,
+      toast: {
+        title: 'Monthly report',
+        message: 'Report exported.',
+        actions: [],
+        isSticky: true,
+        duration: 4000,
+      },
+    },
+    {
       name: 'actions: [Undo, View]',
       isFront: true,
       toast: {

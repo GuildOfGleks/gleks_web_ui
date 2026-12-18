@@ -33,6 +33,8 @@ const INTERNAL = new Set([
   `${PACKAGE}/shared/dropdown`,
   `${PACKAGE}/shared/tree`,
   `${PACKAGE}/shared/virtual`,
+  // Not internal, but its names are PrimeNG's on purpose and the root never exports them.
+  `${PACKAGE}/primeng-compat`,
 ]);
 
 if (!existsSync(path.join(distDir, 'package.json'))) {

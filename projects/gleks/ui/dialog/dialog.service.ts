@@ -19,13 +19,25 @@ export interface DialogConfig<TData = unknown> {
   title?: string;
   component: Type<unknown>;
   data?: TData;
+  /** Inputs of `component`, set once when the dialog opens. */
+  inputs?: Record<string, unknown>;
   modal?: boolean;
+  /** Whether the header has a close button. `false` also turns off Escape and the backdrop. */
   closable?: boolean;
+  /** Whether Escape closes the dialog. Unset, it does when `closable` is not `false`. */
+  closeOnEscape?: boolean;
+  /**
+   * Whether a press on the backdrop closes a modal dialog. Unset, it does when `closable` is not
+   * `false`. Turn it off for a form, where a stray press would lose what was typed.
+   */
+  closeOnBackdrop?: boolean;
   draggable?: boolean;
   closeIconName?: GogIconName;
   closeIconTemplate?: TemplateRef<unknown> | null;
   width?: string;
   maxWidth?: string;
+  /** Unset, as tall as the content. Never taller than `--gog-dialog-max-height`. */
+  height?: string;
   /**
    * Id of the element inside `component` that names the dialog — its own heading, when the dialog
    * has no `title` to show. Wins over `title`. A dialog with neither has no accessible name, and

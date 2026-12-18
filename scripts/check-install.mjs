@@ -148,6 +148,24 @@ const SMOKE = {
       await page.waitForSelector(`[aria-label="${LABELS.closeDialog}"]`, { timeout: 5000 });
     },
   },
+  // The root does not export these names, so the generated `/subpaths` page cannot compare them.
+  [`${PACKAGE}/primeng-compat`]: {
+    imports: {
+      [PACKAGE]: ['GogButtonComponent', 'GogToastContainerComponent'],
+      [`${PACKAGE}/primeng-compat`]: ['MessageService'],
+    },
+    components: ['GogButtonComponent', 'GogToastContainerComponent'],
+    inject: `private readonly messages = inject(MessageService);`,
+    fields: `protected add(): void {
+    this.messages.add({ severity: 'success', summary: 'Compat', detail: 'Shown', sticky: true });
+  }`,
+    template: `<gog-button id="add" (gogClick)="add()">Add</gog-button><gog-toast-container />`,
+    expectHtml: [],
+    async interact(page) {
+      await page.click('#add button, #add');
+      await page.waitForSelector('.gog-toast__title', { timeout: 5000 });
+    },
+  },
   // A fixed week in a fixed zone: the page is prerendered at build time and hydrated later, so a
   // scheduler drawn around "now" in the machine's zone would hydrate a different week.
   [`${PACKAGE}/scheduler`]: {
@@ -423,7 +441,7 @@ function writeApp(appDir, specifiers) {
   for (const specifier of specifiers) {
     const smoke = SMOKE[specifier];
     const slug = specifier === PACKAGE ? 'root' : specifier.slice(PACKAGE.length + 1);
-    const className = `Page${slug[0].toUpperCase()}${slug.slice(1)}`;
+    const className = `Page${slug.replace(/(?:^|-)(.)/g, (_, letter) => letter.toUpperCase())}`;
     const importLines = Object.entries(smoke.imports)
       .map(([from, names]) => `import { ${names.join(', ')} } from '${from}';`)
       .join('\n');

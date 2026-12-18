@@ -70,11 +70,20 @@ export class GogDialogComponent {
   readonly modal = input(true, { transform: booleanAttribute });
   /** Whether the header shows a close button. */
   readonly closable = input(true, { transform: booleanAttribute });
+  /** Whether Escape closes the dialog. Unset, it does when `closable`. */
+  readonly closeOnEscape = input<boolean | undefined>(undefined);
+  /**
+   * Whether a press on the backdrop closes a modal dialog. Unset, it does when `closable`. Turn it
+   * off for a form, where a stray press would lose what was typed.
+   */
+  readonly closeOnBackdrop = input<boolean | undefined>(undefined);
   /** Whether the header drags the dialog. */
   readonly draggable = input(true, { transform: booleanAttribute });
   readonly role = input<'dialog' | 'alertdialog'>('dialog');
   readonly width = input<string | undefined>(undefined);
   readonly maxWidth = input<string | undefined>(undefined);
+  /** Unset, as tall as the content. */
+  readonly height = input<string | undefined>(undefined);
   readonly closeIconName = input<GogIconName | undefined>(undefined);
   /** Accessible name of the close button; `GOG_CONFIG.labels.closeDialog` when unset. */
   readonly closeAriaLabel = input<string | undefined>(undefined);
@@ -102,10 +111,13 @@ export class GogDialogComponent {
       ariaLabelledBy: this.ariaLabelledBy(),
       modal: this.modal(),
       closable: this.closable(),
+      closeOnEscape: this.closeOnEscape(),
+      closeOnBackdrop: this.closeOnBackdrop(),
       draggable: this.draggable(),
       role: this.role(),
       width: this.width(),
       maxWidth: this.maxWidth(),
+      height: this.height(),
       closeIconName: this.closeIconName(),
       closeAriaLabel: this.closeAriaLabel(),
     });

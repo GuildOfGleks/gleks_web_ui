@@ -1,7 +1,9 @@
 import type * as typescript from 'typescript';
 import type { Parsers } from './parsers.cjs';
-import type { Report } from './report.cjs';
+import type { EntryKind, Report } from './report.cjs';
 import { normalizeTag } from './element.cjs';
+import { serviceCalls } from './service-calls.cjs';
+import { serviceOf, type ServicePlan } from './services.cjs';
 import { Template, type RuleSet } from './template.cjs';
 
 const PACKAGE = '@guildofgleks/ui';
@@ -66,6 +68,8 @@ export class SourceFile {
   private readonly edits: Edit[] = [];
   /** PrimeNG names the file imports, by their local name. */
   private readonly prime = new Map<string, Imported>();
+  /** The component being read is the one the app starts with. */
+  private root = false;
 
   constructor(
     private readonly path: string,
@@ -77,6 +81,7 @@ export class SourceFile {
       report: Report;
       /** Templates two components share are converted once. */
       done: Map<string, Template | null>;
+      plan: ServicePlan;
     },
   ) {
     const { ts } = context.parsers;
@@ -101,12 +106,43 @@ export class SourceFile {
       if (ts.isClassDeclaration(node)) this.component(node, needed, freed);
       ts.forEachChild(node, visit);
     };
-    visit(this.file);
-    if (freed.size) this.dropImports(freed);
+    // A spec's components are its own: only what the app provides has to match there.
+    if (!this.path.endsWith('.spec.ts')) visit(this.file);
+    const moved = this.services(needed);
+    if (freed.size || moved.size) this.dropImports(freed, moved);
     if (needed.size) this.addImports(needed);
     if (!this.edits.length) return;
     this.context.files.write(this.path, apply(this.text, this.edits));
     this.context.report.files.add(this.path);
+  }
+
+  // --- Services -------------------------------------------------------------------
+
+  /** Takes the services that move from `primeng-compat`. Returns the names that left PrimeNG. */
+  private services(needed: Map<string, string>): Set<string> {
+    const { plan, report } = this.context;
+    const moved = new Set<string>();
+    for (const [local, { from, specifier }] of this.prime) {
+      const name = (specifier.propertyName ?? specifier.name).text;
+      if (!plan.moves(serviceOf(from, name))) continue;
+      moved.add(local);
+      // PrimeNG 17 and older called the options `Message`.
+      const now = name === 'Message' ? 'ToastMessageOptions' : name;
+      const type = now === 'ToastMessageOptions' || now === 'Confirmation' ? 'type ' : '';
+      needed.set(`${type}${now}${now === local ? '' : ` as ${local}`}`, 'primeng-compat');
+      report.count(name);
+    }
+    if (moved.size) {
+      serviceCalls(this.file, {
+        ts: this.ts,
+        text: this.text,
+        plan,
+        replace: (start, end, text) => this.edits.push({ start, end, text }),
+        say: (kind, node, subject, message) => this.say(node, subject, message, kind),
+        look: (name) => report.look(name),
+      });
+    }
+    return moved;
   }
 
   // --- Components -----------------------------------------------------------------
@@ -135,6 +171,7 @@ export class SourceFile {
     const inline = property('template');
     const url = property('templateUrl');
     const signals = this.signals(node);
+    this.root = this.context.plan.roots.has(node.name?.text ?? '');
     let template: Template | null = null;
     if (inline && ts.isStringLiteralLike(inline)) template = this.inline(inline, signals);
     else if (url && ts.isStringLiteralLike(url)) template = this.external(url.text, signals);
@@ -238,7 +275,31 @@ export class SourceFile {
   ): Template | null {
     const { parsers, rules, report } = this.context;
     const template = new Template(source, { file, line, parsers, rules, report, signals });
-    return template.convert() === null ? null : template;
+    if (template.convert() === null) return null;
+    if (this.root) this.outlets(template);
+    return template;
+  }
+
+  /** Puts what draws the toasts and the dialogs at the end of the root component, once. */
+  private outlets(template: Template): void {
+    const { plan, report } = this.context;
+    const wanted: [string, string, string][] = [];
+    if (plan.moves('MessageService')) {
+      wanted.push(['gog-toast-container', 'toast', 'GogToastContainerComponent']);
+    }
+    if (report.needsOutlet || plan.moves('ConfirmationService') || plan.moves('DialogService')) {
+      wanted.push(['gog-dynamic-dialog', 'dialog', 'GogDynamicDialogComponent']);
+    }
+    plan.placed = true;
+    report.needsOutlet = false;
+    for (const [tag, entry, component] of wanted) {
+      if (template.output.includes(`<${tag}`)) continue;
+      const ended = /\s*$/.exec(template.output)?.[0] ?? '';
+      const body = template.output.slice(0, template.output.length - ended.length);
+      template.output = `${body}${body ? '\n' : ''}<${tag} />${ended}`;
+      template.uses.set(component, entry);
+      template.converted = true;
+    }
   }
 
   /** Members that hold a writable signal, which `[(x)]` reads without calling. */
@@ -296,13 +357,13 @@ export class SourceFile {
   }
 
   /** Takes a name out of its import statement, unless the class still uses it somewhere. */
-  private dropImports(freed: ReadonlySet<string>): void {
+  private dropImports(freed: ReadonlySet<string>, moved: ReadonlySet<string>): void {
     const { ts } = this;
     const gone = new Map<typescript.ImportDeclaration, Set<string>>();
-    for (const name of freed) {
+    for (const name of new Set([...freed, ...moved])) {
       const imported = this.prime.get(name);
       if (!imported) continue;
-      const used = this.usedOutside(name, imported.specifier);
+      const used = moved.has(name) ? null : this.usedOutside(name, imported.specifier);
       if (used) {
         this.say(used, name, `the class still uses ${name} from ${imported.from}`);
         continue;
@@ -381,9 +442,14 @@ export class SourceFile {
     this.edits.push({ start: at, end: at, text });
   }
 
-  private say(node: typescript.Node, subject: string, message: string): void {
+  private say(
+    node: typescript.Node,
+    subject: string,
+    message: string,
+    kind: EntryKind = 'todo',
+  ): void {
     const { line } = this.file.getLineAndCharacterOfPosition(node.getStart());
-    this.context.report.add({ kind: 'todo', file: this.path, line: line + 1, subject, message });
+    this.context.report.add({ kind, file: this.path, line: line + 1, subject, message });
   }
 }
 

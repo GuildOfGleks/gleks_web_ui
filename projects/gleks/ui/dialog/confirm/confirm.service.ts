@@ -72,6 +72,8 @@ export class ConfirmService {
   private static count = 0;
   /** Answers "no" to the question now open beside an element: there is one at a time. */
   private dismissAnchored: (() => void) | null = null;
+  /** The same for the questions open in a dialog. */
+  private readonly dismissals = new Set<() => void>();
 
   /** `true` once confirmed, and `action` done; `false` for cancelling or closing in any way. */
   async ask(options: ConfirmOptions): Promise<boolean> {
@@ -96,14 +98,24 @@ export class ConfirmService {
       );
       if (anchor.isConnected) return this.askBeside(anchor, data);
     }
-    const { afterClosed } = this.dialogs.open<boolean, ConfirmPromptData>({
+    const handle = this.dialogs.open<boolean, ConfirmPromptData>({
       title: options.title,
       component: ConfirmPromptComponent,
       role: 'alertdialog',
       ariaDescribedBy: descriptionId,
       data,
     });
-    return (await afterClosed) === true;
+    const dismiss = () => handle.close(false);
+    this.dismissals.add(dismiss);
+    const answer = await handle.afterClosed;
+    this.dismissals.delete(dismiss);
+    return answer === true;
+  }
+
+  /** Answers "no" to every question now open, for the app itself to take one back. */
+  dismiss(): void {
+    this.dismissAnchored?.();
+    for (const dismiss of [...this.dismissals]) dismiss();
   }
 
   private askBeside(anchor: HTMLElement, data: ConfirmPromptData): Promise<boolean> {

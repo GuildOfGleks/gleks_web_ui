@@ -125,8 +125,9 @@ It rewrites PrimeNG components in your templates as this library's and updates e
 piece by piece.
 
 What it cannot convert stays PrimeNG and keeps working. Search the templates for `TODO(gog-migrate)`, and
-read `gog-migration-report.md` for the rest. Toasts, confirmations and dialogs opened from a service are
-only reported. Build the app afterwards: code that called a PrimeNG component through a template
+read `gog-migration-report.md` for the rest. `MessageService`, `ConfirmationService` and `DialogService`
+move to `@guildofgleks/ui/primeng-compat`, which has PrimeNG's calls over this library, in a run over the
+whole app. Build the app afterwards: code that called a PrimeNG component through a template
 reference no longer compiles.
 
 ## Right-to-left

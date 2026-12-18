@@ -96,6 +96,9 @@ delete the section too.
 
 ## 21.21.0
 
+- **`primeng-compat` and what came with it** (CHANGELOG 21.21.0, _Added_; `docs/primeng-compat.md`): the
+  migration page gets the services; the Toast page `title`; the Dialog page `closeOnBackdrop`,
+  `closeOnEscape`, `height` and `inputs`; the Confirmation page `dismiss()`. The lab installs `rxjs` already.
 - **The PrimeNG migration** (CHANGELOG 21.21.0, _Added_; `docs/migrate-primeng.md`): a page for
   `ng g @guildofgleks/ui:migrate-primeng` — its options, the report, what stays by hand — linked from the
   comparison page and the getting-started page.

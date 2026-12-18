@@ -1912,6 +1912,9 @@ export type GogTokenName =
   | '--gog-toast-stack-peek'
   | '--gog-toast-stack-scale-step'
   | '--gog-toast-success-color'
+  | '--gog-toast-title-font-size'
+  | '--gog-toast-title-font-weight'
+  | '--gog-toast-title-line-height'
   | '--gog-toast-transition-duration'
   | '--gog-toast-warning-color'
   | '--gog-toast-z-index'
@@ -4229,6 +4232,9 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-toast-stack-peek',
       '--gog-toast-stack-scale-step',
       '--gog-toast-success-color',
+      '--gog-toast-title-font-size',
+      '--gog-toast-title-font-weight',
+      '--gog-toast-title-line-height',
       '--gog-toast-transition-duration',
       '--gog-toast-warning-color',
     ],

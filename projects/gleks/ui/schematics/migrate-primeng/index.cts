@@ -4,6 +4,7 @@ import type { DirEntry, Rule, SchematicContext, Tree } from '@angular-devkit/sch
 import { loadParsers } from './parsers.cjs';
 import { Report } from './report.cjs';
 import { ruleSet } from './rules/index.cjs';
+import { ServicePlan } from './services.cjs';
 import type { Schema } from './schema.cjs';
 import { SourceFile, type Files } from './source.cjs';
 import type { Template } from './template.cjs';
@@ -20,7 +21,8 @@ export function migratePrimeng(options: Schema): Rule {
       .split(',')
       .map((name) => name.trim().toLowerCase())
       .filter(Boolean);
-    const rules = ruleSet(names);
+    const plan = new ServicePlan();
+    const rules = ruleSet(names, plan);
     const parsers = await loadParsers(process.cwd());
     const report = new Report();
     const done = new Map<string, Template | null>();
@@ -30,10 +32,33 @@ export function migratePrimeng(options: Schema): Rule {
     };
 
     const start = `/${(options.path ?? '').replaceAll('\\', '/').replace(/^\.?\/+|\/+$/g, '')}`;
-    for (const path of sources(tree.getDir(start))) {
-      const text = tree.readText(path);
-      if (!text.includes('@Component')) continue;
-      new SourceFile(path, text, { files, parsers, rules, report, done }).migrate();
+    const paths = [...sources(tree.getDir(start))];
+    const everything = start === '/' || start === '/src';
+    if (everything && (!names.length || names.includes('service'))) {
+      for (const path of paths) plan.scan(tree.readText(path));
+      plan.settle();
+    }
+    const isRoot = (text: string): boolean =>
+      [...plan.roots].some((name) => new RegExp(`\\bclass ${name}\\b`).test(text));
+    const classes = paths
+      .filter((path) => path.endsWith('.ts'))
+      .map((path) => ({ path, text: tree.readText(path) }))
+      .filter(({ text }) => text.includes('@Component') || /['"]primeng\//.test(text))
+      .map((entry) => ({ ...entry, root: isRoot(entry.text) }))
+      // The root last: it gets the outlets the rest turned out to need.
+      .sort((a, b) => Number(a.root) - Number(b.root));
+    for (const { path, text } of classes) {
+      new SourceFile(path, text, { files, parsers, rules, report, done, plan }).migrate();
+    }
+    if (plan.moving.size && !plan.placed) {
+      report.add({
+        kind: 'todo',
+        file: start,
+        line: 1,
+        subject: 'outlets',
+        message:
+          'the root component was not found: put one <gog-toast-container /> and one <gog-dynamic-dialog /> in its template',
+      });
     }
 
     if (!report.total && !report.entries.length) {
@@ -53,7 +78,7 @@ export function migratePrimeng(options: Schema): Rule {
 
 function* sources(dir: DirEntry): Generator<string> {
   for (const file of dir.subfiles) {
-    if (file.endsWith('.ts') && !file.endsWith('.spec.ts') && !file.endsWith('.d.ts')) {
+    if ((file.endsWith('.ts') && !file.endsWith('.d.ts')) || file.endsWith('.html')) {
       yield dir.path === '/' ? `/${file}` : `${dir.path}/${file}`;
     }
   }

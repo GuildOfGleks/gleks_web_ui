@@ -1,6 +1,7 @@
 import type { El } from '../element.cjs';
 import type { Rule, RuleSet } from '../template.cjs';
-import { BY_HAND, WITH_SERVICE } from '../by-hand.cjs';
+import { BY_HAND } from '../by-hand.cjs';
+import { ServicePlan } from '../services.cjs';
 import * as actions from './actions.cjs';
 import { dialog } from './dialog.cjs';
 import * as display from './display.cjs';
@@ -74,12 +75,14 @@ const GROUPS: Readonly<Record<string, Group>> = {
   selectbutton: { tags: { 'p-selectbutton': fields.selectButton } },
   dialog: { tags: { 'p-dialog': dialog } },
   table: { tags: { 'p-table': table } },
+  // Not a rule but a pass over the whole app: see `ServicePlan`.
+  service: {},
 };
 
 export const GROUP_NAMES: readonly string[] = Object.keys(GROUPS);
 
 /** The rules to run: the named groups, or all of them with a note on what none of them converts. */
-export function ruleSet(names: readonly string[]): RuleSet {
+export function ruleSet(names: readonly string[], plan: ServicePlan): RuleSet {
   const unknown = names.filter((name) => !GROUPS[name]);
   if (unknown.length) {
     throw new Error(
@@ -90,7 +93,9 @@ export function ruleSet(names: readonly string[]): RuleSet {
   const tags = new Map<string, Rule>();
   if (!names.length) {
     for (const [tag, why] of Object.entries(BY_HAND)) tags.set(tag, (el) => el.stuck(why));
-    for (const [tag, why] of Object.entries(WITH_SERVICE)) tags.set(tag, (el) => el.leave(why));
+  }
+  if (!names.length || names.includes('service')) {
+    for (const tag of ServicePlan.tags) tags.set(tag, (el) => el.leave(plan.reason(el)));
   }
   for (const group of groups) {
     for (const [tag, rule] of Object.entries(group.tags ?? {})) tags.set(tag, rule);
@@ -99,6 +104,6 @@ export function ruleSet(names: readonly string[]): RuleSet {
     tags,
     directives: groups.flatMap((group) => group.directives ?? []),
     natives: groups.flatMap((group) => group.natives ?? []),
-    prepare: groups.flatMap((group) => group.prepare ?? []),
+    prepare: [(el) => plan.prepare(el), ...groups.flatMap((group) => group.prepare ?? [])],
   };
 }

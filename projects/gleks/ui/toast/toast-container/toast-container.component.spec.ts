@@ -86,6 +86,16 @@ describe('GogToastContainerComponent', () => {
     expect(group?.toasts.map((t) => t.id)).toEqual(['a', 'b']);
   });
 
+  it('reads a title out with its message', () => {
+    const service = TestBed.inject(ToastService);
+    service.dismissAll();
+    service.success('Saved', { title: 'Order 12' });
+    fixture.detectChanges();
+
+    const region = (fixture.nativeElement as HTMLElement).querySelector('[aria-live="polite"]');
+    expect(region?.textContent?.trim()).toBe('Order 12. Saved');
+  });
+
   it('puts a timed toast in front of a sticky one, so it can count down', () => {
     const service = TestBed.inject(ToastService);
     service.dismissAll();

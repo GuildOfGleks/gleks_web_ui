@@ -92,7 +92,8 @@ export class GogToastContainerComponent {
 }
 
 function toAnnouncement(toast: Toast): ToastAnnouncement {
-  return { key: `${toast.id}:${toast.revision}`, message: toast.message };
+  const message = toast.title ? `${toast.title}. ${toast.message}` : toast.message;
+  return { key: `${toast.id}:${toast.revision}`, message };
 }
 
 /** @deprecated since 21.21.0 (2026-12-14) — use `GogToastContainerComponent`. Removed in 22.0.0. */

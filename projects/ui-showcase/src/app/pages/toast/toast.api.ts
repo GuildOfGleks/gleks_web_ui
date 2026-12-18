@@ -25,6 +25,7 @@ export const TOAST_CONFIG_ROWS: readonly {
   readonly default: string;
 }[] = [
   { name: 'message', type: 'string (required)', default: '—' },
+  { name: 'title', type: 'string', default: 'undefined — no heading' },
   { name: 'type', type: 'ToastType', default: "'info'" },
   { name: 'iconName', type: 'GogIconName', default: "the type's own glyph" },
   { name: 'iconTemplate', type: 'TemplateRef<unknown> | null', default: 'null' },

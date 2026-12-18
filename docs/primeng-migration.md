@@ -298,7 +298,7 @@ Shapes proposed for what is not done yet are in `docs/component-proposals.md`; n
   spinner/progressbar/toggleswitch → card/panel/fieldset/tabs/accordion → inputs with float label,
   icon field, input group → select/multiselect/datepicker/autocomplete → dialog/toast/confirm
   (TypeScript) → table last.
-- **`@guildofgleks/ui/primeng-compat`** (if D1 goes that way) — `ConfirmationService`,
+- **`@guildofgleks/ui/primeng-compat`** — **done 2026-12-18**, `docs/primeng-compat.md`. The plan was: `ConfirmationService`,
   `MessageService`, `DialogService`/`DynamicDialogRef`/`DynamicDialogConfig` with PrimeNG's
   signatures over gog, so ~120 TypeScript files change only an import on day one. The core hooks
   it needs exist since phase 3: `DialogConfig.providers` to inject `DynamicDialogRef` /

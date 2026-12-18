@@ -74,10 +74,10 @@ warning and the changelog are what tell a consumer.
 
 ## Status
 
-| Step                                                                   | State   |
-| ---------------------------------------------------------------------- | ------- |
-| `DialogConfig.injector` and `providers`                                | done    |
-| Specs: lazy-route service, extra token, library tokens win             | done    |
-| Showcase, `AGENTS.md`, CHANGELOG, `lab-after-publish.md`               | done    |
-| `primeng-compat`'s `DialogService` / ref / config                      | phase 5 |
-| Declarative dialog (`gog-dialog`), outlet renamed `gog-dynamic-dialog` | done    |
+| Step                                                                   | State                                     |
+| ---------------------------------------------------------------------- | ----------------------------------------- |
+| `DialogConfig.injector` and `providers`                                | done                                      |
+| Specs: lazy-route service, extra token, library tokens win             | done                                      |
+| Showcase, `AGENTS.md`, CHANGELOG, `lab-after-publish.md`               | done                                      |
+| `primeng-compat`'s `DialogService` / ref / config                      | done 2026-12-18, `docs/primeng-compat.md` |
+| Declarative dialog (`gog-dialog`), outlet renamed `gog-dynamic-dialog` | done                                      |

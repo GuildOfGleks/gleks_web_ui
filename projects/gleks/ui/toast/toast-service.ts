@@ -10,6 +10,7 @@ export type { ToastPosition };
 
 export interface Toast {
   id: string;
+  title?: string;
   message: string;
   type: ToastType;
   iconName: GogIconName;
@@ -33,6 +34,8 @@ export interface ToastAction {
 
 export interface ToastConfig {
   message: string;
+  /** A short heading above the message. Read out together with it. */
+  title?: string;
   type?: ToastType;
   iconName?: GogIconName;
   iconTemplate?: TemplateRef<unknown> | null;
@@ -93,6 +96,7 @@ export class ToastService {
         actions,
         config.iconTemplate ?? null,
         config.group,
+        config.title,
       );
 
     let createdId = this.generateId();
@@ -109,6 +113,7 @@ export class ToastService {
       }
       const nextToast: Toast = {
         id: existingIndex >= 0 ? list[existingIndex].id : createdId,
+        ...(config.title === undefined ? {} : { title: config.title }),
         message: config.message,
         type,
         iconName,
@@ -189,6 +194,7 @@ export class ToastService {
     actions: ToastAction[],
     iconTemplate: TemplateRef<unknown> | null,
     group: string | undefined,
+    title: string | undefined,
   ): string {
     // Actions carry closures that can't be compared by value, so only their
     // label/icon "shape" is used — this lets repeated calls with equivalent
@@ -204,8 +210,9 @@ export class ToastService {
       iconTemplate ? 'template' : 'default',
       actionsSignature,
     ];
-    // Appended only when set, so every key inferred without a group is what it always was.
+    // Appended only when set, so every key inferred without them is what it always was.
     if (group !== undefined) parts.push(`group:${group}`);
+    if (title !== undefined) parts.push(`title:${title}`);
     return parts.join('|');
   }
 }

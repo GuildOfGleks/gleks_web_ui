@@ -88,8 +88,22 @@ utility classes, so without it components render unstyled:
 `imports` beside them. Options: `--path` (a folder), `--components` (rules, comma-separated), `--report`
 (default `gog-migration-report.md`), `--dry-run`. Both libraries can run in one app. Then work through
 every `TODO(gog-migrate)` in the templates and the report, and build: a template reference to a converted
-component (`table.filterGlobal()`) no longer compiles. `MessageService`, `ConfirmationService` and
-`DialogService` are not converted.
+component (`table.filterGlobal()`) no longer compiles.
+
+`MessageService`, `ConfirmationService` and `DialogService` move to `@guildofgleks/ui/primeng-compat` in
+a run over the whole app (no `--path`, and no `--components` or one with `service`). That entry point has
+PrimeNG's names and signatures over this library: `MessageService`, `ToastMessageOptions`,
+`ConfirmationService`, `Confirmation`, `ConfirmEventType`, `DialogService`, `DynamicDialogRef`,
+`DynamicDialogConfig`. **Do not use it in new code**: use `ToastService`, `ConfirmService` and `DialogService`
+from `@guildofgleks/ui/dialog`. What differs from PrimeNG:
+
+- The root component has one `<gog-toast-container />` and one `<gog-dynamic-dialog />`; there is no
+  `<p-toast>`, `<p-confirmDialog>` or `<p-confirmPopup>`, and `key` picks no container (`clear(key)` works).
+- `confirm({ target })` always asks beside the target. Leave `target` out for a dialog.
+- `reject` gets `ConfirmEventType.REJECT` for a dismissal too. `acceptVisible` and `rejectVisible` do nothing.
+- `icon` is a `GogIconName`. HTML in `message` is shown as text.
+- `ref.onClose` emits a microtask after `close()`. `footer`, `templates`, `position` and `maximizable` do nothing
+  and warn in dev mode.
 
 Import components where you use them — every one is standalone:
 
@@ -583,7 +597,7 @@ this.toast.error('Could not save', {
 // also: .warning(msg, config?), .info(msg, config?), .show(config), .dismiss(id), .dismissAll(group?)
 ```
 
-`ToastConfig`: `{ message, type?, iconName?, iconTemplate?, actions?, dedupeKey?, isSticky?, duration?, position?, group? }`.
+`ToastConfig`: `{ message, title?, type?, iconName?, iconTemplate?, actions?, dedupeKey?, isSticky?, duration?, position?, group? }`.
 
 **`group` clears a set of toasts together** (since 21.21.0): `show({ …, group: 'upload' })`, then
 `dismissAll('upload')` removes those and leaves the rest; `dismissAll()` with no argument still
@@ -624,7 +638,11 @@ async confirmDelete(): Promise<void> {
 }
 ```
 
-`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, ariaDescribedBy?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
+`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, inputs?, modal? (default true), closable?, closeOnEscape?, closeOnBackdrop?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, ariaDescribedBy?, width?, maxWidth?, height?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
+
+**`closable: false` turns off every way the reader closes it**: the button, Escape and the backdrop.
+`closeOnEscape` and `closeOnBackdrop` set those two on their own (since 21.21.0) — pass
+`closeOnBackdrop: false` for a form. `inputs` sets the component's inputs once, at opening.
 
 **Content opened from a lazy route: pass `injector`** (since 21.21.0). The component is created
 under the `<gog-dynamic-dialog />` outlet, which sits at the app root, so by default it cannot inject a
@@ -714,6 +732,8 @@ async remove(event: Event, row: Row): Promise<void> {
   }
 }
 ```
+
+`confirm.dismiss()` answers `false` to every question that is open.
 
 Pass the event from its own handler, before any `await`. A press elsewhere, scrolling the element out of
 sight and the element leaving the page are all `false`. From a `gog-menu` item, which is gone once
@@ -3901,15 +3921,17 @@ A dialog **declared in the template that owns it**, opened and closed by `[(open
 outlet as `DialogService.open()`, so stacking, the focus trap, Escape, scroll lock and focus return
 are one implementation; the outlet must be in the app as for any dialog.
 
-| Input                            | Type                        | Default                                              |
-| -------------------------------- | --------------------------- | ---------------------------------------------------- |
-| `open`                           | `boolean` (model)           | `false`                                              |
-| `title`, `ariaLabelledBy`        | `string \| undefined`       | unset — `ariaLabelledBy` wins; one of them is needed |
-| `modal`, `closable`, `draggable` | `boolean`                   | `true`                                               |
-| `role`                           | `'dialog' \| 'alertdialog'` | `'dialog'`                                           |
-| `width`, `maxWidth`              | `string \| undefined`       | `'auto'`, `'90vw'`                                   |
-| `closeIconName`                  | `GogIconName \| undefined`  | `'close'`                                            |
-| `closeAriaLabel`                 | `string \| undefined`       | `GOG_CONFIG.labels.closeDialog`, then English        |
+| Input                              | Type                        | Default                                              |
+| ---------------------------------- | --------------------------- | ---------------------------------------------------- |
+| `open`                             | `boolean` (model)           | `false`                                              |
+| `title`, `ariaLabelledBy`          | `string \| undefined`       | unset — `ariaLabelledBy` wins; one of them is needed |
+| `modal`, `closable`, `draggable`   | `boolean`                   | `true`                                               |
+| `closeOnEscape`, `closeOnBackdrop` | `boolean \| undefined`      | unset — follows `closable`                           |
+| `height`                           | `string \| undefined`       | unset — as tall as the content                       |
+| `role`                             | `'dialog' \| 'alertdialog'` | `'dialog'`                                           |
+| `width`, `maxWidth`                | `string \| undefined`       | `'auto'`, `'90vw'`                                   |
+| `closeIconName`                    | `GogIconName \| undefined`  | `'close'`                                            |
+| `closeAriaLabel`                   | `string \| undefined`       | `GOG_CONFIG.labels.closeDialog`, then English        |
 
 Output: `openChange` (via the model). Escape, the close button and a backdrop press set `open` to
 `false`; setting it `false` yourself closes the dialog, and so does destroying the component.

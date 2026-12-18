@@ -2586,6 +2586,9 @@
   --gog-toast-content-gap: var(--gog-space-12);
   --gog-toast-main-gap: var(--gog-space-sm);
   --gog-toast-actions-gap: var(--gog-space-8);
+  --gog-toast-title-font-size: var(--gog-text-sm);
+  --gog-toast-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-toast-title-line-height: var(--gog-line-height-normal);
   --gog-toast-message-font-size: var(--gog-text-sm);
   --gog-toast-message-line-height: var(--gog-line-height-relaxed);
   --gog-toast-icon-size: 1rem;

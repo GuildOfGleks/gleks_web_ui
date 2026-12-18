@@ -166,6 +166,16 @@ describe('ConfirmService', () => {
     expect(subscribed).toBe(1);
   });
 
+  it('answers no when the app takes the question back', async () => {
+    create();
+    const answer = confirm.ask({ title: 'Reload?' });
+    await settle();
+    confirm.dismiss();
+    expect(await answer).toBe(false);
+    await settle();
+    expect(panel()).toBeNull();
+  });
+
   it('keeps a dialog’s content and focus when the dialog is moved', async () => {
     create();
     const dialogs = TestBed.inject(DialogService);

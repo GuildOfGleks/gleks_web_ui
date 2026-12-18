@@ -131,6 +131,12 @@
   min-width: 0;
 }
 
+.gog-toast__title {
+  font-size: var(--gog-toast-title-font-size);
+  font-weight: var(--gog-toast-title-font-weight);
+  line-height: var(--gog-toast-title-line-height);
+}
+
 .gog-toast__message {
   flex: 1;
   font-size: var(--gog-toast-message-font-size);

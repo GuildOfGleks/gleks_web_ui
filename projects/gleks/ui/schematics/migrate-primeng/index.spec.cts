@@ -119,7 +119,7 @@ test('names the rules there are when asked for another', async () => {
 });
 
 test('says what stays PrimeNG, without a comment for what still works', async () => {
-  const { html, report } = await migrate('<p-toast /><p-tree />');
+  const { html, report } = await migrate('<p-toast /><p-tree />', { options: { path: 'src/app' } });
   assert.match(html, /^<p-toast \/><!-- TODO\(gog-migrate\): gog-tree/);
   assert.match(report, /## Left as PrimeNG[\s\S]*`p-toast`/);
 });
@@ -243,6 +243,13 @@ test('a dialog builds its body only while it is open', async () => {
   assert.match(report, /gog-dynamic-dialog/);
 });
 
+test('a dialog that stayed open on a press beside it still does', async () => {
+  const { html } = await migrate(
+    '<p-dialog header="A" [(visible)]="open" [modal]="true" [dismissableMask]="false" />',
+  );
+  assert.match(html, /\[closeOnBackdrop\]="false"/);
+});
+
 test('a dialog header that names itself still does', async () => {
   const { html } = await migrate(
     '<p-dialog [(visible)]="open"><ng-template #header let-id="ariaLabelledBy"><h2 [id]="id">A</h2></ng-template></p-dialog>',
@@ -329,4 +336,106 @@ test('a pipe cannot go in a function, and is reported', async () => {
   );
   assert.doesNotMatch(html, /\[rowClass\]/);
   assert.match(html, /a pipe cannot go in one/);
+});
+
+// --- Services ------------------------------------------------------------------------
+
+/** An app whose root draws for the services, and a component that uses them. */
+function app(root: string, body: string, extra: Record<string, string> = {}): Tree {
+  const tree = Tree.empty();
+  tree.create('/src/main.ts', 'bootstrapApplication(App, appConfig);\n');
+  tree.create(
+    '/src/app/app.ts',
+    "import { Component } from '@angular/core';\nimport { Toast } from 'primeng/toast';\n\n" +
+      "@Component({\n  selector: 'app-root',\n  imports: [Toast],\n  templateUrl: './app.html',\n})\nexport class App {}\n",
+  );
+  tree.create('/src/app/app.html', root);
+  tree.create(
+    TS,
+    "import { Component, inject } from '@angular/core';\n" +
+      "import { ConfirmationService, MessageService, PrimeTemplate } from 'primeng/api';\n" +
+      "import { DialogService, DynamicDialogRef as Ref } from 'primeng/dynamicdialog';\n\n" +
+      "@Component({ selector: 'app-a', template: '', imports: [PrimeTemplate], providers: [ConfirmationService] })\n" +
+      `export class A {\n${body}\n}\n`,
+  );
+  for (const [path, text] of Object.entries(extra)) tree.create(path, text);
+  return tree;
+}
+
+const CONFIRM = `  ask(event: Event) {
+    this.confirmation.confirm({
+      target: event.target as EventTarget,
+      message: 'Delete?',
+      icon: 'pi pi-trash',
+      accept: () => this.remove(),
+    });
+  }`;
+
+test('services move to primeng-compat, and the root draws for them', async () => {
+  const out = await run(
+    app(
+      '<p-toast position="top-center" />\n<p-confirmDialog></p-confirmDialog>\n<main></main>\n',
+      CONFIRM,
+    ),
+  );
+  assert.equal(
+    out.readText('/src/app/app.html').trim(),
+    '<main></main>\n<gog-toast-container />\n<gog-dynamic-dialog />',
+  );
+  const root = out.readText('/src/app/app.ts');
+  assert.match(root, /imports: \[GogDynamicDialogComponent, GogToastContainerComponent\]/);
+  assert.doesNotMatch(root, /primeng/);
+  const ts = out.readText(TS);
+  assert.match(ts, /import { PrimeTemplate } from 'primeng\/api';/);
+  assert.match(
+    ts,
+    /import { ConfirmationService, DialogService, DynamicDialogRef as Ref, MessageService } from '@guildofgleks\/ui\/primeng-compat';/,
+  );
+  assert.doesNotMatch(ts, /primeng\/dynamicdialog/);
+  // With no p-confirmPopup in the app, PrimeNG never read the target.
+  assert.match(ts, /confirm\({\n {6}message: 'Delete\?',\n {6}icon: 'trash',/);
+  assert.match(out.readText(REPORT), /it was at top-center/);
+
+  const again = await run(out);
+  assert.equal(again.readText(TS), ts);
+  assert.equal(again.readText('/src/app/app.ts'), root);
+});
+
+test('a target stays where the app has a confirmation popup', async () => {
+  const out = await run(app('<p-confirmPopup />', CONFIRM));
+  assert.match(out.readText(TS), /target: event\.target/);
+});
+
+test('a service whose tag has content of its own stays, whole', async () => {
+  const out = await run(
+    app(
+      '<p-toast />\n<p-confirmDialog><ng-template #message>a</ng-template></p-confirmDialog>',
+      CONFIRM,
+    ),
+  );
+  const ts = out.readText(TS);
+  assert.match(ts, /import { ConfirmationService, PrimeTemplate } from 'primeng\/api';/);
+  assert.match(ts, /icon: 'pi pi-trash'/);
+  assert.match(ts, /MessageService } from '@guildofgleks\/ui\/primeng-compat'/);
+  assert.match(out.readText('/src/app/app.html'), /<p-confirmDialog>/);
+  assert.match(out.readText(REPORT), /content of its own/);
+});
+
+test('services do not move for one folder', async () => {
+  const tree = app('<p-toast />', CONFIRM);
+  const before = tree.readText(TS);
+  const out = await run(tree, { path: 'src/app' });
+  assert.equal(out.readText(TS), before);
+  assert.equal(out.readText('/src/app/app.html'), '<p-toast />');
+});
+
+test('files without a component move too, specs included', async () => {
+  const source =
+    "import { MessageService } from 'primeng/api';\nexport const x = MessageService;\n";
+  const out = await run(
+    app('<p-toast />', '', { '/src/app/x.ts': source, '/src/app/x.spec.ts': source }),
+  );
+  for (const path of ['/src/app/x.ts', '/src/app/x.spec.ts']) {
+    assert.match(out.readText(path), /from '@guildofgleks\/ui\/primeng-compat'/);
+  }
 });

@@ -25,7 +25,7 @@ From a look at the showcase. Each is done when its line says so.
 ## First thing to do
 
 **Phase 5, the rest of the migration tooling.** The `migrate-primeng` schematic is built
-(`docs/migrate-primeng.md`). Next is `primeng-compat`, which its part 4 waits for. Phase 4 has no component left to build: the tree in `gog-table`
+(`docs/migrate-primeng.md`). Its part 4 and `primeng-compat` are done (2026-12-18, `docs/primeng-compat.md`); next is a trial run on a second real app. Phase 4 has no component left to build: the tree in `gog-table`
 (`docs/table-tree.md`), `gog-nav-menu` (`docs/nav-menu.md`) and `gog-splitter` (`docs/splitter.md`) were done on
 2026-12-17, and the owner left `gog-listbox` out. What remains of it is the recipes in
 `docs/component-proposals.md`, which can go with phase 5's mapping page.

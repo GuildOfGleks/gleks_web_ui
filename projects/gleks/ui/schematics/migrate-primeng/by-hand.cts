@@ -30,12 +30,3 @@ export const BY_HAND: Readonly<Record<string, string>> = {
   'p-timeline': 'no counterpart',
   'p-orderlist': 'no counterpart: gog-picklist orders its right list',
 };
-
-/** Driven by a PrimeNG service, so the tag and the service have to move together. */
-export const WITH_SERVICE: Readonly<Record<string, string>> = {
-  'p-toast': 'gog-toast-container, once MessageService is ToastService',
-  'p-confirmdialog': 'not needed once ConfirmationService is ConfirmService',
-  'p-confirmpopup': 'not needed once ConfirmationService is ConfirmService with an anchor',
-  'p-dynamicdialog':
-    'gog-dynamic-dialog, once DialogService is the one from @guildofgleks/ui/dialog',
-};

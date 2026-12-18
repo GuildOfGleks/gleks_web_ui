@@ -3,14 +3,14 @@
 Target: 21.21.0. Phase 5 of `docs/primeng-migration.md`. The code is in
 `projects/gleks/ui/schematics/migrate-primeng/`.
 
-| #   | Part                                                                  | State                                 |
-| --- | --------------------------------------------------------------------- | ------------------------------------- |
-| 1   | The engine: templates, inline and external, and the class's `imports` | done 2026-12-17                       |
-| 2   | Rules for what converts by a tool                                     | done 2026-12-17                       |
-| 3   | A run over a copy of a real app, compiled with AOT                    | done 2026-12-17                       |
-| 4   | Messages, confirmations and `DialogService`                           | waits for `primeng-compat`            |
-| 5   | Menus, popover, paginator, radio, tree, pick list                     | by hand; a rule where one is worth it |
-| 6   | The converted app looked at in a browser                              | not done                              |
+| #   | Part                                                                  | State                                     |
+| --- | --------------------------------------------------------------------- | ----------------------------------------- |
+| 1   | The engine: templates, inline and external, and the class's `imports` | done 2026-12-17                           |
+| 2   | Rules for what converts by a tool                                     | done 2026-12-17                           |
+| 3   | A run over a copy of a real app, compiled with AOT                    | done 2026-12-17                           |
+| 4   | Messages, confirmations and `DialogService`                           | done 2026-12-18, `docs/primeng-compat.md` |
+| 5   | Menus, popover, paginator, radio, tree, pick list                     | by hand; a rule where one is worth it     |
+| 6   | The converted app looked at in a browser                              | not done                                  |
 
 ## What it does
 
@@ -26,7 +26,7 @@ and a second run over the same files changes nothing.
 What it cannot convert stays PrimeNG and keeps working. There are three ways it says so:
 
 - **`TODO(gog-migrate)`** in the template and the report: a person has to decide.
-- **Left**, in the report only: it waits for the service behind it (toast, confirmation).
+- **Left**, in the report only: a tag of a service that did not move in this run.
 - **Worth a look**, in the report only: converted, with something that may differ.
 
 Inputs that only changed the appearance (`pt`, `panelStyleClass`) are dropped and counted.

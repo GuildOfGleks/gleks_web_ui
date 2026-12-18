@@ -13,6 +13,15 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   this library's and swaps the imports: buttons, fields, tables, dialogs, tabs, tooltips, icons and more.
   What it cannot convert stays as it was, with a `TODO(gog-migrate)` comment and a line in
   `gog-migration-report.md`. `--path` and `--components` narrow a run, and `--dry-run` writes nothing.
+- **`@guildofgleks/ui/primeng-compat`** — PrimeNG's `MessageService`, `ConfirmationService`,
+  `DialogService`, `DynamicDialogRef` and `DynamicDialogConfig`, working through this library's toasts and
+  dialogs, so an app moves by changing the import. `migrate-primeng` does that too, together with the
+  `<p-toast>` and `<p-confirmDialog>` tags. Only for a migration: the root does not export it. `rxjs` is a
+  peer dependency now, as it already is of Angular.
+- **`title` on a toast** — a heading above the message, read out with it.
+- **`closeOnBackdrop`, `closeOnEscape` and `height` on `gog-dialog` and `DialogConfig`, and
+  `DialogConfig.inputs`.** `closeOnBackdrop: false` keeps a form open when the reader presses beside it.
+- **`ConfirmService.dismiss()`** takes back a question that is open, with "no" for an answer.
 - **`gog-column` `align` and `cellClass`, `gog-table` `striped`, `rowClass`, `rowStyle` and
   `showHeader`.** `align` moves a column's header and cells together, `cellClass` and `rowClass` take
   a function of the row, and `showHeader` off leaves the rows alone. A class given to a row or a cell

@@ -69,6 +69,10 @@ export class DialogPage {
     { name: '{ title } — every default', config: { title: 'Archive project' } },
     { name: 'modal: false', config: { title: 'Archive project', modal: false } },
     { name: 'closable: false', config: { title: 'Archive project', closable: false } },
+    {
+      name: 'closeOnBackdrop: false',
+      config: { title: 'Archive project', closeOnBackdrop: false },
+    },
     { name: 'draggable: false', config: { title: 'Archive project', draggable: false } },
     { name: "role: 'alertdialog'", config: { title: 'Archive project', role: 'alertdialog' } },
     { name: 'no title', config: {} },

@@ -16,6 +16,7 @@
       [style.--gog-dialog-offset-x]="dialog.offsetX + 'px'"
       [style.--gog-dialog-offset-y]="dialog.offsetY + 'px'"
       [style.width]="dialog.config.width ?? 'auto'"
+      [style.height]="dialog.config.height ?? null"
       [style.max-width]="dialog.config.maxWidth ?? '90vw'"
       [attr.role]="dialog.config.role ?? 'dialog'"
       [attr.aria-modal]="dialog.config.modal === false ? null : 'true'"
@@ -65,7 +66,11 @@
           class="gog-dialog__scroll"
         >
           <ng-container
-            *ngComponentOutlet="dialog.config.component; injector: getInjector(dialog)"
+            *ngComponentOutlet="
+              dialog.config.component;
+              inputs: dialog.config.inputs;
+              injector: getInjector(dialog)
+            "
           />
         </gog-scroll>
       </div>

@@ -35,6 +35,15 @@ describe('GogToastComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows a title above the message, and nothing without one', () => {
+    const title = () => (fixture.nativeElement as HTMLElement).querySelector('.gog-toast__title');
+    expect(title()).toBeNull();
+
+    fixture.componentRef.setInput('toast', { ...component.toast(), title: 'Order 12' });
+    fixture.detectChanges();
+    expect(title()?.textContent).toBe('Order 12');
+  });
+
   describe('the end of the countdown', () => {
     /** The template renders the host; the component's own handlers are what the container drives. */
     function host(): HTMLElement {

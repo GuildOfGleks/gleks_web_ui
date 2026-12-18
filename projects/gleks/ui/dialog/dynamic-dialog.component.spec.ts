@@ -456,6 +456,28 @@ describe('GogDynamicDialogComponent', () => {
     });
   });
 
+  it('stays open on a backdrop press with closeOnBackdrop off, and still closes on Escape', async () => {
+    dialogService.open({
+      component: DialogContentComponent,
+      title: 'Form',
+      height: '200px',
+      closeOnBackdrop: false,
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const backdrop = fixture.nativeElement.querySelector('.gog-dialog__backdrop') as HTMLElement;
+    const panel = fixture.nativeElement.querySelector('.gog-dialog__panel') as HTMLElement;
+    expect(panel.style.height).toBe('200px');
+    for (const type of ['pointerdown', 'pointerup']) {
+      backdrop.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    }
+    expect(dialogService.dialogs()).toHaveLength(1);
+
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(dialogService.dialogs()).toHaveLength(0);
+  });
+
   describe('dragging', () => {
     it('moves the dialog when dragging from the header', async () => {
       dialogService.open({ component: DialogContentComponent, title: 'Draggable' });

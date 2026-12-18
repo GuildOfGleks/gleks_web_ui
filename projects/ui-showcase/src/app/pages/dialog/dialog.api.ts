@@ -24,10 +24,13 @@ export const DIALOG_API: readonly DocApi[] = [
       },
       { name: 'modal', type: 'boolean', default: 'true' },
       { name: 'closable', type: 'boolean', default: 'true' },
+      { name: 'closeOnEscape', type: 'boolean | undefined', default: 'undefined — as closable' },
+      { name: 'closeOnBackdrop', type: 'boolean | undefined', default: 'undefined — as closable' },
       { name: 'draggable', type: 'boolean', default: 'true' },
       { name: 'role', type: "'dialog' | 'alertdialog'", default: "'dialog'" },
       { name: 'width', type: 'string | undefined', default: "undefined — 'auto'" },
       { name: 'maxWidth', type: 'string | undefined', default: "undefined — '90vw'" },
+      { name: 'height', type: 'string | undefined', default: 'undefined — the content’s' },
       { name: 'closeIconName', type: 'GogIconName | undefined', default: "undefined — 'close'" },
       {
         name: 'closeAriaLabel',
@@ -50,7 +53,10 @@ export const DIALOG_CONFIG_ROWS: readonly {
   { name: 'title', type: 'string', default: 'undefined — no heading, no aria-labelledby' },
   { name: 'data', type: 'TData', default: 'undefined — read with inject(DIALOG_DATA)' },
   { name: 'modal', type: 'boolean', default: 'true' },
+  { name: 'inputs', type: 'Record<string, unknown>', default: 'undefined' },
   { name: 'closable', type: 'boolean', default: 'true' },
+  { name: 'closeOnEscape', type: 'boolean', default: 'as closable' },
+  { name: 'closeOnBackdrop', type: 'boolean', default: 'as closable' },
   { name: 'draggable', type: 'boolean', default: 'true — needs a header to drag by' },
   {
     name: 'ariaLabelledBy',
@@ -61,6 +67,7 @@ export const DIALOG_CONFIG_ROWS: readonly {
   { name: 'role', type: "'dialog' | 'alertdialog'", default: "'dialog'" },
   { name: 'width', type: 'string', default: "'auto'" },
   { name: 'maxWidth', type: 'string', default: "'90vw'" },
+  { name: 'height', type: 'string', default: 'the content’s' },
   { name: 'closeIconName', type: 'GogIconName', default: "'close'" },
   { name: 'closeIconTemplate', type: 'TemplateRef<unknown> | null', default: 'null' },
   {
