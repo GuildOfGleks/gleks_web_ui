@@ -39,6 +39,16 @@ describe('GogNumberfieldComponent', () => {
   }
   afterEach(() => fixture?.nativeElement.remove());
 
+  it('takes the direction from the number only while it is edited', async () => {
+    await create({ value: -5 });
+    const plain = () => input().classList.contains('gog-input__field--plain-number');
+    expect(plain()).toBe(false);
+    await focus();
+    expect(plain()).toBe(true);
+    await blur();
+    expect(plain()).toBe(false);
+  });
+
   async function focus() {
     input().focus();
     await frame();

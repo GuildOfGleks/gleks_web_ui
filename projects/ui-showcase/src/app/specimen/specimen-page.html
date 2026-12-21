@@ -256,10 +256,13 @@
               <gog-autocomplete
                 label="City"
                 [options]="cities"
+                showDropdownButton
                 [size]="size()"
                 [disabled]="disabled()"
                 [(value)]="city"
-              />
+              >
+                <ng-template gogAutocompleteFooter>{{ cities.length }} cities</ng-template>
+              </gog-autocomplete>
               <gog-tree-select
                 label="Home section"
                 clearable
@@ -920,7 +923,11 @@
             [size]="size()"
             [disabled]="disabled()"
             [(value)]="customer"
-          />
+          >
+            <ng-template gogAutocompleteFooter>
+              {{ customerOptions.length }} customers
+            </ng-template>
+          </gog-autocomplete>
           <gog-datepicker
             label="Placed"
             selectionMode="range"

@@ -482,6 +482,13 @@ function slotAs(el: El, slot: El, directive: string, typed?: string): string {
   return slot.emit('ng-template');
 }
 
+const PANEL_EVENTS = [
+  ['onShow', 'gogOpened'],
+  ['onPanelShow', 'gogOpened'],
+  ['onHide', 'gogClosed'],
+  ['onPanelHide', 'gogClosed'],
+] as const;
+
 /** What the three dropdowns share. Returns their content. */
 function dropdown(el: El): string {
   const { attrs } = el;
@@ -516,11 +523,11 @@ function dropdown(el: El): string {
     'filterLocale',
     'ariaFilterLabel',
   );
-  if (attrs.take('dataKey')) {
-    el.check('dataKey compared objects by a key: here the value is compared as it is');
+  for (const [from, to] of PANEL_EVENTS) {
+    const event = attrs.takeEvent(from);
+    if (event) attrs.on(to, event.value ?? '');
   }
-  const opened = ['onShow', 'onHide', 'onPanelShow', 'onPanelHide', 'onFilter', 'onLazyLoad'];
-  el.dropFeatures('readonly', 'lazy', ...opened);
+  el.dropFeatures('readonly', 'lazy', 'onFilter', 'onLazyLoad');
   const click = attrs.takeEvent('onClick');
   if (click) attrs.on('click', click.value ?? '');
 
@@ -585,7 +592,13 @@ export const autocomplete = guarded((el) => {
   attrs.rename('suggestions', 'options');
   for (const name of ['multiple', 'group', 'type', 'autocomplete', 'minQueryLength'])
     attrs.take(name);
+  const footer = el.takeSlot('footer');
   const inner = dropdown(el);
+  if (attrs.rename('dropdown', 'showDropdownButton')) {
+    el.check(
+      'its button ran the search too: load the list in (gogOpened) if it comes from a server',
+    );
+  }
   if (!attrs.has('forceSelection')) attrs.bind('forceSelection', 'false');
   attrs.bind('filterLocal', 'false');
   unwrapEvent(el, 'completeMethod', 'gogSearch', 'query');
@@ -593,11 +606,13 @@ export const autocomplete = guarded((el) => {
   attrs.rename('completeOnFocus', 'openOnFocus');
   el.number('minLength');
   el.number('delay', 'searchDebounce');
-  el.dropLooks('dropdown', 'dropdownMode', 'showEmptyMessage', 'searchMessage', 'selectionMessage');
+  el.dropLooks('dropdownMode', 'showEmptyMessage', 'searchMessage', 'selectionMessage');
   el.dropFeatures('onUnselect', 'onAdd', 'onDropdownClick', 'addOnBlur', 'addOnTab', 'separator');
   cleared(el, 'valueChange', '$event ??');
   el.use('autocomplete', 'GogAutocompleteComponent');
-  return el.emit('gog-autocomplete', inner);
+  if (!footer) return el.emit('gog-autocomplete', inner);
+  el.use('autocomplete', 'GogAutocompleteFooterDirective');
+  return el.emit('gog-autocomplete', stack(el, slotAs(el, footer, 'gogAutocompleteFooter'), inner));
 });
 
 export function selectButton(el: El): string {

@@ -90,6 +90,16 @@
     </div>
     <code>amount: {{ amount() }} · quantity: {{ quantity() }}</code>
 
+    <h3>a minus in a right-to-left page</h3>
+    <p class="numberfield-page__note">
+      Edited, the number is digits and signs with no letter to take a direction from. The minus
+      stays before it, and the text at the edge the page starts from.
+    </p>
+    <div class="numberfield-page__row" dir="rtl">
+      <gog-numberfield label="numberfield, he-IL" locale="he-IL" [value]="-12.5" showButtons />
+      <gog-inputfield label='inputfield type="number"' type="number" value="-5" />
+    </div>
+
     <h3>in a form</h3>
     <div class="numberfield-page__row">
       <gog-numberfield

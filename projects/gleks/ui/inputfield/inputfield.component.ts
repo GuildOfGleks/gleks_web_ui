@@ -337,6 +337,10 @@ export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
         (this.isNumberField() && this.resolvedShowSpinButtons())) &&
       !this.readonly(),
   );
+  /** Whether the text is a bare number, which has no letter to take its direction from. */
+  protected readonly isPlainNumber = computed(
+    () => this.numberHost?.editing() ?? this.isNumberField(),
+  );
   /** Current field value as a number, or `null` while empty. */
   private readonly numericValue = computed(() => {
     if (this.numberHost) return this.numberHost.value();

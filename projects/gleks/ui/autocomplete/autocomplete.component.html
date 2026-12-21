@@ -7,6 +7,7 @@
   class="gog-autocomplete"
   [class]="sizeClass()"
   [class.gog-autocomplete--clearable]="showClear()"
+  [class.gog-autocomplete--dropdown-button]="resolvedShowDropdownButton()"
   [class.gog-autocomplete--disabled]="isDisabled()"
   [class.gog-autocomplete--open]="isOpen()"
   [class.gog-autocomplete--loading]="loading()"
@@ -50,7 +51,7 @@
       (input)="onInput($event)"
       (keydown)="onInputKeydown($event)"
       (focus)="onInputFocus()"
-      (blur)="onInputBlur()"
+      (blur)="onInputBlur($event)"
     />
 
     <span class="gog-autocomplete__actions">
@@ -68,6 +69,30 @@
         >
           <gog-icon name="close" />
         </button>
+      }
+
+      <!-- Innermost, as the chevron of gog-select is beside its clear button. -->
+      @if (resolvedShowDropdownButton()) {
+        <button
+          type="button"
+          class="gog-autocomplete__dropdown-button gog-inline-center"
+          [class.gog-autocomplete__dropdown-button--auto-rotate]="!chevronSlot()"
+          tabindex="-1"
+          [disabled]="isDisabled()"
+          [attr.aria-label]="showOptionsLabel"
+          [attr.aria-expanded]="isOpen()"
+          [attr.aria-controls]="listboxId()"
+          (mousedown)="onOptionMousedown($event)"
+          (click)="onDropdownButtonClick()"
+        >
+          <gog-icon [template]="chevronSlot() ? customChevron : null" name="chevron-down" />
+        </button>
+        <ng-template #customChevron>
+          <ng-container
+            [ngTemplateOutlet]="chevronSlot()!.templateRef"
+            [ngTemplateOutletContext]="{ $implicit: isOpen(), open: isOpen() }"
+          />
+        </ng-template>
       }
     </span>
 
@@ -91,7 +116,6 @@
 <ng-template #panelTpl>
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- (click) below is housekeeping stopPropagation; the keyboard contract lives on the combobox input, which keeps focus and drives this list via aria-activedescendant -->
   <div
-    [id]="listboxId()"
     class="gog-autocomplete__dropdown"
     [class.gog-autocomplete__dropdown--up]="
       !resolvedAppendToBody() && dropdownDirectionState() === 'up'
@@ -105,11 +129,14 @@
     [style.max-width]="resolvedAppendToBody() ? resolvedPanelMaxWidth() : null"
     [style.max-height]="resolvedAppendToBody() ? resolvedPanelMaxHeight() : null"
     [style.z-index]="dropdownZIndex() ?? panelZIndex()"
-    role="listbox"
-    [attr.aria-label]="label() || ariaLabel() || null"
     (click)="$event.stopPropagation()"
   >
+    <!-- The listbox is the list and not the panel: a listbox may hold options only, and the footer
+         has buttons. -->
     <gog-scroll
+      [id]="listboxId()"
+      role="listbox"
+      [attr.aria-label]="label() || ariaLabel() || null"
       size="thin"
       [focusable]="false"
       overscrollBehavior="contain"
@@ -179,5 +206,20 @@
         ></div>
       }
     </gog-scroll>
+
+    @if (footerSlot(); as slot) {
+      <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the listeners only watch what happens to the consumer's own controls inside -->
+      <div
+        class="gog-autocomplete__footer"
+        (mousedown)="onFooterMousedown($event)"
+        (keydown)="onFooterKeydown($event)"
+        (focusout)="onFooterFocusout($event)"
+      >
+        <ng-container
+          [ngTemplateOutlet]="slot.templateRef"
+          [ngTemplateOutletContext]="{ $implicit: query() }"
+        />
+      </div>
+    }
   </div>
 </ng-template>

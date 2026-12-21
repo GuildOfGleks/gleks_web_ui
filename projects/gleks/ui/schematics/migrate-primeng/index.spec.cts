@@ -646,6 +646,18 @@ test('names what still looks for the markup of PrimeNG', async () => {
   assert.match(report, /- \/src\/a\.scss: \.p-dialog\n/);
 });
 
+test("an autocomplete's button, footer, key and panel events", async () => {
+  const { html, ts, report } = await migrate(
+    '<p-autocomplete [suggestions]="o" dataKey="id" [dropdown]="true" (onShow)="load()"><ng-template #footer><b>f</b></ng-template></p-autocomplete>',
+  );
+  assert.match(html, /dataKey="id"/);
+  assert.match(html, /\[showDropdownButton\]="true"/);
+  assert.match(html, /\(gogOpened\)="load\(\)"/);
+  assert.match(html, /<ng-template gogAutocompleteFooter><b>f<\/b><\/ng-template>/);
+  assert.match(ts, /GogAutocompleteFooterDirective/);
+  assert.match(report, /its button ran the search too/);
+});
+
 test("an autocomplete's search handler takes what the search passes", async () => {
   const { html, ts } = await migrate(
     '<p-autocomplete [suggestions]="o" (completeMethod)="find($event)" />',

@@ -16,11 +16,6 @@ not worth carrying here.
 
 ## Defects — first
 
-- **A minus typed into `gog-numberfield` in a right-to-left page is drawn after the number** (`5-`),
-  filed 2026-12-16 with the component. At rest a right-to-left locale formats it correctly; while it is
-  edited the text has no letter to set its direction. The native `type="number"` does the same. The fix
-  is a left-to-right field aligned to the right, which needs the page direction inside `gog-inputfield`.
-
 - **With no checkbox column, toggling a focused row may be silent to a screen reader.** 21.15.0
   made the state readable: a selected row's first cell starts with visually hidden "Selected"
   (`GOG_CONFIG.labels.tableRowSelected`), since `aria-selected` on a `<tr>` is supported only in a
@@ -622,11 +617,6 @@ a page and inside a card.
 
 Each is additive: nothing here breaks an existing consumer, and none blocks another.
 
-- **`gog-autocomplete` is short of four things a lookup needs.** Found 2026-12-18 by running a real
-  app with PrimeNG removed: no output when the panel opens, no panel footer (the app had a
-  "load more" row there), no dropdown button, and no `dataKey`/`compareWith` for object values, so
-  a selected option that arrives again as a new object is not highlighted.
-
 - ~~**`gog-context-menu` has no touch gesture of its own, so on iOS it never opens**~~ **Done
   2026-11-07, for 21.20.0.** Found while adding drag-and-drop to `gog-scheduler`: the trigger only
   listened for `contextmenu`, which iOS Safari never fires. It now times a touch or pen press itself
@@ -800,8 +790,11 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
   over what is above it. Seen on 2026-12-16 with `gog-tree-select`; `gog-select`, `gog-multiselect` and
   `gog-autocomplete` share the rule. Proposal: down whenever it fits. It changes behaviour, so it is the
   owner's decision.
-- **The showcase scrolls sideways at 320px on component pages**, because the import line under a page's title does not
-  wrap. The page frame, not the components.
+- **Twelve showcase pages still scroll sideways at 320px**, by their demos: avatar, button-toggle, datepicker,
+  rating, ripple, scheduler, scroll, specimen, splitter, stepper, tag and toast. The page frame did it on 52 of 61
+  until 2026-12-21 (the table of parts, not the import line this entry used to blame). Some are a demo's
+  fixed width; `gog-calendar`, `gog-stepper`, `gog-tag` with long text and the toolbar of `gog-scheduler` are worth a
+  look as components.
 
 Carried over from `consumer-dx-plan.md`'s backlog, which was the project's second live list until
 2026-08-23. Not defects: each is a known wart with a stated reason for living with it, and the

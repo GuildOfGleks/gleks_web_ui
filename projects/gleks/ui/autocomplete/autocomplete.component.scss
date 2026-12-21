@@ -139,6 +139,66 @@
   outline-offset: var(--gog-autocomplete-focus-ring-offset);
 }
 
+/* Drawn as `gog-select`'s chevron, whose stylesheet says why the box and the mark share a font-size. */
+.gog-autocomplete__dropdown-button {
+  position: relative;
+  width: var(--gog-icon-size, var(--gog-icon-fallback-size));
+  height: var(--gog-icon-size, var(--gog-icon-fallback-size));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gog-autocomplete-chevron-color);
+  font-size: calc(
+    var(
+        --gog-autocomplete-font-size,
+        var(--gog-autocomplete-size-font-size, var(--gog-field-md-font-size))
+      ) *
+      var(--gog-autocomplete-chevron-icon-ratio)
+  );
+  cursor: pointer;
+}
+
+/* The pointer target of WCAG 2.5.8, wider than the mark. */
+.gog-autocomplete__dropdown-button::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: calc(-50% * var(--gog-direction-sign)) -50%;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+}
+
+.gog-autocomplete__dropdown-button:hover:not(:disabled),
+.gog-autocomplete__dropdown-button:active:not(:disabled) {
+  color: var(--gog-autocomplete-chevron-hover-color);
+}
+
+.gog-autocomplete__dropdown-button:disabled {
+  cursor: not-allowed;
+}
+
+/* Only the default chevron turns over; one from the slot gets `open` instead. */
+.gog-autocomplete__dropdown-button--auto-rotate gog-icon {
+  transition: transform var(--gog-autocomplete-transition-duration) var(--gog-easing);
+}
+
+.gog-autocomplete--open .gog-autocomplete__dropdown-button--auto-rotate gog-icon {
+  transform: rotate(180deg);
+}
+
+/* The reserve holds one mark beside the edge, so the chevron needs its own room beside another. */
+.gog-autocomplete--dropdown-button.gog-autocomplete--clearable .gog-autocomplete__control,
+.gog-autocomplete--dropdown-button.gog-autocomplete--loading .gog-autocomplete__control {
+  padding-inline-end: calc(
+    var(--gog-autocomplete-actions-reserve) + var(--gog-autocomplete-actions-gap) +
+      var(
+        --gog-autocomplete-font-size,
+        var(--gog-autocomplete-size-font-size, var(--gog-field-md-font-size))
+      )
+  );
+}
+
 .gog-autocomplete__spinner {
   font-size: var(--gog-autocomplete-spinner-size);
 }
@@ -263,6 +323,19 @@
   line-height: var(--gog-autocomplete-empty-line-height);
 }
 
+/* Under the scroller and not in it, so it stays in sight however long the list is. */
+.gog-autocomplete__footer {
+  flex-shrink: 0;
+  margin-block-start: var(--gog-autocomplete-options-padding);
+  padding: var(--gog-autocomplete-footer-padding);
+  border-block-start: var(--gog-autocomplete-panel-border-width)
+    var(--gog-autocomplete-panel-border-style) var(--gog-autocomplete-panel-border-color);
+  color: var(--gog-autocomplete-footer-color);
+  font-family: var(--gog-autocomplete-font-family);
+  font-size: var(--gog-autocomplete-footer-font-size);
+  line-height: var(--gog-autocomplete-footer-line-height);
+}
+
 /* === Sizes ===
    `md` needs no block: it is what the chains above fall back to. */
 
@@ -316,7 +389,8 @@
 );
 
 @media (prefers-reduced-motion: reduce) {
-  .gog-autocomplete__control {
+  .gog-autocomplete__control,
+  .gog-autocomplete__dropdown-button--auto-rotate gog-icon {
     transition: none;
   }
 }

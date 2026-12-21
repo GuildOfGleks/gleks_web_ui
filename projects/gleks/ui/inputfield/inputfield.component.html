@@ -42,6 +42,7 @@
       class="gog-input__field"
       [class.gog-input__field--error]="hasError()"
       [class.gog-input__field--spin-hidden]="isNumberField()"
+      [class.gog-input__field--plain-number]="isPlainNumber()"
       [attr.id]="resolvedInputId()"
       [type]="effectiveType()"
       [attr.name]="name() || null"

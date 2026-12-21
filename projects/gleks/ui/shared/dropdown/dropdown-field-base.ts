@@ -11,6 +11,7 @@ import {
   inject,
   input,
   ModelSignal,
+  output,
   PLATFORM_ID,
   Signal,
   signal,
@@ -152,6 +153,11 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
   readonly floatLabelShowPlaceholder = input<boolean | undefined, unknown>(undefined, {
     transform: configurableBooleanAttribute,
   });
+
+  /** After the panel opened, by the reader or from code: the moment to load options for it. */
+  readonly gogOpened = output<void>();
+  /** After the panel closed, whatever closed it. */
+  readonly gogClosed = output<void>();
 
   readonly isOpen = signal(false);
 
@@ -462,6 +468,7 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     if (this.resolvedAppendToBody()) {
       this.attachOverlay();
     }
+    this.gogOpened.emit();
   }
 
   protected close(): void {
@@ -472,6 +479,7 @@ export abstract class GogDropdownFieldBase<TValue> implements ControlValueAccess
     // Closing is this control's equivalent of a blur, which is when a form control is
     // conventionally considered touched.
     this.markTouched();
+    this.gogClosed.emit();
   }
 
   /** Writes a new selection out to both the model and the attached form control. */

@@ -3,7 +3,10 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   GogAutocompleteComponent,
+  GogAutocompleteFooterDirective,
+  GogDropdownChevronDirective,
   GogDropdownOptionDirective,
+  GogIconComponent,
   type GogDropdownOption,
   type GogFloatLabelVariant,
   type GogSize,
@@ -76,7 +79,10 @@ const PAGE_SIZE = 20;
     JsonPipe,
     ReactiveFormsModule,
     GogAutocompleteComponent,
+    GogAutocompleteFooterDirective,
+    GogDropdownChevronDirective,
     GogDropdownOptionDirective,
+    GogIconComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -117,6 +123,24 @@ export class AutocompletePage {
     { uuid: 'u3', profile: { fullName: 'Grace Hopper', role: 'Admin' }, suspended: true },
   ];
   protected readonly memberLabel = (member: Member) => member.profile.fullName;
+  /** The same people as new objects, which is what a second answer from a server is. */
+  protected readonly freshMembers = signal(this.members.map((member) => ({ ...member })));
+
+  protected refreshMembers(): void {
+    this.freshMembers.set(this.members.map((member) => ({ ...member })));
+  }
+
+  protected readonly tags = signal<GogDropdownOption[]>([
+    { id: 1, name: 'Bug' },
+    { id: 2, name: 'Question' },
+  ]);
+  protected readonly tagId = signal<number | null>(null);
+
+  protected addTag(name: string): void {
+    const id = this.tags().length + 1;
+    this.tags.update((tags) => [...tags, { id, name }]);
+    this.tagId.set(id);
+  }
 
   /** Matches on a prefix instead of the default substring. */
   protected readonly startsWith = (option: GogDropdownOption, query: string): boolean =>

@@ -51,6 +51,8 @@
   position: relative;
   display: flex;
   align-items: center;
+  /* What `--plain-number` below matches: the page's own alignment must not reach the field. */
+  text-align: start;
 }
 
 .gog-input__field {
@@ -82,6 +84,18 @@
   transition:
     border-color var(--gog-input-transition-duration) var(--gog-easing),
     box-shadow var(--gog-input-transition-duration) var(--gog-easing);
+}
+
+/*
+ * A number while it is edited is digits and signs, with no letter in it, so a right-to-left page
+ * drew its minus after it: `5-`. `plaintext` takes the direction from the text, and falls back to
+ * left-to-right without a letter. `direction: ltr` would move the icon gutters to the other sides.
+ * `match-parent` keeps the text at the edge the page starts from.
+ */
+.gog-input__field--plain-number {
+  unicode-bidi: plaintext;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }
 
 /* Size modifiers — `md` needs no block, it is the fallback of every chain above. */

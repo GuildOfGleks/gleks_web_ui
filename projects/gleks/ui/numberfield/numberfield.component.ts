@@ -175,6 +175,7 @@ export class GogNumberfieldComponent implements ControlValueAccessor, DoCheck {
     valueText: this.formatted,
     min: this.min,
     max: this.max,
+    editing: computed(() => this.draft() !== null),
     stepBy: (count) => this.stepBy(count),
   };
 

@@ -7,10 +7,10 @@
     <h3>size × state</h3>
     <p class="autocomplete-page__note">
       There is no clear button in this matrix and no chevron either: <code>clearable</code> is
-      <code>false</code> here as it is on <code>gog-select</code>, and this control has no chevron
-      at all — the trigger is a text field, not a button, so nothing claims it is a list you can
-      open by clicking. <code>[loading]="true"</code> puts a spinner in the trailing slot for a
-      source that is still fetching.
+      <code>false</code> here as it is on <code>gog-select</code>, and the chevron comes only with
+      <code>showDropdownButton</code> — the trigger is a text field, not a button.
+      <code>[loading]="true"</code> puts a spinner in the trailing slot for a source that is still
+      fetching.
     </p>
     <app-doc-matrix rowAxis="size" colAxis="state">
       <ng-template appDocCell [rows]="sizes" [cols]="states" let-size let-state="col">
@@ -61,6 +61,47 @@
           [options]="cities"
           [clearable]="true"
         />
+      </div>
+    </div>
+
+    <h3>showDropdownButton</h3>
+    <p class="autocomplete-page__note">
+      A button that shows the whole list, whatever the field holds, and hides it again. It is not a
+      tab stop: <kbd>↓</kbd> does the same from the keyboard. With <code>openOnFocus</code> off, as
+      here, it is the only way to see the list with the pointer before typing. A
+      <code>gogDropdownChevron</code> template replaces its mark.
+    </p>
+    <div class="autocomplete-page__row">
+      <div class="autocomplete-page__field">
+        <gog-autocomplete
+          label="showDropdownButton"
+          [options]="cities"
+          showDropdownButton
+          [openOnFocus]="false"
+        />
+      </div>
+      <div class="autocomplete-page__field">
+        <gog-autocomplete
+          label="with clearable and loading"
+          [options]="cities"
+          showDropdownButton
+          clearable
+          loading
+          [openOnFocus]="false"
+          [value]="berlin"
+        />
+      </div>
+      <div class="autocomplete-page__field">
+        <gog-autocomplete
+          label="with a gogDropdownChevron"
+          [options]="cities"
+          showDropdownButton
+          [openOnFocus]="false"
+        >
+          <ng-template gogDropdownChevron let-open>
+            <gog-icon [name]="open ? 'chevrons-up' : 'chevrons-down'" />
+          </ng-template>
+        </gog-autocomplete>
       </div>
     </div>
 
@@ -146,6 +187,36 @@
           </ng-template>
         </gog-autocomplete>
         <code>value: {{ selectedMember()?.uuid ?? 'none' }} (the option object itself)</code>
+      </div>
+    </div>
+
+    <h3>dataKey, for an object that arrives again</h3>
+    <p class="autocomplete-page__note">
+      Both fields hold the same object, and their list is made of new objects each time, as an
+      answer from a server is. Objects are compared by identity, so in the first one no row is
+      marked as chosen. <code>dataKey</code> names the property to compare instead.
+    </p>
+    <div class="autocomplete-page__row">
+      <div class="autocomplete-page__field">
+        <gog-autocomplete
+          label="dataKey unset"
+          [options]="freshMembers()"
+          [optionLabel]="memberLabel"
+          [optionValue]="null"
+          [value]="members[1]"
+          (gogOpened)="refreshMembers()"
+        />
+      </div>
+      <div class="autocomplete-page__field">
+        <gog-autocomplete
+          label='dataKey="uuid"'
+          [options]="freshMembers()"
+          [optionLabel]="memberLabel"
+          [optionValue]="null"
+          dataKey="uuid"
+          [value]="members[1]"
+          (gogOpened)="refreshMembers()"
+        />
       </div>
     </div>
 
@@ -376,6 +447,47 @@
         (gogLoadMore)="loadMoreContacts()"
       />
       <code>loaded: {{ contacts().length }} / {{ contactsTotal }}</code>
+    </div>
+
+    <h3>gogAutocompleteFooter, gogOpened and gogClosed</h3>
+    <p class="autocomplete-page__note">
+      Markup under the options that does not scroll away with them. A press in it leaves the panel
+      open and the caret in the field; <kbd>Tab</kbd> goes from the field to its button,
+      <kbd>Shift</kbd>+<kbd>Tab</kbd> and <kbd>Esc</kbd> come back. The template gets the text of
+      the field, so it can offer to add what is not in the list.
+    </p>
+    <div class="autocomplete-page__row">
+      <div class="autocomplete-page__demo">
+        <gog-autocomplete
+          label="Contact"
+          [options]="contacts()"
+          [loading]="contactsLoading()"
+          (gogOpened)="increment('opened')"
+          (gogClosed)="increment('closed')"
+        >
+          <ng-template gogAutocompleteFooter>
+            {{ contacts().length }} of {{ contactsTotal }}
+            <button type="button" (click)="loadMoreContacts()">Load more</button>
+          </ng-template>
+        </gog-autocomplete>
+        <code>{{ count('opened') }} gogOpened · {{ count('closed') }} gogClosed</code>
+      </div>
+      <div class="autocomplete-page__demo">
+        <gog-autocomplete
+          #tag
+          label="Tag, appended to the body"
+          [options]="tags()"
+          [(value)]="tagId"
+          appendToBody
+        >
+          <ng-template gogAutocompleteFooter let-query>
+            <button type="button" [disabled]="!query" (click)="addTag(query); tag.closePanel()">
+              Add "{{ query }}"
+            </button>
+          </ng-template>
+        </gog-autocomplete>
+        <code>value: {{ tagId() | json }}</code>
+      </div>
     </div>
   </app-doc-section>
 

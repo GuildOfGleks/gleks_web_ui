@@ -15,6 +15,8 @@ export interface GogNumberHost {
   readonly valueText: Signal<string>;
   readonly min: Signal<number | null>;
   readonly max: Signal<number | null>;
+  /** Whether the field shows the plain text that is typed, which has only digits and signs. */
+  readonly editing: Signal<boolean>;
   stepBy(count: number): void;
 }
 

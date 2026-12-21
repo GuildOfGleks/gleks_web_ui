@@ -9,6 +9,15 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`gog-autocomplete` works as a combo box.** `showDropdownButton` adds a chevron button that shows the
+  whole list, also for the app through `GOG_CONFIG.autocomplete`, with `labels.showOptions` for its name.
+  `gogAutocompleteFooter` is a template under the options that does not scroll with them: a count, a "load
+  more", an "add what I typed".
+- **`gogOpened` and `gogClosed`** on `gog-select`, `gog-multiselect`, `gog-autocomplete` and
+  `gog-tree-select`.
+- **`dataKey` on `gog-select`, `gog-multiselect` and `gog-autocomplete`**, for values that are objects: an
+  option that came from the server again as a new object is still the chosen one. `migrate-primeng` carries
+  this, the events, the button and the footer over.
 - **`gogPaginate` on `gog-paginator`** — `{ page, pageSize, first }`, once per press, size change or
   `goTo(page)`, and never for a page the app bound itself. One place to load rows from, where `pageChange`
   and `pageSizeChange` made two. `totalRecords` also takes `undefined`, for a response not here yet.
@@ -258,6 +267,10 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A minus typed in a right-to-left page was drawn after the number**, as `5-`, in `gog-numberfield` and in
+  `gog-inputfield type="number"`.
+- **`gog-autocomplete`'s `role="listbox"` and its id are on the list, not on the whole panel**, which can hold
+  a footer now. A test or a style that finds the panel by its role should use `.gog-autocomplete__dropdown`.
 - **A floating label covered what the browser had filled in.** A saved login arrives without an event, so the
   label stayed over the text until the first press on the page. It moves up now, in every field that floats one.
 - **A dropdown panel with `appendToBody` ignored `--gog-dropdown-z` and its own height cap.** With

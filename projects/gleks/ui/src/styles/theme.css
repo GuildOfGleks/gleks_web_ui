@@ -1433,6 +1433,10 @@
   --gog-autocomplete-clear-hover-color: var(--gog-autocomplete-label-color);
   --gog-autocomplete-clear-icon-ratio: var(--gog-control-clear-icon-ratio);
   --gog-autocomplete-spinner-size: 0.875rem;
+  /* The button of `showDropdownButton`, drawn as the chevron of gog-select. */
+  --gog-autocomplete-chevron-color: var(--gog-accent-color);
+  --gog-autocomplete-chevron-hover-color: var(--gog-autocomplete-text-color);
+  --gog-autocomplete-chevron-icon-ratio: 0.875;
   /* Panel */
   --gog-autocomplete-panel-bg: var(--gog-surface-color);
   --gog-autocomplete-panel-shadow: var(--gog-panel-shadow);
@@ -1468,6 +1472,11 @@
   --gog-autocomplete-empty-color: var(--gog-autocomplete-placeholder-color);
   --gog-autocomplete-empty-font-size: var(--gog-text-sm);
   --gog-autocomplete-empty-line-height: var(--gog-line-height-normal);
+  /* What `gogAutocompleteFooter` puts under the options, in line with them. */
+  --gog-autocomplete-footer-padding: var(--gog-space-8) var(--gog-space-16);
+  --gog-autocomplete-footer-color: var(--gog-autocomplete-placeholder-color);
+  --gog-autocomplete-footer-font-size: var(--gog-text-sm);
+  --gog-autocomplete-footer-line-height: var(--gog-line-height-normal);
   --gog-autocomplete-float-label-reserve: var(--gog-field-float-label-reserve);
   --gog-autocomplete-float-label-in-top: var(--gog-field-float-label-in-top);
   --gog-autocomplete-float-label-over-gap: var(--gog-field-float-label-over-gap);

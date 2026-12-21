@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import { GogAutocompleteComponent } from './autocomplete.component';
+import { GogAutocompleteComponent, GogAutocompleteFooterDirective } from './autocomplete.component';
 import { GogMultiselectComponent } from '@guildofgleks/ui/multiselect';
 import { GogSelectComponent } from '@guildofgleks/ui/select';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
@@ -693,6 +693,207 @@ class ReactiveHost {
   readonly control = new FormControl<string | number | null>(2);
   readonly options = signal(OPTIONS);
 }
+
+describe('GogAutocompleteComponent — dropdown button', () => {
+  let fixture: ComponentFixture<DefaultAutocomplete>;
+  const query = <T extends HTMLElement>(selector: string) =>
+    fixture.nativeElement.querySelector(selector) as T | null;
+  const button = () => query<HTMLButtonElement>('.gog-autocomplete__dropdown-button');
+  const rows = () => fixture.nativeElement.querySelectorAll('[role="option"]').length;
+
+  async function create(inputs: Record<string, unknown>, config = {}): Promise<void> {
+    TestBed.configureTestingModule({ providers: [{ provide: GOG_CONFIG, useValue: config }] });
+    fixture = TestBed.createComponent<DefaultAutocomplete>(GogAutocompleteComponent);
+    document.body.append(fixture.nativeElement);
+    fixture.componentRef.setInput('options', OPTIONS);
+    for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
+    await fixture.whenStable();
+  }
+  afterEach(() => fixture.nativeElement.remove());
+
+  it('is there only when it is asked for, by an input or for the whole app', async () => {
+    await create({});
+    expect(button()).toBeNull();
+
+    TestBed.resetTestingModule();
+    fixture.nativeElement.remove();
+    await create(
+      {},
+      { autocomplete: { showDropdownButton: true }, labels: { showOptions: 'Alle zeigen' } },
+    );
+    expect(button()!.getAttribute('aria-label')).toBe('Alle zeigen');
+    expect(button()!.tabIndex).toBe(-1);
+  });
+
+  for (const openOnFocus of [true, false]) {
+    it(`shows the whole list and hides it, with openOnFocus ${openOnFocus}`, async () => {
+      await create({ showDropdownButton: true, openOnFocus, value: 4, minLength: 3 });
+      button()!.click();
+      await fixture.whenStable();
+      expect(rows()).toBe(OPTIONS.length);
+      expect(document.activeElement).toBe(query('input'));
+      expect(button()!.getAttribute('aria-expanded')).toBe('true');
+
+      button()!.click();
+      await fixture.whenStable();
+      expect(rows()).toBe(0);
+
+      button()!.click();
+      await fixture.whenStable();
+      expect(rows()).toBe(OPTIONS.length);
+    });
+  }
+
+  it('does nothing while disabled', async () => {
+    await create({ showDropdownButton: true, disabled: true });
+    expect(button()!.disabled).toBe(true);
+  });
+});
+
+describe('GogAutocompleteComponent — dataKey', () => {
+  interface Person {
+    id: number | null;
+    name: string;
+  }
+
+  async function selected(value: Person, options: Person[], dataKey: string): Promise<string[]> {
+    const fixture =
+      TestBed.createComponent<GogAutocompleteComponent<Person, Person | null>>(
+        GogAutocompleteComponent,
+      );
+    fixture.componentRef.setInput('options', options);
+    fixture.componentRef.setInput('optionValue', null);
+    fixture.componentRef.setInput('dataKey', dataKey);
+    fixture.componentRef.setInput('value', value);
+    await fixture.whenStable();
+    fixture.componentInstance.openPanel();
+    await fixture.whenStable();
+    const rows = fixture.nativeElement.querySelectorAll('[aria-selected="true"]');
+    return Array.from(rows as NodeListOf<HTMLElement>, (row) => row.textContent!.trim());
+  }
+
+  it('finds the chosen object among new objects', async () => {
+    const list = [
+      { id: 1, name: 'Ada' },
+      { id: 2, name: 'Alan' },
+    ];
+    expect(await selected({ id: 2, name: 'Alan' }, list, '')).toEqual([]);
+    expect(await selected({ id: 2, name: 'Alan' }, list, 'id')).toEqual(['Alan']);
+  });
+
+  it('does not take two objects without a key for the same one', async () => {
+    expect(await selected({ id: null, name: 'A' }, [{ id: null, name: 'B' }], 'id')).toEqual([]);
+  });
+});
+
+@Component({
+  imports: [GogAutocompleteComponent, GogAutocompleteFooterDirective],
+  template: `
+    <gog-autocomplete
+      #field
+      [options]="options"
+      [appendToBody]="appendToBody()"
+      [value]="1"
+      (gogOpened)="log.push('opened')"
+      (gogClosed)="log.push('closed')"
+    >
+      <ng-template gogAutocompleteFooter let-query>
+        <button type="button" class="first">Add {{ query }}</button>
+        <button type="button" class="off" disabled>Off</button>
+        <button type="button" class="last">More</button>
+      </ng-template>
+    </gog-autocomplete>
+    <button type="button" class="outside">Outside</button>
+  `,
+})
+class FooterHost {
+  readonly options = OPTIONS;
+  readonly appendToBody = signal(false);
+  readonly log: string[] = [];
+}
+
+describe('GogAutocompleteComponent — footer and panel events', () => {
+  let fixture: ComponentFixture<FooterHost>;
+  const find = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  const input = () => find('input') as HTMLInputElement;
+
+  function press(target: HTMLElement, key: string, shiftKey = false): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+  }
+
+  for (const appendToBody of [false, true]) {
+    describe(`appendToBody ${appendToBody}`, () => {
+      beforeEach(async () => {
+        fixture = TestBed.createComponent(FooterHost);
+        fixture.componentInstance.appendToBody.set(appendToBody);
+        document.body.append(fixture.nativeElement);
+        await fixture.whenStable();
+        input().focus();
+        await fixture.whenStable();
+      });
+      afterEach(() => {
+        fixture.destroy();
+        fixture.nativeElement.remove();
+      });
+
+      it('stands outside the listbox, and gets the text of the field', async () => {
+        expect(find('[role="listbox"] .first')).toBeNull();
+        expect(input().getAttribute('aria-controls')).toBe(find('[role="listbox"]').id);
+        input().value = 'an';
+        input().dispatchEvent(new Event('input'));
+        await fixture.whenStable();
+        expect(find('.first').textContent).toBe('Add an');
+      });
+
+      it('keeps the panel open for a press in it, with the caret in the field', () => {
+        const event = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        find('.first').dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
+      });
+
+      it('is reached with Tab and left with Shift+Tab, the panel staying open', async () => {
+        expect(press(input(), 'Tab').defaultPrevented).toBe(true);
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(find('.first'));
+        expect(press(find('.first'), 'Tab', true).defaultPrevented).toBe(true);
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(input());
+        expect(fixture.componentInstance.log).toEqual(['opened']);
+      });
+
+      it('leaves Tab from its last control to the browser, from where the page goes on', async () => {
+        press(input(), 'Tab');
+        find('.last').focus();
+        expect(press(find('.last'), 'Tab').defaultPrevented).toBe(false);
+        // From the field when the panel is at the end of the document, else from where it is.
+        expect(document.activeElement).toBe(appendToBody ? input() : find('.last'));
+        await fixture.whenStable();
+        expect(find('.last') === null).toBe(appendToBody);
+      });
+
+      it('closes on Escape without opening again, and gives the text back', async () => {
+        input().value = 'zz';
+        input().dispatchEvent(new Event('input'));
+        await fixture.whenStable();
+        press(input(), 'Tab');
+        press(find('.first'), 'Escape');
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(input());
+        expect(input().value).toBe('Angular');
+        expect(fixture.componentInstance.log).toEqual(['opened', 'closed']);
+      });
+
+      it('closes when the focus goes from it to somewhere else', async () => {
+        press(input(), 'Tab');
+        find('.outside').focus();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.log).toEqual(['opened', 'closed']);
+      });
+    });
+  }
+});
 
 describe('GogAutocompleteComponent — Reactive Forms', () => {
   let fixture: ComponentFixture<ReactiveHost>;

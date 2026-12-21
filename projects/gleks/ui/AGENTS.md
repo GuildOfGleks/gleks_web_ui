@@ -404,7 +404,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `dropdown`     | `appendToBody`, `direction`, `filter`, `filterPosition`, `virtualize`                 | `gog-select`, `gog-multiselect`. `gog-datepicker`/`gog-autocomplete` honour `appendToBody`/`direction` too (autocomplete has no `filter` box — it filters via the trigger's own text). `virtualize` reaches all three dropdowns; not `gog-table`.                                                                                                                                                                                          |
 | `floatLabel`   | `variant`, `showPlaceholder`                                                          | inputfield, textarea, select, multiselect, autocomplete, datepicker.                                                                                                                                                                                                                                                                                                                                                                       |
 | `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler`.                                                                                                                                                                                                                                                                                                                                          |
-| `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`                                          | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`, `showDropdownButton`                    | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `tooltip`      | `position`, `showDelay`, `hideDelay`                                                  | the `gogTooltip` directive.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `spinner`      | `component`, `variant`                                                                | every spinner the library draws — `gog-spinner`, `gog-spinner-overlay`, and the ones inside `gog-button`, `gog-autocomplete` and `gog-table`, which have no input of their own. `component` takes **your** component and renders it in place of the built-in look. The overlay honoured neither key until 21.10.0, and `gog-table` was simply never listed.                                                                                |
 | `scroll`       | `autoHide`, `hideDelay`, `size`, `overscrollBehavior`, `showTrack`, `horizontalWheel` | `gog-scroll` (and every component that uses one internally).                                                                                                                                                                                                                                                                                                                                                                               |
@@ -433,6 +433,7 @@ provideGogConfig({
   labels: {
     clear: 'Löschen', // inputfield / textarea clear button
     clearSelection: 'Auswahl löschen', // select / multiselect / autocomplete
+    showOptions: 'Optionen anzeigen', // gog-autocomplete's showDropdownButton
     clearDate: 'Datum löschen', // datepicker
     selectAll: 'Alle auswählen', // multiselect panel
     clearAll: 'Alle löschen', // multiselect panel
@@ -1251,6 +1252,15 @@ custom one draws its open state from `open`, the rule `gogAccordionChevron` foll
 `<ng-template gogDropdownValue [gogDropdownValueTypeOf]="options" let-opt let-label="label">`, since
 21.21.0: what the closed field shows for the chosen option, in place of its label. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
 
+Outputs, since 21.21.0, on every dropdown field (`gog-tree-select` too): `gogOpened: void` and
+`gogClosed: void`, whatever opened or closed the panel. Load options in `gogOpened` when they are not
+worth a request before.
+
+**`dataKey: string` (default `''`), since 21.21.0, with `[optionValue]="null"`**: the property, or path to
+one, that says which object a value is. Without it objects are compared by identity, and an option that a
+server sent again as a new object is not shown as the chosen one. `dataKey="id"` fixes that on
+`gog-select`, `gog-multiselect` and `gog-autocomplete`; what is emitted is still the whole object.
+
 Methods (via template ref), since 21.21.0: `focus(options?)`, `openPanel()`, `closePanel()` on every
 dropdown field, and, where there is a search box, `resetFilter()` and the signal `visibleOptions()` — what
 the search leaves.
@@ -1366,6 +1376,7 @@ filters/searches off what's typed in the field itself.
 | `filterLocal`                                                                           | `boolean`              | `true`         | narrow `options` client-side as you type; turn **off** when `gogSearch` already returns a filtered server list (avoids double-filtering) |
 | `minLength`                                                                             | `number \| undefined`  | `1`            | via `GOG_CONFIG.autocomplete.minLength`                                                                                                  |
 | `openOnFocus`                                                                           | `boolean \| undefined` | `true`         | via `GOG_CONFIG.autocomplete.openOnFocus`                                                                                                |
+| `showDropdownButton`                                                                    | `boolean \| undefined` | `false`        | a chevron button that shows the whole list and hides it, since 21.21.0; via `GOG_CONFIG.autocomplete.showDropdownButton`                 |
 | `searchDebounce`                                                                        | `number \| undefined`  | `300`          | ms before `gogSearch` fires; via `GOG_CONFIG.autocomplete.searchDebounce`                                                                |
 | `loading`                                                                               | `boolean`              | `false`        | shows a spinner in the trailing slot                                                                                                     |
 | `emptyMessage`                                                                          | `string`               | `'No matches'` |                                                                                                                                          |
@@ -1379,6 +1390,24 @@ now a template compile error. Use `placeholder` and `emptyMessage`. `filterMatch
 
 Outputs: `gogSearch: string` (debounced query — wire your server lookup here),
 `gogLoadMore: void` (panel scrolled to the end — fetch the next page).
+
+Slots: `gogDropdownOption`; `gogDropdownChevron` for `showDropdownButton`; and, since 21.21.0,
+`<ng-template gogAutocompleteFooter let-query>` (`GogAutocompleteFooterDirective`), markup under the
+options that stays in sight while they scroll. `query` is the text in the field. A press in it leaves the
+panel open and the caret in the field; Tab goes from the field into it, Escape comes back.
+
+```html
+<gog-autocomplete #city [options]="cities()" showDropdownButton (gogOpened)="load()">
+  <ng-template gogAutocompleteFooter let-query>
+    <gog-button size="sm" variant="ghost" (gogClick)="add(query); city.closePanel()"
+      >Add "{{ query }}"</gog-button
+    >
+  </ng-template>
+</gog-autocomplete>
+```
+
+The button opens whatever `options` holds and does not emit `gogSearch`, so with a server behind it load
+the list in `gogOpened`.
 
 Model: `value: TValue | null`. CVA: yes.
 

@@ -1,4 +1,4 @@
-import { GogAutocompleteComponent } from '@guildofgleks/ui';
+import { GogAutocompleteComponent, GogAutocompleteFooterDirective } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
@@ -11,6 +11,7 @@ export const AUTOCOMPLETE_API: readonly DocApi[] = [
       { name: 'placeholder', type: 'string', default: "'Select...'" },
       { name: 'inputId', type: 'string', default: "''" },
       { name: 'options', type: 'readonly TOption[]', default: '[]' },
+      { name: 'dataKey', type: 'string', default: "''" },
       { name: 'optionLabel', type: 'GogOptionAccessor<TOption, string>', default: "'name'" },
       {
         name: 'optionValue',
@@ -46,6 +47,12 @@ export const AUTOCOMPLETE_API: readonly DocApi[] = [
         type: 'boolean | undefined',
         default: 'true',
         config: 'GOG_CONFIG.autocomplete.openOnFocus',
+      },
+      {
+        name: 'showDropdownButton',
+        type: 'boolean | undefined',
+        default: 'false',
+        config: 'GOG_CONFIG.autocomplete.showDropdownButton',
       },
       {
         name: 'searchDebounce',
@@ -127,6 +134,9 @@ export const AUTOCOMPLETE_API: readonly DocApi[] = [
       { name: 'valueChange', payload: 'TValue' },
       { name: 'gogSearch', payload: 'string (the query, debounced)' },
       { name: 'gogLoadMore', payload: 'void' },
+      { name: 'gogOpened', payload: 'void' },
+      { name: 'gogClosed', payload: 'void' },
     ],
   },
+  { type: GogAutocompleteFooterDirective, inputs: [], outputs: [] },
 ];

@@ -293,6 +293,8 @@ export interface GogGlobalConfig {
      * Defaults to `true`.
      */
     openOnFocus?: boolean;
+    /** Whether the field has a button that shows the whole list. Defaults to `false`. */
+    showDropdownButton?: boolean;
   };
   /** Applies to `gog-inputfield`. */
   inputfield?: {
@@ -336,6 +338,8 @@ export interface GogGlobalConfig {
      * selection rather than text.
      */
     clearSelection?: string;
+    /** `gog-autocomplete`'s `showDropdownButton`. Default `'Show options'`. */
+    showOptions?: string;
     /** Clear button on `gog-datepicker`. */
     clearDate?: string;
     /** `gog-multiselect`'s select-all / clear-all buttons — visible text, not just a label. */

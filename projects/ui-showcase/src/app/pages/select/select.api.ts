@@ -10,6 +10,7 @@ export const SELECT_API: readonly DocApi[] = [
       { name: 'ariaLabel', type: 'string', default: "''" },
       { name: 'placeholder', type: 'string', default: "'Select...'" },
       { name: 'options', type: 'readonly TOption[]', default: '[]' },
+      { name: 'dataKey', type: 'string', default: "''" },
       { name: 'optionLabel', type: 'GogOptionAccessor<TOption, string>', default: "'name'" },
       {
         name: 'optionValue',
@@ -120,6 +121,10 @@ export const SELECT_API: readonly DocApi[] = [
         config: 'GOG_CONFIG.ripple.enabled',
       },
     ],
-    outputs: [{ name: 'valueChange', payload: 'TValue' }],
+    outputs: [
+      { name: 'valueChange', payload: 'TValue' },
+      { name: 'gogOpened', payload: 'void' },
+      { name: 'gogClosed', payload: 'void' },
+    ],
   },
 ];

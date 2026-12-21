@@ -115,6 +115,8 @@ export const TREE_SELECT_API: readonly DocApi[] = [
     ],
     outputs: [
       { name: 'valueChange', payload: 'TValue' },
+      { name: 'gogOpened', payload: 'void' },
+      { name: 'gogClosed', payload: 'void' },
       { name: 'expandedChange', payload: 'readonly (string | number)[]' },
       { name: 'gogLoadError', payload: '{ node: TNode; error: unknown }' },
     ],

@@ -3,8 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  Directive,
+  Injector,
   TemplateRef,
+  afterNextRender,
   computed,
+  contentChild,
   effect,
   inject,
   input,
@@ -18,9 +22,14 @@ import {
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
+  GOG_FOCUSABLE,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { GogDropdownBase, type GogDropdownOption } from '@guildofgleks/ui/shared/dropdown';
+import {
+  GogDropdownBase,
+  GogDropdownChevronDirective,
+  type GogDropdownOption,
+} from '@guildofgleks/ui/shared/dropdown';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogScrollComponent } from '@guildofgleks/ui/scroll';
@@ -30,6 +39,41 @@ import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 const DEFAULT_SEARCH_DEBOUNCE = 300;
 const DEFAULT_MIN_LENGTH = 1;
 const DEFAULT_OPEN_ON_FOCUS = true;
+const DEFAULT_SHOW_DROPDOWN_BUTTON = false;
+const DEFAULT_SHOW_OPTIONS_LABEL = 'Show options';
+
+/** Context handed to a `gogAutocompleteFooter` template. */
+export interface GogAutocompleteFooterContext {
+  /** The text in the field, as it is typed. */
+  $implicit: string;
+}
+
+/**
+ * Markup under the options of a `gog-autocomplete`, always in sight: a count, a "load more", an
+ * "add what I typed".
+ *
+ * ```html
+ * <gog-autocomplete #city [options]="cities()">
+ *   <ng-template gogAutocompleteFooter let-query>
+ *     <button type="button" (click)="add(query); city.closePanel()">Add "{{ query }}"</button>
+ *   </ng-template>
+ * </gog-autocomplete>
+ * ```
+ *
+ * A press in it keeps the panel open and the caret in the field. Tab goes from the field into the
+ * footer when something in it takes the focus, and Escape comes back.
+ */
+@Directive({ selector: '[gogAutocompleteFooter]' })
+export class GogAutocompleteFooterDirective {
+  readonly templateRef = inject<TemplateRef<GogAutocompleteFooterContext>>(TemplateRef);
+
+  static ngTemplateContextGuard(
+    _dir: GogAutocompleteFooterDirective,
+    _context: unknown,
+  ): _context is GogAutocompleteFooterContext {
+    return true;
+  }
+}
 
 /**
  * A text field that suggests options as you type.
@@ -110,6 +154,14 @@ export class GogAutocompleteComponent<
   });
   /** Milliseconds of quiet before `gogSearch` fires. `0` emits on every keystroke. */
   readonly searchDebounce = input<number | undefined>(undefined);
+  /**
+   * Whether the field has a chevron button that shows the whole list, whatever is typed, and closes
+   * it again. Not a tab stop: ArrowDown in the field does the same. Unset, falls back to
+   * `GOG_CONFIG.autocomplete.showDropdownButton`, then to `false`.
+   */
+  readonly showDropdownButton = input<boolean | undefined, unknown>(undefined, {
+    transform: configurableBooleanAttribute,
+  });
   /** Shows a spinner in the trailing slot — for a server-backed source that is still loading. */
   readonly loading = input(false, { transform: booleanAttribute });
   /**
@@ -142,6 +194,12 @@ export class GogAutocompleteComponent<
   readonly gogLoadMore = output<void>();
 
   protected readonly panelTemplate = viewChild<TemplateRef<unknown>>('panelTpl');
+  /** Projected `gogAutocompleteFooter` template, if there is one. */
+  protected readonly footerSlot = contentChild(GogAutocompleteFooterDirective);
+  /** The footer's height, once one has been drawn: placement runs before the panel is. */
+  private footerHeight = 0;
+  /** Projected `gogDropdownChevron` template, for the dropdown button. */
+  protected readonly chevronSlot = contentChild(GogDropdownChevronDirective);
   /** A cleared autocomplete is `null`, whatever `TValue` the consumer bound. */
   protected readonly emptyValue = null as TValue;
   protected readonly optionClass = 'gog-autocomplete__option';
@@ -162,6 +220,7 @@ export class GogAutocompleteComponent<
 
   private readonly config = inject(GOG_CONFIG);
   private readonly ownDestroyRef = inject(DestroyRef);
+  private readonly ownInjector = inject(Injector);
   protected readonly resolvedEmptyMessage = computed(
     () => this.emptyMessage() ?? this.config.labels?.filterEmpty ?? 'No matches',
   );
@@ -193,6 +252,15 @@ export class GogAutocompleteComponent<
       DEFAULT_OPEN_ON_FOCUS,
     ),
   );
+  protected readonly resolvedShowDropdownButton = computed(() =>
+    resolveConfigured(
+      this.showDropdownButton(),
+      this.config.autocomplete?.showDropdownButton,
+      DEFAULT_SHOW_DROPDOWN_BUTTON,
+    ),
+  );
+  protected readonly showOptionsLabel =
+    this.config.labels?.showOptions ?? DEFAULT_SHOW_OPTIONS_LABEL;
 
   /** What is actually in the `<input>`. Not the same thing as the committed `value`. */
   protected readonly query = signal('');
@@ -373,16 +441,16 @@ export class GogAutocompleteComponent<
       case 'Escape': {
         if (!this.isOpen()) return;
         event.preventDefault();
-        this.close();
-        this.editing = false;
-        // Same rule as blur, and for the same reason: with `forceSelection` off the typed text
-        // *is* the answer, so Escape closes the panel and leaves it alone. Restoring here would
-        // wipe what the user is in the middle of writing, which is the one thing that mode
-        // promises not to do.
-        if (this.forceSelection()) this.restoreSelectedText();
+        this.endEdit();
         return;
       }
       case 'Tab': {
+        const first = event.shiftKey ? undefined : this.footerFocusables()[0];
+        if (this.isOpen() && first) {
+          event.preventDefault();
+          first.focus();
+          return;
+        }
         // Not prevented: the panel closes and the browser's own Tab handling carries on.
         this.close();
         return;
@@ -413,14 +481,106 @@ export class GogAutocompleteComponent<
     }
   }
 
-  protected onInputBlur(): void {
+  protected onInputBlur(event: FocusEvent): void {
+    // The footer is a part of this control, so going into it is not leaving.
+    if (this.isInFooter(event.relatedTarget)) return;
     this.onFocusOut();
+    this.endEdit();
+  }
+
+  /**
+   * Same rule for blur and Escape, and for the same reason: with `forceSelection` off the typed text
+   * *is* the answer, so the panel closes and the text is left alone. Restoring there would wipe
+   * what the user is in the middle of writing, which is the one thing that mode promises not to do.
+   */
+  private endEdit(): void {
     this.close();
     this.editing = false;
+    if (this.forceSelection()) this.restoreSelectedText();
+  }
 
-    if (this.forceSelection()) {
-      this.restoreSelectedText();
+  /** The chevron button: the whole list, or away with it. The focus is in the field either way. */
+  protected onDropdownButtonClick(): void {
+    if (this.isOpen()) {
+      this.close();
+      return;
     }
+    // Opens the panel itself with `openOnFocus`, unless the field was focused already.
+    this.focus();
+    if (this.isOpen()) return;
+    this.browsingAll.set(true);
+    this.open();
+  }
+
+  /** Keeps the caret in the field, except for a press on something that takes text itself. */
+  protected onFooterMousedown(event: MouseEvent): void {
+    if (!(event.target as HTMLElement).closest('input, textarea, select')) event.preventDefault();
+  }
+
+  protected onFooterKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      // The focus first: with `openOnFocus` a field focused after closing would open again.
+      this.focus();
+      this.endEdit();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const stops = this.footerFocusables();
+    if (event.shiftKey && event.target === stops[0]) {
+      event.preventDefault();
+      this.focus();
+    } else if (!event.shiftKey && event.target === stops.at(-1) && this.resolvedAppendToBody()) {
+      // Not prevented: from the field the browser's own Tab goes on to what follows it, not to the
+      // end of the document, where this panel is. An inline panel is in its place already.
+      this.focus();
+      this.close();
+    }
+  }
+
+  protected onFooterFocusout(event: FocusEvent): void {
+    const to = event.relatedTarget;
+    if (this.isInFooter(to) || (to instanceof Node && this.elRef.nativeElement.contains(to))) {
+      return;
+    }
+    this.onFocusOut();
+    this.endEdit();
+  }
+
+  private isInFooter(target: EventTarget | null): boolean {
+    return target instanceof Node && !!this.footerElement()?.contains(target);
+  }
+
+  /** Found in the DOM, as a panel appended to `<body>` is out of reach of a view query. */
+  private footerElement(): HTMLElement | null {
+    if (!this.isBrowser) return null;
+    const scope = this.overlay.hostElement ?? (this.elRef.nativeElement as HTMLElement);
+    return scope.querySelector<HTMLElement>('.gog-autocomplete__footer');
+  }
+
+  private footerFocusables(): HTMLElement[] {
+    const found = this.footerElement()?.querySelectorAll<HTMLElement>(GOG_FOCUSABLE) ?? [];
+    return Array.from(found).filter((el) => !el.matches(':disabled, [tabindex="-1"]'));
+  }
+
+  protected override extraPanelHeight(): number {
+    return this.footerSlot() ? this.footerHeight : 0;
+  }
+
+  protected override open(): void {
+    if (this.isDisabled() || this.isOpen()) return;
+    super.open();
+    if (this.footerSlot()) {
+      afterNextRender(() => this.measureFooter(), { injector: this.ownInjector });
+    }
+  }
+
+  private measureFooter(): void {
+    const height = this.footerElement()?.offsetHeight ?? 0;
+    if (!this.isOpen() || height === this.footerHeight) return;
+    this.footerHeight = height;
+    this.updatePlacement();
   }
 
   protected override close(): void {

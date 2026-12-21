@@ -4,6 +4,7 @@ import {
   GogAccordionPanelComponent,
   GogAlertComponent,
   GogAutocompleteComponent,
+  GogAutocompleteFooterDirective,
   GogAvatarComponent,
   GogAvatarGroupComponent,
   GogBreadcrumbsComponent,
@@ -268,7 +269,10 @@ export const UNITS: readonly GogUnit[] = [
     name: 'Autocomplete',
     group: 'form',
     entry: 'root',
-    parts: [cmp(GogAutocompleteComponent)],
+    parts: [
+      cmp(GogAutocompleteComponent),
+      dir(GogAutocompleteFooterDirective, '[gogAutocompleteFooter]'),
+    ],
   },
   {
     id: 'dropdown-templates',

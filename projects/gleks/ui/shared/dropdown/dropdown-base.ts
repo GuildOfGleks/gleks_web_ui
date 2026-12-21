@@ -13,6 +13,7 @@ import {
 
 import {
   configurableBooleanAttribute,
+  getByPath,
   type GogOptionAccessor,
   handleRovingFocusKeydown,
   isRovingFocusKey,
@@ -49,7 +50,7 @@ export interface GogDropdownChevronContext {
  * </gog-select>
  * ```
  *
- * `gog-autocomplete` has no chevron and renders nothing for this slot.
+ * On `gog-autocomplete` it replaces the chevron of `showDropdownButton`, and shows nothing without it.
  */
 @Directive({ selector: '[gogDropdownChevron]' })
 export class GogDropdownChevronDirective {
@@ -188,6 +189,12 @@ export abstract class GogDropdownBase<
    * Defaults to `'id'`, matching `GogDropdownOption`, so existing code is unaffected.
    */
   readonly optionValue = input<GogOptionAccessor<TOption, unknown> | null>('id');
+  /**
+   * The property, or path to one, that identifies a value which is an object: `dataKey="id"` with
+   * `[optionValue]="null"`. Without it objects are compared by identity, so an option that a server
+   * sent again as a new object is not shown as the chosen one.
+   */
+  readonly dataKey = input('');
   /** How to read whether an option is disabled. Defaults to `'disabled'`. */
   readonly optionDisabled = input<GogOptionAccessor<TOption, boolean>>('disabled');
   /**
@@ -235,8 +242,14 @@ export abstract class GogDropdownBase<
     };
   }
 
-  /** Shared by both controls to match a resolved option value against the current value. */
+  /** Shared by all three controls to match a resolved option value against the current value. */
   protected sameValue(a: unknown, b: unknown): boolean {
+    const dataKey = this.dataKey();
+    if (dataKey && a !== null && b !== null && typeof a === 'object' && typeof b === 'object') {
+      const key = getByPath(a, dataKey);
+      // Two objects that both lack the key are not the same one.
+      if (key != null) return isSameOptionValue(key, getByPath(b, dataKey));
+    }
     return isSameOptionValue(a, b);
   }
 

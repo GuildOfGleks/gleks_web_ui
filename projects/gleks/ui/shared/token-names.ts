@@ -133,6 +133,9 @@ export type GogTokenName =
   | '--gog-autocomplete-border-color'
   | '--gog-autocomplete-border-style'
   | '--gog-autocomplete-border-width'
+  | '--gog-autocomplete-chevron-color'
+  | '--gog-autocomplete-chevron-hover-color'
+  | '--gog-autocomplete-chevron-icon-ratio'
   | '--gog-autocomplete-clear-color'
   | '--gog-autocomplete-clear-hover-color'
   | '--gog-autocomplete-clear-icon-ratio'
@@ -157,6 +160,10 @@ export type GogTokenName =
   | '--gog-autocomplete-focus-ring-width'
   | '--gog-autocomplete-font-family'
   | '--gog-autocomplete-font-size'
+  | '--gog-autocomplete-footer-color'
+  | '--gog-autocomplete-footer-font-size'
+  | '--gog-autocomplete-footer-line-height'
+  | '--gog-autocomplete-footer-padding'
   | '--gog-autocomplete-gap'
   | '--gog-autocomplete-hover-border-color'
   | '--gog-autocomplete-label-color'
@@ -3237,6 +3244,9 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-autocomplete-border-color',
       '--gog-autocomplete-border-style',
       '--gog-autocomplete-border-width',
+      '--gog-autocomplete-chevron-color',
+      '--gog-autocomplete-chevron-hover-color',
+      '--gog-autocomplete-chevron-icon-ratio',
       '--gog-autocomplete-clear-color',
       '--gog-autocomplete-clear-hover-color',
       '--gog-autocomplete-clear-icon-ratio',
@@ -3258,6 +3268,10 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-autocomplete-focus-ring-offset',
       '--gog-autocomplete-focus-ring-width',
       '--gog-autocomplete-font-family',
+      '--gog-autocomplete-footer-color',
+      '--gog-autocomplete-footer-font-size',
+      '--gog-autocomplete-footer-line-height',
+      '--gog-autocomplete-footer-padding',
       '--gog-autocomplete-gap',
       '--gog-autocomplete-hover-border-color',
       '--gog-autocomplete-label-color',
