@@ -479,6 +479,106 @@ test('carousel: the rest of its inputs, and what has no counterpart', async () =
   }
 });
 
+test('splitter', async () => {
+  const { html, ts } = await migrate(
+    `<p-splitter [panelSizes]="[25, 75]" [minSizes]="[10, 0]" layout="vertical" [gutterSize]="4" styleClass="h" (onResizeEnd)="save($event.sizes)">
+      <ng-template #panel><b>a</b></ng-template>
+      <ng-template pTemplate><p-splitter><ng-template #panel>b</ng-template><ng-template #panel>c</ng-template></p-splitter></ng-template>
+    </p-splitter>`,
+    { prime: ['Splitter from splitter'] },
+  );
+  assert.equal(
+    flat(html),
+    '<gog-splitter [sizes]="[25, 75]" orientation="vertical" class="h" (sizesChange)="save($event)"><gog-splitter-pane minSize="10%"><b>a</b></gog-splitter-pane><gog-splitter-pane><gog-splitter><gog-splitter-pane>b</gog-splitter-pane><gog-splitter-pane>c</gog-splitter-pane></gog-splitter></gog-splitter-pane></gog-splitter>',
+  );
+  assert.match(ts, /imports: \[GogSplitterComponent, GogSplitterPaneComponent\]/);
+  assert.doesNotMatch(ts, /primeng/);
+});
+
+test('splitter: what it cannot say stays or is said', async () => {
+  const { html } = await migrate(
+    `<p-splitter [minSizes]="least" stateKey="s"><ng-template #panel>a</ng-template></p-splitter><p-splitter><b>x</b></p-splitter>`,
+  );
+  assert.match(html, /minSizes was least/);
+  assert.match(html, /no counterpart for stateKey/);
+  assert.match(html, /<p-splitter><b>x<\/b><\/p-splitter>/);
+});
+
+const STEPPER = (attrs: string, first: string): string =>
+  `<p-stepper ${attrs}><p-step-list><p-step [value]="1">Who</p-step><p-step [value]="2" [disabled]="busy">{{ title }}</p-step></p-step-list><p-step-panels><p-step-panel [value]="1"><ng-template #content let-go="activateCallback">${first}</ng-template></p-step-panel><p-step-panel [value]="2" class="k"><ng-template #content>two</ng-template></p-step-panel></p-step-panels></p-stepper>`;
+
+test('stepper: the steps as data, the panels after it', async () => {
+  const { html, ts } = await migrate(
+    STEPPER(
+      '[value]="1" class="wide" *ngIf="ready"',
+      '<p-button label="Next" (onClick)="save(); go(2)" />',
+    ),
+    { prime: ['StepperModule from stepper', 'Button from button'] },
+  );
+  assert.equal(
+    flat(html),
+    `<div class="wide" *ngIf="ready"><gog-stepper #stepper [steps]="[{ label: 'Who' }, { label: (title), disabled: busy }]" [linear]="false" /><div [hidden]="stepper.activeIndex() !== 0"><gog-button (gogClick)="save(); stepper.activeIndex.set(1)">Next</gog-button></div><div [hidden]="stepper.activeIndex() !== 1" class="k">two</div></div>`,
+  );
+  assert.match(ts, /GogStepperComponent/);
+  assert.doesNotMatch(ts, /primeng/);
+});
+
+test('stepper: a bound value, a linear one, and one that stays', async () => {
+  const bound = await migrate(STEPPER('[(value)]="at" linear', 'one'));
+  assert.ok(bound.html.includes('[activeIndex]="[1, 2].indexOf(at)"'), bound.html);
+  assert.ok(bound.html.includes('(activeIndexChange)="at = [1, 2][$event]"'), bound.html);
+  assert.doesNotMatch(bound.html, /linear/);
+  assert.match(bound.report, /complete/);
+  const two = await migrate(STEPPER('', 'a') + STEPPER('', 'b'));
+  assert.match(two.html, /#stepper /);
+  assert.match(two.html, /stepper2\.activeIndex\(\) !== 0/);
+  for (const first of ['<app-x [next]="go" />', '{{ go }}', '<b (click)="later(go)"></b>']) {
+    const { html } = await migrate(STEPPER('', first));
+    assert.match(html, /TODO.*activateCallback/);
+    assert.ok(html.includes(`let-go="activateCallback">${first}<`), html);
+  }
+  const item = '<p-stepper><p-step-item [value]="1"><p-step>a</p-step></p-step-item></p-stepper>';
+  assert.ok((await migrate(item)).html.endsWith(item));
+});
+
+test('breadcrumb with an item template, and without one', async () => {
+  const { html, ts } = await migrate(
+    `<p-breadcrumb [model]="trail" [home]="home"><ng-template #item let-crumb><a [routerLink]="crumb.route">{{ crumb.label }}</a></ng-template></p-breadcrumb>`,
+    { prime: ['Breadcrumb from breadcrumb'] },
+  );
+  const crumb =
+    '<ng-container *gogBreadcrumb><a [routerLink]="crumb.route">{{ crumb.label }}</a></ng-container>';
+  assert.equal(
+    flat(html),
+    `<gog-breadcrumbs> @if (home; as crumb) { ${crumb} } @for (crumb of trail; track $index) { ${crumb} } </gog-breadcrumbs>`,
+  );
+  assert.match(ts, /GogBreadcrumbDirective/);
+  const plain = await migrate('<p-breadcrumb [model]="trail" />');
+  assert.match(plain.html, /TODO.*routerLink/);
+  assert.match(plain.html, /<p-breadcrumb \[model\]="trail" \/>/);
+});
+
+test('toggle button', async () => {
+  const { html, ts } = await migrate(
+    `<p-toggleButton [(ngModel)]="mine" onLabel="Mine" offLabel="All" onIcon="pi pi-check" offIcon="pi pi-times" (onChange)="load($event.checked)" />`,
+    { prime: ['ToggleButton from togglebutton'] },
+  );
+  assert.equal(
+    flat(html),
+    `<gog-button (gogClick)="mine = !mine; load(mine)" [ariaPressed]="mine" [variant]="mine ? 'primary' : 'outline'">@if (mine) {<gog-icon name="check" />} @else {<gog-icon name="close" />} @if (mine) {Mine} @else {All}</gog-button>`,
+  );
+  assert.doesNotMatch(ts, /primeng/);
+  const signal = await migrate('<p-togglebutton [(ngModel)]="on" />', {
+    body: 'on = signal(false);',
+  });
+  assert.match(signal.html, /\(gogClick\)="on\.set\(!on\(\)\)"/);
+  assert.match(signal.html, /@if \(on\(\)\) \{Yes\} @else \{No\}/);
+  const oneWay = await migrate('<p-togglebutton [ngModel]="a.b" (ngModelChange)="set($event)" />');
+  assert.match(oneWay.html, /\(gogClick\)="set\(!a\.b\)"/);
+  const form = '<p-togglebutton formControlName="x" />';
+  assert.ok((await migrate(form)).html.endsWith(form));
+});
+
 // --- What a class holds ---------------------------------------------------------------
 
 test('a popover keeps what opens and closes it', async () => {

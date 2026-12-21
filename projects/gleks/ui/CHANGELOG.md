@@ -27,6 +27,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   where there is a search box; `reset()` and `scrollToTop()` on `gog-table`, whose `filter` is a model now.
 - **`gog-popover` and `gog-menu` open from an event**: `pop.toggle($event)`, with no template reference on
   the button. A popover is placed again when its content changes size.
+- **`migrate-primeng` converts splitters, steppers and toggle buttons**, and a breadcrumb that has an item
+  template. A stepper becomes `gog-stepper` with its panels after it, each `[hidden]` until its step.
 - **`migrate-primeng` converts popovers and paginators, and what a class holds.** `@ViewChild('t') t: Table`
   gets the type of the component that is there now, and calls such as `t.filterGlobal()` or `pop.hide()` the
   names they have here: before, they compiled and failed in front of a reader. Components declared in an

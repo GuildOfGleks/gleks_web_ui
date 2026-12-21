@@ -10,7 +10,8 @@ Target: 21.21.0. Phase 5 of `docs/primeng-migration.md`. The code is in
 | 3   | A run over a copy of a real app, compiled with AOT                    | done 2026-12-17                           |
 | 4   | Messages, confirmations and `DialogService`                           | done 2026-12-18, `docs/primeng-compat.md` |
 | 5   | Popover, paginator, what a class holds, module imports, leftovers     | done 2026-12-18                           |
-| 6   | Context menu, radio, toggle button, pick list, chart                  | by hand; a rule where one is worth it     |
+| 6   | Splitter, stepper, breadcrumb with an item template, toggle button    | done 2026-12-21                           |
+| 6b  | Context menu, radio, pick list, chart                                 | by hand; a rule where one is worth it     |
 | 7   | The converted app looked at in a browser                              | one app done; the second one, login page  |
 
 ## What it does
@@ -49,6 +50,11 @@ Inputs that only changed the appearance (`pt`, `panelStyleClass`) are dropped an
 - **An `<input>` with another directive on it stays native.** The element is inside the component
   here, so the directive would have nothing to sit on.
 - **Icons map by name.** A glyph with no counterpart, and any other icon font, stays an `<i>`.
+
+- **A stepper's panels are hidden, not taken out.** PrimeNG 21 kept every panel in the page, and what was
+  typed in it. They read the step off the `gog-stepper` beside them, so the class needs no new field.
+- **A breadcrumb with no item template stays.** PrimeNG drew a `routerLink` for each item, and the rule cannot
+  tell which items have one.
 
 ## The run over a real app
 

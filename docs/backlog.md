@@ -1160,7 +1160,7 @@ because the library has no counterpart. Additive, and none is decided.
 - **A second title row in `gog-table`** (8).
 - **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
 - **`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
-  `p-contextmenu` (12), `p-picklist` (14) and `p-togglebutton` (8). The components exist; the rules do not.
+  `p-contextmenu` (12) and `p-picklist` (14). The components exist; the rules do not.
 
 ## What is not here
 

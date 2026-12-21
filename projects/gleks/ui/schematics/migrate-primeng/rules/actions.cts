@@ -274,3 +274,53 @@ export function icon(el: El): string | null | undefined {
   el.use('icon', 'GogIconComponent');
   return el.emit('gog-icon', '');
 }
+
+/** `<p-togglebutton>` → a `gog-button` that is pressed or not, filled while it is. */
+export function toggleButton(el: El): string | null {
+  const { attrs, is, template } = el;
+  const model = attrs.get('ngModel');
+  if (!model || model.kind === 'static') {
+    return el.stuck('gog-button with [ariaPressed]: a reactive form needs its value set by hand');
+  }
+  attrs.remove(model);
+  common(el);
+  size(el);
+  const path = (model.value ?? '').trim();
+  const signal = model.kind === 'both' && template.signals.has(path);
+  const now = signal ? `${path}()` : is.isSimple(path) || is.isCall(path) ? path : `(${path})`;
+  if (model.kind === 'both') {
+    attrs.on('gogClick', signal ? `${path}.set(!${now})` : `${path} = !${now}`);
+  }
+  // By the time a second statement runs, a two-way value has changed already.
+  const next = model.kind === 'both' ? now : `!${now}`;
+  const changed = attrs.takeEvent('ngModelChange');
+  if (changed) attrs.on('gogClick', is.rename(changed.value ?? '', '$event', next));
+  const event = attrs.takeEvent('onChange');
+  if (event) {
+    const statement = is.mapEvent(
+      event.value ?? '',
+      { checked: next, originalEvent: '$event' },
+      `{ checked: ${next} }`,
+    );
+    if (statement === null) el.todo(`(onChange)="${event.value}": (gogClick) has the mouse event`);
+    else attrs.on('gogClick', statement);
+  }
+  for (const name of ['ngModelOptions', 'inputId', 'tabindex', 'allowEmpty', 'name'])
+    attrs.take(name);
+  for (const name of ['aria-label', 'attr.aria-label']) attrs.rename(name, 'ariaLabel');
+  attrs.bind('ariaPressed', now);
+  attrs.bind('variant', `${now} ? 'primary' : 'outline'`);
+
+  const either = (on: string, off: string): string =>
+    on === off ? on : `@if (${now}) {${on}} @else {${off}}`;
+  const label = (name: string, fallback: string): string =>
+    attrs.has(name) ? asContent(el, attrs.take(name)).trim() : fallback;
+  const text = either(label('onLabel', 'Yes'), label('offLabel', 'No'));
+  const icon = either(iconMarkup(el, attrs.take('onIcon')), iconMarkup(el, attrs.take('offIcon')));
+  const right = is.literal(attrs.take('iconPos')) === 'right';
+  el.leftoverSlots();
+  el.use('button', 'GogButtonComponent');
+  const inner = (right ? [text, icon] : [icon, text]).filter(Boolean).join(' ');
+  nameIconButton(el, inner, 'ariaLabel');
+  return el.emit('gog-button', inner);
+}

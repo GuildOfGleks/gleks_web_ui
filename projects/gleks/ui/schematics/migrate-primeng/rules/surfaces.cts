@@ -250,25 +250,18 @@ function pairTabs(el: El): TabParts[] | string {
   return parts;
 }
 
-export function tabs(el: El): string | null {
-  const parts = pairTabs(el);
-  if (typeof parts === 'string') return el.stuck(`${parts}: convert it by hand`);
+/** `value` as `activeIndex`: the active one is a position here and one of these values there. */
+export function activeIndex(el: El, all: readonly (string | number)[]): void {
   const { attrs, is, template } = el;
-  common(el);
-  const lazy = attrs.take('lazy');
-  el.dropLooks('scrollable', 'showNavigators', 'selectOnFocus');
-  attrs.take('tabindex');
-
-  // The active tab is a position here and a value there.
-  const byPosition = parts.every(({ value }, i) => value === i);
-  const values = `[${parts.map(({ value }) => (typeof value === 'number' ? value : quote(value))).join(', ')}]`;
+  const byPosition = all.every((value, i) => value === i);
+  const values = `[${all.map((value) => (typeof value === 'number' ? value : quote(value))).join(', ')}]`;
   const at = (expression: string): string =>
     byPosition ? expression : `${values}.indexOf(${expression})`;
   const back = byPosition ? '$event' : `${values}[$event]`;
   const value = attrs.take('value');
   const given = is.literal(value);
   if (value && given !== undefined) {
-    const index = parts.findIndex((part) => String(part.value) === String(given));
+    const index = all.findIndex((one) => String(one) === String(given));
     if (index > 0) attrs.bind('activeIndex', String(index));
   } else if (value) {
     const expression = value.value?.trim() ?? '';
@@ -283,6 +276,21 @@ export function tabs(el: El): string | null {
   }
   const changed = attrs.takeEvent('valueChange');
   if (changed) attrs.on('activeIndexChange', is.rename(changed.value ?? '', '$event', back));
+}
+
+export function tabs(el: El): string | null {
+  const parts = pairTabs(el);
+  if (typeof parts === 'string') return el.stuck(`${parts}: convert it by hand`);
+  const { attrs, is, template } = el;
+  common(el);
+  const lazy = attrs.take('lazy');
+  el.dropLooks('scrollable', 'showNavigators', 'selectOnFocus');
+  attrs.take('tabindex');
+
+  activeIndex(
+    el,
+    parts.map(({ value }) => value),
+  );
 
   const heads = parts.map(({ tab }) => tabHead(tab));
   const custom = heads.some((head) => head === null);

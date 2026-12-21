@@ -6,6 +6,7 @@ import * as actions from './actions.cjs';
 import { dialog } from './dialog.cjs';
 import * as display from './display.cjs';
 import * as fields from './fields.cjs';
+import * as layout from './layout.cjs';
 import { paginator } from './paginator.cjs';
 import { popover, popoverTrigger } from './popover.cjs';
 import * as surfaces from './surfaces.cjs';
@@ -24,6 +25,7 @@ interface Group {
  */
 const GROUPS: Readonly<Record<string, Group>> = {
   button: { tags: { 'p-button': actions.button }, natives: [actions.buttonDirective] },
+  togglebutton: { tags: { 'p-togglebutton': actions.toggleButton } },
   tooltip: { directives: [actions.tooltip] },
   ripple: { natives: [actions.ripple] },
   icon: { natives: [actions.icon] },
@@ -78,6 +80,9 @@ const GROUPS: Readonly<Record<string, Group>> = {
   selectbutton: { tags: { 'p-selectbutton': fields.selectButton } },
   dialog: { tags: { 'p-dialog': dialog } },
   popover: { tags: { 'p-popover': popover }, directives: [popoverTrigger] },
+  splitter: { tags: { 'p-splitter': layout.splitter } },
+  stepper: { tags: { 'p-stepper': layout.stepper } },
+  breadcrumb: { tags: { 'p-breadcrumb': layout.breadcrumb } },
   paginator: { tags: { 'p-paginator': paginator } },
   table: { tags: { 'p-table': table } },
   // Not a rule but a pass over the whole app: see `ServicePlan`.
