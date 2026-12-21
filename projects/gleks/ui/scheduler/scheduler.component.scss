@@ -21,6 +21,7 @@
 
 .gog-scheduler__toolbar {
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -40,6 +41,14 @@
   font-size: var(--gog-scheduler-title-font-size);
   font-weight: var(--gog-scheduler-title-font-weight);
   line-height: var(--gog-scheduler-title-line-height);
+}
+
+/* On a phone: the four views at their usual size are wider than the screen. */
+@container (max-width: 440px) {
+  .gog-scheduler__views {
+    --gog-button-md-padding: var(--gog-button-xsm-padding);
+    --gog-button-md-font-size: var(--gog-button-sm-font-size);
+  }
 }
 
 /* "Previous" points toward the start of the line, which is the right under RTL. */

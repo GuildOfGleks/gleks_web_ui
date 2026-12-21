@@ -3,7 +3,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gog-space-16);
+  max-width: 100%;
   margin-block-end: var(--gog-space-16);
+  overflow-x: auto;
 }
 
 .avatar-page__stack {

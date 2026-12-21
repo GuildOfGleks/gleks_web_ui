@@ -27,6 +27,8 @@
 }
 
 .gog-rating__stars {
+  /* Holds the visually hidden text, which would otherwise escape a scroller around it. */
+  position: relative;
   display: inline-flex;
   align-items: center;
 }

@@ -269,6 +269,14 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 - **A minus typed in a right-to-left page was drawn after the number**, as `5-`, in `gog-numberfield` and in
   `gog-inputfield type="number"`.
+- **The 24px target of a small button was off its centre in a right-to-left page**: the remove button of
+  `gog-chip` and `gog-file-upload`, the buttons of `gog-breadcrumbs`, the thumb of `gog-slider`. An `xsm` chip's
+  had 14px left of it.
+- **On a phone, `gog-scheduler`'s last view could not be reached.** Its buttons are smaller in a toolbar under
+  440px. A calendar of two months puts them under each other when they do not fit, and the labels of a
+  `gog-button-toggle-group` wider than its container are cut instead of its last options running out of it.
+- **Text for screen readers in `gog-rating`, `gog-alert`, `gog-carousel`, `gog-empty-state` and `gog-file-upload`
+  could make the page scroll** when the component was in a scrolling container.
 - **`gog-autocomplete`'s `role="listbox"` and its id are on the list, not on the whole panel**, which can hold
   a footer now. A test or a style that finds the panel by its role should use `.gog-autocomplete__dropdown`.
 - **A floating label covered what the browser had filled in.** A saved login arrives without an event, so the

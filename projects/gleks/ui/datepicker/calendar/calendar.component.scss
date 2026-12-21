@@ -107,6 +107,8 @@
 
 .gog-calendar__months {
   display: flex;
+  /* Two months side by side are wider than a phone. */
+  flex-wrap: wrap;
   gap: var(--gog-calendar-months-gap);
 }
 

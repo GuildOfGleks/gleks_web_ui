@@ -30,6 +30,10 @@ const REPORTED =
       gap: var(--gog-space-8) var(--gog-space-16);
     }
 
+    .doc-attrs__example {
+      max-width: 100%;
+    }
+
     .doc-attrs__out {
       color: var(--gog-muted-text-color);
       font-size: var(--gog-text-xs);

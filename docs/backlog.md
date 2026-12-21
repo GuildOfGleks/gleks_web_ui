@@ -790,11 +790,6 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
   over what is above it. Seen on 2026-12-16 with `gog-tree-select`; `gog-select`, `gog-multiselect` and
   `gog-autocomplete` share the rule. Proposal: down whenever it fits. It changes behaviour, so it is the
   owner's decision.
-- **Twelve showcase pages still scroll sideways at 320px**, by their demos: avatar, button-toggle, datepicker,
-  rating, ripple, scheduler, scroll, specimen, splitter, stepper, tag and toast. The page frame did it on 52 of 61
-  until 2026-12-21 (the table of parts, not the import line this entry used to blame). Some are a demo's
-  fixed width; `gog-calendar`, `gog-stepper`, `gog-tag` with long text and the toolbar of `gog-scheduler` are worth a
-  look as components.
 
 Carried over from `consumer-dx-plan.md`'s backlog, which was the project's second live list until
 2026-08-23. Not defects: each is a known wart with a stated reason for living with it, and the

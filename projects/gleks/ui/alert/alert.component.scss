@@ -12,6 +12,9 @@
  * own colour against that surface — the pair the boundary sweep measures.
  */
 :host {
+  /* Holds the visually hidden text, which would otherwise escape a scroller around it. Not
+     position: relative, which would compete with an app that positions the host. */
+  contain: layout;
   display: flex;
   align-items: flex-start;
   gap: var(--gog-alert-gap);

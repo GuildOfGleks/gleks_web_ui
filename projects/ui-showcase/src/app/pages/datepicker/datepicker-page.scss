@@ -38,6 +38,8 @@
 
 // A calendar rendered in place, with its caption above it.
 .datepicker-page__block {
+  max-width: 100%;
+  overflow-x: auto;
   display: flex;
   flex-direction: column;
   align-items: flex-start;

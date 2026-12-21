@@ -5,6 +5,8 @@
 }
 
 .gog-carousel {
+  /* Holds the visually hidden text, which would otherwise escape a scroller around it. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--gog-carousel-gap);

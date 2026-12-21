@@ -160,6 +160,12 @@
   flex-direction: row;
 }
 
+/* In a row wider than its container the labels are cut, rather than the last options running out of
+   it. Not with fullWidth, where the longest label may take more than its equal share. */
+:host(.gog-button-toggle--horizontal:not(.gog-host--full-width)) .gog-button-toggle__button {
+  min-width: 0;
+}
+
 :host(.gog-button-toggle--vertical) {
   flex-direction: column;
 }

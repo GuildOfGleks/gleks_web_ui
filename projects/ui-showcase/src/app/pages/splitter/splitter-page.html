@@ -6,17 +6,17 @@
   >
     <p class="splitter-page__note">
       Drag a handle, or Tab to it and use the arrow keys: Shift for a larger step, Home and End for
-      the limits, Escape to drop a drag. The letters are at least 160px wide here and at most 60%. A
+      the limits, Escape to drop a drag. The letters are at least 96px wide here and at most 60%. A
       splitter in a pane divides it further.
     </p>
     <div class="splitter-page__frame" id="splitter-demo">
       <gog-splitter [(sizes)]="sizes">
-        <gog-splitter-pane ariaLabel="Letters" minSize="160px" maxSize="60%">
+        <gog-splitter-pane ariaLabel="Letters" minSize="96px" maxSize="60%">
           @for (letter of letters; track letter) {
             <p class="splitter-page__text">{{ letter }}</p>
           }
         </gog-splitter-pane>
-        <gog-splitter-pane minSize="200px">
+        <gog-splitter-pane minSize="120px">
           <gog-splitter orientation="vertical">
             <gog-splitter-pane ariaLabel="Message" minSize="64px">
               <p class="splitter-page__text">The message, over its attachments.</p>
