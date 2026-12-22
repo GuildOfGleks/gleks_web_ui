@@ -785,12 +785,6 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
 
 ## Rough edges — small, and each has a reason it was left
 
-- **A dropdown may open upwards when it would fit below.** With room for the panel on both sides,
-  `resolveDropdownDirection` takes the larger one, so a field in the lower half of the window opens up
-  over what is above it. Seen on 2026-12-16 with `gog-tree-select`; `gog-select`, `gog-multiselect` and
-  `gog-autocomplete` share the rule. Proposal: down whenever it fits. It changes behaviour, so it is the
-  owner's decision.
-
 Carried over from `consumer-dx-plan.md`'s backlog, which was the project's second live list until
 2026-08-23. Not defects: each is a known wart with a stated reason for living with it, and the
 reason may stop holding.
@@ -1155,7 +1149,8 @@ primitive at all: its rows genuinely vary in height, so it needed a second one.
 Counted by `migrate-primeng` over an app with 355 templates; each number is places left to a person
 because the library has no counterpart. Additive, and none is decided.
 
-- **The end of a column resize as an output of `gog-table`** (15), so an app can save the widths.
+- ~~The end of a column resize as an output of `gog-table`~~ (15): it was there, as `(columnWidthsChange)`, which
+  comes once per drag. `migrate-primeng` converts `(onColResize)` to it since 2026-12-22.
 - **`maximizable` on `gog-dialog`** (11), with an output for the change. One app component resizes a PDF by it.
 - **A second title row in `gog-table`** (8).
 - **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.

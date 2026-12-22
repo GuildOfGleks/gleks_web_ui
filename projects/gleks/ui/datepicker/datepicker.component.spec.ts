@@ -53,6 +53,22 @@ describe('GogDatepickerComponent', () => {
     fixture.detectChanges();
   });
 
+  it('is placed at the height the panel turned out to have, not at the estimate', () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(520);
+    // Room below for the estimate and not for the panel, and room above for either.
+    placeAt(host().querySelector('.gog-datepicker__field')!, 600);
+    vi.stubGlobal('innerHeight', 1000);
+    try {
+      toggle().click();
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(panel()!.classList).toContain('gog-datepicker__panel--up');
+    } finally {
+      height.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('should render an empty field with a calendar toggle', () => {
     expect(field().value).toBe('');
     expect(toggle()).toBeTruthy();

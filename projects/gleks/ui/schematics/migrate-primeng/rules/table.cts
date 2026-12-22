@@ -625,6 +625,18 @@ function tableInputs(el: El, { selects }: Plan): void {
   attrs.rename('rowExpandMode', 'expandMode');
   const resize = attrs.take('columnResizeMode');
   if (attrs.has('resizable') && is.literal(resize) !== 'expand') attrs.set('resizeMode', 'fit');
+  const resized = attrs.takeEvent('onColResize');
+  if (resized) {
+    // Both come once, at the end of a drag. The old event had the heading's element and the distance.
+    if (is.reads(resized.value ?? '', '$event')) {
+      el.todo(
+        `(onColResize)="${resized.value}": (columnWidthsChange) has every width in px by field, and [columnWidths] puts them back`,
+      );
+    } else {
+      attrs.on('columnWidthsChange', resized.value ?? '');
+      el.check('(columnWidthsChange) has the widths in $event: no need to read them off the page');
+    }
+  }
 
   const pages = attrs.take('paginator');
   const rows = attrs.take('rows');
@@ -717,7 +729,6 @@ function tableInputs(el: El, { selects }: Plan): void {
   for (const name of ['columns', 'first', 'rowGroupMode', 'contextMenuSelectionMode'])
     attrs.take(name);
   el.dropFeatures(
-    'onColResize',
     'onColReorder',
     'onRowReorder',
     'onRowSelect',

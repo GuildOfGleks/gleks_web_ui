@@ -6,8 +6,10 @@ import {
   DestroyRef,
   DoCheck,
   ElementRef,
+  Injector,
   PLATFORM_ID,
   TemplateRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -62,7 +64,7 @@ const DEFAULT_DATE_FORMAT = 'dd.MM.yyyy';
 const DEFAULT_TIME_FORMAT = 'HH:mm';
 const DEFAULT_CLEAR_DATE_LABEL = 'Clear date';
 const DEFAULT_OPEN_CALENDAR_LABEL = 'Open calendar';
-/** Rough panel height fed into the up/down placement math before it is on screen. */
+/** Rough panel height for the up/down decision until the panel is on screen and can be measured. */
 const ESTIMATED_PANEL_HEIGHT = 330;
 
 export type { GogDateRange, GogDatepickerValue };
@@ -204,6 +206,7 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly globalConfig = inject(GOG_CONFIG);
+  private readonly injector = inject(Injector);
   private readonly overlay = new GogDropdownOverlay(
     inject(ApplicationRef),
     this.document,
@@ -415,6 +418,15 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
       const template = this.panelTemplate();
       if (template) this.overlay.attach(template, this.elRef.nativeElement);
     }
+
+    // Placed again at its real height, before the first paint: a time row, two months or a density
+    // of its own move it far from the estimate.
+    afterNextRender(
+      () => {
+        if (this.isOpen()) this.updatePlacement();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected close(): void {
@@ -590,7 +602,7 @@ export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
     const placement = resolveDropdownPlacement(
       this.resolvedDirection(),
       { top: rect.top, bottom: rect.bottom, left: rect.left, width: rect.width },
-      ESTIMATED_PANEL_HEIGHT,
+      this.document.getElementById(this.panelId())?.offsetHeight || ESTIMATED_PANEL_HEIGHT,
       window.innerHeight,
     );
 

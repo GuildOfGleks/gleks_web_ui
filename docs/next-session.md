@@ -1,6 +1,6 @@
 # Where to start
 
-**Branch `primeng-migration`, 21.21.0 open (planned), last session 2026-12-17.** The work is
+**Branch `primeng-migration`, 21.21.0 open (planned), last session 2026-12-22.** The work is
 `docs/primeng-migration.md` — consumer feedback from an app review plus a PrimeNG migration
 checklist, turned into six phases. Its status table is the authority; this file says where to pick
 up and what is easy to miss.
@@ -53,14 +53,15 @@ From a look at the showcase. Each is done when its line says so.
 ## What is left, in order
 
 1. **Phase 4** — the recipes only.
-2. **Phase 5** — `primeng-compat` (which builds on
-   `DialogConfig.providers` and `dismissAll(group)`), `ng-update` migrations, and the
-   PrimeNG → gog mapping page.
-3. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point (the new
+2. **What a second PrimeNG app asked for** (`docs/backlog.md`, _Features_): the missing `migrate-primeng` rules,
+   then `maximizable` on `gog-dialog`, then a second title row in `gog-table`.
+3. **Phase 5** — the PrimeNG → gog mapping page with the recipes, and which token replaces which `.p-*` override.
+   `ng-update` migrations and the theme generator can wait for a later version; the owner has not decided.
+4. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point (the new
    schematic triggers it too). New in
    21.21.0 so far: input-group, numberfield, otp, picklist, menubar, split-button, tree, tree-select, nav-menu, splitter, carousel, image-viewer, video-player, and the
    internal `shared/tree`. The script's `SMOKE` table may want pages for them.
-4. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
+5. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
    The confirm popup, the menus, the tree and the tree select were run in Chrome 109 and 149.
 
 ## Easy to miss

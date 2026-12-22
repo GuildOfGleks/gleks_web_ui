@@ -281,6 +281,24 @@ test('a table becomes columns, paired cell for cell', async () => {
   assert.match(ts, /import { GogColumn, GogColumnBodyDirective, GogTableComponent }/);
 });
 
+test('the end of a column resize', async () => {
+  const resized = (handler: string): Promise<{ html: string }> =>
+    migrate(
+      table(
+        '<th pResizableColumn>A</th>',
+        '<tr><td>{{ row.a }}</td></tr>',
+        ` [resizableColumns]="true" (onColResize)="${handler}"`,
+      ),
+    );
+  const { html } = await resized('save()');
+  assert.match(html, /\(columnWidthsChange\)="save\(\)"/);
+  assert.doesNotMatch(html, /TODO/);
+
+  const { html: read } = await resized('save($event.element)');
+  assert.match(read, /TODO\(gog-migrate\): .*columnWidthsChange/);
+  assert.doesNotMatch(read, /<gog-table[^>]*columnWidthsChange/);
+});
+
 test('a cell whose text does something keeps its template', async () => {
   const { html } = await migrate(
     table('<th>A</th>', '<tr><td><span (click)="copy(row.a)">{{ row.a }}</span></td></tr>'),

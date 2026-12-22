@@ -29,6 +29,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   the button. A popover is placed again when its content changes size.
 - **`migrate-primeng` converts splitters, steppers and toggle buttons**, and a breadcrumb that has an item
   template. A stepper becomes `gog-stepper` with its panels after it, each `[hidden]` until its step.
+- **`migrate-primeng` converts `(onColResize)`** of a table to `(columnWidthsChange)`. A handler that read the
+  old event is quoted in a `TODO`.
 - **`migrate-primeng` converts popovers and paginators, and what a class holds.** `@ViewChild('t') t: Table`
   gets the type of the component that is there now, and calls such as `t.filterGlobal()` or `pop.hide()` the
   names they have here: before, they compiled and failed in front of a reader. Components declared in an
@@ -217,6 +219,10 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Changed
 
+- **A dropdown panel opens down whenever it fits below its field.** With room on both sides it took the
+  larger one, so a field in the lower half of the window opened over what was above it. This is
+  `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-tree-select` and `gog-datepicker`;
+  `dropdownDirection` still fixes the side.
 - **`floatLabel="on"` no longer makes the field taller.** The label rests in the middle and moves onto the
   border, so the field keeps the height it has without one. `'in'` still grows, as its label stays inside.
 - **`gog-file-upload` without `multiple` says "Drop a file here or"**, in place of "files". Its word is
@@ -269,6 +275,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **`gog-datepicker` chose its side from a fixed height of 330px**, so a taller panel, one with a time row for
+  example, could run out of the window. The panel is measured now.
 - **A minus typed in a right-to-left page was drawn after the number**, as `5-`, in `gog-numberfield` and in
   `gog-inputfield type="number"`.
 - **The 24px target of a small button was off its centre in a right-to-left page**: the remove button of

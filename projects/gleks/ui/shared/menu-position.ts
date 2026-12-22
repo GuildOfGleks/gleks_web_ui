@@ -80,25 +80,14 @@ export function resolveMenuPlacement(
   const spaceAbove = Math.max(0, triggerRect.top - gap - viewportPadding);
   const spaceBelow = Math.max(0, viewport.height - triggerRect.bottom - gap - viewportPadding);
 
-  /*
-   * A menu drops *down* whenever it fits, even with more room above — that is the convention a
-   * menu button sets, and flipping a menu that fits would read as a glitch. `resolveDropdownDirection`
-   * decides on room alone (right for a listbox, which is showing a value the user is picking
-   * inside), so it is asked only for the case a menu genuinely cannot take: no room below.
-   */
-  const resolvedDirection =
-    preferred !== 'auto'
-      ? preferred
-      : spaceBelow >= menuSize.height
-        ? 'down'
-        : resolveDropdownDirection(
-            'auto',
-            triggerRect,
-            menuSize.height,
-            viewport.height,
-            gap,
-            viewportPadding,
-          );
+  const resolvedDirection = resolveDropdownDirection(
+    preferred,
+    triggerRect,
+    menuSize.height,
+    viewport.height,
+    gap,
+    viewportPadding,
+  );
 
   const availableHeight = Math.max(
     resolvedDirection === 'up' ? spaceAbove : spaceBelow,
