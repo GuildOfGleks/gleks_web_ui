@@ -301,6 +301,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **A page of many `gog-multiselect` or `gog-tree-select` fields was slow to appear**: each one made the browser lay
+  the page out again to measure its `+N` badge, chosen values or not. Four hundred took 3 s and take 0.1 s now. An empty
+  field measures nothing.
 - **`gog-datepicker` chose its side from a fixed height of 330px**, so a taller panel, one with a time row for
   example, could run out of the window. The panel is measured now.
 - **A minus typed in a right-to-left page was drawn after the number**, as `5-`, in `gog-numberfield` and in

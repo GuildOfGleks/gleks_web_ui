@@ -1,13 +1,13 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  afterNextRender,
+  afterRenderEffect,
   computed,
-  DestroyRef,
   type ElementRef,
   inject,
   PLATFORM_ID,
   type Signal,
   signal,
+  untracked,
 } from '@angular/core';
 
 import { resolveLengthToken } from '@guildofgleks/ui/shared';
@@ -28,37 +28,35 @@ export function gogLabelSummary(
   field: Signal<ElementRef<HTMLElement> | undefined>,
 ): Signal<GogMultiselectSummary> {
   const isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  const destroyRef = inject(DestroyRef);
   /** Width available to the summary text, tracked so the split recomputes as the field resizes. */
   const fieldWidth = signal(0);
   const fieldFont = signal('');
   const badgeFont = signal('');
   const badgeGap = signal(0);
 
-  // Measured entirely from a ResizeObserver rather than an after-render hook: the field is
-  // usually full width, so the space available to the summary changes when the *container*
-  // resizes — something Angular never renders for. `observe()` also fires once immediately,
-  // which covers the initial measurement, so one mechanism handles both.
-  afterNextRender(() => {
-    const el = field()?.nativeElement;
-    if (!el || typeof ResizeObserver === 'undefined') return;
+  // With nothing chosen there is nothing to fit, so an empty field measures nothing and is not
+  // observed: most of a page's fields are empty, and each of them used to force a layout.
+  const needed = computed(() => labels().length > 0);
 
-    const read = () => {
-      fieldWidth.set(el.clientWidth);
-      const style = getComputedStyle(el);
-      fieldFont.set(style.font);
-      const badgeSize = resolveLengthToken(
-        el,
-        '--gog-multiselect-overflow-font-size',
-        Number.parseFloat(style.fontSize),
-      );
-      badgeFont.set(`${style.fontWeight} ${badgeSize}px ${style.fontFamily}`);
-      badgeGap.set(Number.parseFloat(style.columnGap) || 0);
-    };
-    const observer = new ResizeObserver(read);
-    observer.observe(el);
-    read();
-    destroyRef.onDestroy(() => observer.disconnect());
+  // From a ResizeObserver rather than on render alone: the field is usually full width, so the space
+  // available to the summary changes when the *container* resizes, which Angular never renders for.
+  afterRenderEffect({
+    earlyRead: (onCleanup) => {
+      const el = field()?.nativeElement;
+      if (!el || !needed() || typeof ResizeObserver === 'undefined') return;
+
+      const read = () => {
+        fieldWidth.set(el.clientWidth);
+        const style = getComputedStyle(el);
+        fieldFont.set(style.font);
+        badgeFont.set(`${style.fontWeight} ${badgeFontSize(el, style)}px ${style.fontFamily}`);
+        badgeGap.set(Number.parseFloat(style.columnGap) || 0);
+      };
+      const observer = new ResizeObserver(read);
+      observer.observe(el);
+      untracked(read);
+      onCleanup(() => observer.disconnect());
+    },
   });
 
   return computed(() => {
@@ -72,6 +70,26 @@ export function gogLabelSummary(
     const gap = badgeGap();
     return fitLabels(all, width, measureWith(font), (count) => measureBadge(`+${count}`) + gap);
   });
+}
+
+const BADGE_FONT_SIZE = '--gog-multiselect-overflow-font-size';
+
+/**
+ * The badge's font sizes measured in this frame, by what they depend on. Resolving the token puts an
+ * element in the page for a moment, so the next field to read its width lays the page out again: four
+ * hundred fields took three seconds. Fields that say the same share one measurement.
+ */
+const badgeFontSizes = new Map<string, number>();
+
+function badgeFontSize(el: HTMLElement, style: CSSStyleDeclaration): number {
+  const key = `${style.getPropertyValue(BADGE_FONT_SIZE)}|${style.fontSize}`;
+  let size = badgeFontSizes.get(key);
+  if (size === undefined) {
+    size = resolveLengthToken(el, BADGE_FONT_SIZE, Number.parseFloat(style.fontSize));
+    if (!badgeFontSizes.size) requestAnimationFrame(() => badgeFontSizes.clear());
+    badgeFontSizes.set(key, size);
+  }
+  return size;
 }
 
 /** One shared 2D context; creating a canvas per measurement is what makes this approach slow. */
