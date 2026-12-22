@@ -232,6 +232,35 @@ describe('GogCarouselComponent', () => {
     await vi.waitFor(() => expect(host.index()).toBe(2));
   });
 
+  it('follows a turn of the wheel that no scrollend comes after', () => {
+    // jsdom has no `onscrollend`, and the component asks for it.
+    Object.defineProperty(HTMLElement.prototype, 'onscrollend', {
+      value: null,
+      configurable: true,
+    });
+    vi.useFakeTimers();
+    try {
+      const { host, all } = setup();
+      const viewport = all('.gog-carousel__viewport')[0];
+      Object.defineProperty(viewport, 'clientWidth', { value: 100 });
+      Object.defineProperty(viewport, 'scrollWidth', { value: 500 });
+      viewport.getBoundingClientRect = () => new DOMRect(0, 0, 100, 50);
+      all('.gog-carousel__slide').forEach((slide, i) => {
+        slide.getBoundingClientRect = () => new DOMRect((i - 2) * 100, 0, 100, 50);
+      });
+      viewport.dispatchEvent(new Event('scroll'));
+      vi.advanceTimersByTime(1000);
+      expect(host.index()).toBe(0);
+      viewport.dispatchEvent(new Event('wheel'));
+      viewport.dispatchEvent(new Event('scroll'));
+      vi.advanceTimersByTime(1000);
+      expect(host.index()).toBe(2);
+    } finally {
+      vi.useRealTimers();
+      delete (HTMLElement.prototype as Partial<HTMLElement>).onscrollend;
+    }
+  });
+
   it('does not take a move cut short by the next one for the reader’s', () => {
     const { fixture, host, all } = setup();
     const viewport = all('.gog-carousel__viewport')[0];

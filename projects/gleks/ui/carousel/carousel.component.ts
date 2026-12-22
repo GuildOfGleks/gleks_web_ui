@@ -36,7 +36,7 @@ const DEFAULT_LABELS = {
   playSlides: 'Play the slides',
 };
 
-/** How long the scroll has to be still to count as over, where the browser has no `scrollend`. */
+/** How long the scroll has to be still to count as over, where no `scrollend` says so. */
 const SETTLE_MS = 150;
 
 /** Copies past each end of an endless row beyond those in view: room for a few quick presses. */
@@ -408,20 +408,31 @@ export class GogCarouselComponent<T = GogImage> {
       this.moving = false;
       viewport.style.scrollSnapType = '';
     };
+    const settleSoon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = undefined;
+        settled();
+      }, SETTLE_MS);
+    };
     viewport.addEventListener('wheel', taken, listen);
     viewport.addEventListener('touchstart', taken, listen);
     if ('onscrollend' in viewport) {
-      viewport.addEventListener('scrollend', settled, listen);
-    } else {
-      // @legacy(chrome<114 safari<26.2) Delete the timer; `scrollend` does it.
-      (viewport as HTMLElement).addEventListener(
-        'scroll',
+      viewport.addEventListener(
+        'scrollend',
         () => {
           clearTimeout(timer);
-          timer = setTimeout(settled, SETTLE_MS);
+          timer = undefined;
+          settled();
         },
         listen,
       );
+      // WebKit sends no `scrollend` after a turn of the wheel that it does not animate.
+      viewport.addEventListener('wheel', settleSoon, listen);
+      viewport.addEventListener('scroll', () => timer !== undefined && settleSoon(), listen);
+    } else {
+      // @legacy(chrome<114 safari<26.2) Delete the timer; `scrollend` does it.
+      (viewport as HTMLElement).addEventListener('scroll', settleSoon, listen);
     }
 
     let width = viewport.clientWidth;
