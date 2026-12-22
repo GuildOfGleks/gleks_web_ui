@@ -61,6 +61,165 @@
       <gog-column field="updated" header="Updated" minWidth="8rem" />
     </gog-table>
 
+    <h3>align and cellClass</h3>
+    <p class="table-page__note">
+      <code>align</code> moves a column's header and cells together; <code>'end'</code> follows the
+      text direction. <code>cellClass</code> is one class for every cell, or a function of the row:
+      scores above 70 are bold here.
+    </p>
+    <gog-table [value]="serverSample" size="sm" [showRowNumbers]="false">
+      <gog-column field="name" header="Name" />
+      <gog-column field="team" header="Team" align="center" [sortable]="true" />
+      <gog-column
+        field="score"
+        header="Score"
+        align="end"
+        [sortable]="true"
+        [cellClass]="scoreClass"
+      />
+    </gog-table>
+
+    <h3>striped, rowStyle and rowClass</h3>
+    <p class="table-page__note">
+      <code>striped</code> tints every second row; hover, press and selection show over it.
+      <code>rowStyle</code> and <code>rowClass</code> take the row: the planned one is in italics.
+      The row belongs to the table, so a class from your component's own stylesheet does not match
+      it — use a global one, or <code>rowStyle</code>.
+    </p>
+    <gog-table
+      [value]="rows"
+      size="sm"
+      [striped]="true"
+      [rowStyle]="plannedStyle"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" />
+      <gog-column field="status" header="Status" />
+      <gog-column field="owner" header="Owner" />
+    </gog-table>
+
+    <h3>showColumnFilters</h3>
+    <p class="table-page__note">
+      One switch shows a field under every title, each filtering by its own column; off, there is no
+      row and no filtering. <code>filterMatch</code> says how a column matches, or takes its field
+      away with <code>null</code>, and a <code>gogColumnFilter</code> template puts another control
+      there. Give that control a name, and a dropdown <code>appendToBody</code>, or the table's
+      scroll region clips its panel.
+    </p>
+    <gog-checkbox label="showColumnFilters" [(checked)]="columnFiltersShown" />
+    <gog-table
+      id="filter-demo"
+      [value]="tallRows"
+      size="sm"
+      maxHeight="16rem"
+      [stickyHeader]="true"
+      [showTotal]="true"
+      [showColumnFilters]="columnFiltersShown()"
+      [(columnFilters)]="columnFilters"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="owner" header="Owner" [sortable]="true" filterMatch="equals">
+        <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+          <gog-select
+            [size]="size"
+            ariaLabel="Filter by owner"
+            placeholder="Any"
+            [options]="ownerOptions"
+            [clearable]="true"
+            [appendToBody]="true"
+            [value]="value"
+            (valueChange)="set($event)"
+          />
+        </ng-template>
+      </gog-column>
+      <gog-column field="updated" header="Updated" filterMatch="startsWith" />
+    </gog-table>
+    <p class="table-page__note">
+      columnFilters: <code>{{ columnFilters() | json }}</code>
+    </p>
+
+    <h3>[showHeader]="false"</h3>
+    <p class="table-page__note">
+      No header at all, for rows that explain themselves. Screen readers lose the column names with
+      it.
+    </p>
+    <gog-table [value]="firstRows" size="sm" [showHeader]="false" [showRowNumbers]="false">
+      <gog-column field="component" />
+      <gog-column field="updated" align="end" />
+    </gog-table>
+
+    <h3>table[gogTable]</h3>
+    <p class="table-page__note">
+      For a table that is not rows of one shape under columns: your own <code>&lt;table&gt;</code>,
+      with the look of <code>gog-table</code> and none of its behaviour. It takes <code>size</code>,
+      <code>striped</code> and <code>showColumnBorders</code>. Left, names and values; right,
+      grouped headers and cells that span rows.
+    </p>
+    <div class="table-page__pair table-page__pair--wide">
+      <table id="native-list" gogTable size="sm" striped>
+        <tbody>
+          <tr>
+            <th scope="row">Blocked</th>
+            <td>No</td>
+          </tr>
+          <tr>
+            <th scope="row">Last sign-in</th>
+            <td>Today, 09:14</td>
+          </tr>
+          <tr>
+            <th scope="row">Role</th>
+            <td><gog-tag size="xsm" variant="info">Reviewer</gog-tag></td>
+          </tr>
+        </tbody>
+      </table>
+      <table id="native-spans" gogTable size="sm" showColumnBorders>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Team</th>
+            <th scope="col" rowspan="2">Member</th>
+            <th scope="colgroup" colspan="2">Hours</th>
+          </tr>
+          <tr>
+            <th scope="col">Plan</th>
+            <th scope="col">Fact</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2">Design</th>
+            <td>Mila</td>
+            <td>40</td>
+            <td>38</td>
+          </tr>
+          <tr>
+            <td>Oskar</td>
+            <td>20</td>
+            <td>24</td>
+          </tr>
+        </tbody>
+        <tbody>
+          <tr>
+            <th scope="rowgroup" rowspan="2">Data</th>
+            <td>Ines</td>
+            <td>40</td>
+            <td>40</td>
+          </tr>
+          <tr>
+            <td>Teo</td>
+            <td>32</td>
+            <td>30</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="2">Total</th>
+            <td>132</td>
+            <td>132</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
     <h3>gogTableEmpty</h3>
     <p class="table-page__note">
       With no rows the table shows <code>emptyMessage</code> as text in one cell, and a filter that
@@ -159,6 +318,313 @@
       <gog-column field="updated" header="Updated" />
     </gog-table>
     <code>sort: {{ startSortLabel() }}</code>
+
+    <h3>filter</h3>
+    <p class="table-page__note">
+      <code>[filter]="search()"</code> looks in every column, and a new text goes back to page 1.
+      "Status" has <code>[filterable]="false"</code>, so "ready" finds nothing; "Updated" is not a
+      column here, and <code>filterFields</code> adds it, so "7 days" does.
+    </p>
+    <gog-inputfield
+      class="table-page__search"
+      ariaLabel="Search the rows"
+      iconName="search"
+      placeholder="Search"
+      size="sm"
+      [(value)]="search"
+    />
+    <gog-table
+      id="search-demo"
+      [value]="manyRows"
+      size="sm"
+      ariaLabel="Searched rows"
+      [filter]="search()"
+      [filterFields]="['updated']"
+      [pageSize]="5"
+      [showTotal]="true"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" [filterable]="false" />
+      <gog-column field="owner" header="Owner" />
+      <ng-template gogTableEmpty>
+        <gog-empty-state iconName="search" heading="Nothing found" size="sm" />
+      </ng-template>
+    </gog-table>
+
+    <h3>gogRowDetail</h3>
+    <p class="table-page__note">
+      The template adds the column of buttons itself and opens under the row.
+      <code>[(expandedRows)]</code> is the open rows. "Accordion" has no owner, so
+      <code>[rowExpandable]</code> gives it no button.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="openRows.set([...rows])">open all</button>
+      <button type="button" (click)="openRows.set([])">close all</button>
+    </div>
+    <gog-table
+      id="detail-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Rows with details"
+      [striped]="true"
+      selectionMode="multiple"
+      [rowExpandable]="hasOwner"
+      [(expandedRows)]="openRows"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" />
+      <gog-column field="updated" header="Updated" />
+      <ng-template gogRowDetail [gogRowDetailTypeOf]="rows" let-row>
+        <table gogTable size="xsm">
+          <tbody>
+            <tr>
+              <th scope="row">Owner</th>
+              <td>{{ row.owner }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Last change</th>
+              <td>{{ row.updated }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </ng-template>
+    </gog-table>
+    <code>expandedRows: {{ names(openRows()) }}</code>
+
+    <h3>expandMode="single"</h3>
+    <p class="table-page__note">Opening a row closes the other. Any content fits, a table too.</p>
+    <gog-table
+      id="detail-single"
+      [value]="firstRows"
+      size="sm"
+      expandMode="single"
+      [showRowNumbers]="false"
+    >
+      <gog-column field="component" header="Component" />
+      <gog-column field="status" header="Status" />
+      <ng-template gogRowDetail>
+        <gog-table [value]="firstRows" size="xsm" ariaLabel="Nested table">
+          <gog-column field="owner" header="Owner" />
+          <gog-column field="updated" header="Updated" />
+        </gog-table>
+      </ng-template>
+    </gog-table>
+
+    <h3>resizable columns</h3>
+    <p class="table-page__note">
+      Drag a header's edge, or Tab to it and use the arrow keys: Shift for a larger step, Home for
+      the narrowest, Escape to drop a drag. The table grows and scrolls; the other columns keep
+      their width. <code>[(columnWidths)]</code> holds the result by <code>field</code> and emits
+      once per drag, ready to save. "Status" here has <code>[resizable]="false"</code>.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="widths.set({})">columnWidths = {{ '{}' }}</button>
+    </div>
+    <gog-table
+      id="resize-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Resizable columns"
+      [resizable]="true"
+      [(columnWidths)]="widths"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" [resizable]="false" />
+      <gog-column field="owner" header="Owner" minWidth="100px" maxWidth="300px" />
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+    <code>columnWidths: {{ widths() | json }}</code>
+
+    <h3>resizeMode="fit"</h3>
+    <p class="table-page__note">
+      The table keeps its width, and a column takes from the next one; the last has no handle.
+    </p>
+    <gog-table
+      id="resize-fit"
+      [value]="rows"
+      size="sm"
+      [resizable]="true"
+      resizeMode="fit"
+      [showRowNumbers]="false"
+    >
+      <gog-column field="component" header="Component" />
+      <gog-column field="owner" header="Owner" />
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+
+    <h3>reorderable columns</h3>
+    <p class="table-page__note">
+      Drag a header, or Tab to it and press Ctrl+Shift+Left or Right. A drag does not sort, and
+      Escape drops it. <code>[(columnOrder)]</code> holds the result as a list of
+      <code>field</code>s; here the columns resize as well, and the widths follow their columns.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="order.set([])">columnOrder = []</button>
+    </div>
+    <gog-table
+      id="reorder-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Reorderable columns"
+      [reorderable]="true"
+      [(columnOrder)]="order"
+      [resizable]="true"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="status" header="Status" />
+      <gog-column field="owner" header="Owner" />
+      <gog-column field="updated" header="Updated" />
+    </gog-table>
+    <code>columnOrder: {{ order() | json }}</code>
+
+    <h3>groupBy, with gogRowGroup</h3>
+    <p class="table-page__note">
+      The data is in no order: the table puts each status together. A sort works inside the groups.
+      Pages hold five rows, so a group that runs over is headed again, with its whole count.
+    </p>
+    <gog-table
+      id="group-demo"
+      [value]="groupedRows"
+      size="sm"
+      ariaLabel="Grouped rows"
+      groupBy="status"
+      [pageSize]="5"
+      selectionMode="multiple"
+    >
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="owner" header="Owner" [sortable]="true" />
+      <ng-template gogRowGroup [gogRowGroupTypeOf]="groupedRows" let-status let-rows="rows">
+        {{ status }}: {{ rows.length }}
+      </ng-template>
+    </gog-table>
+
+    <h3>groupDisplay="span"</h3>
+    <p class="table-page__note">
+      One cell beside the group, drawn by the column of that field. It belongs to no row, so a press
+      on it presses none.
+    </p>
+    <gog-table
+      id="group-span"
+      [value]="groupedRows"
+      size="sm"
+      ariaLabel="Grouped rows with a spanning cell"
+      groupBy="status"
+      groupDisplay="span"
+      [interactiveRows]="true"
+      [striped]="true"
+      [showRowNumbers]="false"
+      [showColumnBorders]="true"
+    >
+      <gog-column field="status" header="Status" [sortable]="true" />
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="owner" header="Owner" />
+    </gog-table>
+
+    <h3>rowChildren</h3>
+    <p class="table-page__note">
+      The rows are the app's own objects, with their nested ones in a field that
+      <code>rowChildren</code> names. A sort orders each level by itself, a filter keeps what it
+      finds with its parents, and a page holds three of the top level, whatever is open under them.
+      <code>selectionCascade</code> ties a parent's checkbox to those under it.
+    </p>
+    <gog-inputfield
+      class="table-page__search"
+      ariaLabel="Search departments"
+      placeholder="Search"
+      size="sm"
+      [clearable]="true"
+      [(value)]="departmentSearch"
+    />
+    <div class="table-page__actions">
+      <button type="button" (click)="treeTable.expandAll()">expandAll()</button>
+      <button type="button" (click)="treeTable.collapseAll()">collapseAll()</button>
+    </div>
+    <gog-table
+      #treeTable
+      id="tree-demo"
+      [value]="departments"
+      size="sm"
+      ariaLabel="Departments"
+      dataKey="id"
+      rowChildren="children"
+      [(expandedKeys)]="openDepartments"
+      [filter]="departmentSearch()"
+      [pageSize]="3"
+      [showTotal]="true"
+      selectionMode="multiple"
+      [selectionCascade]="true"
+      [(selection)]="pickedDepartments"
+    >
+      <gog-column field="name" header="Department" [sortable]="true" />
+      <gog-column field="head" header="Head" />
+      <gog-column field="people" header="People" align="end" width="120px" [sortable]="true" />
+    </gog-table>
+    <code> expandedKeys: {{ openDepartments() | json }} · selection: {{ departmentNames() }} </code>
+
+    <h3>loadChildren</h3>
+    <p class="table-page__note">
+      Nested rows fetched when their parent is first opened, here after 600ms. "Archive" answers
+      with an error the first time: it closes, and opening it again tries again.
+    </p>
+    <gog-table
+      id="tree-lazy"
+      [value]="folders"
+      size="sm"
+      ariaLabel="Folders"
+      dataKey="path"
+      [loadChildren]="fetchFolder"
+      rowLeaf="file"
+      [showRowNumbers]="false"
+      (gogLoadError)="folderError.set($event.row.path)"
+    >
+      <gog-column field="name" header="Name">
+        <ng-template gogColumnBody [gogColumnBodyTypeOf]="folders" let-folder>
+          <gog-icon [name]="folder.file ? 'file' : 'folder'" /> {{ folder.name }}
+        </ng-template>
+      </gog-column>
+      <gog-column field="size" header="Size" align="end" width="120px" />
+    </gog-table>
+    <code>gogLoadError: {{ folderError() }}</code>
+
+    <h3>a context menu on the rows, with rowOf</h3>
+    <p class="table-page__note">
+      <code>[gogContextMenuResolve]="table.rowOf"</code> hands the menu the row. Right-click a row
+      or an open detail, hold a finger on it, or focus it and press Shift+F10. The header keeps the
+      browser's menu.
+    </p>
+    <gog-table
+      #menuTable
+      id="menu-demo"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Rows with a context menu"
+      [interactiveRows]="true"
+      [gogContextMenu]="rowMenu"
+      [gogContextMenuResolve]="menuTable.rowOf"
+    >
+      <gog-column field="component" header="Component" [sortable]="true">
+        <ng-template gogColumnBody [gogColumnBodyTypeOf]="rows" let-row>
+          <gog-icon name="info" /> {{ row.component }}
+        </ng-template>
+      </gog-column>
+      <gog-column field="status" header="Status" />
+      <ng-template gogRowDetail [gogRowDetailTypeOf]="rows" let-row
+        >Updated: {{ row.updated }}</ng-template
+      >
+    </gog-table>
+    <gog-context-menu #rowMenu ariaLabel="Row actions">
+      <ng-template gogContextMenuContent let-row [gogContextMenuContentTypeOf]="rows">
+        <button gogMenuItem type="button" (click)="menuPick.set('open ' + row?.component)">
+          Open {{ row?.component }}
+        </button>
+        <button gogMenuItem type="button" (click)="menuPick.set('copy ' + row?.component)">
+          Copy
+        </button>
+      </ng-template>
+    </gog-context-menu>
+    <code>picked: {{ menuPick() }}</code>
 
     <h3>selection</h3>
     <p class="table-page__note">
@@ -266,7 +732,7 @@
   <app-doc-section
     id="configuration"
     title="Configuration"
-    lead="The total's word, the empty message and the names of the pagination and the selection checkboxes come from GOG_CONFIG.labels; the rows-per-page select from GOG_CONFIG.paginator."
+    lead="Row density comes from GOG_CONFIG.table.size and the pagination's from paginator.size (not control.size: a table's default is 'lg'). The total's word, the empty message and the names of the pagination and the selection checkboxes come from GOG_CONFIG.labels; the rows-per-page select from GOG_CONFIG.paginator."
   >
     <pre class="table-page__config"><code>provideGogConfig({{ scopeConfig | json }})</code></pre>
     <app-doc-matrix rowAxis="where" colAxis="">
@@ -276,7 +742,6 @@
             <app-table-config-scope>
               <gog-table
                 [value]="rows"
-                size="sm"
                 selectionMode="multiple"
                 [pageSize]="3"
                 [showTotal]="true"
@@ -284,14 +749,13 @@
               >
                 <gog-column field="component" header="Komponente" />
               </gog-table>
-              <gog-table [value]="noRows" size="sm" [showRowNumbers]="false">
+              <gog-table [value]="noRows" [showRowNumbers]="false">
                 <gog-column field="component" header="Komponente" />
               </gog-table>
             </app-table-config-scope>
           } @else {
             <gog-table
               [value]="rows"
-              size="sm"
               selectionMode="multiple"
               [pageSize]="3"
               [showTotal]="true"
@@ -299,7 +763,7 @@
             >
               <gog-column field="component" header="Component" />
             </gog-table>
-            <gog-table [value]="noRows" size="sm" [showRowNumbers]="false">
+            <gog-table [value]="noRows" [showRowNumbers]="false">
               <gog-column field="component" header="Component" />
             </gog-table>
           }

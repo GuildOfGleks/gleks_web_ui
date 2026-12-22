@@ -1,10 +1,6 @@
 /**
- * The trigger's one-line summary of a multiselect's selection.
- *
- * Its own file rather than a member of `multiselect.component.ts`, because `public-api.ts`
- * re-exports that module wholesale — a helper exported there becomes public API nobody decided
- * to support (see docs/backlog.md, "Incidental public exports"). Here it stays
- * internal and still testable.
+ * The one-line summary of what is chosen, in the triggers of `gog-multiselect` and
+ * `gog-tree-select`.
  */
 /** What the trigger shows: the labels that fit on one line, and how many did not. */
 
@@ -34,10 +30,13 @@ export function fitLabels(
   width: number,
 
   measure: (text: string) => number,
+
+  /** Room a `+N` badge takes, with the gap before it; measured as text unless the caller knows better. */
+  badgeWidth: (count: number) => number = (count) => measure(` +${count}`),
 ): GogMultiselectSummary {
   // Room the "+N" badge will need; reserved up front so adding it can't cause a second overflow.
 
-  const reserve = labels.length > 1 ? measure(` +${labels.length}`) : 0;
+  const reserve = labels.length > 1 ? badgeWidth(labels.length) : 0;
 
   let text = '';
 

@@ -13,6 +13,8 @@
  *   <html data-theme="bevel">
  */
 
+:root[data-gog-theme='bevel'],
+[data-gog-theme='bevel'],
 :root[data-theme='bevel'],
 [data-theme='bevel'] {
   color-scheme: light;

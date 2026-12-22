@@ -1,0 +1,136 @@
+<app-doc-page unit="input-group">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Fields, buttons and text joined into one row. The group has no state of its own; each field keeps its own."
+  >
+    <h3>size × state</h3>
+    <p class="input-group-page__note">
+      <code>size</code> is set once, on the group. An error stays under its own field and moves no
+      neighbour.
+    </p>
+    <app-doc-matrix rowAxis="size" colAxis="state">
+      <ng-template appDocCell [rows]="sizes" [cols]="states" let-size let-state="col">
+        <gog-input-group class="input-group-page__cell" ariaLabel="Phone" [size]="size">
+          <gog-select
+            class="input-group-page__code"
+            ariaLabel="Country code"
+            optionLabel="label"
+            optionValue="value"
+            [options]="codes"
+            [disabled]="state === 'disabled'"
+            [(value)]="code"
+          />
+          <gog-inputfield
+            ariaLabel="Number"
+            placeholder="Number"
+            [disabled]="state === 'disabled'"
+            [errorMessage]="state === 'errorMessage' ? 'Enter a number' : ''"
+          />
+          <gog-button [disabled]="state === 'disabled'">Check</gog-button>
+        </gog-input-group>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+
+  <app-doc-section id="content" title="Content & layout">
+    <h3>what goes in</h3>
+    <p class="input-group-page__note">
+      Any of the fields that have a box, <code>gog-button</code>, a link with
+      <code>gogButton</code>, and text in a <code>gogInputGroupText</code>. Fields share the space
+      evenly; buttons and text take their own.
+    </p>
+    <gog-input-group class="input-group-page__row" ariaLabel="Weight">
+      <span gogInputGroupText>about</span>
+      <gog-inputfield ariaLabel="Weight" type="number" />
+      <span gogInputGroupText>kg</span>
+    </gog-input-group>
+    <gog-input-group class="input-group-page__row" ariaLabel="Filter">
+      <gog-autocomplete
+        ariaLabel="Code"
+        placeholder="Code"
+        optionLabel="label"
+        optionValue="value"
+        [options]="codes"
+      />
+      <gog-multiselect
+        ariaLabel="Codes"
+        placeholder="Codes"
+        optionLabel="label"
+        optionValue="value"
+        [options]="codes"
+      />
+      <gog-datepicker ariaLabel="From" placeholder="From" />
+      <gog-button variant="outline" ariaLabel="Search"><gog-icon name="search" /></gog-button>
+    </gog-input-group>
+    <gog-input-group class="input-group-page__row" ariaLabel="Address">
+      <gog-button variant="secondary">Copy</gog-button>
+      <gog-inputfield ariaLabel="Address" [value]="address" [readonly]="true" />
+      <a gogButton href="#content">Open</a>
+    </gog-input-group>
+
+    <h3>a set width</h3>
+    <p class="input-group-page__note">
+      The row is a flex container, so one field's width is its <code>flex</code>: the code here has
+      a class with <code>flex: 0 0 7rem</code>.
+    </p>
+    <gog-input-group class="input-group-page__row" ariaLabel="Phone">
+      <gog-select
+        class="input-group-page__code"
+        ariaLabel="Country code"
+        optionLabel="label"
+        optionValue="value"
+        [options]="codes"
+        [(value)]="code"
+      />
+      <gog-inputfield ariaLabel="Number" placeholder="Number" [(value)]="phone" />
+      <gog-button>Check</gog-button>
+    </gog-input-group>
+
+    <h3>labels</h3>
+    <p class="input-group-page__note">
+      A field's own label works in every <code>floatLabel</code>: what has none lines up with the
+      boxes.
+    </p>
+    <app-doc-matrix rowAxis="floatLabel" colAxis="">
+      <ng-template appDocCell [rows]="floats" [cols]="groupColumn" let-float>
+        <gog-input-group class="input-group-page__cell" ariaLabel="Phone">
+          <gog-select
+            label="Code"
+            [floatLabel]="float"
+            optionLabel="label"
+            optionValue="value"
+            [options]="codes"
+            [(value)]="code"
+          />
+          <gog-inputfield label="Number" [floatLabel]="float" errorMessage="Enter a number" />
+          <gog-button>Check</gog-button>
+        </gog-input-group>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="With ariaLabel the row is a role='group' of that name. Without one it has no role, as a group nobody can name says nothing."
+  >
+    <p class="input-group-page__note">
+      Read from the live DOM. The group's name does not name the fields: give each a
+      <code>label</code> or an <code>ariaLabel</code> of its own.
+    </p>
+    <app-doc-matrix rowAxis="group" colAxis="">
+      <ng-template appDocCell [rows]="a11yStates" [cols]="groupColumn" let-state>
+        <app-doc-attrs target="gog-input-group">
+          <gog-input-group
+            class="input-group-page__cell"
+            [ariaLabel]="state === 'ariaLabel unset' ? '' : 'Phone'"
+          >
+            <gog-inputfield ariaLabel="Number" />
+            <gog-button>Check</gog-button>
+          </gog-input-group>
+        </app-doc-attrs>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+</app-doc-page>

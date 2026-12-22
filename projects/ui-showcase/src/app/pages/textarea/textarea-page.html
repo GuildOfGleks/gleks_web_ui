@@ -208,6 +208,9 @@
             @case ('default') {
               <gog-textarea label="Notes" [rows]="2" />
             }
+            @case ('ariaLabel, no label') {
+              <gog-textarea ariaLabel="Search notes" [rows]="2" />
+            }
             @case ('[disabled]="true"') {
               <gog-textarea label="Notes" [rows]="2" [disabled]="true" />
             }

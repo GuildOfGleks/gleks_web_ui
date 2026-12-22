@@ -1,4 +1,4 @@
-<div class="gog-table-wrapper gog-contained-layout">
+<div #wrapper class="gog-table-wrapper gog-contained-layout">
   <!--
     The vertical axis is enabled only when the table has been capped. Left on for an uncapped
     table, `gog-scroll` would make this viewport a scroll container on both axes, which puts it
@@ -22,22 +22,26 @@
       [class.gog-table--col-borders]="showColumnBorders()"
       [class.gog-table--loading]="loading()"
       [class.gog-table--sticky-header]="stickyHeader()"
-      [class.gog-table--auto-layout]="!fullWidth()"
+      [class.gog-table--auto-layout]="!fullWidth() && !hasSetWidths()"
       [class.gog-table--in-frame]="maxHeight()"
-      [style.width]="fullWidth() ? '100%' : 'fit-content'"
+      [class.gog-table--reordering]="reordering()"
+      [style.width]="tableWidth()"
       [attr.aria-rowcount]="ariaRowCount()"
       [attr.aria-label]="ariaLabel() || null"
     >
       <colgroup>
+        @if (detailSlot()) {
+          <col class="gog-table__col--expand" />
+        }
         @if (hasSelectionColumn()) {
           <col class="gog-table__col--select" />
         }
         @if (showRowNumbers()) {
           <col class="gog-table__col--num" />
         }
-        @for (col of columns(); track col.field()) {
+        @for (col of orderedColumns(); track col.field()) {
           <col
-            [style.width]="col.width() || null"
+            [style.width]="columnWidth(col)"
             [style.min-width]="col.minWidth() || null"
             [style.max-width]="col.maxWidth() || null"
           />
@@ -72,57 +76,131 @@
           <span class="gog-visually-hidden">{{ resolvedLabels().rowSelected }}, </span>
         }
       </ng-template>
-      <thead #thead>
-        <tr>
-          @if (hasSelectionColumn()) {
-            <th class="gog-table__th gog-table__th--select" scope="col">
-              <!--
+      @if (showHeader()) {
+        <thead #thead>
+          <tr #titleRow class="gog-table__title-row">
+            <!-- A td: the column of buttons has no title, and an empty header cell is a nameless one. -->
+            @if (detailSlot()) {
+              <td class="gog-table__th gog-table__th--expand"></td>
+            }
+            @if (hasSelectionColumn()) {
+              <th class="gog-table__th gog-table__th--select" scope="col">
+                <!--
                 Only `multiple` gets a select-all: in `single` mode there is nothing to select
                 all of, and a checkbox that can only ever check one row is a lie.
               -->
-              @if (selectionMode() === 'multiple') {
-                <gog-checkbox
-                  [checked]="allPageRowsSelected()"
-                  [indeterminate]="somePageRowsSelected()"
-                  [disabled]="loading() || visibleRows().length === 0"
-                  [ariaLabel]="resolvedLabels().selectAllRows"
-                  (checkedChange)="toggleAllOnPage($event)"
-                />
-              }
-            </th>
-          }
-          @if (showRowNumbers()) {
-            <th class="gog-table__th gog-table__th--num" scope="col">#</th>
-          }
-          @for (col of columns(); track col.field()) {
-            <!--
+                @if (selectionMode() === 'multiple') {
+                  <gog-checkbox
+                    [checked]="allPageRowsSelected()"
+                    [indeterminate]="somePageRowsSelected()"
+                    [disabled]="loading() || visibleRows().length === 0"
+                    [ariaLabel]="resolvedLabels().selectAllRows"
+                    (checkedChange)="toggleAllOnPage($event)"
+                  />
+                }
+              </th>
+            }
+            @if (showRowNumbers()) {
+              <th class="gog-table__th gog-table__th--num" scope="col">#</th>
+            }
+            @for (col of orderedColumns(); track col.field()) {
+              <!--
               The ARIA sortable-table pattern: the state is `aria-sort` on the header cell, and the
               control is a real <button> inside it, so a screen reader meets "Name, button" rather
               than a focusable header that happens to sort. The button's hit area is stretched over
               the whole cell (`::after`), so a press on the cell's padding still sorts.
             -->
-            <th
-              class="gog-table__th"
-              scope="col"
-              [class.gog-table__th--sortable]="col.sortable() && !loading()"
-              [class.gog-table__th--sorted]="getSortDirection(col.field())"
-              [attr.aria-sort]="getAriaSort(col.field())"
-            >
-              @if (col.sortable() && !loading()) {
-                <button type="button" class="gog-table__sort-button" (click)="handleSortClick(col)">
+              <th
+                class="gog-table__th"
+                scope="col"
+                [class.gog-table__th--sortable]="col.sortable() && !loading()"
+                [class.gog-table__th--sorted]="getSortDirection(col.field())"
+                [class.gog-table__cell--center]="col.align() === 'center'"
+                [class.gog-table__cell--end]="col.align() === 'end'"
+                [class.gog-table__th--resizable]="showsResizeHandle($index)"
+                [class.gog-table__th--reorderable]="reorderable()"
+                [class.gog-table__th--dragged]="reordering()?.col === col"
+                [attr.tabindex]="takesHeaderFocus(col) ? 0 : null"
+                [attr.aria-keyshortcuts]="takesHeaderFocus(col) ? reorderShortcuts : null"
+                (pointerdown)="onReorderStart(col, $index, $event)"
+                (keydown)="onReorderKeydown(col, $index, $event)"
+                [attr.aria-sort]="getAriaSort(col.field())"
+                [attr.aria-label]="showsResizeHandle($index) ? headerName(col) : null"
+              >
+                @if (col.sortable() && !loading()) {
+                  <button
+                    type="button"
+                    class="gog-table__sort-button"
+                    [attr.aria-keyshortcuts]="reorderable() ? reorderShortcuts : null"
+                    (click)="handleSortClick(col)"
+                  >
+                    <ng-container
+                      *ngTemplateOutlet="headerContent; context: { $implicit: col, sortable: true }"
+                    />
+                  </button>
+                } @else {
                   <ng-container
-                    *ngTemplateOutlet="headerContent; context: { $implicit: col, sortable: true }"
+                    *ngTemplateOutlet="headerContent; context: { $implicit: col, sortable: false }"
                   />
-                </button>
-              } @else {
-                <ng-container
-                  *ngTemplateOutlet="headerContent; context: { $implicit: col, sortable: false }"
-                />
+                }
+                <!--
+                  ARIA's window splitter: a focusable separator with a value. A press on it is never
+                  a sort, since it lies over the sort button's stretched area.
+                -->
+                @if (showsResizeHandle($index)) {
+                  <span
+                    class="gog-table__resize-handle"
+                    [class.gog-table__resize-handle--active]="resizingField() === col.field()"
+                    role="separator"
+                    tabindex="0"
+                    aria-orientation="vertical"
+                    [attr.aria-label]="resolvedLabels().resizeColumn + ' ' + headerName(col)"
+                    [attr.aria-valuenow]="resizeNow(col)"
+                    [attr.aria-valuemin]="resizeLimits(col).min"
+                    [attr.aria-valuemax]="resizeLimits(col).max"
+                    (focus)="onResizeFocus()"
+                    (pointerdown)="onResizeStart(col, $index, $event)"
+                    (pointermove)="onResizeMove($event)"
+                    (pointerup)="onResizeEnd($event)"
+                    (pointercancel)="onResizeCancel()"
+                    (keydown)="onResizeKeydown($index, $event)"
+                  ></span>
+                }
+              </th>
+            }
+          </tr>
+          @if (hasFilterRow()) {
+            <tr class="gog-table__filter-row">
+              @if (detailSlot()) {
+                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
               }
-            </th>
+              @if (hasSelectionColumn()) {
+                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
+              }
+              @if (showRowNumbers()) {
+                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
+              }
+              @for (col of orderedColumns(); track col.field()) {
+                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()">
+                  @if (col.filterTemplate(); as filter) {
+                    <ng-container
+                      *ngTemplateOutlet="filter.templateRef; context: filterContext(col)"
+                    />
+                  } @else if (col.filterable() && col.filterMatch()) {
+                    <gog-inputfield
+                      [size]="columnFilterSize()"
+                      [ariaLabel]="resolvedLabels().filterColumn + ' ' + headerName(col)"
+                      [clearable]="true"
+                      [value]="filterText(col)"
+                      (valueChange)="setColumnFilter(col.field(), $event)"
+                    />
+                  }
+                </td>
+              }
+            </tr>
           }
-        </tr>
-      </thead>
+        </thead>
+      }
       <tbody>
         @if (loading()) {
           <tr>
@@ -156,10 +234,32 @@
             </tr>
           }
           @for (row of renderedRows(); track rowKey(row); let i = $index) {
+            @let run = rowRuns()?.get(rowIndexOf(i));
+            @let branch = treeRows()?.[rowIndexOf(i)];
+            @if (run && !spanField()) {
+              <tr class="gog-table__group-row">
+                <th class="gog-table__group" scope="colgroup" [attr.colspan]="emptyColspan()">
+                  @if (groupSlot(); as slot) {
+                    <ng-container
+                      *ngTemplateOutlet="
+                        slot.templateRef;
+                        context: { $implicit: run.value, rows: run.rows }
+                      "
+                    />
+                  } @else {
+                    {{ run.value ?? emptyPlaceholder() }}
+                  }
+                </th>
+              </tr>
+            }
             <tr
               class="gog-table__row"
+              [class]="rowClass()?.(row, rowIndexOf(i))"
+              [style]="rowStyle()?.(row, rowIndexOf(i))"
+              [class.gog-table__row--striped]="striped() && rowIndexOf(i) % 2 === 1"
               [class.gog-table__row--interactive]="rowsInteractive()"
               [class.gog-table__row--selected]="isSelected(row)"
+              [class.gog-table__row--expanded]="isExpanded(row)"
               [attr.tabindex]="rowsInteractive() ? 0 : null"
               [attr.aria-selected]="hasSelection() ? isSelected(row) : null"
               [attr.aria-rowindex]="ariaRowIndex(i)"
@@ -167,6 +267,21 @@
               (click)="emitRowClick(row, rowIndexOf(i), $event)"
               (keydown)="onRowKeydown(row, rowIndexOf(i), $event)"
             >
+              @if (detailSlot()) {
+                <td class="gog-table__td gog-table__td--expand">
+                  @if (canExpand(row)) {
+                    <button
+                      type="button"
+                      class="gog-table__expand-button"
+                      [attr.aria-expanded]="isExpanded(row)"
+                      [attr.aria-label]="resolvedLabels().rowDetails"
+                      (click)="toggleExpanded(row, $event)"
+                    >
+                      <gog-icon name="chevron-down" />
+                    </button>
+                  }
+                </td>
+              }
               @if (hasSelectionColumn()) {
                 <td class="gog-table__td gog-table__td--select">
                   <!--
@@ -176,6 +291,7 @@
                   -->
                   <gog-checkbox
                     [checked]="isSelected(row)"
+                    [indeterminate]="isPartlySelected(row)"
                     [ariaLabel]="resolvedLabels().selectRow"
                     (click)="$event.stopPropagation()"
                     (checkedChange)="toggleRowSelection(row, $event)"
@@ -185,24 +301,83 @@
               @if (showRowNumbers()) {
                 <td class="gog-table__td gog-table__td--num">
                   <ng-container *ngTemplateOutlet="selectedState; context: { $implicit: row }" />
-                  {{ globalRowIndex(rowIndexOf(i)) }}
+                  {{ rowNumber(rowIndexOf(i)) }}
                 </td>
               }
-              @for (col of columns(); track col.field(); let first = $first) {
-                <td class="gog-table__td">
-                  @if (first && !showRowNumbers()) {
-                    <ng-container *ngTemplateOutlet="selectedState; context: { $implicit: row }" />
-                  }
-                  @if (getBodyTemplate(col); as bodyTpl) {
-                    <ng-container
-                      *ngTemplateOutlet="bodyTpl; context: bodyContext(row, col, rowIndexOf(i))"
-                    />
-                  } @else {
-                    {{ formatCellValue(row, col.field()) }}
-                  }
-                </td>
+              @for (col of orderedColumns(); track col.field()) {
+                @if (col.field() !== spanField() || run) {
+                  <td
+                    class="gog-table__td"
+                    [class]="cellClass(col, row, rowIndexOf(i))"
+                    [class.gog-table__td--group]="col.field() === spanField()"
+                    [class.gog-table__td--group-last]="col.field() === spanField() && run?.last"
+                    [class.gog-table__td--tree]="col.field() === treeField()"
+                    [style.--gog-table-tree-depth]="
+                      col.field() === treeField() && branch ? branch.item.level - 1 : null
+                    "
+                    [attr.rowspan]="col.field() === spanField() ? run?.size : null"
+                    [class.gog-table__cell--center]="col.align() === 'center'"
+                    [class.gog-table__cell--end]="col.align() === 'end'"
+                  >
+                    @if (col.field() === leadField() && !showRowNumbers()) {
+                      <ng-container
+                        *ngTemplateOutlet="selectedState; context: { $implicit: row }"
+                      />
+                    }
+                    @if (branch && col.field() === treeField()) {
+                      <!--
+                        A plain table with disclosure buttons, not a `treegrid`: that role promises
+                        arrow keys from cell to cell, and `aria-level` is not allowed outside it, so
+                        the level is said in words.
+                      -->
+                      @if (branch.expandable) {
+                        @let fetching = loadingBranches().has(branch.item.key);
+                        <button
+                          type="button"
+                          class="gog-table__expand-button gog-table__branch-button"
+                          [attr.aria-expanded]="branch.open"
+                          [attr.aria-busy]="fetching ? 'true' : null"
+                          [attr.aria-label]="resolvedLabels().rowChildren"
+                          (click)="toggleBranch(branch, $event)"
+                        >
+                          @if (fetching) {
+                            <gog-spinner size="xsm" />
+                          } @else {
+                            <gog-icon name="chevron-right" />
+                          }
+                        </button>
+                      }
+                      @if (branch.item.level > 1) {
+                        <span class="gog-visually-hidden"
+                          >{{ resolvedLabels().rowLevel(branch.item.level) }},
+                        </span>
+                      }
+                    }
+                    @if (getBodyTemplate(col); as bodyTpl) {
+                      <ng-container
+                        *ngTemplateOutlet="bodyTpl; context: bodyContext(row, col, rowIndexOf(i))"
+                      />
+                    } @else {
+                      {{ formatCellValue(row, col.field()) }}
+                    }
+                  </td>
+                }
               }
             </tr>
+            @if (detailSlot(); as detail) {
+              @if (isExpanded(row)) {
+                <tr class="gog-table__detail-row" [attr.data-gog-row-index]="rowIndexOf(i)">
+                  <td class="gog-table__detail" [attr.colspan]="emptyColspan()">
+                    <ng-container
+                      *ngTemplateOutlet="
+                        detail.templateRef;
+                        context: { $implicit: row, index: rowIndexOf(i) }
+                      "
+                    />
+                  </td>
+                </tr>
+              }
+            }
           }
           @if (padAfter() > 0) {
             <tr class="gog-table__spacer" aria-hidden="true" [style.height.px]="padAfter()">
@@ -213,6 +388,33 @@
       </tbody>
     </table>
   </gog-scroll>
+
+  @if (reordering(); as drag) {
+    @if (drag.line; as line) {
+      <div
+        class="gog-table__drop-line"
+        [style.left.px]="line.left"
+        [style.top.px]="line.top"
+        [style.height.px]="line.height"
+      ></div>
+    }
+    <!-- The header in the pointer's hand. The size class brings the size tokens, which are the table's. -->
+    <div
+      class="gog-table__drag"
+      [class]="sizeClass()"
+      [style.left.px]="drag.ghost.left"
+      [style.top.px]="drag.ghost.top"
+      [style.width.px]="drag.ghost.width"
+      [style.height.px]="drag.ghost.height"
+      aria-hidden="true"
+    >
+      <span class="gog-table__drag-name">{{ headerName(drag.col) }}</span>
+    </div>
+  }
+
+  @if (reorderable()) {
+    <div class="gog-visually-hidden" aria-live="polite">{{ moveAnnouncement() }}</div>
+  }
 
   @if (hasPagination() || showTotal()) {
     <div class="gog-table__footer">
@@ -237,7 +439,6 @@
           [showPageSizeSelect]="showPageSizeSelect()"
           [pageSizeOptions]="pageSizeOptions()"
           rangeMode="ellipsis"
-          size="sm"
           [ariaLabel]="resolvedLabels().pagination"
         />
       }

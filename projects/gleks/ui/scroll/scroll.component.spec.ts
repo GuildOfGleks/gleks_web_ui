@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ScrollComponent } from './scroll.component';
+import { GogScrollComponent } from './scroll.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
 /** jsdom never lays elements out, so scroll/client metrics are stubbed per test as needed. */
@@ -23,7 +23,7 @@ function mockMetrics(
 /**
  * Waits for the component's coalesced measurement to land.
  *
- * `ScrollComponent.scheduleMeasure()` collapses a burst of scroll/resize events into one
+ * `GogScrollComponent.scheduleMeasure()` collapses a burst of scroll/resize events into one
  * `requestAnimationFrame`. A test that dispatches a scroll and then awaits a *single* frame is
  * racing: `dispatchScroll()` schedules frame A immediately, and if A fires while
  * `whenStable()` is still awaiting, the effect that also calls `scheduleMeasure()` can register
@@ -36,17 +36,17 @@ async function settleMeasure(fixture: { whenStable(): Promise<unknown> }): Promi
   await new Promise((resolve) => requestAnimationFrame(resolve));
 }
 
-describe('ScrollComponent', () => {
-  let component: ScrollComponent;
-  let fixture: ComponentFixture<ScrollComponent>;
+describe('GogScrollComponent', () => {
+  let component: GogScrollComponent;
+  let fixture: ComponentFixture<GogScrollComponent>;
   let viewport: HTMLElement;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ScrollComponent],
+      imports: [GogScrollComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ScrollComponent);
+    fixture = TestBed.createComponent(GogScrollComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
 
@@ -243,7 +243,7 @@ describe('ScrollComponent', () => {
 
   it('projects content into the viewport', async () => {
     @Component({
-      imports: [ScrollComponent],
+      imports: [GogScrollComponent],
       template: `<gog-scroll><p class="projected">Hello</p></gog-scroll>`,
     })
     class HostComponent {}
@@ -342,11 +342,11 @@ describe('ScrollComponent', () => {
       // fixture), so a differently-provided one has to start from a clean slate.
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ScrollComponent],
+        imports: [GogScrollComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { scroll: { showTrack: false } } }],
       }).compileComponents();
 
-      const configFixture = TestBed.createComponent(ScrollComponent);
+      const configFixture = TestBed.createComponent(GogScrollComponent);
       await configFixture.whenStable();
       const configViewport = configFixture.nativeElement.querySelector(
         '.gog-scroll__viewport',
@@ -454,13 +454,13 @@ describe('ScrollComponent', () => {
       // fixture), so a differently-provided one has to start from a clean slate.
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ScrollComponent],
+        imports: [GogScrollComponent],
         providers: [
           { provide: GOG_CONFIG, useValue: { scroll: { overscrollBehavior: 'contain' } } },
         ],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(ScrollComponent);
+      const providedFixture = TestBed.createComponent(GogScrollComponent);
       const providedComponent = providedFixture.componentInstance;
       await providedFixture.whenStable();
 
@@ -542,6 +542,28 @@ describe('ScrollComponent', () => {
    * event alone? — because the feature is a narrow exception and the failure mode people report
    * is the opposite one: a region that swallows the wheel and makes the page feel stuck.
    */
+  it('listens for the pointer only while it has a hidden track to bring up', async () => {
+    const move = () => viewport.dispatchEvent(new Event('pointermove'));
+    const add = vi.spyOn(viewport, 'addEventListener');
+    const remove = vi.spyOn(viewport, 'removeEventListener');
+    move();
+    expect(component['interacting']()).toBe(false);
+
+    mockMetrics(viewport, { scrollHeight: 400, clientHeight: 100 });
+    fixture.componentRef.setInput('size', 'thin');
+    viewport.dispatchEvent(new Event('scroll'));
+    await settleMeasure(fixture);
+    await fixture.whenStable();
+    component['interacting'].set(false);
+    expect(add.mock.calls.map(([type]) => type).sort()).toEqual(['pointerenter', 'pointermove']);
+    move();
+    expect(component['interacting']()).toBe(true);
+
+    fixture.componentRef.setInput('autoHide', false);
+    await fixture.whenStable();
+    expect(remove.mock.calls.map(([type]) => type).sort()).toEqual(['pointerenter', 'pointermove']);
+  });
+
   describe('horizontal wheel', () => {
     /** A viewport with 300px of horizontal content in 100px, and nothing to scroll vertically. */
     function horizontalOnly(): void {
@@ -584,10 +606,10 @@ describe('ScrollComponent', () => {
     it('reads GOG_CONFIG when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ScrollComponent],
+        imports: [GogScrollComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { scroll: { horizontalWheel: true } } }],
       }).compileComponents();
-      fixture = TestBed.createComponent(ScrollComponent);
+      fixture = TestBed.createComponent(GogScrollComponent);
       await fixture.whenStable();
       viewport = fixture.nativeElement.querySelector('.gog-scroll__viewport') as HTMLElement;
       horizontalOnly();

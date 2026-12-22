@@ -79,6 +79,23 @@ export const DEPRECATED_NAMESPACES = new Map([
 // change as its fallback in theme.css — `check:deprecations` fails on one without the other.
 export const DEPRECATED_TOKENS = new Map([]);
 
+/**
+ * Single values of a string union that go while the type stays. A compiler has nowhere to hang a
+ * `@deprecated` tag on one member, so each is named here. `in` is the file and `declared` the text
+ * that says the value is still accepted: once `removedIn` is reached, it has to be gone.
+ */
+export const DEPRECATED_VALUES = [
+  {
+    name: "GogSize 'slg'",
+    replacement: "use `'lg'`, or the component's own size tokens.",
+    since: '21.21.0',
+    sinceDate: '2026-12-17',
+    removedIn: '22.0.0',
+    in: 'shared/types.ts',
+    declared: "'slg'",
+  },
+];
+
 /** `since <version> (<date>) — <replacement>. Removed in <version>.` */
 const TAG_HEAD_RE = /^since\s+(\d+\.\d+\.\d+)\s+\((\d{4}-\d{2}-\d{2})\)\s+—\s+(.+)$/s;
 const REMOVAL_RE = /Removed in\s+(\d+\.\d+\.\d+)\./;

@@ -25,7 +25,7 @@ import { GogSize, GogSkeletonAnimation, GogSkeletonShape } from '@guildofgleks/u
     '[attr.aria-hidden]': 'ariaLabel() ? null : "true"',
   },
 })
-export class SkeletonComponent {
+export class GogSkeletonComponent {
   readonly shape = input<GogSkeletonShape>('text');
   readonly size = input<GogSize>('md');
   readonly animation = input<GogSkeletonAnimation>('pulse');
@@ -67,3 +67,8 @@ export class SkeletonComponent {
       .join(' '),
   );
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSkeletonComponent`. Removed in 22.0.0. */
+export const SkeletonComponent = GogSkeletonComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSkeletonComponent`. Removed in 22.0.0. */
+export type SkeletonComponent = GogSkeletonComponent;

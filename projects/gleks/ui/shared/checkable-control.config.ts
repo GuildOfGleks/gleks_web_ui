@@ -17,21 +17,21 @@ export const GOG_CHECKABLE_CONTROL_SIZE_MAP = {
   sm: {
     boxSize: 'var(--gog-control-checkbox-box-size-sm, 18px)',
     labelSize: 'var(--gog-control-checkbox-label-size-sm, 0.8125rem)',
-    indicatorSize: 'var(--gog-control-checkbox-icon-size-sm, 12px)',
+    indicatorSize: 'var(--gog-control-checkbox-icon-size-sm, 14px)',
   },
   md: {
     boxSize: 'var(--gog-control-checkbox-box-size-md, 24px)',
     labelSize: 'var(--gog-control-checkbox-label-size-md, 0.9375rem)',
-    indicatorSize: 'var(--gog-control-checkbox-icon-size-md, 14px)',
+    indicatorSize: 'var(--gog-control-checkbox-icon-size-md, 16px)',
   },
   lg: {
     boxSize: 'var(--gog-control-checkbox-box-size-lg, 32px)',
     labelSize: 'var(--gog-control-checkbox-label-size-lg, 1.0625rem)',
-    indicatorSize: 'var(--gog-control-checkbox-icon-size-lg, 18px)',
+    indicatorSize: 'var(--gog-control-checkbox-icon-size-lg, 22px)',
   },
   slg: {
     boxSize: 'var(--gog-control-checkbox-box-size-slg, 40px)',
     labelSize: 'var(--gog-control-checkbox-label-size-slg, 1.1875rem)',
-    indicatorSize: 'var(--gog-control-checkbox-icon-size-slg, 22px)',
+    indicatorSize: 'var(--gog-control-checkbox-icon-size-slg, 26px)',
   },
 } as const satisfies Record<GogSize, GogCheckableControlSizeConfig>;

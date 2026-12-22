@@ -13,11 +13,26 @@ export {
   defaultCompare,
   GogColumn,
   GogColumnBodyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
+  GogRowDetailDirective,
+  GogRowGroupDirective,
+  type GogRowGroupContext,
+  type GogRowDetailContext,
 } from './column';
-export type { GogColumnBodyContext, GogColumnHeaderContext } from './column';
-export { TableComponent } from './table.component';
+export type {
+  GogColumnAlign,
+  GogColumnBodyContext,
+  GogColumnCellClass,
+  GogColumnFilterContext,
+  GogColumnFilterMatch,
+  GogColumnHeaderContext,
+} from './column';
+export { GogTableComponent, TableComponent } from './table.component';
+export type { GogTableExpandMode, GogTableGroupDisplay } from './table.component';
+export type { GogColumnWidths, GogTableResizeMode } from './column-resize';
+export { GogTableDirective } from './table.directive';
 export type {
   GogTableRowClickEvent,
   GogTableSelectionMode,

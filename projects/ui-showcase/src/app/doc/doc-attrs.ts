@@ -9,7 +9,8 @@ import {
   signal,
 } from '@angular/core';
 
-const REPORTED = /^(aria-|role$|disabled$|readonly$|type$|inputmode$|spellcheck$|tabindex$|href$)/;
+const REPORTED =
+  /^(aria-|role$|disabled$|readonly$|type$|inputmode$|autocomplete$|spellcheck$|tabindex$|href$)/;
 
 /**
  * Renders its content and prints the accessibility-relevant attributes of the element matching
@@ -27,6 +28,10 @@ const REPORTED = /^(aria-|role$|disabled$|readonly$|type$|inputmode$|spellcheck$
       flex-wrap: wrap;
       align-items: center;
       gap: var(--gog-space-8) var(--gog-space-16);
+    }
+
+    .doc-attrs__example {
+      max-width: 100%;
     }
 
     .doc-attrs__out {

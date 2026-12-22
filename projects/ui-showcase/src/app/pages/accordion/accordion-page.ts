@@ -1,11 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  AccordionComponent,
+  GogAccordionComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
-  IconComponent,
-  SelectComponent,
+  GogAccordionPanelComponent,
+  GogButtonComponent,
+  GogIconComponent,
+  GogInputfieldComponent,
+  GogSelectComponent,
+  GogTagComponent,
   type GogAccordionItem,
   type GogAccordionToggleEvent,
   type GogIconName,
@@ -51,12 +55,16 @@ const FAQ: readonly FaqItem[] = [
 @Component({
   selector: 'app-accordion-page',
   imports: [
-    AccordionComponent,
+    GogAccordionComponent,
     GogAccordionChevronDirective,
     GogAccordionContentDirective,
     GogAccordionHeaderDirective,
-    IconComponent,
-    SelectComponent,
+    GogAccordionPanelComponent,
+    GogButtonComponent,
+    GogIconComponent,
+    GogInputfieldComponent,
+    GogSelectComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -124,6 +132,7 @@ export class AccordionPage {
 
   protected readonly singleOpen = signal<ReadonlySet<string | number>>(new Set());
   protected readonly multiOpen = signal<ReadonlySet<string | number>>(new Set());
+  protected readonly section = signal<string | number | null>('contact');
   protected readonly lastToggle = signal('none yet');
 
   protected readonly a11yRows: readonly A11yRow[] = [

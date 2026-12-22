@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  ChipComponent,
+  GogChipComponent,
   ICON_DEFS,
-  IconComponent,
-  TagComponent,
+  GogIconComponent,
+  GogTagComponent,
   type GogBuiltinIconName,
 } from '@guildofgleks/ui';
 
@@ -21,9 +21,9 @@ interface Labelled<T> {
 @Component({
   selector: 'app-icon-page',
   imports: [
-    ChipComponent,
-    IconComponent,
-    TagComponent,
+    GogChipComponent,
+    GogIconComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

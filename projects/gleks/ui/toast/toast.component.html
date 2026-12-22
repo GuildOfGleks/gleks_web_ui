@@ -17,6 +17,9 @@
       <gog-icon [template]="toast().iconTemplate ?? null" [name]="toast().iconName" />
     </span>
     <div class="gog-toast__main">
+      @if (toast().title; as title) {
+        <span class="gog-toast__title">{{ title }}</span>
+      }
       <span class="gog-toast__message">{{ toast().message }}</span>
       @if (hasActions()) {
         <div class="gog-toast__actions">

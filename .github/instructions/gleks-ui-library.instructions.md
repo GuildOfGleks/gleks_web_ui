@@ -28,6 +28,7 @@ with a generic recommendation, **these win**.
 - **Change detection: `OnPush`** and **`standalone: true`** are enforced by schematics.
   Keep `changeDetection: ChangeDetectionStrategy.OnPush` in the decorator; never write
   `standalone: true` (it is the default in v20+).
+  `gog-dynamic-dialog` is the one exception: it creates the app's own content in its view.
 - Build: `@angular/build:ng-packagr` (entry `src/public-api.ts`, output `dist/gleks/ui`).
 - Unit tests: `@angular/build:unit-test` (**Vitest**), tsConfig `tsconfig.spec.json`.
 
@@ -76,7 +77,7 @@ projects/gleks/ui/
   file reached by relative path from another entry point is compiled into that bundle too, and two
   copies of `GOG_CONFIG` are two different `InjectionToken`s that `provideGogConfig` reaches only
   one of. Code a lazy page needs but an app shell does not (date helpers, the dropdown base, the
-  virtual windows) goes into a nested unit — `shared/date`, `shared/dropdown`, `shared/virtual` —
+  virtual windows) goes into a nested unit — `shared/date`, `shared/dropdown`, `shared/tree`, `shared/virtual` —
   because the shell imports `shared` eagerly and the CLI places whatever any page uses of an eager
   module in the initial chunk. `shared` never imports its nested units (rule F).
 - Code in `shared/` never imports the root package or anything outside its own directory.
@@ -107,7 +108,11 @@ export * from '@guildofgleks/ui/tag';
 ## Naming conventions
 
 - File: `<name>.component.ts` / `.html` / `.scss` / `.spec.ts`.
-- Class: `PascalCase` + `Component` suffix (`ButtonComponent`).
+- Class: `Gog` + `PascalCase` + `Component` suffix (`GogButtonComponent`) — the same `Gog` prefix
+  as directives, types and tokens. The unprefixed names (`ButtonComponent`) are deprecated aliases
+  kept until 22.0.0, each declared below its class as an `export const` plus an `export type`, both
+  tagged: a re-export alias (`export { GogX as X }`) loses its JSDoc when ng-packagr bundles the
+  typings, so a consumer's editor would never strike it through. A new component has no alias.
 - Selector: `gog-<name>` (kebab-case, `gog` prefix — non-negotiable).
 - Public TypeScript types are prefixed `Gog` and live in `shared/types.ts`
   (`GogSize`, `GogVariant`).
@@ -348,7 +353,7 @@ honest the same way: make it fail on purpose once.
    `agent-workflow.instructions.md` for the rule and for the discipline of deleting entries
    once they are done. New API, a lab statement the change makes untrue, a moved path: all of
    it goes in that file, grouped under the release that unblocks it.
-10. **Update the documentation that ships inside the package.** Four files are published to npm
+10. **Update the documentation that ships inside the package.** Five files are published to npm
     alongside the code (`ng-package.json`'s `assets`), and a public API change is not done until
     they agree with it. They are not interchangeable — each answers a different question:
 
@@ -356,6 +361,7 @@ honest the same way: make it fail on purpose once.
 | -------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `README.md`    | the npm landing page — install, setup, theming, global config, the shape of the library | setup changes, a concept appears (a new config key, a new cross-cutting behaviour), the component inventory moves                                                                          |
 | `AGENTS.md`    | the per-component API reference an AI agent reads while building an app on the package  | **any** input, output, slot, type, service method or default changes — this is the file that goes stale first and silently                                                                 |
+| `PRIMENG.md`   | the map from PrimeNG: components, services, recipes, `.p-*` rules to tokens             | a component gains a counterpart, or `migrate-primeng` a rule; its tests fail on a tag or token the page gets wrong                                                                         |
 | `TOKENS.md`    | the generated token catalogue                                                           | never by hand — run `npm run generate:tokens` after editing `theme.css`                                                                                                                    |
 | `CHANGELOG.md` | the release history                                                                     | per step 11 below — it ships so the docs site can render the notes for the exact version a reader installed, which is why its headings and wording are consumer-facing, not internal notes |
 
@@ -364,7 +370,10 @@ so it is easy to finish a whole release without touching it — and an agent rea
 table will confidently write code against API that no longer exists, or miss the input that
 solves the user's problem. Treat "I added/renamed/retyped an input" as "I edit AGENTS.md",
 in the same change. Its header carries the version it was last verified against; move that
-marker when you update it.
+marker to the version being worked on when you update it — `check:release` fails a publish whose
+marker names another version. `npm run check:agents-api` (a CI step) fails on any public input,
+model or output that the file names nowhere; it cannot see a wrong type or default, so those stay
+yours to read.
 
 11. **Once step 8 passes, record the change in `projects/gleks/ui/CHANGELOG.md`** under the
     in-progress version heading at the top (Added/Changed/Fixed sections, matching the

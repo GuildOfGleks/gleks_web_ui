@@ -2,15 +2,26 @@
   <app-doc-section
     id="states"
     title="States"
-    lead="Five kinds of content in the four colours, each on a real button. The badge is appended into its host after hydration, so it never changes the host's own layout."
+    lead="Two ways to show a count: gog-badge stands in the text, gogBadge hangs off the corner of a button without changing its layout."
   >
+    <h3>gog-badge: size × variant</h3>
+    <app-doc-matrix rowAxis="size" colAxis="variant">
+      <ng-template appDocCell [rows]="sizes" [cols]="variants" let-size let-variant="col">
+        <span class="badge-page__cell">
+          <gog-badge [value]="5" [variant]="variant" [size]="size" />
+          <gog-badge [value]="150" [variant]="variant" [size]="size" />
+          <gog-badge value="NEW" [variant]="variant" [size]="size" />
+        </span>
+      </ng-template>
+    </app-doc-matrix>
+
     <h3>content × badgeVariant</h3>
     <p class="badge-page__note">
-      <code>badgeVariant</code> takes the four status names <code>gog-tag</code> takes and defaults
-      to <code>danger</code>, the colour of a count someone should look at. A number over
-      <code>badgeMax</code> (99) prints as <code>99+</code>; a word is left alone, since capping
-      only means something for a count. <code>badgeDot</code> drops the text for "something changed
-      here" with no number to give.
+      <code>badgeVariant</code> takes the four status names <code>gog-tag</code> takes and
+      <code>neutral</code>, and defaults to <code>danger</code>, the colour of a count someone
+      should look at. A number over <code>badgeMax</code> (99) prints as <code>99+</code>; a word is
+      left alone, since capping only means something for a count. <code>badgeDot</code> drops the
+      text for "something changed here" with no number to give.
     </p>
     <app-doc-matrix rowAxis="content" colAxis="badgeVariant">
       <ng-template appDocCell [rows]="contents" [cols]="variants" let-content let-variant="col">
@@ -27,6 +38,22 @@
   </app-doc-section>
 
   <app-doc-section id="content" title="Content & layout">
+    <h3>gog-badge in text</h3>
+    <p class="badge-page__note">
+      It sits on the line of the text beside it. A zero is shown here, unlike the directive's;
+      <code>null</code> shows nothing and takes no room, as after "Drafts". A dot is centred on the
+      line and needs an <code>ariaLabel</code> when it means something.
+    </p>
+    <h2 class="badge-page__heading">
+      Orders <gog-badge [value]="12" variant="neutral" size="lg" />
+    </h2>
+    <p class="badge-page__text">
+      Inbox <gog-badge [value]="3" ariaLabel="3 unread" /> · Returns
+      <gog-badge [value]="0" variant="neutral" /> · Drafts <gog-badge [value]="null" /> · Reports
+      <gog-badge value="NEW" variant="success" /> · Settings
+      <gog-badge dot variant="warning" ariaLabel="Unsaved changes" />
+    </p>
+
     <h3>badgePosition</h3>
     <p class="badge-page__note">
       The four corners, as logical positions: <code>end</code> is the right-hand corner here and the

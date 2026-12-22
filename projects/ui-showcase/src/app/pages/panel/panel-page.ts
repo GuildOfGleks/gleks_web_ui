@@ -1,12 +1,12 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ButtonComponent,
-  CheckboxComponent,
+  GogButtonComponent,
+  GogCheckboxComponent,
   GogPanelFooterDirective,
   GogPanelHeaderDirective,
-  PanelComponent,
-  SelectComponent,
+  GogPanelComponent,
+  GogSelectComponent,
   type GogSize,
   type GogSurfaceVariant,
 } from '@guildofgleks/ui';
@@ -38,12 +38,12 @@ interface A11yRow {
   selector: 'app-panel-page',
   imports: [
     JsonPipe,
-    ButtonComponent,
-    CheckboxComponent,
+    GogButtonComponent,
+    GogCheckboxComponent,
     GogPanelFooterDirective,
     GogPanelHeaderDirective,
-    PanelComponent,
-    SelectComponent,
+    GogPanelComponent,
+    GogSelectComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

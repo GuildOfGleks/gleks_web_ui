@@ -23,7 +23,7 @@
   }
 
   <div
-    [gogTooltip]="summary().hidden > 0 ? selectedListTpl : null"
+    [gogTooltip]="summary().hidden > 0 && !isOpen() ? selectedListTpl : null"
     class="gog-ms"
     role="combobox"
     [attr.tabindex]="isDisabled() ? -1 : 0"
@@ -41,26 +41,25 @@
     (click)="toggle()"
     (focus)="onFocusIn()"
     (blur)="onFocusOut()"
-    (keydown.enter)="toggle(); $event.preventDefault()"
-    (keydown.space)="toggle(); $event.preventDefault()"
-    (keydown.escape)="onEscapeKeydown($event, false)"
-    (keydown.arrowdown)="onTriggerArrowKeydown($event)"
-    (keydown.arrowup)="onTriggerArrowKeydown($event)"
+    (keydown)="onTriggerKeydown($event)"
   >
     @if (label() && isFloatLabelActive()) {
       <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- associated via aria-labelledby above instead, see comment -->
       <label class="gog-ms__label gog-ms__label--float" [id]="labelId()">{{ label() }}</label>
     }
-    <span #valueEl class="gog-ms__value" [class.gog-ms__value--placeholder]="!selectedNames()">
-      {{ summary().text || effectivePlaceholder() }}
+    <span #summaryEl class="gog-ms__summary">
+      <span class="gog-ms__value" [class.gog-ms__value--placeholder]="!selectedNames()">
+        {{ summary().text || effectivePlaceholder() }}
+      </span>
+      <!--
+        Only what fits is shown; the rest is collapsed into a count. The tooltip is the way to read
+        the whole selection back, so it is bound only while something is actually hidden, and not
+        over the open panel, which shows the selection itself.
+      -->
+      @if (summary().hidden > 0) {
+        <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
+      }
     </span>
-    <!--
-      Only what fits is shown; the rest is collapsed into a count. The tooltip is the way to read
-      the whole selection back, so it is bound only while something is actually hidden.
-    -->
-    @if (summary().hidden > 0) {
-      <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
-    }
 
     <span class="gog-ms__actions">
       <!-- Only the default chevron turns; a custom one gets `open` and draws the state itself. -->
@@ -117,6 +116,7 @@
     [style.left.px]="resolvedAppendToBody() ? panelPlacement()?.left : null"
     [style.width]="resolvedAppendToBody() ? resolvedPanelWidth() : null"
     [style.min-width]="resolvedAppendToBody() ? resolvedPanelMinWidth() : null"
+    [style.max-width]="resolvedAppendToBody() ? resolvedPanelMaxWidth() : null"
     [style.max-height]="resolvedAppendToBody() ? resolvedPanelMaxHeight() : null"
     [style.z-index]="dropdownZIndex() ?? panelZIndex()"
     role="listbox"
@@ -138,7 +138,7 @@
         <input
           type="text"
           class="gog-ms__filter-input"
-          [placeholder]="filterPlaceholder()"
+          [placeholder]="resolvedFilterPlaceholder()"
           [value]="filterQuery()"
           (input)="onFilterInput($event)"
           (click)="$event.stopPropagation()"
@@ -155,7 +155,7 @@
     >
       <div class="gog-ms__options">
         @if (visibleOptions().length === 0) {
-          <p class="gog-ms__empty">{{ filterEmptyMessage() }}</p>
+          <p class="gog-ms__empty">{{ resolvedFilterEmpty() }}</p>
         }
         <!--
           The windowed list's spacers — see GogVirtualWindow. This list is the one of the three
@@ -214,7 +214,7 @@
         <input
           type="text"
           class="gog-ms__filter-input"
-          [placeholder]="filterPlaceholder()"
+          [placeholder]="resolvedFilterPlaceholder()"
           [value]="filterQuery()"
           (input)="onFilterInput($event)"
           (click)="$event.stopPropagation()"

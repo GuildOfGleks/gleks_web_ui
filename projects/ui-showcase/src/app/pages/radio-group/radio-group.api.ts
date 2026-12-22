@@ -1,10 +1,10 @@
-import { RadioGroupComponent } from '@guildofgleks/ui';
+import { GogRadioGroupComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const RADIO_GROUP_API: readonly DocApi[] = [
   {
-    type: RadioGroupComponent,
+    type: GogRadioGroupComponent,
     inputs: [
       { name: 'options', type: 'readonly any[]', default: '[] (GogRadioOption shape by default)' },
       { name: 'optionLabel', type: 'GogOptionAccessor<never, string>', default: "'label'" },

@@ -1,16 +1,17 @@
 import {
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
 } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const INPUTFIELD_API: readonly DocApi[] = [
   {
-    type: InputfieldComponent,
+    type: GogInputfieldComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
+      { name: 'ariaLabel', type: 'string', default: "''" },
       { name: 'placeholder', type: 'string', default: "''" },
       { name: 'type', type: 'GogInputType', default: "'text'" },
       { name: 'autocomplete', type: 'string', default: "''" },

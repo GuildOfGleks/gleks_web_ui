@@ -8,10 +8,10 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  AlertComponent,
-  ButtonComponent,
+  GogAlertComponent,
+  GogButtonComponent,
   GogAlertIconDirective,
-  IconComponent,
+  GogIconComponent,
   type GogAlertLive,
   type GogSeverity,
 } from '@guildofgleks/ui';
@@ -31,10 +31,10 @@ interface Labelled<T> {
   selector: 'app-alert-page',
   imports: [
     JsonPipe,
-    AlertComponent,
-    ButtonComponent,
+    GogAlertComponent,
+    GogButtonComponent,
     GogAlertIconDirective,
-    IconComponent,
+    GogIconComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GOG_CONFIG, type GogSchedulerView } from '@guildofgleks/ui/shared';
 import { GogSchedulerEventDirective } from './scheduler-event.directive';
 import {
-  SchedulerComponent,
+  GogSchedulerComponent,
   type GogSchedulerEventChange,
   type GogSchedulerEventClick,
   type GogSchedulerRange,
@@ -22,9 +22,9 @@ interface Booking {
 /** Wednesday 17 June 2026, local wall time, so the specs hold in any runner zone. */
 const at = (day: number, hour = 0, minute = 0) => new Date(2026, 5, day, hour, minute);
 
-describe('SchedulerComponent', () => {
-  let fixture: ComponentFixture<SchedulerComponent<Booking>>;
-  let component: SchedulerComponent<Booking>;
+describe('GogSchedulerComponent', () => {
+  let fixture: ComponentFixture<GogSchedulerComponent<Booking>>;
+  let component: GogSchedulerComponent<Booking>;
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -94,8 +94,8 @@ describe('SchedulerComponent', () => {
   });
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [SchedulerComponent] }).compileComponents();
-    fixture = TestBed.createComponent(SchedulerComponent<Booking>);
+    await TestBed.configureTestingModule({ imports: [GogSchedulerComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogSchedulerComponent<Booking>);
     component = fixture.componentInstance;
     await set({ locale: 'en-US', firstDayOfWeek: 1, date: at(17) });
   });
@@ -293,7 +293,7 @@ describe('SchedulerComponent', () => {
 
     it('reports the drawn period on first render and after every move', async () => {
       const ranges: GogSchedulerRange[] = [];
-      const fresh = TestBed.createComponent(SchedulerComponent<Booking>);
+      const fresh = TestBed.createComponent(GogSchedulerComponent<Booking>);
       fresh.componentInstance.gogRangeChange.subscribe((range) => ranges.push(range));
       fresh.componentRef.setInput('firstDayOfWeek', 1);
       fresh.componentRef.setInput('date', at(17));
@@ -937,10 +937,10 @@ describe('SchedulerComponent', () => {
     async function configured(config: Record<string, unknown>) {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [SchedulerComponent],
+        imports: [GogSchedulerComponent],
         providers: [{ provide: GOG_CONFIG, useValue: config }],
       }).compileComponents();
-      fixture = TestBed.createComponent(SchedulerComponent<Booking>);
+      fixture = TestBed.createComponent(GogSchedulerComponent<Booking>);
       component = fixture.componentInstance;
       await set({
         locale: 'en-US',
@@ -995,7 +995,7 @@ describe('SchedulerComponent', () => {
     it('takes locale, first day and zone from GOG_CONFIG.datepicker', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [SchedulerComponent],
+        imports: [GogSchedulerComponent],
         providers: [
           {
             provide: GOG_CONFIG,
@@ -1003,7 +1003,7 @@ describe('SchedulerComponent', () => {
           },
         ],
       }).compileComponents();
-      fixture = TestBed.createComponent(SchedulerComponent<Booking>);
+      fixture = TestBed.createComponent(GogSchedulerComponent<Booking>);
       await set({ date: new Date(Date.UTC(2026, 5, 17, 12)) });
       expect(title()).toBe('Juni 2026');
       expect(all('.gog-scheduler__day')[0].getAttribute('aria-label')).toMatch(/^Sonntag/);
@@ -1013,7 +1013,7 @@ describe('SchedulerComponent', () => {
   it('takes its toolbar labels from GOG_CONFIG.labels', async () => {
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
-      imports: [SchedulerComponent],
+      imports: [GogSchedulerComponent],
       providers: [
         {
           provide: GOG_CONFIG,
@@ -1027,7 +1027,7 @@ describe('SchedulerComponent', () => {
         },
       ],
     }).compileComponents();
-    fixture = TestBed.createComponent(SchedulerComponent<Booking>);
+    fixture = TestBed.createComponent(GogSchedulerComponent<Booking>);
     await set({ date: at(17) });
     expect(toolbarButton('Heute')).toBeTruthy();
     expect(toolbarButton('Zurück (month)')).toBeTruthy();
@@ -1036,7 +1036,7 @@ describe('SchedulerComponent', () => {
 
   describe('gogSchedulerEvent', () => {
     @Component({
-      imports: [SchedulerComponent, GogSchedulerEventDirective],
+      imports: [GogSchedulerComponent, GogSchedulerEventDirective],
       template: `
         <gog-scheduler [events]="events()" [date]="day">
           <ng-template

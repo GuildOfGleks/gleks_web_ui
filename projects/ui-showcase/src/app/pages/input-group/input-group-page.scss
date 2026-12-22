@@ -1,0 +1,21 @@
+.input-group-page__row {
+  max-width: 36rem;
+  margin-block-end: var(--gog-space-16);
+}
+
+// A matrix cell has no width of its own, and a group fills whatever it is given.
+.input-group-page__cell {
+  width: 26rem;
+}
+
+// A column of a set width: `flex` rather than `width`, as the group shares its space by it.
+.input-group-page__code {
+  flex: 0 0 7rem;
+}
+
+.input-group-page__note {
+  margin-block: 0 var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}

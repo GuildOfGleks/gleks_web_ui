@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  BreadcrumbsComponent,
+  GogBreadcrumbsComponent,
   GogBreadcrumbDirective,
   GogBreadcrumbItemDirective,
   type GogBreadcrumbClick,
@@ -24,7 +24,7 @@ interface Crumb {
 @Component({
   selector: 'app-breadcrumbs-page',
   imports: [
-    BreadcrumbsComponent,
+    GogBreadcrumbsComponent,
     GogBreadcrumbDirective,
     GogBreadcrumbItemDirective,
     DocAttrs,

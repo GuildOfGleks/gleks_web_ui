@@ -5,6 +5,411 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
+## [21.21.0] - planned
+
+### Added
+
+- **`gog-autocomplete` works as a combo box.** `showDropdownButton` adds a chevron button that shows the
+  whole list, also for the app through `GOG_CONFIG.autocomplete`, with `labels.showOptions` for its name.
+  `gogAutocompleteFooter` is a template under the options that does not scroll with them: a count, a "load
+  more", an "add what I typed".
+- **`gogOpened` and `gogClosed`** on `gog-select`, `gog-multiselect`, `gog-autocomplete` and
+  `gog-tree-select`.
+- **`dataKey` on `gog-select`, `gog-multiselect` and `gog-autocomplete`**, for values that are objects: an
+  option that came from the server again as a new object is still the chosen one. `migrate-primeng` carries
+  this, the events, the button and the footer over.
+- **`gogPaginate` on `gog-paginator`** — `{ page, pageSize, first }`, once per press, size change or
+  `goTo(page)`, and never for a page the app bound itself. One place to load rows from, where `pageChange`
+  and `pageSizeChange` made two. `totalRecords` also takes `undefined`, for a response not here yet.
+- **Plain strings and numbers as options**: `[options]="['Kyiv', 'Lviv']"` on `gog-select`, `gog-multiselect`,
+  `gog-autocomplete`, `gog-picklist`, `gog-button-toggle-group` and `gog-radio-group`, with no accessors. They
+  used to be drawn as rows with no text. `migrate-primeng` no longer asks a person to look at such lists.
+- **`gogDropdownValue` on `gog-select`** — a template for the chosen option in the closed field.
+- **Methods for code that holds a component.** `focus()` on `gog-inputfield`, `gog-textarea` and every
+  dropdown; `openPanel()` and `closePanel()` on the dropdowns, with `resetFilter()` and `visibleOptions()`
+  where there is a search box; `reset()` and `scrollToTop()` on `gog-table`, whose `filter` is a model now.
+- **`gog-popover` and `gog-menu` open from an event**: `pop.toggle($event)`, with no template reference on
+  the button. A popover is placed again when its content changes size.
+- **`migrate-primeng` converts splitters, steppers and toggle buttons**, and a breadcrumb that has an item
+  template. A stepper becomes `gog-stepper` with its panels after it, each `[hidden]` until its step.
+- **`migrate-primeng` converts context menus, radio buttons and pick lists.** A `p-contextmenu` draws the
+  `MenuItem[]` it had, and the tables and elements that opened it open it still. Radio buttons that stand side by
+  side, or in a loop, become one `gog-radio-group`. A `p-picklist` keeps a `TODO`: its two lists are one here.
+- **`migrate-primeng` converts a table with a second header row**: it becomes the table's column filters, and
+  `table.filter(value, field, mode)` becomes `setColumnFilter()` and the column's `filterMatch`.
+- **`migrate-primeng` changes a severity where the class works it out**: a `getSeverity()` that returned `'warn'` for
+  a `p-tag` returns `'warning'`, when nothing else reads it.
+- **`maximizable` on `gog-dialog` and in `DialogConfig`**: a header button that makes the dialog fill the window and
+  puts it back. `[(maximized)]` follows it, and so do `maximized` and `setMaximized()` on the handle and on
+  `DIALOG_REF`. `--gog-dialog-maximized-inset` keeps an app's top bar in view. `primeng-compat` and `migrate-primeng`
+  carry PrimeNG's `maximizable` and `onMaximize` over.
+- **`dataKey` on `gog-picklist`**, as on `gog-select`: which option a chosen object is a copy of.
+- **`open($event, data)` on `gog-context-menu`**, for a handler that has more to do than open the menu.
+- **`migrate-primeng` converts `(onColResize)`** of a table to `(columnWidthsChange)`. A handler that read the
+  old event is quoted in a `TODO`.
+- **`migrate-primeng` converts popovers and paginators, and what a class holds.** `@ViewChild('t') t: Table`
+  gets the type of the component that is there now, and calls such as `t.filterGlobal()` or `pop.hide()` the
+  names they have here: before, they compiled and failed in front of a reader. Components declared in an
+  `NgModule` get their imports there. The report names directives, `querySelector` strings and stylesheets
+  that still look for PrimeNG's markup.
+- **`gog-drawer`**, a panel that slides in from an edge of the window, from its own entry point,
+  `@guildofgleks/ui/drawer`. `side` is `start`, `end`, `top` or `bottom`. The app's one `<gog-dynamic-dialog />` draws
+  it, with the focus trap, Escape, scroll lock and stacking of the dialogs; `DialogConfig.side` opens one from code.
+  `migrate-primeng` converts `p-drawer` and `p-sidebar`, which it used to pass over without a word.
+- **`gogDialogFooter` and `gogDrawerFooter`**: a row of buttons that stays in sight while the content scrolls.
+  `migrate-primeng` puts a dialog's footer in it.
+- **`PRIMENG.md` in the package**: what each PrimeNG component and service is here, recipes for the ones without
+  a counterpart, and which token replaces which `.p-*` rule or `--p-*` variable.
+- **`ng g @guildofgleks/ui:migrate-primeng`** — rewrites PrimeNG components in an app's templates as
+  this library's and swaps the imports: buttons, fields, tables, dialogs, tabs, tooltips, icons and more.
+  What it cannot convert stays as it was, with a `TODO(gog-migrate)` comment and a line in
+  `gog-migration-report.md`. `--path` and `--components` narrow a run, and `--dry-run` writes nothing.
+- **`@guildofgleks/ui/primeng-compat`** — PrimeNG's `MessageService`, `ConfirmationService`,
+  `DialogService`, `DynamicDialogRef` and `DynamicDialogConfig`, working through this library's toasts and
+  dialogs, so an app moves by changing the import. `migrate-primeng` does that too, together with the
+  `<p-toast>` and `<p-confirmDialog>` tags. Only for a migration: the root does not export it. `rxjs` is a
+  peer dependency now, as it already is of Angular.
+- **`title` on a toast** — a heading above the message, read out with it.
+- **`closeOnBackdrop`, `closeOnEscape` and `height` on `gog-dialog` and `DialogConfig`, and
+  `DialogConfig.inputs`.** `closeOnBackdrop: false` keeps a form open when the reader presses beside it.
+- **`gog-calendar` picks several separate days**: `selectionMode="multiple"` with `[(dates)]`.
+- **Six more icons, 142 in all**: `chevrons-up`, `chevrons-down`, `file-plus`, `folder-plus`,
+  `graduation-cap` and `captions`.
+- **`highlightedDates` on `gog-calendar` and `gog-datepicker`** — a function of the date that washes days
+  with the range colour, such as the stay two calendars pick the ends of.
+- **`GOG_CONFIG.labels.filterPlaceholder` and `filterEmpty`** translate "Search..." and "No matches" once for
+  every dropdown, tree and picklist. They were set on each control.
+- **`ConfirmService.dismiss()`** takes back a question that is open, with "no" for an answer.
+- **`gog-column` `align` and `cellClass`, `gog-table` `striped`, `rowClass`, `rowStyle` and
+  `showHeader`.** `align` moves a column's header and cells together, `cellClass` and `rowClass` take
+  a function of the row, and `showHeader` off leaves the rows alone. A class given to a row or a cell
+  has to be a global one, since the table draws those elements; `rowStyle` needs none.
+- **`showColumnFilters` on `gog-table`** — a filter field under every column's title, off by default.
+  `[(columnFilters)]` holds the values by `field`, a column's `filterMatch` says how it matches, or `null`
+  for no field, `setColumnFilter()` does it from code, and a `gogColumnFilter` template puts a control of
+  your own there. New label `GOG_CONFIG.labels.filterColumn`.
+- **Resizable columns in `gog-table`.** `resizable` puts a handle on each header's edge, for the
+  pointer and for the arrow keys; a column opts out with `[resizable]="false"`. `resizeMode` is
+  `'expand'` (the table grows) or `'fit'` (the next column pays), and `[(columnWidths)]` holds the
+  widths by `field`, emitting once per drag so an app can save them. New label
+  `GOG_CONFIG.labels.resizeColumn`, new tokens `--gog-table-resize-handle-size` and
+  `--gog-table-resize-line-width`.
+- **Reorderable columns in `gog-table`.** `reorderable` lets the reader drag a header with a mouse or
+  pen, or press Ctrl+Shift+ArrowLeft/ArrowRight on it. `[(columnOrder)]` is the order as a list of
+  `field`s, and `[]` restores the declared one. The dragged header follows the pointer, and a line through
+  the rows marks where it would land. New tokens `--gog-table-drop-line-width` and `--gog-table-drag-shadow`.
+- **Expandable rows in `gog-table`.** A `gogRowDetail` template opens under its row, behind a button
+  the table adds. `[(expandedRows)]` is the open rows, matched by `dataKey` as `selection` is;
+  `expandMode="single"` keeps one open, and `rowExpandable` says which rows have anything to show.
+  New label `GOG_CONFIG.labels.rowDetails`, new tokens `--gog-table-expand-*` and
+  `--gog-table-detail-*`.
+- **`gog-table` `filter`** — `[filter]="search()"` shows the rows with that text in any column.
+  `[filterable]="false"` leaves a column out, and `filterFields` adds fields that have no column.
+- **Nested rows in `gog-table`.** `rowChildren="children"` shows the rows as a tree in the table's own
+  columns, with the open ones in `[(expandedKeys)]`. A sort works within each level, `filter` keeps a match
+  with its parents, and pages count the top level. `loadChildren` fetches a branch when it is opened,
+  `selectionCascade` ties a parent's checkbox to those under it, and `treeColumn` says which column has the
+  arrows. New labels `GOG_CONFIG.labels.tableRowChildren` and `tableRowLevel`, new tokens
+  `--gog-table-tree-indent` and `--gog-table-tree-gap`.
+- **`gog-table` `rowOf`** — the row an element belongs to, for a context menu on the rows:
+  `[gogContextMenuResolve]="table.rowOf"`.
+- **`gog-tree-select`**, a form field that opens a `gog-tree`. `value` is a key, or an array of them with
+  `selectionMode` `multiple` and `checkbox`; a node checked whole is named once; `filter`, `loadChildren` and
+  the `gogTreeNode` template are the tree's; `missingLabel` names a chosen key whose node is not loaded.
+  Importable from `@guildofgleks/ui/tree-select` too. Tokens: `--gog-tree-select-*`.
+- **`gog-tree`**, a tree of your own objects: `selectionMode` with `single`, `multiple` and `checkbox`,
+  where a parent follows its children; `[(selection)]` and `[(expanded)]` as arrays of keys; `filter`;
+  `leavesOnly`; `guides`, lines from a node to its children; `loadChildren` for branches fetched when opened; a `gogTreeNode` row template, and the whole of it from the
+  keyboard. Importable from `@guildofgleks/ui/tree` too. Tokens: `--gog-tree-*`; label:
+  `GOG_CONFIG.labels.treeSearch`.
+- **Submenus in `gog-menu`**: an item with a `gogMenuTrigger` of its own opens another `gog-menu` beside
+  the panel, by hover, click or arrow, to any depth, in `gog-context-menu` too. `open()` takes `'none'` to
+  leave the focus where it is, and an item that is a link answers Space. Token: `--gog-menu-arrow-width`.
+- **`gog-menubar`** and `gogMenubarItem`, an application's main menu: your own buttons and links in a row,
+  with a `gog-menu` under any of them. It folds into one button when its items do not fit. Importable from
+  `@guildofgleks/ui/menubar` too. Tokens: `--gog-menubar-*`; label: `GOG_CONFIG.labels.menubarToggle`.
+- **`gog-nav-menu`**, `gog-nav-group` and `gogNavItem`, a side navigation: your own links in a column, with
+  groups that open in place. The link with `aria-current` is drawn as the current page, and the groups around
+  it open by themselves. Importable from `@guildofgleks/ui/nav-menu` too. Tokens: `--gog-nav-menu-*`.
+- **`gog-splitter`** and `gog-splitter-pane`, panes whose edges the reader moves by a pointer or the arrow
+  keys: `orientation`, `[(sizes)]` in percent, `minSize` and `maxSize` in any CSS length. Importable from
+  `@guildofgleks/ui/splitter` too. Tokens: `--gog-splitter-*`; label: `GOG_CONFIG.labels.resizePane`.
+- **`gog-carousel`**, photos or a `gogCarouselItem` template in a row, moved by a swipe, the arrows, the dots or
+  the arrow keys: `[(activeIndex)]`, `itemsPerView`, `loop`, `autoplayInterval`, `clickable` and `indicator`. Importable from
+  `@guildofgleks/ui/carousel` too. Tokens: `--gog-carousel-*`.
+- **`gog-image-viewer`**, photos over the whole window with zoom, a swipe between them and optional thumbnails:
+  `[(open)]` and `[(activeIndex)]`, which a carousel can share. A native modal `<dialog>`, so it needs no
+  outlet. Importable from `@guildofgleks/ui/image-viewer` too. Tokens: `--gog-image-viewer-*`.
+- **`gog-video-player`**, a `<video>` with the theme's own controls: seek, volume, captions, quality, speed and full
+  screen. `<source>` and `<track>` elements go inside it. Importable from `@guildofgleks/ui/video-player` too.
+  Tokens: `--gog-video-player-*`. The three have their words in `GOG_CONFIG.labels`.
+- **`gog-split-button`**, a main action with a menu of the others beside it; `variant`, `severity`, `size`,
+  `disabled` and `loading` are `gog-button`'s, and `joined` closes the gap between the two. Importable from `@guildofgleks/ui/split-button` too. Tokens:
+  `--gog-split-button-*`; label: `GOG_CONFIG.labels.splitButtonMenu`.
+- **`gog-rating` `allowHalf`** lets the reader give half a star.
+- **`gog-picklist`**, two lists and the moves between them. The value is one array, so it is a form
+  control: the right list is what is chosen, in its order. `filter`, `reorder`, `height`, a
+  `gogPicklistOption` row template, and the whole of it from the keyboard. Importable from
+  `@guildofgleks/ui/picklist` too. Tokens: `--gog-picklist-*`; words: `GOG_CONFIG.labels.picklist*`.
+- **`gog-otp`**, a one-time code in a row of cells: `length`, `type`, `groupSize`, `cellShape`, `masked`, and
+  `(gogComplete)` when the last cell is filled. One text field underneath, so a phone offers the code
+  from the SMS and a paste goes in whole. Importable from `@guildofgleks/ui/otp` too. Tokens:
+  `--gog-otp-gap`, `--gog-otp-cell-ratio`, `--gog-otp-separator-color`, `--gog-otp-caret-width`.
+- **`gog-numberfield`**, a field for a number: `currency`, `fractionDigits`, `grouping`, `prefix` and
+  `suffix` by `locale`, `min`, `max`, `step` and `showButtons`. Formatted at rest and plain while it is
+  edited; the value is always `number | null`. Importable from `@guildofgleks/ui/numberfield` too. New
+  `GOG_CONFIG.number.locale`.
+- **`gog-badge`** — a count, a short mark or a dot in a line of text: `value`, `variant`, `size`, `max`,
+  `dot` and `ariaLabel`. A zero is shown, unlike the `gogBadge` directive's. Both take a new
+  `'neutral'` variant (`GogBadgeVariant`), for a count that asks for nothing. 17 new tokens:
+  `--gog-badge-neutral-bg`/`-color` and `--gog-badge-<size>-size`/`-font-size`/`-padding-inline`.
+- **`ConfirmService`**, in `@guildofgleks/ui/dialog`. `await confirm.ask({ title })` answers `true` or
+  `false`, with `severity`, `icon` and an `action` that runs while the dialog waits. With `anchor`, a
+  click event or an element, it asks in a popover beside that element instead. Opens through the
+  `<gog-dynamic-dialog />` an app already has. New label `confirm`, new tokens
+  `--gog-confirmation-dialog-anchored-max-width`, `-icon-font-size`, `-icon-line-height` and `--gog-confirmation-dialog-<severity>-color`; and
+  `DialogConfig.ariaDescribedBy`, for any dialog.
+- **`gog-input-group`** — fields, buttons and `gogInputGroupText` joined into one row, with one line
+  between neighbours and one height. `size` is set once for all of it. From the root or
+  `@guildofgleks/ui/input-group`; new tokens `--gog-input-group-*`.
+- **Months and years in `gog-datepicker` and `gog-calendar`.** The calendar's title is a button that
+  opens the months of the year, and from there the years, so a distant date is three presses away.
+  `precision="month"` or `"year"` picks a whole month or year: the value is its first day, and the
+  field's format follows by itself. New labels `previousYears`, `nextYears`, `thisYear`,
+  `chooseMonth` and `chooseYear` in `GOG_CONFIG.labels`.
+- **Row groups in `gog-table`.** `groupBy="team"` puts the rows with one value together under a
+  heading, which a `gogRowGroup` template can draw; `groupDisplay="span"` shows one spanning cell
+  instead. The data needs no sorting first. New token `--gog-table-group-bg`.
+- **`table[gogTable]`** — the look of `gog-table` on a `<table>` you write yourself, for tables that are
+  not columns: names and values, cells that span, rows that differ. Takes `size`, `striped` and
+  `showColumnBorders`. Its rules are in the new `styles/table.css`, which `styles/index.css` imports.
+- **`gog-inputfield` and `gog-textarea` `ariaLabel`** — names a field that has no room for a visible
+  `label`, such as a search box or a column filter, as the dropdowns and the datepicker already could.
+  Ignored when `label` is set.
+- **Three tokens**: `--gog-table-stripe-bg`, `--gog-table-filter-padding-v` and
+  `--gog-table-filter-padding-h`.
+- **`gog-accordion-panel` — accordion sections declared in the template**, each with its own title and
+  body, for an accordion whose sections are not alike:
+  `<gog-accordion><gog-accordion-panel title="Contact">…</gog-accordion-panel></gog-accordion>`.
+  `gogAccordionHeader` and `gogAccordionChevron` work inside a panel for that panel alone, and
+  `gogAccordionContent` inside one builds its body on first open. `items` is unchanged.
+- **`gog-accordion` `[(openId)]`** — the one open section, or `null`, for single-open mode, beside
+  `openIds`.
+- **`ToastConfig.group` and `dismissAll(group?)`.** Toasts shown with the same `group` are cleared
+  together by `dismissAll(group)`, leaving the rest; with no argument `dismissAll()` removes
+  everything, as before. A group is part of the inferred `dedupeKey`, so one message in two
+  groups is two toasts; ungrouped toasts keep the key they always had.
+- **`gog-dialog` — a dialog declared in the template.** `<gog-dialog [(open)]="editing"
+title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. It renders through
+  the `<gog-dynamic-dialog />` outlet (see _Changed_), so stacking, focus, Escape and scroll lock are
+  `DialogService`'s; the content keeps the declaring template's bindings and injector. Escape, the
+  close button and the backdrop set `open` back to `false`. From `@guildofgleks/ui/dialog`.
+- **`DialogConfig.injector` and `providers`.** A dialog's content was created under the
+  outlet's injector, at the app root, so a component opened from a lazy route
+  could not inject anything that route provides. `injector` sets the parent — pass the opener's
+  `inject(Injector)` — and `providers` adds the caller's own tokens; `DIALOG_DATA` and
+  `DIALOG_REF` are provided after them and cannot be replaced. Both default to what happened
+  before.
+- **`gog-checkbox` group mode — `value`.** Several checkboxes bound to one array-valued control,
+  each adding or removing its own `value`: `<gog-checkbox [value]="tag.id" formControlName="tagIds" />`.
+  Without `value` the checkbox is the boolean one it always was. Each press builds on the control's
+  live value, so two checkboxes pressed in turn both land in the array — Reactive Forms does not
+  tell a control's other accessors about a change one of them reported. Membership compares like
+  `gog-select`; a non-array control warns in dev mode.
+- **`primeng-dark`, a tenth preset** (`styles/presets/primeng-dark.css`): PrimeNG Aura in dark mode,
+  zinc surfaces and the blue-400 accent under a dark label, with `primeng`'s character layer
+  unchanged, so the two are one UI in two tones. It binds to an app's dark mode through
+  `ThemeService` — `followSystem` with `lightTheme`/`darkTheme` for the OS setting, or one
+  `setTheme()` call beside an app's own dark-class toggle; the file's header has both.
+- **`GOG_CONFIG.table.size`, `accordion.size` and `paginator.size`** — row and layout density set
+  once for the app. `control.size` deliberately never reached these three, since their defaults
+  differ from a form control's, which left an app with dense tables writing `size="sm"` on every
+  one. Each component's `size` input is now `GogSize | undefined` and resolves instance → config →
+  its own default, which is unchanged. `gog-table`'s built-in pagination follows
+  `paginator.size`; it used to hard-code `'sm'`, the paginator's default anyway.
+- **A dev-mode warning for `<gog-button routerLink>` and `<gog-button href>`.** Both look right and
+  half-work: `href` on the custom element does nothing, and Angular's `RouterLink`, finding no
+  anchor, puts `tabindex="0"` on the host — a second, nameless tab stop in front of the real button
+  — and navigates on click with no link semantics. `gog-button` now warns, once per instance and
+  with the element, when its host carries `href`, `routerLink` or `tabindex`, and names
+  `<a gogButton routerLink>`. Production builds are unchanged.
+- **`@guildofgleks/ui/icons`**, a new entry point holding `ICON_DEFS`, every built-in glyph. The
+  root and `@guildofgleks/ui/icon` still export `ICON_DEFS`, re-exported from it.
+- **`GOG_CONFIG.theme.attribute`** (`GogThemeAttribute`: `'data-theme' | 'data-gog-theme'`), for an
+  app whose own themes already use `data-theme`. `ThemeService` owned that attribute on `<html>`,
+  so `setTheme('primeng')` overwrote the app's value and broke its styles, and the only workaround
+  — the library's theme on `<app-root>` — left overlays appended to `<body>` unthemed. With
+  `attribute: 'data-gog-theme'` the service reads and writes that attribute instead, and
+  `theme.css` and every preset now declare each palette for both, so the two sit on `<html>` side
+  by side. The default is unchanged.
+
+### Changed
+
+- **A dropdown panel opens down whenever it fits below its field.** With room on both sides it took the
+  larger one, so a field in the lower half of the window opened over what was above it. This is
+  `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-tree-select` and `gog-datepicker`;
+  `dropdownDirection` still fixes the side.
+- **`floatLabel="on"` no longer makes the field taller.** The label rests in the middle and moves onto the
+  border, so the field keeps the height it has without one. `'in'` still grows, as its label stays inside.
+- **`gog-file-upload` without `multiple` says "Drop a file here or"**, in place of "files". Its word is
+  `GOG_CONFIG.labels.fileDropOne`; where only `fileDrop` is set, that is used as before.
+- **`GogDropdownBase` is two classes now.** The field half — label, size, error, clear button, placement, the
+  panel — is `GogDropdownFieldBase`, which it extends, so a panel need not hold a listbox. No input, default
+  or behaviour of `gog-select`, `gog-multiselect` or `gog-autocomplete` changed.
+- **A loading `gog-table` dims and disables its title row, not its whole `<thead>`**, so a filter row
+  stays live. A table with no filters looks as it did.
+- **A `gog-accordion` row is a `<gog-accordion-panel>` element rather than a `<div>`**, with the same
+  `gog-accordion__item` classes, since `items` and declared panels now render through one component.
+  Only CSS or a test that selects the row by its `div` tag notices.
+- **Breaking — the dialog outlet is `<gog-dynamic-dialog />`, and `<gog-dialog>` is the new
+  declarative dialog.** The outlet every `DialogService.open()` renders into was `<gog-dialog />`
+  with the class `GogDialogComponent`; it is now `<gog-dynamic-dialog />` and
+  `GogDynamicDialogComponent` (PrimeNG's `p-dynamicDialog`), and both freed names belong to the
+  declarative dialog in _Added_. **Replace `<gog-dialog />` with `<gog-dynamic-dialog />`** and
+  `GogDialogComponent` with `GogDynamicDialogComponent` in the component that hosts it. Left as
+  it was, the tag renders a closed declarative dialog and no outlet, so `DialogService` dialogs
+  stop appearing — `DialogService.open()` warns about it once in dev mode. The deprecated
+  `DialogComponent` alias follows the outlet. A rename in a minor breaks the semver rule this
+  package follows from 21.16.0; it was taken knowingly, by the owner, while every consumer of the
+  package runs it in a test environment only.
+- **Dialogs and the toast stack follow `--gog-z-base`.** Every other overlay layer was already
+  `calc(var(--gog-z-base) + n)`; `DialogService` counted from a fixed 1000 and the toast container
+  sat at a fixed 9999, so an app that raised the base above another library's overlays found its
+  own dropdowns painting over an open modal. Dialogs now count from the new `--gog-dialog-z`
+  (`calc(var(--gog-z-base) + 1000)`, read when each opens) and `--gog-toast-z-index` is
+  `calc(var(--gog-z-base) + 9999)`. At the default base of 0 every value is what it was; an
+  explicit `DialogConfig.zIndex` is still absolute.
+- **Every component class is prefixed `Gog`**, as the library's directives, types and tokens
+  already were: `GogButtonComponent`, `GogTableComponent`, `GogSelectComponent` — all 46. Write
+  the new names; the selectors, inputs and behaviour are unchanged, since each old name is the same
+  class. The one exception is the dialog outlet, `DialogComponent` → `GogDynamicDialogComponent`,
+  renamed above.
+- **Built-in icons no longer all land in an app's initial bundle.** Any component that drew one
+  icon used to carry all 136 glyphs — 51 KB raw, 7.2 KB gzipped — because `gog-icon` read them from
+  `@guildofgleks/ui/shared`, which every component loads. Now the 27 glyphs library components draw
+  themselves stay there, and the other 109 load from `@guildofgleks/ui/icons` the first time an icon
+  names one. Measured in a clean SSR app: 111.6 → 107.7 kB initial transfer. Nothing to change in
+  an app; what it can notice:
+  - without server rendering, such an icon appears one chunk request after the first render —
+    `provideGogIcons(ICON_DEFS)` with `ICON_DEFS` imported from `@guildofgleks/ui/icons` draws all
+    of them immediately, as before;
+  - with server rendering, nothing: the server waits for the glyphs and hydration keeps the
+    server's `<svg>` until the chunk arrives;
+  - in a unit test, such an icon is empty after a bare `detectChanges()` and drawn after
+    `await fixture.whenStable()`;
+  - the dev-mode "No icon named …" warning comes once the catalogue has been looked through.
+
+### Fixed
+
+- **`gog-datepicker` chose its side from a fixed height of 330px**, so a taller panel, one with a time row for
+  example, could run out of the window. The panel is measured now.
+- **A minus typed in a right-to-left page was drawn after the number**, as `5-`, in `gog-numberfield` and in
+  `gog-inputfield type="number"`.
+- **The 24px target of a small button was off its centre in a right-to-left page**: the remove button of
+  `gog-chip` and `gog-file-upload`, the buttons of `gog-breadcrumbs`, the thumb of `gog-slider`. An `xsm` chip's
+  had 14px left of it.
+- **On a phone, `gog-scheduler`'s last view could not be reached.** Its buttons are smaller in a toolbar under
+  440px. A calendar of two months puts them under each other when they do not fit, and the labels of a
+  `gog-button-toggle-group` wider than its container are cut instead of its last options running out of it.
+- **Text for screen readers in `gog-rating`, `gog-alert`, `gog-carousel`, `gog-empty-state` and `gog-file-upload`
+  could make the page scroll** when the component was in a scrolling container.
+- **`gog-autocomplete`'s `role="listbox"` and its id are on the list, not on the whole panel**, which can hold
+  a footer now. A test or a style that finds the panel by its role should use `.gog-autocomplete__dropdown`.
+- **A floating label covered what the browser had filled in.** A saved login arrives without an event, so the
+  label stayed over the text until the first press on the page. It moves up now, in every field that floats one.
+- **A dropdown panel with `appendToBody` ignored `--gog-dropdown-z` and its own height cap.** With
+  `--gog-z-base` set the panel could open under the page; and opening down, it took all the room below the
+  field instead of `--gog-<block>-panel-max-height`. Both hold now in `gog-select`, `gog-multiselect`,
+  `gog-autocomplete` and `gog-tree-select`. For a taller list, raise the token or set `dropdownMaxHeight`.
+- **A dialog did not redraw content that keeps its state in plain fields.** Without `OnPush` or signals in
+  that content, a request's answer stayed invisible until the next press inside the dialog.
+- **`gog-autocomplete` showed an empty field for a value its list did not hold**, also where the value is
+  the option itself (`[optionValue]="null"`): before the first search, or after one that returned other
+  options. It also kept the old text when a form reset the value to `null`.
+- **`dropdownWidth` above `--gog-<block>-panel-max-width` was cut to it**, 420px by default. It holds now, up
+  to the viewport's edge.
+- **An idle `gogTooltip` holds two listeners, not five**, and no longer adds a comment node beside its
+  host. The rest is attached when the pointer or focus arrives and released when the bubble is gone,
+  so a tooltip on every cell of a large grid costs less.
+- **Fewer listeners wherever a component repeats itself.** `gog-calendar`'s days and `gog-scheduler`'s
+  slots share one press handler instead of carrying one each, and the trigger of `gog-select`,
+  `gog-multiselect` and `gog-tree-select` has one `keydown` listener in place of five.
+- **`gog-scroll` no longer runs change detection on every pointer move over it** in an app with
+  zone.js, and listens for the wheel only with `horizontalWheel`, so a plain scroll never waits for it.
+- **The calendar's time reads 09:00**, in place of 9:0.
+- **The `+N` of `gog-multiselect` and `gog-tree-select` follows the text**, in place of standing at the far
+  end of the field. `--gog-multiselect-overflow-gap` is 4px, was 8px.
+- **The tooltip with the whole selection no longer opens over the open panel**, and any `gogTooltip` closes
+  when its text goes away or it is disabled while showing.
+- **The tick of `gog-checkbox` stood a pixel up and to the left** where the box was not on a whole pixel.
+  `--gog-checkbox-icon-size` is now the size of the tick itself, where the tick was 1.2 of it; the defaults
+  moved with it.
+- **A sticky toast no longer holds the ones behind it.** Only the front toast counts down, so after a sticky
+  error every later toast stayed hidden behind it until it was closed. Timed toasts now stand in front.
+- **An empty `gog-select` or `gog-multiselect` with no placeholder was lower than a filled one.**
+- **A `gog-popover` stayed open after its trigger had left the page**, with nothing to belong to. And one
+  opened from inside another closed the outer one, which took the inner one's trigger away with it.
+- **Dragging a dialog opened by `DialogService` created its content again**, so anything typed into it
+  was lost, and the focus jumped to the dialog's first button. Both now stay as they were.
+- **A selected day in `gog-calendar` could not be read under the pointer**, where the hover fill
+  replaced the one its text colour is for.
+- **`gog-calendar` lost its tab stop when paged with the arrow buttons**: the day Tab reaches stayed
+  in the month left behind, so the grid on screen could not be entered from the keyboard.
+- **A `gog-table` inside another's cell keeps its templates to itself.** The outer table, or the
+  column around the cell, took the inner one's `gogTableEmpty` or `gogColumnFilter` when it had none
+  of its own.
+- **A `[gogContextMenu]` inside another opens alone.** Both menus opened, one over the other. The
+  inner region now answers first, and the outer one only where the inner has no menu.
+- **`gogContextMenuResolve` is given the element around an icon** when the icon itself is pressed. It
+  was given the whole region, so a right-click on an icon in a row found no row.
+- **`gog-scroll` notices content that grows sideways after the first render.** Its content box stays as
+  wide as the viewport while a child widens past it, so the child spilled out and could not be
+  scrolled to until something else caused a measurement. It now watches the projected elements too,
+  when its `axis` scrolls horizontally.
+- **A `gog-accordion` nested in another's body is separate from it.** The outer one's arrow keys
+  stepped through the inner headers, and an outer accordion without a `gogAccordionHeader`,
+  `gogAccordionChevron` or `gogAccordionContent` of its own took the inner one's. An open outer body also
+  gave the closed bodies inside it an open body's padding, an empty band under each closed row.
+- **`gog-tag` and the toast's countdown keep their colours in a browser without `color-mix()`**
+  (Chrome before 111, Firefox before 113, Safari before 16.2). 21.7.1 gave every token a flat
+  fallback and missed the two component stylesheets that mix a colour themselves: there a tag had no
+  fill and lost its own text colour, and a toast's countdown bar was invisible. Nothing changes in a
+  current browser.
+- **Overlays rendered into `<body>` follow `GOG_CONFIG.theme.attribute`.** Dropdown panels, menus,
+  popovers and tooltips carry a scoped theme across from where they open, and read it from
+  `data-theme` whatever the setting said. With `attribute: 'data-gog-theme'` — set by an app that
+  writes its own `data-theme` on `<html>` and `<body>` — every overlay copied the app's value off
+  `<body>` as if it were a scoped library theme, and a subtree scoped with `data-gog-theme` lost
+  its theme on every overlay. They now read and write the configured attribute.
+- **`gog-tabs`, `gog-toast` and the press ripple no longer throw where `window.matchMedia` does not
+  exist** — jsdom, which most app test suites run in, does not implement it, so switching tabs,
+  closing a toast or pressing a rippled control in a consumer's unit test raised
+  `TypeError: window.matchMedia is not a function`. A missing `matchMedia` now reads as "no
+  reduced-motion preference", what a browser reports by default.
+
+- **`AGENTS.md` named five inputs nowhere**: `gog-inputfield`'s `name` and `autocomplete` — the
+  two a password manager reads, so a login form built from the reference had no way to learn them —
+  `gog-textarea`'s `name`, `gog-datepicker`'s `openCalendarLabel`, and `gog-scheduler`'s
+  `gogSchedulerEventTypeOf`. All five existed and worked; only the reference was silent.
+- **`AGENTS.md` now says that `gog-datepicker`'s `locale` formats dates and translates nothing.**
+  An app set `locale: 'uk-UA'` and kept an English "Today" button, read it as a missing feature,
+  and did not find `GOG_CONFIG.labels`, which has translated it all along. The Datepicker section
+  shows both settings side by side.
+- **`AGENTS.md`'s version line no longer says the version it ships in is unreleased.** 21.20.0's
+  copy read "21.20.0 (in progress — the released version is 21.19.0)", which tells an agent that
+  API it can import has not shipped.
+
+### Deprecated
+
+- **The 46 component class names without the `Gog` prefix** — `ButtonComponent`,
+  `TableComponent`, `DialogComponent` and the rest, removed in 22.0.0. Each still imports from
+  the same path and is the same class, now tagged `@deprecated` in the typings and listed in
+  `GOG_DEPRECATIONS`. Migrate by renaming the identifier: `ButtonComponent` →
+  `GogButtonComponent` — except `DialogComponent`, whose replacement is `GogDynamicDialogComponent`.
+- **`size="slg"`**, on every component, and the `--gog-<component>-slg-*` tokens with it, removed in 22.0.0.
+  Use `'lg'`; where that is too small, set the component's own size tokens. `--gog-text-slg` stays. An editor
+  cannot strike out one value of a type, so `GOG_DEPRECATIONS` lists it under a new kind, `'value'`.
+
 ## [21.20.0] - 08.11.2026
 
 ### Added

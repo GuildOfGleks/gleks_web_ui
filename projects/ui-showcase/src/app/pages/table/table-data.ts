@@ -64,3 +64,65 @@ export const SERVER_ROWS: ServerRow[] = Array.from({ length: 137 }, (_, i) => ({
   team: ['Design', 'Forms', 'Data', 'Navigation'][i % 4],
   score: ((i * 37) % 100) + 1,
 }));
+
+export interface DemoDepartment {
+  readonly id: number;
+  readonly name: string;
+  readonly head: string | null;
+  readonly people: number;
+  readonly children?: readonly DemoDepartment[];
+}
+
+/** Four at the top, so that three to a page leaves a second one. */
+export const DEPARTMENTS: readonly DemoDepartment[] = [
+  {
+    id: 1,
+    name: 'Sales',
+    head: 'Ada Holt',
+    people: 42,
+    children: [
+      {
+        id: 11,
+        name: 'Retail',
+        head: 'Ben Ortiz',
+        people: 28,
+        children: [
+          { id: 111, name: 'Northern shops', head: 'Cleo Marsh', people: 16 },
+          { id: 112, name: 'Southern shops', head: null, people: 12 },
+        ],
+      },
+      { id: 12, name: 'Export', head: 'Dina Falk', people: 14 },
+    ],
+  },
+  { id: 2, name: 'Legal', head: 'Emil Novak', people: 4 },
+  {
+    id: 3,
+    name: 'Engineering',
+    head: 'Fay Lindqvist',
+    people: 35,
+    children: [
+      { id: 31, name: 'Web', head: 'Gus Adeyemi', people: 21 },
+      { id: 32, name: 'Platform', head: 'Hana Sato', people: 14 },
+    ],
+  },
+  {
+    id: 4,
+    name: 'Support',
+    head: 'Ivo Brandt',
+    people: 18,
+    children: [{ id: 41, name: 'Night shift', head: 'Jun Park', people: 6 }],
+  },
+];
+
+export interface DemoFolder {
+  readonly path: string;
+  readonly name: string;
+  readonly size: string;
+  readonly file?: boolean;
+}
+
+export const FOLDERS: readonly DemoFolder[] = [
+  { path: 'reports', name: 'Reports', size: '' },
+  { path: 'archive', name: 'Archive', size: '' },
+  { path: 'readme.md', name: 'readme.md', size: '2 KB', file: true },
+];

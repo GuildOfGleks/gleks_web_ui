@@ -10,7 +10,7 @@ import {
   booleanAttribute,
 } from '@angular/core';
 
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import { GogAvatarShape, GogSize } from '@guildofgleks/ui/shared';
 
 /**
@@ -53,7 +53,7 @@ function firstGrapheme(word: string): string {
  */
 @Component({
   selector: 'gog-avatar',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './avatar.component.html',
   styleUrl: './avatar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,7 +64,7 @@ function firstGrapheme(word: string): string {
     '[attr.aria-hidden]': 'isNamed() ? null : "true"',
   },
 })
-export class AvatarComponent {
+export class GogAvatarComponent {
   /** The picture. Falls back to the initials when unset, and when it fails to load. */
   readonly src = input<string | null>(null);
   /** Whose avatar: its accessible name, and the source of the initials. */
@@ -114,3 +114,8 @@ export class AvatarComponent {
     this.loaded.set(true);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAvatarComponent`. Removed in 22.0.0. */
+export const AvatarComponent = GogAvatarComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAvatarComponent`. Removed in 22.0.0. */
+export type AvatarComponent = GogAvatarComponent;

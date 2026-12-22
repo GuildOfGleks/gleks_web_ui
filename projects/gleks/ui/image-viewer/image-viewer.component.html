@@ -1,0 +1,135 @@
+<dialog
+  #dialog
+  class="gog-image-viewer"
+  [class.gog-image-viewer--idle]="idle()"
+  tabindex="-1"
+  [attr.aria-label]="name()"
+  (cancel)="onCancel($event)"
+  (close)="close()"
+  (keydown)="onKeydown($event)"
+  (pointermove)="wake($event.pointerType === 'mouse')"
+>
+  @if (open()) {
+    <div class="gog-image-viewer__bar">
+      @if (several()) {
+        <span class="gog-image-viewer__counter" aria-hidden="true">
+          {{ index() + 1 }} / {{ images().length }}
+        </span>
+      }
+      <button
+        type="button"
+        class="gog-image-viewer__button gog-image-viewer__button--first gog-inline-center"
+        [attr.aria-label]="labels.zoomOut"
+        [attr.aria-disabled]="zoomed() ? null : 'true'"
+        (click)="zoomBy(-1)"
+      >
+        <gog-icon name="zoom-out" />
+      </button>
+      <button
+        type="button"
+        class="gog-image-viewer__button gog-inline-center"
+        [attr.aria-label]="labels.zoomIn"
+        [attr.aria-disabled]="status() !== 'ready' || atMaxZoom() ? 'true' : null"
+        (click)="zoomBy(1)"
+      >
+        <gog-icon name="zoom-in" />
+      </button>
+      <button
+        #closeButton
+        type="button"
+        class="gog-image-viewer__button gog-inline-center"
+        [attr.aria-label]="labels.closeImageViewer"
+        (click)="close()"
+      >
+        <gog-icon name="close" />
+      </button>
+    </div>
+
+    <div class="gog-image-viewer__main">
+      <div
+        #stage
+        class="gog-image-viewer__stage"
+        [class.gog-image-viewer__stage--zoomed]="zoomed()"
+        [class.gog-image-viewer__stage--dragging]="dragging()"
+        [attr.aria-busy]="status() === 'loading' && current() ? 'true' : null"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="onPointerUp($event)"
+        (dblclick)="onDoubleClick($event)"
+      >
+        <!-- Made anew for every image, so that the last one is not shown while the next one loads. -->
+        @for (image of [current()]; track image?.src) {
+          @if (image) {
+            <img
+              #picture
+              class="gog-image-viewer__image"
+              [class.gog-image-viewer__image--hidden]="status() !== 'ready'"
+              [style.transform]="transform()"
+              [src]="image.src"
+              [alt]="image.alt"
+              draggable="false"
+              (load)="status.set('ready')"
+              (error)="status.set('error')"
+            />
+          }
+        }
+        @if (status() === 'loading' && current()) {
+          <gog-spinner class="gog-image-viewer__spinner" />
+        }
+        @if (status() === 'error') {
+          <p class="gog-image-viewer__error" role="alert">{{ labels.imageError }}</p>
+        }
+      </div>
+    </div>
+
+    <!-- Placed by the window, not by the photo, so that they stay under the pointer. -->
+    @if (several()) {
+      <button
+        type="button"
+        class="gog-image-viewer__button gog-image-viewer__button--previous gog-inline-center"
+        [attr.aria-label]="labels.previousImage"
+        [attr.aria-disabled]="atStart() ? 'true' : null"
+        (click)="step(-1)"
+      >
+        <gog-icon name="chevron-left" />
+      </button>
+      <button
+        type="button"
+        class="gog-image-viewer__button gog-image-viewer__button--next gog-inline-center"
+        [attr.aria-label]="labels.nextImage"
+        [attr.aria-disabled]="atEnd() ? 'true' : null"
+        (click)="step(1)"
+      >
+        <gog-icon name="chevron-right" />
+      </button>
+    }
+
+    @if (captioned()) {
+      <p class="gog-image-viewer__caption">{{ current().caption }}</p>
+    }
+    @if (showThumbnails() && several()) {
+      <div #strip class="gog-image-viewer__thumbnails">
+        @for (image of images(); track $index) {
+          <button
+            type="button"
+            class="gog-image-viewer__thumbnail"
+            [class.gog-image-viewer__thumbnail--active]="$index === index()"
+            [attr.aria-label]="image.alt || labels.slidePosition($index + 1, images().length)"
+            [attr.aria-current]="$index === index() ? 'true' : null"
+            (click)="activeIndex.set($index)"
+          >
+            <img
+              class="gog-image-viewer__thumbnail-image"
+              [src]="image.thumbnail || image.src"
+              alt=""
+              loading="lazy"
+              draggable="false"
+            />
+          </button>
+        }
+      </div>
+    }
+    <span class="gog-visually-hidden" role="status">{{ several() ? positionLabel() : '' }}</span>
+  }
+</dialog>

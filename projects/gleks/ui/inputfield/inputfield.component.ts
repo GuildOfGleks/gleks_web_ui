@@ -23,6 +23,7 @@ import { type AbstractControl, ControlValueAccessor, NgControl } from '@angular/
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
+  GOG_NUMBER_HOST,
   GogClearableState,
   type GogErrorDisplay,
   GogErrorState,
@@ -34,7 +35,7 @@ import {
   nextGogControlId,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { IconComponent, type GogIconName } from '@guildofgleks/ui/icon';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui/icon';
 import {
   type GogMask,
   type GogMaskTokens,
@@ -101,7 +102,7 @@ export class GogInputAddonEndDirective {}
 
 @Component({
   selector: 'gog-inputfield',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './inputfield.component.html',
   styleUrl: './inputfield.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -113,8 +114,14 @@ export class GogInputAddonEndDirective {}
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class InputfieldComponent implements ControlValueAccessor, DoCheck {
+export class GogInputfieldComponent implements ControlValueAccessor, DoCheck {
   readonly label = input('');
+  /**
+   * Names the field for assistive tech where there is no room for a visible `label`: a search box,
+   * a table's column filter. Ignored when `label` is set. A `placeholder` is not a substitute, as
+   * it goes away once there is text.
+   */
+  readonly ariaLabel = input('');
   readonly placeholder = input('');
   /** See `GogInputType` for why this is a subset of the native `type` list. */
   readonly type = input<GogInputType>('text');
@@ -241,6 +248,8 @@ export class InputfieldComponent implements ControlValueAccessor, DoCheck {
 
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly globalConfig = inject(GOG_CONFIG);
+  /** Set when this is the field inside a `gog-numberfield`. */
+  protected readonly numberHost = inject(GOG_NUMBER_HOST, { optional: true });
   private readonly cvaDisabled = signal(false);
   /** Instance input → `GOG_CONFIG` → the component's own default. See `resolveConfigured`. */
   protected readonly resolvedSize = computed(() =>
@@ -253,11 +262,9 @@ export class InputfieldComponent implements ControlValueAccessor, DoCheck {
       DEFAULT_ERROR_DISPLAY,
     ),
   );
-  private readonly errorState = new GogErrorState(
-    this.errorMessage,
-    this.resolvedErrorDisplay,
-    this.ngControl,
-  );
+  private readonly errorState =
+    this.numberHost?.errorState ??
+    new GogErrorState(this.errorMessage, this.resolvedErrorDisplay, this.ngControl);
   private readonly passwordVisible = signal(false);
   private readonly fieldElement = viewChild<ElementRef<HTMLInputElement>>('field');
   protected readonly compiledMask = computed(() => {
@@ -325,19 +332,27 @@ export class InputfieldComponent implements ControlValueAccessor, DoCheck {
   protected readonly isPasswordField = computed(() => this.type() === 'password');
   protected readonly isNumberField = computed(() => this.type() === 'number');
   protected readonly hasSpinButtons = computed(
-    () => this.isNumberField() && this.resolvedShowSpinButtons() && !this.readonly(),
+    () =>
+      (this.numberHost?.showButtons() ??
+        (this.isNumberField() && this.resolvedShowSpinButtons())) &&
+      !this.readonly(),
+  );
+  /** Whether the text is a bare number, which has no letter to take its direction from. */
+  protected readonly isPlainNumber = computed(
+    () => this.numberHost?.editing() ?? this.isNumberField(),
   );
   /** Current field value as a number, or `null` while empty. */
-  private readonly numericValue = computed(() =>
-    this.value() === '' ? null : Number(this.value()),
-  );
+  private readonly numericValue = computed(() => {
+    if (this.numberHost) return this.numberHost.value();
+    return this.value() === '' ? null : Number(this.value());
+  });
   protected readonly isAtMin = computed(() => {
-    const min = this.min();
+    const min = this.numberHost ? this.numberHost.min() : this.min();
     const current = this.numericValue();
     return min !== null && current !== null && current <= min;
   });
   protected readonly isAtMax = computed(() => {
-    const max = this.max();
+    const max = this.numberHost ? this.numberHost.max() : this.max();
     const current = this.numericValue();
     return max !== null && current !== null && current >= max;
   });
@@ -586,6 +601,10 @@ export class InputfieldComponent implements ControlValueAccessor, DoCheck {
   /** Increments (`direction: 1`) or decrements (`direction: -1`) by `step`, clamped to min/max. */
   protected stepValue(direction: 1 | -1): void {
     if (this.isNotEditable()) return;
+    if (this.numberHost) {
+      this.numberHost.stepBy(direction);
+      return;
+    }
 
     const step = this.step() ?? DEFAULT_STEP;
     const current = this.numericValue() ?? this.min() ?? 0;
@@ -615,6 +634,11 @@ export class InputfieldComponent implements ControlValueAccessor, DoCheck {
     this.value.set('');
     this._onChange(this.isNumberField() ? null : '');
     this._onTouched();
+  }
+
+  /** Puts the cursor in the field. */
+  focus(options?: FocusOptions): void {
+    this.fieldElement()?.nativeElement.focus(options);
   }
 
   onFocus(): void {
@@ -649,3 +673,8 @@ function trackWidth(
     onCleanup(() => observer.disconnect());
   });
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogInputfieldComponent`. Removed in 22.0.0. */
+export const InputfieldComponent = GogInputfieldComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogInputfieldComponent`. Removed in 22.0.0. */
+export type InputfieldComponent = GogInputfieldComponent;

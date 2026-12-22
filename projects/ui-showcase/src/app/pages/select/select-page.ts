@@ -4,8 +4,8 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   GogDropdownChevronDirective,
   GogDropdownOptionDirective,
-  IconComponent,
-  SelectComponent,
+  GogIconComponent,
+  GogSelectComponent,
   type GogDropdownDirection,
   type GogDropdownOption,
   type GogFloatLabelVariant,
@@ -46,8 +46,8 @@ interface Member {
     ReactiveFormsModule,
     GogDropdownChevronDirective,
     GogDropdownOptionDirective,
-    IconComponent,
-    SelectComponent,
+    GogIconComponent,
+    GogSelectComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -165,6 +165,9 @@ export class SelectPage {
   /** With `[optionValue]="null"` the control hands back the object, not an id. */
   protected readonly member = signal<Member | null>(null);
   protected readonly plan = signal<OptionValue>('free');
+
+  protected readonly cityNames = ['Kyiv', 'Lviv', 'Odesa'];
+  protected readonly city = signal<string | null>('Lviv');
 
   protected readonly formControl = new FormControl<OptionValue>(null, {
     validators: [Validators.required],

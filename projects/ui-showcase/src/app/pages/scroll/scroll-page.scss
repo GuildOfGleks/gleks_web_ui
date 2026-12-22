@@ -9,6 +9,7 @@
 
 .scroll-page__strip {
   width: 20rem;
+  max-width: 100%;
   border: 1px solid var(--gog-border-color);
   border-radius: var(--gog-radius);
 }

@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   GogTabContentDirective,
   GogTabHeaderDirective,
-  TabComponent,
-  TabsComponent,
-  TagComponent,
+  GogTabComponent,
+  GogTabsComponent,
+  GogTagComponent,
   type GogSize,
   type GogTabsAlign,
 } from '@guildofgleks/ui';
@@ -26,9 +26,9 @@ interface A11yRow {
   imports: [
     GogTabContentDirective,
     GogTabHeaderDirective,
-    TabComponent,
-    TabsComponent,
-    TagComponent,
+    GogTabComponent,
+    GogTabsComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

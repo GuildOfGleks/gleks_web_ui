@@ -18,5 +18,6 @@ export type {
   GogSeverity,
   GogSize,
   GogSurfaceVariant,
+  GogThemeAttribute,
   GogVariant,
 } from '@guildofgleks/ui/shared';

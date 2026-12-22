@@ -4,12 +4,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   GogPanelFooterDirective,
   GogPanelHeaderDirective,
-  PanelComponent,
+  GogPanelComponent,
 } from './panel.component';
 import { GogSize, GogSurfaceVariant } from '@guildofgleks/ui/shared';
 
 @Component({
-  imports: [PanelComponent, GogPanelFooterDirective, GogPanelHeaderDirective],
+  imports: [GogPanelComponent, GogPanelFooterDirective, GogPanelHeaderDirective],
   template: `
     <gog-panel
       [variant]="variant()"
@@ -37,13 +37,13 @@ class PanelHostComponent {
 
 /** Collapsible, with no heading to borrow a name from. */
 @Component({
-  imports: [PanelComponent],
+  imports: [GogPanelComponent],
   template: `<gog-panel [collapsible]="true"><p>Body</p></gog-panel>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 class HeadlessPanelHostComponent {}
 
-describe('PanelComponent', () => {
+describe('GogPanelComponent', () => {
   let fixture: ComponentFixture<PanelHostComponent>;
   let host: PanelHostComponent;
 

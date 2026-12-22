@@ -1,0 +1,73 @@
+/* No box of its own, so the handle and the pane are laid out by the splitter. */
+:host {
+  display: contents;
+}
+
+/* `min-*: 0` lets a pane be smaller than its content, which then scrolls. */
+.gog-splitter__pane {
+  flex: 1 1 0;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.gog-splitter__handle {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--gog-splitter-handle-size);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.gog-splitter__handle--vertical {
+  width: auto;
+  height: var(--gog-splitter-handle-size);
+  cursor: row-resize;
+}
+
+/* The line the panes meet at. */
+.gog-splitter__handle::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: var(--gog-splitter-line-width);
+  background-color: var(--gog-splitter-line-color);
+}
+
+.gog-splitter__handle--vertical::before {
+  inset-block: auto;
+  inset-inline: 0;
+  width: auto;
+  height: var(--gog-splitter-line-width);
+}
+
+/* The grip, which says that the line can be moved. */
+.gog-splitter__handle::after {
+  content: '';
+  position: relative;
+  width: var(--gog-splitter-grip-width);
+  height: var(--gog-splitter-grip-length);
+  background-color: var(--gog-splitter-grip-color);
+}
+
+.gog-splitter__handle--vertical::after {
+  width: var(--gog-splitter-grip-length);
+  height: var(--gog-splitter-grip-width);
+}
+
+.gog-splitter__handle:hover::before,
+.gog-splitter__handle:hover::after,
+.gog-splitter__handle--active::before,
+.gog-splitter__handle--active::after {
+  background-color: var(--gog-splitter-active-color);
+}
+
+.gog-splitter__handle:focus-visible {
+  outline: var(--gog-splitter-focus-ring-width) solid var(--gog-splitter-focus-ring);
+  outline-offset: calc(var(--gog-splitter-focus-ring-width) * -1);
+}

@@ -17,6 +17,7 @@ describe('ThemeService', () => {
 
   beforeEach(() => {
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-gog-theme');
     window.localStorage.removeItem(storageKey);
   });
 
@@ -24,6 +25,7 @@ describe('ThemeService', () => {
   // the same worker shares. Leaving a theme on it is invisible here and fails somebody else.
   afterEach(() => {
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-gog-theme');
     window.localStorage.removeItem(storageKey);
   });
 
@@ -48,6 +50,30 @@ describe('ThemeService', () => {
     document.documentElement.setAttribute('data-theme', 'cyberpunk');
 
     expect(createService().theme()).toBe('cyberpunk');
+  });
+
+  describe('theme.attribute', () => {
+    // An app whose own themes use `data-theme` (the case that asked for this) keeps its value,
+    // and the library's theme lives beside it.
+    it("reads and writes data-gog-theme and leaves the app's data-theme alone", () => {
+      document.documentElement.setAttribute('data-theme', 'default-theme');
+      const service = createService({ theme: { attribute: 'data-gog-theme' } });
+
+      expect(service.theme()).toBe('light');
+      expect(document.documentElement.getAttribute('data-gog-theme')).toBe('light');
+
+      service.setTheme('primeng');
+
+      expect(document.documentElement.getAttribute('data-gog-theme')).toBe('primeng');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('default-theme');
+    });
+
+    it("adopts a data-gog-theme already on the document, not the app's data-theme", () => {
+      document.documentElement.setAttribute('data-theme', 'default-theme');
+      document.documentElement.setAttribute('data-gog-theme', 'dark');
+
+      expect(createService({ theme: { attribute: 'data-gog-theme' } }).theme()).toBe('dark');
+    });
   });
 
   describe('persistence', () => {

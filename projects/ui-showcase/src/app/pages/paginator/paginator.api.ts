@@ -1,15 +1,15 @@
-import { PaginatorComponent } from '@guildofgleks/ui';
+import { GogPaginatorComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const PAGINATOR_API: readonly DocApi[] = [
   {
-    type: PaginatorComponent,
+    type: GogPaginatorComponent,
     inputs: [
       { name: 'page', type: 'number (model)', default: '1' },
       { name: 'fullWidth', type: 'boolean', default: 'true' },
       { name: 'totalPages', type: 'number', default: '1' },
-      { name: 'totalRecords', type: 'number | null', default: 'null' },
+      { name: 'totalRecords', type: 'number | null | undefined', default: 'null' },
       { name: 'pageSize', type: 'number (model)', default: '10' },
       {
         name: 'showPageSizeSelect',
@@ -28,7 +28,12 @@ export const PAGINATOR_API: readonly DocApi[] = [
       { name: 'showFirstPage', type: 'boolean', default: 'false' },
       { name: 'showLastPage', type: 'boolean', default: 'false' },
       { name: 'siblingCount', type: 'number', default: '2' },
-      { name: 'size', type: 'GogSize', default: "'sm'" },
+      {
+        name: 'size',
+        type: 'GogSize | undefined',
+        default: "'sm'",
+        config: 'GOG_CONFIG.paginator.size',
+      },
       { name: 'disabled', type: 'boolean', default: 'false' },
       {
         name: 'ariaLabel',
@@ -38,6 +43,7 @@ export const PAGINATOR_API: readonly DocApi[] = [
       },
     ],
     outputs: [
+      { name: 'gogPaginate', payload: 'GogPaginateEvent' },
       { name: 'pageChange', payload: 'number' },
       { name: 'pageSizeChange', payload: 'number' },
     ],

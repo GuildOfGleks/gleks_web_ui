@@ -58,7 +58,14 @@
   background-color: var(--gog-checkbox-checked-bg);
 }
 
+/*
+ * The tick is exactly `--gog-checkbox-icon-size`, a whole number of pixels with the box's parity. At
+ * 1.2 of it the gap around the tick was a fraction, and the browser rounded the tick and the box
+ * apart: a pixel up and to the left wherever the box itself stood on a fraction.
+ */
 .gog-checkbox__box gog-icon {
+  --gog-icon-size: 1em;
+
   display: block;
   font-size: var(--gog-checkbox-icon-size, var(--gog-control-checkbox-icon-size-md));
   line-height: var(--gog-checkbox-icon-line-height);

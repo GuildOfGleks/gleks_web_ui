@@ -6,6 +6,7 @@ import {
   inject,
   input,
   model,
+  output,
   untracked,
   booleanAttribute,
 } from '@angular/core';
@@ -17,8 +18,8 @@ import {
   GogSize,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { ButtonComponent } from '@guildofgleks/ui/button';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 
 /** Built-in defaults, used when neither the instance input nor `GOG_CONFIG.labels` supplies one. */
 const DEFAULT_PAGE_SIZE = 10;
@@ -36,9 +37,18 @@ const DEFAULT_LABELS = {
   page: (page: number, isCurrent: boolean) => (isCurrent ? `Page ${page}` : `Go to page ${page}`),
 };
 
+/** What `gogPaginate` asks for, in the forms a request for rows takes. */
+export interface GogPaginateEvent {
+  /** 1-based, as `page` is. */
+  page: number;
+  pageSize: number;
+  /** The index of the page's first record, from 0. */
+  first: number;
+}
+
 @Component({
   selector: 'gog-paginator',
-  imports: [ButtonComponent, SelectComponent],
+  imports: [GogButtonComponent, GogSelectComponent],
   templateUrl: './paginator.component.html',
   styleUrl: './paginator.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,7 +63,7 @@ const DEFAULT_LABELS = {
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class PaginatorComponent {
+export class GogPaginatorComponent {
   /** 1-based current page. Two-way bindable: `[(page)]="myPageSignal"`. */
   readonly page = model(1);
   /**
@@ -109,7 +119,8 @@ export class PaginatorComponent {
   readonly showLastPage = input(false, { transform: booleanAttribute });
   /** `rangeMode="ellipsis"` only: how many page numbers to keep on each side of the current page. */
   readonly siblingCount = input(2);
-  readonly size = input<GogSize>('sm');
+  /** Unset, falls back to `GOG_CONFIG.paginator.size`, then to `'sm'`. */
+  readonly size = input<GogSize | undefined>(undefined);
   readonly disabled = input(false, { transform: booleanAttribute });
   /**
    * Accessible name of the `<nav>`. Unset, falls back to `GOG_CONFIG.labels.pagination`, then
@@ -117,7 +128,16 @@ export class PaginatorComponent {
    */
   readonly ariaLabel = input<string | undefined>(undefined);
 
+  /**
+   * The rows to fetch, once per press on a page or a size and per `goTo()` call. `page` and `pageSize`
+   * change separately, and a new size changes both, so loading from those would ask twice.
+   */
+  readonly gogPaginate = output<GogPaginateEvent>();
+
   private readonly globalConfig = inject(GOG_CONFIG);
+  protected readonly resolvedSize = computed(() =>
+    resolveConfigured(this.size(), this.globalConfig.paginator?.size, 'sm' as GogSize),
+  );
 
   /** Instance input → `GOG_CONFIG.labels` → the built-in English default. */
   protected readonly resolvedAriaLabel = computed(() =>
@@ -183,7 +203,7 @@ export class PaginatorComponent {
    */
   protected readonly resolvedTotalPages = computed(() => {
     const records = this.totalRecords();
-    if (records === null) return Math.max(1, this.totalPages());
+    if (records == null) return Math.max(1, this.totalPages());
     return Math.max(1, Math.ceil(Math.max(0, records) / Math.max(1, this.pageSize())));
   });
 
@@ -268,9 +288,15 @@ export class PaginatorComponent {
     return typeof value === 'number';
   }
 
-  protected goTo(target: number): void {
-    if (this.disabled() || target < 1 || target > this.resolvedTotalPages()) return;
-    this.page.set(target);
+  /** Goes to a page, the current one included, and asks for its rows with `gogPaginate`. */
+  goTo(page: number): void {
+    if (page < 1 || page > this.resolvedTotalPages()) return;
+    this.page.set(page);
+    this.emitPaginate();
+  }
+
+  protected onPagePress(page: number): void {
+    if (page !== this.page()) this.goTo(page);
   }
 
   protected prev(): void {
@@ -282,6 +308,20 @@ export class PaginatorComponent {
   }
 
   protected onPageSizeChange(size: number | null): void {
-    if (size !== null) this.pageSize.set(size);
+    if (size === null || size === this.pageSize()) return;
+    this.pageSize.set(size);
+    this.page.set(1);
+    this.emitPaginate();
+  }
+
+  private emitPaginate(): void {
+    const page = this.page();
+    const pageSize = this.pageSize();
+    this.gogPaginate.emit({ page, pageSize, first: (page - 1) * pageSize });
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPaginatorComponent`. Removed in 22.0.0. */
+export const PaginatorComponent = GogPaginatorComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPaginatorComponent`. Removed in 22.0.0. */
+export type PaginatorComponent = GogPaginatorComponent;

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ToastService } from '../toast-service';
-import { ToastContainerComponent } from './toast-container.component';
+import { GogToastContainerComponent } from './toast-container.component';
 
-describe('ToastContainerComponent', () => {
-  let component: ToastContainerComponent;
-  let fixture: ComponentFixture<ToastContainerComponent>;
+describe('GogToastContainerComponent', () => {
+  let component: GogToastContainerComponent;
+  let fixture: ComponentFixture<GogToastContainerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ToastContainerComponent],
+      imports: [GogToastContainerComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ToastContainerComponent);
+    fixture = TestBed.createComponent(GogToastContainerComponent);
     component = fixture.componentInstance;
     TestBed.inject(ToastService).toasts.set([
       {
@@ -84,6 +84,31 @@ describe('ToastContainerComponent', () => {
 
     const group = component.groups().find((g) => g.position === 'top-right');
     expect(group?.toasts.map((t) => t.id)).toEqual(['a', 'b']);
+  });
+
+  it('reads a title out with its message', () => {
+    const service = TestBed.inject(ToastService);
+    service.dismissAll();
+    service.success('Saved', { title: 'Order 12' });
+    fixture.detectChanges();
+
+    const region = (fixture.nativeElement as HTMLElement).querySelector('[aria-live="polite"]');
+    expect(region?.textContent?.trim()).toBe('Order 12. Saved');
+  });
+
+  it('puts a timed toast in front of a sticky one, so it can count down', () => {
+    const service = TestBed.inject(ToastService);
+    service.dismissAll();
+    service.error('Not saved', { isSticky: true });
+    service.success('First');
+    service.success('Second');
+    fixture.detectChanges();
+
+    expect(component.groups()[0].toasts.map((toast) => toast.message)).toEqual([
+      'First',
+      'Second',
+      'Not saved',
+    ]);
   });
 
   describe('live regions', () => {

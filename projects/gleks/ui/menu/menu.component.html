@@ -12,6 +12,7 @@
     [id]="menuId"
     class="gog-menu"
     [class.gog-menu--up]="placement()?.direction === 'up'"
+    [class.gog-menu--end]="fromEnd()"
     [style.top.px]="placement()?.top"
     [style.bottom.px]="placement()?.bottom"
     [style.left.px]="placement()?.left"
@@ -21,6 +22,8 @@
     [attr.aria-label]="ariaLabel() || null"
     (keydown)="onPanelKeydown($event)"
     (click)="onPanelClick($event)"
+    (pointerover)="onPanelPointerOver($event)"
+    (pointerleave)="clearHover()"
   >
     <!--
       The library's own scroller rather than `overflow: auto`: a menu long enough to scroll gets

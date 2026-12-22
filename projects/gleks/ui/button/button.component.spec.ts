@@ -1,12 +1,75 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideRouter, RouterLink } from '@angular/router';
 
-import { ButtonComponent } from './button.component';
+import { GogButtonComponent } from './button.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
 @Component({
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent, RouterLink],
+  template: `<gog-button [routerLink]="['/orders']">Orders</gog-button>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class BoundRouterLinkHost {}
+
+@Component({
+  imports: [GogButtonComponent],
+  template: `
+    <gog-button routerLink="/orders">Orders</gog-button>
+    <gog-button href="/orders">Orders</gog-button>
+    <gog-button tabindex="0">Orders</gog-button>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class LinkAttributesHost {}
+
+@Component({
+  imports: [GogButtonComponent],
+  template: `<gog-button>Save</gog-button>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class PlainHost {}
+
+describe('GogButtonComponent used as a link (dev-mode warning)', () => {
+  afterEach(() => vi.mocked(console.warn).mockRestore?.());
+
+  it('warns when a bound [routerLink] put a tabindex on the host', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(BoundRouterLinkHost);
+    await fixture.whenStable();
+
+    const host = fixture.nativeElement.querySelector('gog-button') as HTMLElement;
+    expect(host.getAttribute('tabindex')).toBe('0');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0][0]).toContain('<a gogButton routerLink');
+    expect(warn.mock.calls[0][1]).toBe(host);
+  });
+
+  it('warns for a static routerLink, an href and a hand-written tabindex', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(LinkAttributesHost);
+    await fixture.whenStable();
+
+    const messages = warn.mock.calls.map((call) => String(call[0]));
+    expect(messages.length).toBe(3);
+    expect(messages[0]).toContain('`routerLink`');
+    expect(messages[1]).toContain('`href`');
+    expect(messages[2]).toContain('`tabindex`');
+  });
+
+  it('stays quiet for an ordinary button', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const fixture = TestBed.createComponent(PlainHost);
+    await fixture.whenStable();
+
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+@Component({
+  imports: [GogButtonComponent],
   template: `
     <form (submit)="onSubmit($event)">
       <gog-button type="submit" [loading]="loading()" [debounce]="200">Save</gog-button>
@@ -24,16 +87,16 @@ class SubmitHost {
   }
 }
 
-describe('ButtonComponent', () => {
-  let component: ButtonComponent;
-  let fixture: ComponentFixture<ButtonComponent>;
+describe('GogButtonComponent', () => {
+  let component: GogButtonComponent;
+  let fixture: ComponentFixture<GogButtonComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ButtonComponent],
+      imports: [GogButtonComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ButtonComponent);
+    fixture = TestBed.createComponent(GogButtonComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -358,11 +421,11 @@ describe('ButtonComponent', () => {
     it('falls back to GOG_CONFIG.button.debounce when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ButtonComponent],
+        imports: [GogButtonComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { button: { debounce: 30 } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(ButtonComponent);
+      const providedFixture = TestBed.createComponent(GogButtonComponent);
       const providedComponent = providedFixture.componentInstance;
       await providedFixture.whenStable();
 

@@ -1,0 +1,6 @@
+<gog-popover [ariaLabelledby]="titleId" (gogClosed)="ref.close(false)">
+  <div class="gog-confirm-popover">
+    <p class="gog-confirm-popover__title" [id]="titleId">{{ data.title }}</p>
+    <gog-confirm-prompt />
+  </div>
+</gog-popover>

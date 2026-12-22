@@ -1,0 +1,4 @@
+<span [attr.aria-hidden]="ariaLabel() ? true : null">{{ text() }}</span>
+@if (ariaLabel()) {
+  <span class="gog-visually-hidden">{{ ariaLabel() }}</span>
+}

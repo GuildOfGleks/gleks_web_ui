@@ -1,16 +1,18 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { DestroyRef, Injectable, PLATFORM_ID, Signal, inject, signal } from '@angular/core';
 
-import { GOG_CONFIG } from '@guildofgleks/ui/shared';
+import { GOG_CONFIG, GogThemeAttribute } from '@guildofgleks/ui/shared';
 
 /** Built-in defaults, used when `GOG_CONFIG.theme` doesn't supply one. */
 const DEFAULT_THEME = 'light';
 const DEFAULT_LIGHT_THEME = 'light';
 const DEFAULT_DARK_THEME = 'dark';
+const DEFAULT_ATTRIBUTE: GogThemeAttribute = 'data-theme';
 
 /**
  * Owns the `data-theme` attribute on `<html>`, which is what every `--gog-*` palette block in
- * `theme.css` keys off.
+ * `theme.css` keys off — or `data-gog-theme`, with `GOG_CONFIG.theme.attribute`, for an app whose
+ * own themes already use `data-theme`.
  *
  * Zero-config behaviour is unchanged from 21.3.1: it adopts whatever `data-theme` is already on
  * the document, or `'light'` if there is none. Persistence and following the OS setting are
@@ -24,6 +26,7 @@ export class ThemeService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
   private readonly config = inject(GOG_CONFIG).theme ?? {};
+  private readonly attribute: GogThemeAttribute = this.config.attribute ?? DEFAULT_ATTRIBUTE;
 
   private readonly state = signal(DEFAULT_THEME);
 
@@ -67,14 +70,15 @@ export class ThemeService {
   /**
    * In precedence order:
    *
-   * 1. a `data-theme` already on `<html>` — server-rendered or set by an inline script before
-   *    Angular booted, and either way a decision that has already been painted;
+   * 1. the attribute (`data-theme`, or `theme.attribute`) already on `<html>` — server-rendered
+   *    or set by an inline script before Angular booted, and either way a decision that has
+   *    already been painted;
    * 2. the persisted choice, when `storageKey` is configured;
    * 3. the OS setting, when `followSystem` is on;
    * 4. `defaultTheme`, then `'light'`.
    */
   private resolveInitialTheme(): string {
-    const fromDocument = this.root.getAttribute('data-theme');
+    const fromDocument = this.root.getAttribute(this.attribute);
     if (fromDocument) return fromDocument;
 
     const stored = this.readStored();
@@ -138,6 +142,6 @@ export class ThemeService {
   }
 
   private applyTheme(theme: string): void {
-    this.root.setAttribute('data-theme', theme);
+    this.root.setAttribute(this.attribute, theme);
   }
 }

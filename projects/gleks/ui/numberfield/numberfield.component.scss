@@ -1,0 +1,12 @@
+/* The box is `gog-inputfield`'s, and so are its tokens. */
+.gog-numberfield__field {
+  display: block;
+}
+
+:host(.gog-host--auto-width) {
+  width: fit-content;
+}
+
+.gog-numberfield__addon {
+  display: contents;
+}

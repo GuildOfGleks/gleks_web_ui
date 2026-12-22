@@ -1,10 +1,10 @@
-import { CalendarComponent, DatepickerComponent } from '@guildofgleks/ui/datepicker';
+import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/datepicker';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const DATEPICKER_API: readonly DocApi[] = [
   {
-    type: DatepickerComponent,
+    type: GogDatepickerComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },
@@ -12,9 +12,11 @@ export const DATEPICKER_API: readonly DocApi[] = [
       { name: 'inputId', type: 'string', default: "''" },
       { name: 'value', type: 'GogDatepickerValue (model)', default: 'null' },
       { name: 'selectionMode', type: 'GogDateSelectionMode', default: "'single'" },
+      { name: 'precision', type: 'GogDatePrecision', default: "'day'" },
       { name: 'min', type: 'Date | null', default: 'null' },
       { name: 'max', type: 'Date | null', default: 'null' },
       { name: 'disabledDates', type: '((date: Date) => boolean) | null', default: 'null' },
+      { name: 'highlightedDates', type: '((date: Date) => boolean) | null', default: 'null' },
       { name: 'defaultMonth', type: 'Date | null', default: 'null' },
       { name: 'numberOfMonths', type: 'number', default: '1' },
       { name: 'showTime', type: 'boolean', default: 'false' },
@@ -168,13 +170,16 @@ export const DATEPICKER_API: readonly DocApi[] = [
     ],
   },
   {
-    type: CalendarComponent,
+    type: GogCalendarComponent,
     inputs: [
       { name: 'value', type: 'GogDatepickerValue (model)', default: 'null' },
-      { name: 'selectionMode', type: 'GogDateSelectionMode', default: "'single'" },
+      { name: 'dates', type: 'readonly Date[] (model)', default: '[]' },
+      { name: 'selectionMode', type: "GogDateSelectionMode | 'multiple'", default: "'single'" },
+      { name: 'precision', type: 'GogDatePrecision', default: "'day'" },
       { name: 'min', type: 'Date | null', default: 'null' },
       { name: 'max', type: 'Date | null', default: 'null' },
       { name: 'disabledDates', type: '((date: Date) => boolean) | null', default: 'null' },
+      { name: 'highlightedDates', type: '((date: Date) => boolean) | null', default: 'null' },
       { name: 'defaultMonth', type: 'Date | null', default: 'null' },
       { name: 'numberOfMonths', type: 'number', default: '1' },
       { name: 'showTime', type: 'boolean', default: 'false' },
@@ -259,6 +264,7 @@ export const DATEPICKER_API: readonly DocApi[] = [
     ],
     outputs: [
       { name: 'valueChange', payload: 'GogDatepickerValue' },
+      { name: 'datesChange', payload: 'readonly Date[]' },
       { name: 'gogDateSelect', payload: 'GogDatepickerValue (a complete selection only)' },
     ],
   },

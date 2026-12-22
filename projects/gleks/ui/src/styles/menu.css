@@ -27,6 +27,11 @@
   font-family: var(--gog-menu-font-family);
 }
 
+/* Under a small button at the end of something, where a minimum would only push it sideways. */
+.gog-menu--end {
+  min-width: 0;
+}
+
 /* `min-height: 0` lets the flex item shrink, so the panel's max-height can apply. */
 .gog-menu__scroll {
   flex: 1;
@@ -37,6 +42,7 @@
   display: flex;
   align-items: center;
   gap: var(--gog-menu-item-gap);
+  box-sizing: border-box;
   width: 100%;
   padding: var(--gog-menu-item-padding);
   border: 0;
@@ -47,6 +53,8 @@
   font-size: var(--gog-menu-item-font-size);
   line-height: var(--gog-menu-item-line-height);
   text-align: start;
+  /* An item can be a link. */
+  text-decoration: none;
   cursor: pointer;
   transition: background-color var(--gog-menu-transition-duration) var(--gog-easing);
 }
@@ -77,6 +85,48 @@
   color: var(--gog-menu-item-disabled-color);
   opacity: var(--gog-menu-item-disabled-opacity);
   cursor: not-allowed;
+}
+
+/* An item whose submenu is open, and the menu bar's whose menu is, while the pointer is in there. */
+.gog-menu__item[aria-expanded='true'] {
+  background-color: var(--gog-menu-item-hover-bg);
+  color: var(--gog-menu-item-hover-color);
+}
+
+/* The arrow of an item that opens something: two borders of a square, turned to point. */
+.gog-menu__item[aria-haspopup='menu']::after {
+  content: '';
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-start: auto;
+  border-block-start: var(--gog-menu-arrow-width) solid currentcolor;
+  border-inline-end: var(--gog-menu-arrow-width) solid currentcolor;
+  rotate: 45deg;
+}
+
+[dir='rtl'] .gog-menu__item[aria-haspopup='menu']::after {
+  rotate: -45deg;
+}
+
+/* The menu bar's items: the same entry, as wide as its label, and its menu opens below. */
+.gog-menubar__item {
+  flex: none;
+  width: auto;
+  border-radius: var(--gog-menubar-item-radius);
+  white-space: nowrap;
+}
+
+.gog-menubar__item.gog-menu__item[aria-haspopup='menu']::after,
+[dir='rtl'] .gog-menubar__item.gog-menu__item[aria-haspopup='menu']::after {
+  border-block-start: 0;
+  border-inline-end: 0;
+  border-right: var(--gog-menu-arrow-width) solid currentcolor;
+  border-bottom: var(--gog-menu-arrow-width) solid currentcolor;
+  rotate: 45deg;
+  /* A square on its corner reads low by half its arrow. */
+  translate: 0 -25%;
 }
 
 /* An icon inside an item is decorative next to the label, and must not push it around. */

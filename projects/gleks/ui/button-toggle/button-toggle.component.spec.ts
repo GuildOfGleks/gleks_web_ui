@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import {
-  ButtonToggleGroupComponent,
+  GogButtonToggleGroupComponent,
   GogButtonToggleOptionDirective,
 } from './button-toggle.component';
 
@@ -20,9 +20,9 @@ const VIEWS: View[] = [
   { id: 'chart', name: 'Chart' },
 ];
 
-type DefaultGroup = ButtonToggleGroupComponent<View, string>;
+type DefaultGroup = GogButtonToggleGroupComponent<View, string>;
 
-describe('ButtonToggleGroupComponent', () => {
+describe('GogButtonToggleGroupComponent', () => {
   let fixture: ComponentFixture<DefaultGroup>;
   let component: DefaultGroup;
 
@@ -40,10 +40,10 @@ describe('ButtonToggleGroupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ButtonToggleGroupComponent],
+      imports: [GogButtonToggleGroupComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent<DefaultGroup>(ButtonToggleGroupComponent);
+    fixture = TestBed.createComponent<DefaultGroup>(GogButtonToggleGroupComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('options', VIEWS);
     await fixture.whenStable();
@@ -258,7 +258,7 @@ describe('ButtonToggleGroupComponent', () => {
 });
 
 @Component({
-  imports: [ButtonToggleGroupComponent, ReactiveFormsModule],
+  imports: [GogButtonToggleGroupComponent, ReactiveFormsModule],
   template: `
     <gog-button-toggle-group [formControl]="control" [options]="views()" ariaLabel="View" />
   `,
@@ -268,7 +268,7 @@ class ReactiveHost {
   readonly views = signal(VIEWS);
 }
 
-describe('ButtonToggleGroupComponent — Reactive Forms', () => {
+describe('GogButtonToggleGroupComponent — Reactive Forms', () => {
   let fixture: ComponentFixture<ReactiveHost>;
   let hostComponent: ReactiveHost;
 
@@ -312,7 +312,7 @@ describe('ButtonToggleGroupComponent — Reactive Forms', () => {
 });
 
 @Component({
-  imports: [ButtonToggleGroupComponent, GogButtonToggleOptionDirective],
+  imports: [GogButtonToggleGroupComponent, GogButtonToggleOptionDirective],
   template: `
     <gog-button-toggle-group [options]="views" optionLabel="name" optionValue="id" value="grid">
       <ng-template
@@ -331,7 +331,7 @@ class OptionSlotHost {
   readonly views = VIEWS;
 }
 
-describe('ButtonToggleGroupComponent — gogButtonToggleOption', () => {
+describe('GogButtonToggleGroupComponent — gogButtonToggleOption', () => {
   it('renders the projected template with the option, label and selected flag', async () => {
     await TestBed.configureTestingModule({ imports: [OptionSlotHost] }).compileComponents();
     const fixture = TestBed.createComponent(OptionSlotHost);

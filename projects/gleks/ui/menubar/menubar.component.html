@@ -1,0 +1,29 @@
+@if (collapsed()) {
+  <button
+    #toggle
+    type="button"
+    gogButton
+    variant="ghost"
+    class="gog-menubar__toggle"
+    [attr.aria-label]="toggleLabel()"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="listId"
+    (click)="toggleList()"
+  >
+    <gog-icon name="menu" />
+  </button>
+}
+
+<!-- One element in both shapes: the items are projected once, and a menu open from one stays open. -->
+<div
+  #list
+  [id]="listId"
+  class="gog-menubar__list"
+  [class.gog-menubar__list--collapsed]="collapsed()"
+  [class.gog-menubar__list--open]="expanded()"
+  role="menubar"
+  [attr.aria-orientation]="collapsed() ? 'vertical' : null"
+  [attr.aria-label]="ariaLabel() || null"
+>
+  <ng-content />
+</div>

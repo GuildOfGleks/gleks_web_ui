@@ -2,25 +2,44 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { TextareaComponent } from './textarea.component';
+import { GogTextareaComponent } from './textarea.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
-describe('TextareaComponent', () => {
-  let component: TextareaComponent;
-  let fixture: ComponentFixture<TextareaComponent>;
+describe('GogTextareaComponent', () => {
+  let component: GogTextareaComponent;
+  let fixture: ComponentFixture<GogTextareaComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TextareaComponent],
+      imports: [GogTextareaComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TextareaComponent);
+    fixture = TestBed.createComponent(GogTextareaComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ariaLabel', () => {
+    const name = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('textarea')!.getAttribute('aria-label');
+
+    it('names the native field when there is no visible label', async () => {
+      expect(name()).toBeNull();
+      fixture.componentRef.setInput('ariaLabel', 'Search orders');
+      await fixture.whenStable();
+      expect(name()).toBe('Search orders');
+    });
+
+    it('gives way to a visible label, so the two cannot disagree', async () => {
+      fixture.componentRef.setInput('ariaLabel', 'Search orders');
+      fixture.componentRef.setInput('label', 'Orders');
+      await fixture.whenStable();
+      expect(name()).toBeNull();
+    });
   });
 
   describe('fullWidth', () => {
@@ -116,11 +135,11 @@ describe('TextareaComponent', () => {
     it('falls back to GOG_CONFIG.textarea.resize when the instance input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [TextareaComponent],
+        imports: [GogTextareaComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { textarea: { resize: 'none' } } }],
       }).compileComponents();
 
-      const configFixture = TestBed.createComponent(TextareaComponent);
+      const configFixture = TestBed.createComponent(GogTextareaComponent);
       await configFixture.whenStable();
 
       const configTextarea = configFixture.nativeElement.querySelector('textarea');
@@ -130,11 +149,11 @@ describe('TextareaComponent', () => {
     it('lets an explicit instance input win over GOG_CONFIG.textarea.resize', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [TextareaComponent],
+        imports: [GogTextareaComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { textarea: { resize: 'none' } } }],
       }).compileComponents();
 
-      const configFixture = TestBed.createComponent(TextareaComponent);
+      const configFixture = TestBed.createComponent(GogTextareaComponent);
       configFixture.componentRef.setInput('resize', 'both');
       await configFixture.whenStable();
 
@@ -193,7 +212,7 @@ describe('TextareaComponent', () => {
     }
 
     it('keeps the resize grip glued to the field once it measures narrower/shorter than its container', async () => {
-      const freshFixture = TestBed.createComponent(TextareaComponent);
+      const freshFixture = TestBed.createComponent(GogTextareaComponent);
       await freshFixture.whenStable();
       freshFixture.detectChanges();
 
@@ -214,7 +233,7 @@ describe('TextareaComponent', () => {
     });
 
     it('never reports a negative inset if the field briefly measures larger than its container', async () => {
-      const freshFixture = TestBed.createComponent(TextareaComponent);
+      const freshFixture = TestBed.createComponent(GogTextareaComponent);
       await freshFixture.whenStable();
       freshFixture.detectChanges();
 
@@ -247,7 +266,7 @@ describe('TextareaComponent', () => {
 
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
-      imports: [TextareaComponent, ReactiveFormsModule],
+      imports: [GogTextareaComponent, ReactiveFormsModule],
       template: `<gog-textarea [formControl]="control" errorMessage="Required" />`,
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -347,11 +366,11 @@ describe('TextareaComponent', () => {
     it('instance floatLabel input wins over GOG_CONFIG.floatLabel.variant', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [TextareaComponent],
+        imports: [GogTextareaComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'over' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(TextareaComponent);
+      const providedFixture = TestBed.createComponent(GogTextareaComponent);
       providedFixture.componentRef.setInput('label', 'Notes');
       providedFixture.componentRef.setInput('floatLabel', 'in');
       await providedFixture.whenStable();
@@ -364,11 +383,11 @@ describe('TextareaComponent', () => {
     it('falls back to GOG_CONFIG.floatLabel.variant when the instance input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [TextareaComponent],
+        imports: [GogTextareaComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'on' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(TextareaComponent);
+      const providedFixture = TestBed.createComponent(GogTextareaComponent);
       providedFixture.componentRef.setInput('label', 'Notes');
       await providedFixture.whenStable();
 

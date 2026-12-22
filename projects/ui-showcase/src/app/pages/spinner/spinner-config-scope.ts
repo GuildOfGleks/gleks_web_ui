@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
 import {
-  AutocompleteComponent,
-  ButtonComponent,
-  SpinnerComponent,
-  SpinnerOverlayComponent,
+  GogAutocompleteComponent,
+  GogButtonComponent,
+  GogSpinnerComponent,
+  GogSpinnerOverlayComponent,
   provideGogConfig,
 } from '@guildofgleks/ui';
-import { GogColumn, TableComponent } from '@guildofgleks/ui/table';
+import { GogColumn, GogTableComponent } from '@guildofgleks/ui/table';
 
 /** A stand-in for the loading indicator an app already owns — three bars, nothing from here. */
 @Component({
@@ -93,12 +93,12 @@ interface Row {
 @Component({
   selector: 'app-spinner-config-scope',
   imports: [
-    AutocompleteComponent,
-    ButtonComponent,
+    GogAutocompleteComponent,
+    GogButtonComponent,
     GogColumn,
-    SpinnerComponent,
-    SpinnerOverlayComponent,
-    TableComponent,
+    GogSpinnerComponent,
+    GogSpinnerOverlayComponent,
+    GogTableComponent,
   ],
   providers: [provideGogConfig({ spinner: { component: HouseLoaderComponent } })],
   template: `

@@ -1,6 +1,6 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { ChipComponent, type GogSize } from '@guildofgleks/ui';
+import { GogChipComponent, type GogSize } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -25,7 +25,7 @@ function avatar(initials: string, fill: string): string {
   selector: 'app-chip-page',
   imports: [
     JsonPipe,
-    ChipComponent,
+    GogChipComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

@@ -10,6 +10,8 @@
 }
 
 .gog-file-upload {
+  /* Holds the visually hidden text, which would otherwise escape a scroller around it. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--gog-file-upload-gap);
@@ -144,7 +146,7 @@
   position: absolute;
   inset-block-start: 50%;
   inset-inline-start: 50%;
-  translate: -50% -50%;
+  translate: calc(-50% * var(--gog-direction-sign)) -50%;
   min-inline-size: 24px;
   min-block-size: 24px;
   inline-size: 100%;

@@ -50,6 +50,41 @@
       </gog-menu>
     </div>
 
+    <h3>submenus</h3>
+    <p class="menu-page__note">
+      An item with a <code>gogMenuTrigger</code> of its own opens another
+      <code>gog-menu</code> beside the panel: by hover, by click, or with the arrow that points at
+      it. The opposite arrow and Escape go back a level; a chosen command closes them all.
+    </p>
+    <div class="menu-page__row" id="submenu-demo">
+      <button type="button" gogButton variant="outline" [gogMenuTrigger]="reportMenu">
+        Report
+      </button>
+      <gog-menu #reportMenu ariaLabel="Report">
+        <button gogMenuItem (click)="act('Open')"><gog-icon name="external-link" /> Open</button>
+        <button gogMenuItem [gogMenuTrigger]="exportMenu">
+          <gog-icon name="download" /> Export as
+        </button>
+        <button gogMenuItem [gogMenuTrigger]="shareMenu">
+          <gog-icon name="user" /> Share with
+        </button>
+        <button gogMenuItem (click)="act('Delete')"><gog-icon name="trash" /> Delete</button>
+      </gog-menu>
+      <gog-menu #exportMenu ariaLabel="Export as">
+        <button gogMenuItem (click)="act('PDF')">PDF</button>
+        <button gogMenuItem (click)="act('Spreadsheet')">Spreadsheet</button>
+        <button gogMenuItem [gogMenuTrigger]="imageMenu">Image</button>
+      </gog-menu>
+      <gog-menu #imageMenu ariaLabel="Image">
+        <button gogMenuItem (click)="act('PNG')">PNG</button>
+        <button gogMenuItem (click)="act('SVG')">SVG</button>
+      </gog-menu>
+      <gog-menu #shareMenu ariaLabel="Share with">
+        <button gogMenuItem (click)="act('Share with the team')">The team</button>
+        <button gogMenuItem (click)="act('Share with everyone')">Everyone</button>
+      </gog-menu>
+    </div>
+
     <h3>direction</h3>
     <p class="menu-page__note">
       <code>'auto'</code> opens below and flips above when there is no room; <code>'up'</code> and

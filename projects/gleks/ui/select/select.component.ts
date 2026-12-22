@@ -4,6 +4,7 @@ import {
   Component,
   TemplateRef,
   computed,
+  contentChild,
   input,
   model,
   viewChild,
@@ -12,15 +13,16 @@ import {
 import { configurableBooleanAttribute } from '@guildofgleks/ui/shared';
 import {
   type GogDropdownOption,
+  GogDropdownValueDirective,
   GogFilterableDropdownBase,
 } from '@guildofgleks/ui/shared/dropdown';
 import { GogRippleDirective } from '@guildofgleks/ui/ripple';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 @Component({
   selector: 'gog-select',
-  imports: [GogRippleDirective, IconComponent, NgTemplateOutlet, ScrollComponent],
+  imports: [GogRippleDirective, GogIconComponent, NgTemplateOutlet, GogScrollComponent],
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,7 +31,7 @@ import { ScrollComponent } from '@guildofgleks/ui/scroll';
     '[style.--gog-select-min-width]': 'minWidth()',
   },
 })
-export class SelectComponent<
+export class GogSelectComponent<
   TOption = GogDropdownOption,
   TValue = string | number | null,
 > extends GogFilterableDropdownBase<TValue, TOption> {
@@ -89,6 +91,9 @@ export class SelectComponent<
   protected override readonly panelMaxHeightToken = '--gog-select-panel-max-height';
   protected override readonly optionHeightToken = '--gog-select-option-height';
 
+  /** Projected `gogDropdownValue` template, if the consumer supplied one. */
+  protected readonly valueSlot = contentChild(GogDropdownValueDirective);
+
   protected readonly triggerId = computed(() => this.inputId() || `gog-select-${this.uid}`);
   protected readonly listboxId = computed(() => `${this.triggerId()}-listbox`);
   protected readonly labelId = computed(() => `${this.triggerId()}-label`);
@@ -120,3 +125,11 @@ export class SelectComponent<
     this.close();
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSelectComponent`. Removed in 22.0.0. */
+export const SelectComponent = GogSelectComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSelectComponent`. Removed in 22.0.0. */
+export type SelectComponent<
+  TOption = GogDropdownOption,
+  TValue = string | number | null,
+> = GogSelectComponent<TOption, TValue>;

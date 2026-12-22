@@ -60,8 +60,8 @@
   /* The scroll itself stays native — only the browser's own chrome is hidden; the overlay
      thumb below replaces it visually. */
   scrollbar-width: none;
-  -ms-overflow-style: none;
 
+  /* @legacy(chrome<121 safari<18.2) Delete this rule; `scrollbar-width` does it. */
   &::-webkit-scrollbar {
     display: none;
     width: 0;

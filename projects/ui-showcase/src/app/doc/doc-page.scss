@@ -42,6 +42,8 @@
     padding-inline: 0 var(--gog-space-24);
     text-align: start;
     font-weight: normal;
+    // A long class name breaks on a phone instead of widening the page.
+    overflow-wrap: anywhere;
   }
 
   td {

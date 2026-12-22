@@ -1,0 +1,135 @@
+<!-- The multiselect's field, class for class: see `styleUrls`. -->
+<div
+  class="gog-ms-wrapper"
+  [class]="sizeClass()"
+  [class.gog-ms-wrapper--disabled]="isDisabled()"
+  [class.gog-ms-wrapper--float-in]="resolvedFloatLabel() === 'in'"
+  [class.gog-ms-wrapper--float-on]="resolvedFloatLabel() === 'on'"
+  [class.gog-ms-wrapper--float-over]="resolvedFloatLabel() === 'over'"
+  [class.gog-ms-wrapper--floated]="isFloatLabelFloated()"
+>
+  @if (label() && resolvedFloatLabel() === 'none') {
+    <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- the trigger is a div, which `for` cannot name; it has aria-labelledby -->
+    <label class="gog-ms__label" [id]="labelId">{{ label() }}</label>
+  }
+
+  <div
+    [gogTooltip]="summary().hidden > 0 && !isOpen() ? chosenListTpl : null"
+    class="gog-ms"
+    role="combobox"
+    aria-haspopup="tree"
+    [attr.tabindex]="isDisabled() ? -1 : 0"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="isOpen() ? treeId : null"
+    [attr.aria-disabled]="isDisabled()"
+    [attr.aria-invalid]="hasError()"
+    [attr.aria-describedby]="errorId()"
+    [attr.aria-labelledby]="label() ? labelId : null"
+    [attr.aria-label]="label() ? null : ariaLabel() || placeholder() || 'Select'"
+    [class.gog-ms--open]="isOpen()"
+    [class.gog-ms--disabled]="isDisabled()"
+    [class.gog-ms--error]="hasError()"
+    (click)="toggle()"
+    (focus)="onFocusIn()"
+    (blur)="onFocusOut()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    @if (label() && isFloatLabelActive()) {
+      <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -- as above -->
+      <label class="gog-ms__label gog-ms__label--float" [id]="labelId">{{ label() }}</label>
+    }
+    <span #summaryEl class="gog-ms__summary">
+      <span class="gog-ms__value" [class.gog-ms__value--placeholder]="chosenLabels().length === 0">
+        {{ summary().text || effectivePlaceholder() }}
+      </span>
+      @if (summary().hidden > 0) {
+        <span class="gog-ms__overflow" aria-hidden="true">+{{ summary().hidden }}</span>
+      }
+    </span>
+
+    <span class="gog-ms__actions">
+      <span
+        class="gog-ms__arrow"
+        [class.gog-ms__arrow--up]="isOpen() && !chevronSlot()"
+        aria-hidden="true"
+      >
+        <gog-icon [template]="chevronSlot() ? customChevron : null" name="chevron-down" />
+      </span>
+      <ng-template #customChevron>
+        <ng-container
+          [ngTemplateOutlet]="chevronSlot()!.templateRef"
+          [ngTemplateOutletContext]="{ $implicit: isOpen(), open: isOpen() }"
+        />
+      </ng-template>
+      @if (showClear()) {
+        <button
+          type="button"
+          class="gog-ms__clear gog-inline-center"
+          (click)="clearValue($event)"
+          [attr.aria-label]="resolvedClearLabel()"
+        >
+          <gog-icon name="close" />
+        </button>
+      }
+    </span>
+  </div>
+
+  @if (isOpen() && !resolvedAppendToBody()) {
+    <ng-container [ngTemplateOutlet]="panelTpl" />
+  }
+
+  @if (visibleError()) {
+    <span class="gog-ms__error" [attr.id]="errorId()" role="alert">{{ visibleError() }}</span>
+  }
+</div>
+
+<ng-template #panelTpl>
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the click is only kept from the document, which would close the panel; the tree inside holds the focus -->
+  <div
+    class="gog-ms__dropdown"
+    [class.gog-ms__dropdown--up]="!resolvedAppendToBody() && dropdownDirectionState() === 'up'"
+    [class.gog-ms__dropdown--portal]="resolvedAppendToBody()"
+    [class]="panelSizeClass()"
+    [style.top.px]="resolvedAppendToBody() && panelBottom() === null ? panelPlacement()?.top : null"
+    [style.bottom.px]="resolvedAppendToBody() ? panelBottom() : null"
+    [style.left.px]="resolvedAppendToBody() ? panelPlacement()?.left : null"
+    [style.width]="resolvedAppendToBody() ? resolvedPanelWidth() : null"
+    [style.min-width]="resolvedAppendToBody() ? resolvedPanelMinWidth() : null"
+    [style.max-width]="resolvedAppendToBody() ? resolvedPanelMaxWidth() : null"
+    [style.max-height]="resolvedAppendToBody() ? panelHeightLimit() : null"
+    [style.z-index]="dropdownZIndex() ?? panelZIndex()"
+    (click)="$event.stopPropagation()"
+    (keydown)="onPanelKeydown($event)"
+  >
+    <gog-tree
+      class="gog-tree-select__tree"
+      [ariaLabel]="label() || ariaLabel() || placeholder()"
+      [size]="resolvedSize()"
+      [nodes]="nodes()"
+      [nodeLabel]="nodeLabel()"
+      [nodeKey]="nodeKey()"
+      [nodeChildren]="nodeChildren()"
+      [nodeDisabled]="nodeDisabled()"
+      [nodeIcon]="nodeIcon()"
+      [nodeLeaf]="nodeLeaf()"
+      [loadChildren]="loadChildren()"
+      [selectionMode]="selectionMode()"
+      [leavesOnly]="leavesOnly()"
+      [selection]="keys()"
+      (selectionChange)="onSelection($event)"
+      [(expanded)]="expanded"
+      [filter]="resolvedFilter()"
+      [filterPlaceholder]="filterPlaceholder()"
+      [filterEmptyMessage]="filterEmptyMessage()"
+      [filterMatch]="filterMatch()"
+    />
+  </div>
+</ng-template>
+
+<ng-template #chosenListTpl>
+  <ul class="gog-ms__tooltip-list">
+    @for (label of chosenLabels(); track $index) {
+      <li>{{ label }}</li>
+    }
+  </ul>
+</ng-template>

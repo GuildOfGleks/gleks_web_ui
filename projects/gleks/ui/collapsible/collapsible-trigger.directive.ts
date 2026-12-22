@@ -6,7 +6,7 @@ import {
   GOG_CONFIG,
   resolveRipple,
 } from '@guildofgleks/ui/shared';
-import { CollapsibleComponent } from './collapsible.component';
+import { GogCollapsibleComponent } from './collapsible.component';
 
 /**
  * Elements the browser already makes focusable and operable by keyboard. A `<button>` fires
@@ -56,7 +56,7 @@ export class GogCollapsibleTriggerDirective {
     transform: configurableBooleanAttribute,
   });
 
-  protected readonly collapsible = inject(CollapsibleComponent);
+  protected readonly collapsible = inject(GogCollapsibleComponent);
   private readonly rippleEnabled = resolveRipple(this.ripple, inject(GOG_CONFIG));
   private readonly rippleControl = bindRipple(this.rippleEnabled);
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);

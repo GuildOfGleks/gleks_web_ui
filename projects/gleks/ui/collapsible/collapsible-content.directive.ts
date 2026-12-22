@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
-import { CollapsibleComponent } from './collapsible.component';
+import { GogCollapsibleComponent } from './collapsible.component';
 
 /**
  * Marks the element that a `gog-collapsible` shows and hides. Applies the open/closed
@@ -29,7 +29,7 @@ import { CollapsibleComponent } from './collapsible.component';
   },
 })
 export class GogCollapsibleContentDirective {
-  protected readonly collapsible = inject(CollapsibleComponent);
+  protected readonly collapsible = inject(GogCollapsibleComponent);
 
   /**
    * Open, finished animating, and not capped. The height animation needs `overflow: hidden`, and

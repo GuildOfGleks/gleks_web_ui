@@ -1,0 +1,17 @@
+.drawer-page__note {
+  margin-block: var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}
+
+.drawer-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gog-space-8);
+}
+
+.drawer-page__fields {
+  display: grid;
+  gap: var(--gog-space-12);
+}

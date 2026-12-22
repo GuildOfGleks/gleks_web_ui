@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CalendarComponent, type GogDatepickerValue } from './calendar.component';
+import { GogCalendarComponent, type GogDatepickerValue } from './calendar.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import { type GogDateRange, isSameDay } from '@guildofgleks/ui/shared/date';
 
 /** A fixed month with no ambiguity: June 2026 starts on a Monday and has 30 days. */
 const JUNE_2026 = new Date(2026, 5, 15);
 
-describe('CalendarComponent', () => {
-  let fixture: ComponentFixture<CalendarComponent>;
-  let component: CalendarComponent;
+describe('GogCalendarComponent', () => {
+  let fixture: ComponentFixture<GogCalendarComponent>;
+  let component: GogCalendarComponent;
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -33,8 +33,8 @@ describe('CalendarComponent', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [CalendarComponent] }).compileComponents();
-    fixture = TestBed.createComponent(CalendarComponent);
+    await TestBed.configureTestingModule({ imports: [GogCalendarComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogCalendarComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('locale', 'en-US');
     fixture.componentRef.setInput('firstDayOfWeek', 1);
@@ -279,7 +279,7 @@ describe('CalendarComponent', () => {
       day(10).click();
       fixture.detectChanges();
 
-      day(14).dispatchEvent(new MouseEvent('mouseenter'));
+      day(14).dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
       fixture.detectChanges();
 
       // The preview is what tells the user what the second click will produce.
@@ -374,7 +374,7 @@ describe('CalendarComponent', () => {
     }
 
     it('should render hours and minutes from the value', () => {
-      expect(timeInputs()[0].value).toBe('9');
+      expect(timeInputs()[0].value).toBe('09');
       expect(timeInputs()[1].value).toBe('30');
     });
 
@@ -590,10 +590,10 @@ describe('CalendarComponent', () => {
     it('takes the zone from the config when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [CalendarComponent],
+        imports: [GogCalendarComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { datepicker: { timeZone: 'Asia/Tokyo' } } }],
       }).compileComponents();
-      fixture = TestBed.createComponent(CalendarComponent);
+      fixture = TestBed.createComponent(GogCalendarComponent);
       fixture.componentRef.setInput('value', INSTANT);
       await fixture.whenStable();
       fixture.detectChanges();
@@ -610,18 +610,18 @@ describe('CalendarComponent', () => {
     async function configured(datepicker: Record<string, unknown>) {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [CalendarComponent],
+        imports: [GogCalendarComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { datepicker } }],
       }).compileComponents();
 
-      const configuredFixture = TestBed.createComponent(CalendarComponent);
+      const configuredFixture = TestBed.createComponent(GogCalendarComponent);
       configuredFixture.componentRef.setInput('value', new Date(2026, 7, 13));
       await configuredFixture.whenStable();
       configuredFixture.detectChanges();
       return configuredFixture;
     }
 
-    const weekdayRow = (f: ComponentFixture<CalendarComponent>) =>
+    const weekdayRow = (f: ComponentFixture<GogCalendarComponent>) =>
       [...f.nativeElement.querySelectorAll('.gog-calendar__weekday')].map((el) =>
         (el as HTMLElement).textContent?.trim(),
       );
@@ -654,5 +654,61 @@ describe('CalendarComponent', () => {
 
       expect(weekdayRow(f)[0]?.toLowerCase()).toContain('su');
     });
+  });
+
+  describe('several days', () => {
+    const numbers = () => component.dates().map((date) => date.getDate());
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('selectionMode', 'multiple');
+      fixture.detectChanges();
+    });
+
+    function press(number: number): void {
+      day(number).click();
+      fixture.detectChanges();
+    }
+
+    it('adds a day on a press and takes it back on a second one, earliest first', () => {
+      press(20);
+      press(3);
+      expect(numbers()).toEqual([3, 20]);
+      expect(day(3).closest('td')?.getAttribute('aria-selected')).toBe('true');
+      expect(component.value()).toBeNull();
+
+      press(3);
+      expect(numbers()).toEqual([20]);
+      expect(day(3).closest('td')?.getAttribute('aria-selected')).toBe('false');
+    });
+
+    it('does not turn the page to the first day when another is added', async () => {
+      fixture.componentRef.setInput('dates', [new Date(2026, 5, 1)]);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      host().querySelector<HTMLElement>('[aria-label="Next month"]')!.click();
+      fixture.detectChanges();
+      expect(title()).toContain('July');
+
+      press(9);
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(title()).toContain('July');
+    });
+
+    it('has no time section', () => {
+      fixture.componentRef.setInput('showTime', true);
+      fixture.detectChanges();
+      expect(host().querySelector('.gog-calendar__time')).toBeNull();
+    });
+  });
+
+  it('washes the highlighted days and still lets them be picked', () => {
+    fixture.componentRef.setInput('highlightedDates', (date: Date) => date.getDate() === 10);
+    fixture.detectChanges();
+    expect(day(10).classList).toContain('gog-calendar__day--highlighted');
+    expect(day(11).classList).not.toContain('gog-calendar__day--highlighted');
+
+    day(10).click();
+    expect((component.value() as Date).getDate()).toBe(10);
   });
 });

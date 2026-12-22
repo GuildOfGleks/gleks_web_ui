@@ -40,6 +40,7 @@
       [attr.maxlength]="maxlength()"
       [attr.minlength]="minlength()"
       [attr.spellcheck]="spellcheck()"
+      [attr.aria-label]="label() ? null : ariaLabel() || null"
       [attr.aria-invalid]="hasError()"
       [attr.aria-describedby]="errorId()"
       (input)="onInput($event)"

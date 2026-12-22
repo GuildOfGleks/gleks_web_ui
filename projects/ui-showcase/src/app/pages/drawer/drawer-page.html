@@ -1,0 +1,87 @@
+<app-doc-page unit="drawer">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A dialog at an edge of the window. The outlet that draws the dialogs draws it too, so there is one focus trap, one scroll lock and one stack."
+  >
+    <h3>side</h3>
+    <p class="drawer-page__note">
+      <code>start</code> and <code>end</code> follow the text direction: turn on RTL above and they
+      change places. At the top and the bottom it is as tall as its content.
+    </p>
+    <div class="drawer-page__row">
+      @for (at of sides; track at) {
+        <button type="button" gogButton variant="outline" (click)="show(at)">{{ at }}</button>
+      }
+    </div>
+    <gog-drawer [(open)]="sideOpen" [side]="side()" title="Order 42">
+      <p>Two items, sent on Monday.</p>
+    </gog-drawer>
+  </app-doc-section>
+
+  <app-doc-section
+    id="content"
+    title="Content & layout"
+    lead="gogDrawerFooter, on an element of your own, stays in sight while the content scrolls."
+  >
+    <p class="drawer-page__note">
+      <code>width</code> is for the start and the end, <code>height</code> for the top and the
+      bottom. On a narrow window <code>--gog-drawer-gap</code> of the page stays in sight, and a
+      press on it closes the drawer. A dialog opened from a drawer stands over it.
+    </p>
+    <div class="drawer-page__row">
+      <button type="button" gogButton variant="outline" (click)="filtering.set(true)">
+        Filters
+      </button>
+    </div>
+    <gog-drawer [(open)]="filtering" title="Filters" width="20rem">
+      <div class="drawer-page__fields">
+        <gog-select label="City" clearable appendToBody [options]="cities" [(value)]="city" />
+        @for (status of statuses; track status) {
+          <gog-checkbox [label]="status" />
+        }
+      </div>
+      <div gogDrawerFooter>
+        <button type="button" gogButton variant="ghost" (click)="confirming.set(true)">
+          Reset
+        </button>
+        <button type="button" gogButton (click)="filtering.set(false)">Apply</button>
+      </div>
+    </gog-drawer>
+    <gog-dialog [(open)]="confirming" title="Reset the filters?" width="20rem">
+      <button type="button" gogButton (click)="city.set(null); confirming.set(false)">Reset</button>
+    </gog-dialog>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="It closes as a dialog does: Escape, the close button, a press on the dimmed page."
+  >
+    <h3>[modal]="false"</h3>
+    <p class="drawer-page__note">
+      No dim, no focus trap, no scroll lock: the page beside it stays usable, and the button below
+      closes it too.
+    </p>
+    <div class="drawer-page__row">
+      <button type="button" gogButton variant="outline" (click)="notesOpen.set(!notesOpen())">
+        {{ notesOpen() ? 'Close' : 'Open' }} the notes
+      </button>
+    </div>
+    <gog-drawer [(open)]="notesOpen" title="Notes" [modal]="false" width="18rem">
+      <p>The page is still yours.</p>
+    </gog-drawer>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A role='dialog' named by its title, or by ariaLabelledBy."
+  >
+    <p class="drawer-page__note">
+      The focus goes in when it opens and back when it closes. It slides out as well as in, and the
+      page is live from the moment it is closed; under <code>prefers-reduced-motion</code> there is
+      no motion. Navigation in a drawer still needs its own <code>&lt;nav&gt;</code>.
+    </p>
+  </app-doc-section>
+</app-doc-page>

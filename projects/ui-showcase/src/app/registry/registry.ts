@@ -2,6 +2,7 @@ import { reflectComponentType, type Type } from '@angular/core';
 import * as root from '@guildofgleks/ui';
 import * as datepicker from '@guildofgleks/ui/datepicker';
 import * as dialog from '@guildofgleks/ui/dialog';
+import * as drawer from '@guildofgleks/ui/drawer';
 import * as scheduler from '@guildofgleks/ui/scheduler';
 import * as table from '@guildofgleks/ui/table';
 
@@ -39,16 +40,27 @@ export const ENTRY_POINTS: Readonly<Record<GogUnit['entry'], Readonly<Record<str
   table,
   datepicker,
   dialog,
+  drawer,
   scheduler,
 };
+
+/** Names the library still exports but has deprecated — the old spellings of renamed classes. */
+const DEPRECATED_NAMES: ReadonlySet<string> = new Set(
+  root.GOG_DEPRECATIONS.map((entry) => entry.name),
+);
 
 /**
  * The name a class is exported under. Read from the entry points rather than `type.name`, which a
  * production build minifies.
+ *
+ * A class can be exported under two names — `GogButtonComponent` and its deprecated alias
+ * `ButtonComponent` — and a module namespace lists its keys alphabetically, so the first match
+ * was the alias for every component whose old name sorts before `Gog`. The current name wins.
  */
 export function exportName(type: Type<unknown>): string {
   for (const namespace of Object.values(ENTRY_POINTS)) {
-    const found = Object.keys(namespace).find((key) => namespace[key] === type);
+    const names = Object.keys(namespace).filter((key) => namespace[key] === type);
+    const found = names.find((name) => !DEPRECATED_NAMES.has(name)) ?? names[0];
     if (found) return found;
   }
   throw new Error('A registered class is not exported from any public entry point');

@@ -8,6 +8,7 @@
     { "glob": "**/*", "input": "src/styles", "output": "styles" },
     "TOKENS.md",
     "AGENTS.md",
+    "PRIMENG.md",
     "CHANGELOG.md"
   ]
 }

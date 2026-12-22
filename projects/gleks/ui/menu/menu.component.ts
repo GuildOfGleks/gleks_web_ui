@@ -27,8 +27,10 @@ import {
   DEFAULT_MENU_PANEL_GAP,
   GOG_CONFIG,
   gogAriaTarget,
+  gogTriggerOf,
   type GogDropdownDirection,
   GogDropdownOverlay,
+  gogMenuHostOf,
   type GogMenuPlacement,
   gogScrolledOutOfView,
   isRovingFocusKey,
@@ -38,9 +40,21 @@ import {
   resolveMenuPlacement,
   resolveNumberToken,
   resolveRipple,
+  resolveSubmenuPlacement,
   scopedOverlayDirection,
 } from '@guildofgleks/ui/shared';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
+
+/** The menu each rendered panel belongs to: how a trigger inside one finds its parent menu. */
+const MENU_OF_PANEL = new WeakMap<Element, GogMenuComponent>();
+
+/** The trigger on each item that opens a submenu: how a panel finds the menu behind an item. */
+const SUBMENU_TRIGGERS = new WeakMap<Element, GogMenuTriggerDirective>();
+
+/** How long a pointer rests on an item before its submenu opens, in ms. */
+const SUBMENU_OPEN_MS = 120;
+/** How long it may cross other items on its way to an open submenu, in ms. */
+const SUBMENU_CLOSE_MS = 300;
 
 /**
  * One command in a `gog-menu`. Put it on the consumer's own `<button>`:
@@ -107,15 +121,19 @@ export class GogMenuItemDirective {
  * focused, ArrowUp opens with the last, arrows and Home/End move between items (skipping disabled
  * ones, via `roving-focus.ts`), Escape closes and returns focus to the trigger, Tab closes and
  * lets focus continue past it.
+ *
+ * **An item opens a submenu** by carrying a `gogMenuTrigger` of its own. It opens beside the panel on
+ * hover, on a click and with the arrow pointing at it; the opposite arrow and Escape go back a level,
+ * and choosing a command closes every level.
  */
 @Component({
   selector: 'gog-menu',
-  imports: [ScrollComponent],
+  imports: [GogScrollComponent],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MenuComponent {
+export class GogMenuComponent {
   /*
    * There is no `appendToBody` input: the panel is *always* rendered into `<body>`.
    *
@@ -143,7 +161,11 @@ export class MenuComponent {
   private readonly appRef = inject(ApplicationRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
-  private readonly overlay = new GogDropdownOverlay(this.appRef, this.document);
+  private readonly overlay = new GogDropdownOverlay(
+    this.appRef,
+    this.document,
+    inject(GOG_CONFIG).theme?.attribute,
+  );
 
   private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTpl');
 
@@ -155,8 +177,17 @@ export class MenuComponent {
    */
   private anchorPoint: { x: number; y: number } | null = null;
   private pendingFocus: 'first' | 'last' | null = null;
+  /** The menu whose item opened this one, and the submenu open from this one. */
+  private parentMenu: GogMenuComponent | null = null;
+  private childMenu: GogMenuComponent | null = null;
+  private destroyed = false;
+  /** The item a resting pointer is about to act on: open its submenu, or close another's. */
+  private hoveredItem: Element | null = null;
+  private hoverTimer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly placement = signal<GogMenuPlacement | null>(null);
+  /** Lined up with its trigger's inline end: see `GogMenuHost.align`. */
+  protected readonly fromEnd = signal(false);
 
   /**
    * The room measured between the trigger and the viewport edge, handed to CSS as a length so
@@ -203,11 +234,13 @@ export class MenuComponent {
         if (this.overlay.isAttached) return;
 
         this.overlay.attach(this.panelTemplate(), this.triggerEl);
+        const panel = this.panelElement();
+        if (panel) MENU_OF_PANEL.set(panel, this);
         // The panel is in the document as of this line — the earliest its placement can be
         // measured and the earliest an item can take focus. `afterNextRender` runs, in this
         // mode, while the panel is still detached, and `focus()` on a detached button is a
         // silent no-op: that is why a portaled menu opened with nothing focused.
-        if (this.triggerEl) this.measure(this.triggerEl, this.panelElement());
+        if (this.triggerEl) this.measure(this.triggerEl, panel);
         this.applyPendingFocus();
       });
     });
@@ -222,7 +255,7 @@ export class MenuComponent {
       const onPointerDown = (event: Event) => {
         const target = event.target as Node | null;
         if (!target) return;
-        if (this.panelElement()?.contains(target)) return;
+        if (this.owns(target)) return;
         // A press on the trigger toggles through its own click handler. A menu opened at a point
         // has a whole region as its "trigger", and a press anywhere in it closes the menu.
         if (!this.anchorPoint && this.triggerEl?.contains(target)) return;
@@ -242,10 +275,15 @@ export class MenuComponent {
 
       let frame: number | null = null;
       const reposition = (event: Event) => {
+        // A submenu is placed after the menu it hangs from has been.
+        if (this.parentMenu) return;
         if (this.anchorPoint) {
           // Scrolling the menu's own list is not the page moving under it.
           const target = event.target as Node | null;
-          if (target && this.panelElement()?.contains(target)) return;
+          if (target && this.owns(target)) {
+            this.childMenu?.follow();
+            return;
+          }
           this.close(false);
           return;
         }
@@ -259,6 +297,7 @@ export class MenuComponent {
             return;
           }
           this.measure(trigger, this.panelElement());
+          this.childMenu?.follow();
         });
       };
 
@@ -271,7 +310,15 @@ export class MenuComponent {
       });
     });
 
-    this.destroyRef.onDestroy(() => this.overlay.detach());
+    this.destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      this.clearHover();
+      this.overlay.detach();
+      if (this.parentMenu?.childMenu === this) this.parentMenu.childMenu = null;
+      const child = this.childMenu;
+      this.childMenu = null;
+      if (child && !child.destroyed) child.close(false);
+    });
   }
 
   /** The rendered panel, wherever it currently lives. */
@@ -279,13 +326,58 @@ export class MenuComponent {
     return this.document.getElementById(this.menuId);
   }
 
-  /** Opens anchored to `trigger`, focusing the first item — or the last, for ArrowUp. */
-  open(trigger: HTMLElement, focus: 'first' | 'last' = 'first'): void {
+  /** Whether `target` is in this menu's panel or in one opened from it. */
+  private owns(target: Node): boolean {
+    return (
+      (this.panelElement()?.contains(target) ?? false) || (this.childMenu?.owns(target) ?? false)
+    );
+  }
+
+  /** Re-places a submenu once the panel it hangs from has been rendered where it now belongs. */
+  private follow(): void {
+    afterNextRender(
+      () => {
+        const trigger = this.triggerEl;
+        if (!trigger) return;
+        if (gogScrolledOutOfView(trigger)) {
+          this.parentMenu?.closeChild();
+          return;
+        }
+        this.measure(trigger, this.panelElement());
+        this.childMenu?.follow();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  /** Closes the submenu, bringing the focus back to the item it hangs from if it was in there. */
+  private closeChild(): void {
+    const child = this.childMenu;
+    const active = this.document.activeElement;
+    child?.close(active !== null && child.owns(active));
+  }
+
+  /**
+   * Opens anchored to `trigger`, focusing the first item — or the last, for ArrowUp; `'none'`
+   * leaves the focus where it is. From an item of another `gog-menu` it opens as a submenu, beside it.
+   * An event stands for the element it was handled on.
+   */
+  open(from: HTMLElement | Event, focus: 'first' | 'last' | 'none' = 'first'): void {
     if (!this.isBrowser) return;
+    const trigger = gogTriggerOf(from);
+
+    const parentPanel = trigger.closest('.gog-menu');
+    const parent = (parentPanel && MENU_OF_PANEL.get(parentPanel)) ?? null;
+    if (parent !== this.parentMenu || this.triggerEl !== trigger) this.childMenu?.close(false);
+    this.parentMenu = parent;
+    if (parent && parent.childMenu !== this) {
+      parent.childMenu?.close(false);
+      parent.childMenu = this;
+    }
 
     this.anchorPoint = null;
     this.triggerEl = trigger;
-    this.pendingFocus = focus;
+    this.pendingFocus = focus === 'none' ? null : focus;
     this.measure(trigger, null);
     this.openState.set(true);
 
@@ -320,6 +412,8 @@ export class MenuComponent {
   ): void {
     if (!this.isBrowser) return;
 
+    this.childMenu?.close(false);
+    this.parentMenu = null;
     this.anchorPoint = { x: point.x, y: point.y };
     this.triggerEl = returnFocusTo;
     this.pendingFocus = focus;
@@ -342,6 +436,10 @@ export class MenuComponent {
   close(restoreFocus = true): void {
     if (!this.openState()) return;
 
+    this.clearHover();
+    this.childMenu?.close(false);
+    if (this.parentMenu?.childMenu === this) this.parentMenu.childMenu = null;
+    this.parentMenu = null;
     this.openState.set(false);
     this.pendingFocus = null;
     this.anchorPoint = null;
@@ -352,17 +450,22 @@ export class MenuComponent {
     this.gogClosed.emit();
   }
 
-  toggle(trigger: HTMLElement): void {
+  toggle(from: HTMLElement | Event): void {
     if (this.openState()) {
       this.close();
       return;
     }
-    this.open(trigger);
+    this.open(from);
   }
 
   /** True while `trigger` is the element this menu is currently open from. */
   isOpenFrom(trigger: HTMLElement): boolean {
     return this.openState() && this.triggerEl === trigger;
+  }
+
+  /** The menu at the top of the chain this one is in: itself, unless it is a submenu. */
+  private rootMenu(): GogMenuComponent {
+    return this.parentMenu?.rootMenu() ?? this;
   }
 
   protected onPanelKeydown(event: KeyboardEvent): void {
@@ -376,7 +479,20 @@ export class MenuComponent {
     if (event.key === 'Tab') {
       // A menu is a single tab stop: Tab leaves it entirely rather than walking the commands.
       // Focus is *not* restored — the user asked to move on, not to come back.
-      this.close(false);
+      this.rootMenu().close(false);
+      return;
+    }
+
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      this.onSidewaysArrow(event);
+      return;
+    }
+
+    const focused = this.document.activeElement;
+    if (event.key === ' ' && focused instanceof HTMLAnchorElement) {
+      // A link answers Enter alone, and an item answers both.
+      event.preventDefault();
+      focused.click();
       return;
     }
 
@@ -401,7 +517,71 @@ export class MenuComponent {
       (index) => !isDisabledItem(elements[index]),
     );
     const next = elements[nextIndex];
-    if (next) this.focusElement(next);
+    if (!next) return;
+    if (this.childMenu && this.childMenu.triggerEl !== next) this.childMenu.close(false);
+    this.focusElement(next);
+  }
+
+  /** Into the focused item's submenu, back out of this one, or on to whatever the trigger is part of. */
+  private onSidewaysArrow(event: KeyboardEvent): void {
+    const panel = this.panelElement();
+    if (!panel) return;
+    const rtl = getComputedStyle(panel).direction === 'rtl';
+    const inwards = (event.key === 'ArrowRight') !== rtl;
+    const item = (event.target as Element | null)?.closest('.gog-menu__item');
+
+    if (inwards && item && SUBMENU_TRIGGERS.has(item)) {
+      event.preventDefault();
+      SUBMENU_TRIGGERS.get(item)?.openSubmenu('first');
+      return;
+    }
+    if (!inwards && this.parentMenu) {
+      event.preventDefault();
+      this.close();
+      return;
+    }
+
+    const trigger = this.rootMenu().triggerEl;
+    const host = gogMenuHostOf(trigger);
+    if (!trigger || !host?.step) return;
+    event.preventDefault();
+    host.step(trigger, inwards ? 1 : -1);
+  }
+
+  /**
+   * A mouse resting on an item opens its submenu, or closes the one open from another item. The
+   * wait is what lets the pointer cross other items on the diagonal to the submenu it is after.
+   */
+  protected onPanelPointerOver(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    // The pointer has arrived, so nothing a level up is waiting for it any more.
+    this.parentMenu?.clearHover();
+
+    const item = (event.target as Element | null)?.closest('.gog-menu__item') ?? null;
+    if (item === this.hoveredItem) return;
+    this.clearHover();
+    if (!item || item === this.childMenu?.triggerEl) return;
+
+    const submenu = isDisabledItem(item as HTMLElement) ? undefined : SUBMENU_TRIGGERS.get(item);
+    if (!submenu && !this.childMenu) return;
+
+    this.hoveredItem = item;
+    this.hoverTimer = setTimeout(
+      () => {
+        this.clearHover();
+        this.closeChild();
+        if (!submenu) return;
+        this.focusElement(item as HTMLElement);
+        submenu.openSubmenu('none');
+      },
+      this.childMenu ? SUBMENU_CLOSE_MS : SUBMENU_OPEN_MS,
+    );
+  }
+
+  protected clearHover(): void {
+    if (this.hoverTimer !== null) clearTimeout(this.hoverTimer);
+    this.hoverTimer = null;
+    this.hoveredItem = null;
   }
 
   /**
@@ -421,9 +601,13 @@ export class MenuComponent {
   protected onPanelClick(event: MouseEvent): void {
     const target = event.target as HTMLElement | null;
     const item = target?.closest('.gog-menu__item');
-    if (!item) return;
+    // An item with a submenu is a way further in, not a command.
+    if (!item || SUBMENU_TRIGGERS.has(item)) return;
 
-    this.close();
+    const root = this.rootMenu();
+    const host = gogMenuHostOf(root.triggerEl);
+    root.close();
+    host?.chosen?.();
   }
 
   /**
@@ -467,6 +651,8 @@ export class MenuComponent {
     if (!this.isBrowser) return;
 
     const point = this.anchorPoint;
+    const fromEnd = gogMenuHostOf(trigger)?.align === 'end' && !point;
+    this.fromEnd.set(fromEnd);
     const rect = point
       ? { top: point.y, bottom: point.y, left: point.x, right: point.x, width: 0 }
       : trigger.getBoundingClientRect();
@@ -476,6 +662,27 @@ export class MenuComponent {
 
     const inheritedZ = styles.getPropertyValue('--gog-dropdown-z').trim();
     this.panelZIndex.set(inheritedZ ? resolveNumberToken(trigger, '--gog-dropdown-z', 0) : null);
+
+    const parentPanel = this.parentMenu?.panelElement();
+    if (parentPanel) {
+      // The overlay a submenu's trigger is in does not inherit the stacking its menu was given.
+      this.panelZIndex.set(this.parentMenu?.panelZIndex() ?? null);
+      const parentStyles = getComputedStyle(parentPanel);
+      this.placement.set(
+        resolveSubmenuPlacement(
+          rect,
+          parentPanel.getBoundingClientRect(),
+          panel
+            ? { width: panel.offsetWidth, height: panel.offsetHeight }
+            : { width: ESTIMATED_PANEL_WIDTH, height: 0 },
+          { width: window.innerWidth, height: window.innerHeight },
+          direction,
+          resolveLengthToken(trigger, '--gog-menu-panel-gap', DEFAULT_MENU_PANEL_GAP),
+          parentPanel.clientTop + (parseFloat(parentStyles.paddingTop) || 0),
+        ),
+      );
+      return;
+    }
 
     const size = panel
       ? { width: panel.offsetWidth, height: panel.scrollHeight }
@@ -495,7 +702,8 @@ export class MenuComponent {
         },
         size,
         { width: window.innerWidth, height: window.innerHeight },
-        direction,
+        // The other edge of the trigger is where a menu of the other direction starts.
+        fromEnd ? (direction === 'rtl' ? 'ltr' : 'rtl') : direction,
         this.direction(),
         /*
          * Read rather than left to `resolveMenuPlacement`'s own default, which is what it was
@@ -534,10 +742,15 @@ function isDisabledItem(element: HTMLElement | undefined): boolean {
 }
 
 /**
- * Opens a `gog-menu` from the consumer's own button.
+ * Opens a `gog-menu` from the consumer's own button, or a submenu from an item of one.
  *
  * ```html
  * <button gogButton [gogMenuTrigger]="rowMenu">Actions</button>
+ *
+ * <gog-menu #rowMenu>
+ *   <button gogMenuItem [gogMenuTrigger]="exportMenu">Export</button>
+ * </gog-menu>
+ * <gog-menu #exportMenu>…</gog-menu>
  * ```
  */
 @Directive({
@@ -549,13 +762,18 @@ function isDisabledItem(element: HTMLElement | undefined): boolean {
 })
 export class GogMenuTriggerDirective {
   /** The menu this button opens — `<gog-menu #rowMenu>` plus `[gogMenuTrigger]="rowMenu"`. */
-  readonly menu = input.required<MenuComponent>({ alias: 'gogMenuTrigger' });
+  readonly menu = input.required<GogMenuComponent>({ alias: 'gogMenuTrigger' });
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  /** On a menu item this opens a submenu, and the arrows up and down stay the menu's. */
+  private readonly isSubmenu =
+    inject(GogMenuItemDirective, { self: true, optional: true }) !== null;
 
   protected readonly isOpen = computed(() => this.menu().isOpenFrom(this.elementRef.nativeElement));
 
   constructor() {
+    if (this.isSubmenu) SUBMENU_TRIGGERS.set(this.elementRef.nativeElement, this);
+
     /*
      * The trigger's state goes on the element that takes focus — the host itself for
      * `<button gogButton>`, the `<button>` inside for a `gog-button` host, which has no role and
@@ -582,13 +800,26 @@ export class GogMenuTriggerDirective {
 
   protected onClick(event: MouseEvent): void {
     event.preventDefault();
-    this.menu().toggle(this.elementRef.nativeElement);
+    // A hover has usually opened it by now, and a click on top of that must not close it.
+    if (this.isSubmenu) this.openSubmenu('first');
+    else this.menu().toggle(this.elementRef.nativeElement);
+  }
+
+  /** @internal For the menu this item is in. */
+  openSubmenu(focus: 'first' | 'none'): void {
+    this.menu().open(this.elementRef.nativeElement, focus);
   }
 
   protected onKeydown(event: KeyboardEvent): void {
+    if (this.isSubmenu) return;
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       this.menu().open(this.elementRef.nativeElement, event.key === 'ArrowUp' ? 'last' : 'first');
     }
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogMenuComponent`. Removed in 22.0.0. */
+export const MenuComponent = GogMenuComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogMenuComponent`. Removed in 22.0.0. */
+export type MenuComponent = GogMenuComponent;

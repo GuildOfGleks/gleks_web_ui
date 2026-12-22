@@ -1,0 +1,234 @@
+/* Every value resolves to a `--gog-image-viewer-*` token declared in styles/theme.css. */
+:host {
+  display: contents;
+}
+
+.gog-image-viewer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: var(--gog-image-viewer-bg);
+  color: var(--gog-image-viewer-color);
+  font-family: var(--gog-image-viewer-font-family);
+  font-size: var(--gog-image-viewer-font-size);
+  line-height: var(--gog-image-viewer-line-height);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Only when open: a `display` of its own would show a closed `<dialog>`. */
+.gog-image-viewer[open] {
+  display: flex;
+  flex-direction: column;
+  animation: gog-image-viewer-fade var(--gog-image-viewer-fade-duration) var(--gog-easing);
+}
+
+/* The window itself is the dark ground. */
+.gog-image-viewer::backdrop {
+  background: none;
+}
+
+.gog-image-viewer__bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--gog-image-viewer-bar-gap);
+  padding: var(--gog-image-viewer-bar-padding);
+}
+
+.gog-image-viewer__counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.gog-image-viewer__button {
+  flex: none;
+  width: var(--gog-image-viewer-button-size);
+  height: var(--gog-image-viewer-button-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-image-viewer-button-radius);
+  background-color: var(--gog-image-viewer-button-bg);
+  color: var(--gog-image-viewer-color);
+  font-size: var(--gog-image-viewer-button-font-size);
+  line-height: var(--gog-image-viewer-button-line-height);
+  cursor: pointer;
+  transition:
+    background-color var(--gog-duration-fast) var(--gog-easing),
+    opacity var(--gog-image-viewer-fade-duration) var(--gog-easing);
+}
+
+.gog-image-viewer__button--first {
+  margin-inline-start: auto;
+}
+
+.gog-image-viewer__button:hover {
+  background-color: var(--gog-image-viewer-button-hover-bg);
+}
+
+.gog-image-viewer__button:active {
+  background-color: var(--gog-image-viewer-button-press-bg);
+}
+
+/* Not `disabled`, which would drop the focus of a reader who has pressed it to the end. */
+.gog-image-viewer__button[aria-disabled='true'] {
+  background-color: var(--gog-image-viewer-button-bg);
+  opacity: var(--gog-image-viewer-disabled-opacity);
+  cursor: default;
+}
+
+.gog-image-viewer--idle .gog-image-viewer__button:not(:hover, :focus-visible) {
+  opacity: 0;
+}
+
+.gog-image-viewer__button:focus-visible,
+.gog-image-viewer__thumbnail:focus-visible {
+  outline: var(--gog-image-viewer-focus-ring-width) solid var(--gog-image-viewer-focus-ring-color);
+  outline-offset: var(--gog-image-viewer-focus-ring-offset);
+}
+
+.gog-image-viewer__main {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.gog-image-viewer__stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.gog-image-viewer__stage--zoomed {
+  cursor: grab;
+}
+
+.gog-image-viewer__stage--dragging {
+  cursor: grabbing;
+}
+
+.gog-image-viewer__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: transform var(--gog-image-viewer-zoom-duration) var(--gog-easing);
+}
+
+.gog-image-viewer__stage--dragging .gog-image-viewer__image {
+  transition: none;
+}
+
+.gog-image-viewer__image--hidden {
+  position: absolute;
+  visibility: hidden;
+}
+
+.gog-image-viewer__error {
+  margin: 0;
+}
+
+.gog-image-viewer__button--previous,
+.gog-image-viewer__button--next {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.gog-image-viewer__button--previous {
+  inset-inline-start: var(--gog-image-viewer-arrow-inset);
+}
+
+.gog-image-viewer__button--next {
+  inset-inline-end: var(--gog-image-viewer-arrow-inset);
+}
+
+:host-context([dir='rtl']) .gog-image-viewer__button--previous gog-icon,
+:host-context([dir='rtl']) .gog-image-viewer__button--next gog-icon {
+  transform: scaleX(-1);
+}
+
+.gog-image-viewer__caption {
+  flex: none;
+  box-sizing: content-box;
+  max-width: var(--gog-image-viewer-caption-max-width);
+  min-height: calc(var(--gog-image-viewer-line-height) * 1em);
+  margin: 0;
+  margin-inline: auto;
+  padding: var(--gog-image-viewer-caption-padding);
+  text-align: center;
+}
+
+/* A native scroller rather than `gog-scroll`: the strip follows the image by itself. */
+.gog-image-viewer__thumbnails {
+  display: flex;
+  flex: none;
+  gap: var(--gog-image-viewer-thumbnail-gap);
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-inline: auto;
+  padding: var(--gog-image-viewer-caption-padding);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  /* @legacy(chrome<121 safari<18.2) Delete this rule; `scrollbar-width` does it. */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.gog-image-viewer__thumbnail {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--gog-image-viewer-thumbnail-width);
+  height: var(--gog-image-viewer-thumbnail-height);
+  padding: 0;
+  border: var(--gog-image-viewer-thumbnail-border-width) solid transparent;
+  border-radius: var(--gog-image-viewer-thumbnail-radius);
+  background: none;
+  overflow: hidden;
+  opacity: var(--gog-image-viewer-thumbnail-opacity);
+  cursor: pointer;
+}
+
+.gog-image-viewer__thumbnail:hover,
+.gog-image-viewer__thumbnail:active,
+.gog-image-viewer__thumbnail--active {
+  opacity: 1;
+}
+
+.gog-image-viewer__thumbnail--active {
+  border-color: var(--gog-image-viewer-color);
+}
+
+.gog-image-viewer__thumbnail-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes gog-image-viewer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-image-viewer[open] {
+    animation: none;
+  }
+
+  .gog-image-viewer__image,
+  .gog-image-viewer__button {
+    transition: none;
+  }
+}

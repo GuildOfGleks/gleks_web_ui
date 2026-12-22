@@ -2,20 +2,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 
-import { AlertComponent } from './alert.component';
+import { GogAlertComponent } from './alert.component';
 import { GOG_CONFIG, type GogAlertLive, type GogSeverity } from '@guildofgleks/ui/shared';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 
-describe('AlertComponent', () => {
-  let component: AlertComponent;
-  let fixture: ComponentFixture<AlertComponent>;
+describe('GogAlertComponent', () => {
+  let component: GogAlertComponent;
+  let fixture: ComponentFixture<GogAlertComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AlertComponent],
+      imports: [GogAlertComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AlertComponent);
+    fixture = TestBed.createComponent(GogAlertComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -58,7 +58,7 @@ describe('AlertComponent', () => {
       fixture.componentRef.setInput('severity', severity);
       fixture.detectChanges();
       await fixture.whenStable();
-      return fixture.debugElement.query(By.directive(IconComponent)).componentInstance.name();
+      return fixture.debugElement.query(By.directive(GogIconComponent)).componentInstance.name();
     };
 
     expect(await iconNameFor('accent')).toBe('info');
@@ -74,9 +74,9 @@ describe('AlertComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
 
-    expect(fixture.debugElement.query(By.directive(IconComponent)).componentInstance.name()).toBe(
-      'lock',
-    );
+    expect(
+      fixture.debugElement.query(By.directive(GogIconComponent)).componentInstance.name(),
+    ).toBe('lock');
   });
 
   it('should suppress the icon when iconName is explicitly null', async () => {
@@ -135,9 +135,9 @@ describe('AlertComponent', () => {
   });
 });
 
-describe('AlertComponent — the announcement', () => {
+describe('GogAlertComponent — the announcement', () => {
   @Component({
-    imports: [AlertComponent],
+    imports: [GogAlertComponent],
     template: `<gog-alert [severity]="severity()" [live]="live()" heading="Payment failed">
       The card issuer declined the charge.
     </gog-alert>`,
@@ -218,9 +218,9 @@ describe('AlertComponent — the announcement', () => {
   });
 });
 
-describe('AlertComponent — projected content', () => {
+describe('GogAlertComponent — projected content', () => {
   @Component({
-    imports: [AlertComponent],
+    imports: [GogAlertComponent],
     template: `<gog-alert severity="danger">The card issuer declined the charge.</gog-alert>`,
   })
   class Host {}
@@ -235,16 +235,16 @@ describe('AlertComponent — projected content', () => {
   });
 });
 
-describe('AlertComponent — GOG_CONFIG.labels.closeAlert', () => {
+describe('GogAlertComponent — GOG_CONFIG.labels.closeAlert', () => {
   it('should name the dismiss button from the config when one is provided', async () => {
     await TestBed.configureTestingModule({
-      imports: [AlertComponent],
+      imports: [GogAlertComponent],
       providers: [
         { provide: GOG_CONFIG, useValue: { labels: { closeAlert: 'Meldung schliessen' } } },
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(AlertComponent);
+    const fixture = TestBed.createComponent(GogAlertComponent);
     fixture.componentRef.setInput('dismissible', true);
     fixture.detectChanges();
     await fixture.whenStable();

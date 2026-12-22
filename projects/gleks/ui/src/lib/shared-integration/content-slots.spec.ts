@@ -2,17 +2,17 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { CheckboxComponent, GogCheckboxIconDirective } from '@guildofgleks/ui/checkbox';
-import { GogTagIconDirective, TagComponent } from '@guildofgleks/ui/tag';
+import { GogCheckboxComponent, GogCheckboxIconDirective } from '@guildofgleks/ui/checkbox';
+import { GogTagIconDirective, GogTagComponent } from '@guildofgleks/ui/tag';
 import {
   GogMultiselectClearIconDirective,
-  MultiselectComponent,
+  GogMultiselectComponent,
 } from '@guildofgleks/ui/multiselect';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 import {
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
 } from '@guildofgleks/ui/inputfield';
 import { GogDropdownChevronDirective } from '@guildofgleks/ui/shared/dropdown';
 
@@ -27,7 +27,7 @@ const MARKER = '.slot-marker';
 
 @Component({
   standalone: true,
-  imports: [CheckboxComponent, GogCheckboxIconDirective],
+  imports: [GogCheckboxComponent, GogCheckboxIconDirective],
   template: `
     <gog-checkbox [checked]="true">
       <ng-template gogCheckboxIcon><i class="slot-marker">projected</i></ng-template>
@@ -38,7 +38,7 @@ class CheckboxSlotHost {}
 
 @Component({
   standalone: true,
-  imports: [TagComponent, GogTagIconDirective],
+  imports: [GogTagComponent, GogTagIconDirective],
   template: `
     <gog-tag>
       <ng-template gogTagIcon><i class="slot-marker">projected</i></ng-template>
@@ -50,7 +50,7 @@ class TagSlotHost {}
 
 @Component({
   standalone: true,
-  imports: [SelectComponent, GogDropdownChevronDirective],
+  imports: [GogSelectComponent, GogDropdownChevronDirective],
   template: `
     <gog-select [options]="[]">
       <ng-template gogDropdownChevron><i class="slot-marker">projected</i></ng-template>
@@ -61,7 +61,7 @@ class SelectChevronHost {}
 
 @Component({
   standalone: true,
-  imports: [MultiselectComponent, GogMultiselectClearIconDirective],
+  imports: [GogMultiselectComponent, GogMultiselectClearIconDirective],
   template: `
     <gog-multiselect [options]="options" [value]="['a']">
       <ng-template gogMultiselectClearIcon><i class="slot-marker">projected</i></ng-template>
@@ -74,7 +74,7 @@ class MultiselectClearHost {
 
 @Component({
   standalone: true,
-  imports: [InputfieldComponent, GogInputAddonStartDirective, GogInputAddonEndDirective],
+  imports: [GogInputfieldComponent, GogInputAddonStartDirective, GogInputAddonEndDirective],
   template: `
     <gog-inputfield label="Amount" [type]="type()">
       <span gogInputAddonStart class="slot-marker">€</span>

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { ButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogTooltipDirective } from './tooltip.directive';
 
 @Component({
@@ -290,6 +290,93 @@ describe('GogTooltipDirective', () => {
   });
 });
 
+// A grid puts a tooltip on every cell: 4000 of them held 20 000 listeners and 4000 comment nodes
+// with nothing hovered.
+describe('GogTooltipDirective while idle', () => {
+  let added: { type: string; signal?: AbortSignal }[] = [];
+  /** What the button still listens to: a listener with an aborted signal is gone. */
+  const held = () =>
+    added
+      .filter((entry) => !entry.signal?.aborted)
+      .map((entry) => entry.type)
+      .sort();
+  let restore: () => void;
+
+  beforeEach(() => {
+    added = [];
+    const add = EventTarget.prototype.addEventListener;
+    const spy = vi.spyOn(EventTarget.prototype, 'addEventListener').mockImplementation(function (
+      this: EventTarget,
+      type: string,
+      listener: EventListenerOrEventListenerObject | null,
+      options?: boolean | AddEventListenerOptions,
+    ) {
+      if (this instanceof HTMLButtonElement) {
+        added.push({ type, signal: typeof options === 'object' ? options.signal : undefined });
+      }
+      add.call(this, type, listener, options);
+    });
+    restore = () => spy.mockRestore();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    restore();
+    vi.useRealTimers();
+  });
+
+  it('holds two listeners and no anchor node, before a hover and after it', () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const idle = ['focusin', 'mouseenter'];
+
+    expect(held()).toEqual(idle);
+    expect(trigger.nextSibling?.nodeType).not.toBe(Node.COMMENT_NODE);
+
+    trigger.dispatchEvent(new MouseEvent('mouseenter'));
+    expect(held()).toEqual(['focusin', 'focusout', 'keydown', 'mouseenter', 'mouseleave']);
+    vi.advanceTimersByTime(300);
+    expect(bubble()).not.toBeNull();
+
+    trigger.dispatchEvent(new MouseEvent('mouseleave'));
+    vi.advanceTimersByTime(100);
+    expect(bubble()).toBeNull();
+    expect(held()).toEqual(idle);
+
+    // Left before the delay: engaged and let go without ever showing.
+    trigger.dispatchEvent(new MouseEvent('mouseenter'));
+    trigger.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(held()).toEqual(idle);
+    fixture.destroy();
+  });
+
+  it('closes when its text goes away while it shows, and opens again', () => {
+    const fixture = TestBed.createComponent(HostComponent);
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+    const hover = () => {
+      trigger.dispatchEvent(new MouseEvent('mouseenter'));
+      vi.advanceTimersByTime(300);
+    };
+    const setText = (text: string | null) => {
+      fixture.componentInstance.text = text;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    };
+
+    hover();
+    expect(bubble()).not.toBeNull();
+    setText(null);
+    expect(bubble()).toBeNull();
+
+    setText('Again');
+    hover();
+    expect(bubble()?.textContent?.trim()).toBe('Again');
+    fixture.destroy();
+  });
+});
+
 describe('GogTooltipDirective with GOG_CONFIG', () => {
   it('falls back to GOG_CONFIG.tooltip.showDelay/hideDelay when the instance sets neither', () => {
     vi.useFakeTimers();
@@ -345,7 +432,7 @@ describe('GogTooltipDirective with GOG_CONFIG', () => {
 // description whenever the tooltip was closed, and it wrote onto a gog-button's roleless host.
 describe('GogTooltipDirective — aria-describedby', () => {
   @Component({
-    imports: [GogTooltipDirective, ButtonComponent],
+    imports: [GogTooltipDirective, GogButtonComponent],
     template: `
       <span id="own-hint">Own hint</span>
       <button class="native" gogTooltip="Tip" aria-describedby="own-hint">Native</button>

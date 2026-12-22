@@ -1,0 +1,7 @@
+/* The entries are the consumer's own elements: their look is in `styles/nav-menu.css`. */
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-nav-menu-gap);
+  font-family: var(--gog-nav-menu-font-family);
+}

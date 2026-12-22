@@ -1,10 +1,10 @@
-import { ToggleComponent } from '@guildofgleks/ui';
+import { GogToggleComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const TOGGLE_API: readonly DocApi[] = [
   {
-    type: ToggleComponent,
+    type: GogToggleComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

@@ -113,6 +113,33 @@
       >
     </div>
 
+    <h3>precision — a month or a year</h3>
+    <p class="datepicker-page__note">
+      The value is the first day of what was picked, and the field's format follows by itself. In
+      any calendar the title is a button that opens the months, and the year over those opens the
+      years: press it in the fields above to get to a distant date.
+    </p>
+    <div class="datepicker-page__row">
+      <div class="datepicker-page__field">
+        <gog-datepicker label='precision="month"' precision="month" [(value)]="month" />
+        <code>value: {{ show(month()) }}</code>
+      </div>
+      <div class="datepicker-page__field">
+        <gog-datepicker
+          label='precision="month", range'
+          precision="month"
+          selectionMode="range"
+          [clearable]="true"
+          [(value)]="quarter"
+        />
+        <code>value: {{ show(quarter()) }}</code>
+      </div>
+      <div class="datepicker-page__field">
+        <gog-datepicker label='precision="year"' precision="year" [(value)]="year" />
+        <code>value: {{ show(year()) }}</code>
+      </div>
+    </div>
+
     <h3>min, max, and disabledDates</h3>
     <p class="datepicker-page__note">
       <code>min</code> and <code>max</code> bound the range; <code>disabledDates</code> takes a
@@ -448,6 +475,26 @@
         <code>--gog-calendar-max-width: 100%</code>
       </p>
       <gog-calendar class="datepicker-page__stretched" />
+    </div>
+
+    <h3>several days, and highlightedDates</h3>
+    <p class="datepicker-page__note">
+      <code>selectionMode="multiple"</code> adds a day on a press and takes it back on a second one;
+      the days are in <code>[(dates)]</code>. <code>highlightedDates</code> takes a function of the
+      date and washes those days without picking them, as here between the two ends of a stay.
+    </p>
+    <div class="datepicker-page__row">
+      <div class="datepicker-page__demo">
+        <gog-calendar
+          size="sm"
+          selectionMode="multiple"
+          [(dates)]="severalDays"
+          [showTodayButton]="false"
+        />
+        <code>{{ severalDays() | json }}</code>
+      </div>
+      <gog-calendar size="sm" [(value)]="stayFrom" [highlightedDates]="inStay" />
+      <gog-calendar size="sm" [(value)]="stayTo" [highlightedDates]="inStay" />
     </div>
   </app-doc-section>
 

@@ -59,7 +59,7 @@ export function ngAdd(options: Schema): Rule {
         context.logger.info(
           "@guildofgleks/ui: added the baseline stylesheet to your project's styles. Next: import " +
             'the standalone components you use, and if you use dialogs or toasts, add ' +
-            '<gog-dialog /> and <gog-toast-container /> once in your root component. See ' +
+            '<gog-dynamic-dialog /> and <gog-toast-container /> once in your root component. See ' +
             'https://ui.guildofgleks.com for details.',
         );
       }

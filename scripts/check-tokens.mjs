@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Enforces the design-token contract from .github/instructions/styling.instructions.md
-// ("Theming via CSS custom properties — the three layers"). Nine rules:
+// ("Theming via CSS custom properties — the three layers"). The rules:
 //
 //   A. no-literal-fallback   A component stylesheet must not carry a real default in a
 //                            var() fallback. `var(--gog-x, 8px)` puts the value in a file
@@ -75,6 +75,14 @@
 //   I. ramp-collision        A theme's ramps must be ramps — give two steps of one the same
 //                            colour and a state stops being visible. Full reasoning at the
 //                            rule itself.
+//
+//   L. ungated-color-mix     `color-mix()` outside an `@supports` block. Chrome before 111 lacks
+//                            it, and a flat declaration above the mixed one does not help when the
+//                            value holds a `var()`: the browser keeps the last declaration and
+//                            finds it invalid only once substituted, so the property computes to
+//                            its initial or inherited value. 21.7.1 gated theme.css and missed two
+//                            component stylesheets, where `gog-tag` lost its fill and
+//                            `gog-toast` its countdown until 21.21.0.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -409,6 +417,24 @@ function lineOf(content, index) {
  */
 function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+}
+
+/** `css` with every `@supports` block that tests for `color-mix()` blanked, offsets preserved. */
+function blankColorMixSupports(css) {
+  let out = css;
+  for (const match of css.matchAll(/@supports\s[^{]*color-mix[^{]*\{/g)) {
+    let depth = 1;
+    let end = match.index + match[0].length;
+    for (; end < css.length && depth > 0; end++) {
+      if (css[end] === '{') depth++;
+      else if (css[end] === '}') depth--;
+    }
+    out =
+      out.slice(0, match.index) +
+      css.slice(match.index, end).replace(/[^\n]/g, ' ') +
+      out.slice(end);
+  }
+  return out;
 }
 
 /**
@@ -845,6 +871,19 @@ async function main() {
 ` +
         `      or add it to UNREAD_BY_DESIGN with the reason (public scale steps only)`,
     );
+  }
+
+  // Rule L — `color-mix()` with no flat value for a browser that lacks it.
+  for (const [file, css] of [[themePath, themeCss], ...scssContent]) {
+    const ungated = blankColorMixSupports(stripComments(css));
+    for (const match of ungated.matchAll(/color-mix\(/g)) {
+      const context = ungated.slice(0, match.index).match(/([\w-]+)\s*:[^;{}]*$/);
+      problems.push(
+        `[ungated-color-mix] ${path.relative(rootDir, file)} — ${context?.[1] ?? 'a declaration'} uses color-mix() outside @supports\n` +
+          `      declare a flat value first and the mixed one inside\n` +
+          `      \`@supports (color: color-mix(in srgb, red 50%, blue))\`, as theme.css does`,
+      );
+    }
   }
 
   const allTokens = new Set([...themeDeclared, ...componentDeclared, ...readTokens]);

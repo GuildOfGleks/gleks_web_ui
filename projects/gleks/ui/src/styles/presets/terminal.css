@@ -11,6 +11,8 @@
  *   <html data-theme="terminal">
  */
 
+:root[data-gog-theme='terminal'],
+[data-gog-theme='terminal'],
 :root[data-theme='terminal'],
 [data-theme='terminal'] {
   color-scheme: dark;

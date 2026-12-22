@@ -1,0 +1,20 @@
+<gog-collapsible [(open)]="open">
+  <button
+    type="button"
+    gogCollapsibleTrigger
+    class="gog-nav-menu__item"
+    [class.gog-nav-menu__item--holds-current]="holdsCurrent() && !open()"
+  >
+    @if (icon(); as name) {
+      <gog-icon [name]="name" />
+    }
+    <span class="gog-nav-menu__label">{{ label() }}</span>
+    <gog-icon name="chevron-down" class="gog-nav-menu__arrow" />
+  </button>
+  <div gogCollapsibleContent>
+    <!-- A box of its own: the collapsing one has a height of zero, which its own gap would not keep. -->
+    <div class="gog-nav-menu__group" role="group" [attr.aria-label]="label()">
+      <ng-content />
+    </div>
+  </div>
+</gog-collapsible>

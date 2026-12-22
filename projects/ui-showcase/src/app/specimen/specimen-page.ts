@@ -1,31 +1,34 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import {
-  AccordionComponent,
-  AlertComponent,
-  AutocompleteComponent,
-  ButtonComponent,
-  ButtonToggleGroupComponent,
-  CardComponent,
-  CheckboxComponent,
-  AvatarComponent,
-  AvatarGroupComponent,
-  BreadcrumbsComponent,
-  StepperComponent,
-  FileUploadComponent,
-  RatingComponent,
-  EmptyStateComponent,
+  GogAccordionComponent,
+  GogAccordionPanelComponent,
+  GogAlertComponent,
+  GogAutocompleteComponent,
+  GogAutocompleteFooterDirective,
+  GogButtonComponent,
+  GogButtonToggleGroupComponent,
+  GogCardComponent,
+  GogCheckboxComponent,
+  GogAvatarComponent,
+  GogAvatarGroupComponent,
+  GogBreadcrumbsComponent,
+  GogStepperComponent,
+  GogFileUploadComponent,
+  GogRatingComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
   GogEmptyStateMediaDirective,
   GogBreadcrumbDirective,
   GogBreadcrumbItemDirective,
-  ChipComponent,
-  CollapsibleComponent,
-  DividerComponent,
+  GogChipComponent,
+  GogCollapsibleComponent,
+  GogDividerComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
   GogAlertIconDirective,
+  GogBadgeComponent,
   GogBadgeDirective,
   GogButtonDirective,
   GogButtonToggleOptionDirective,
@@ -39,6 +42,7 @@ import {
   type GogDateRange,
   GogDropdownChevronDirective,
   GogDropdownOptionDirective,
+  GogDropdownValueDirective,
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
   GogMaskDirective,
@@ -54,50 +58,79 @@ import {
   GogTabHeaderDirective,
   GogTagIconDirective,
   GogTooltipDirective,
-  IconComponent,
-  InputfieldComponent,
-  MenuComponent,
-  MultiselectComponent,
-  PaginatorComponent,
-  PanelComponent,
-  ProgressbarComponent,
-  RadioGroupComponent,
-  ScrollComponent,
-  SelectComponent,
-  SkeletonComponent,
-  SliderComponent,
-  SpinnerComponent,
-  SpinnerOverlayComponent,
-  TabComponent,
-  TabsComponent,
-  TagComponent,
-  TextareaComponent,
+  GogIconComponent,
+  GogInputfieldComponent,
+  GogInputGroupComponent,
+  GogInputGroupTextDirective,
+  GogMenuComponent,
+  GogTreeComponent,
+  GogTreeNodeDirective,
+  GogTreeSelectComponent,
+  GogMenubarComponent,
+  GogMenubarItemDirective,
+  GogNavGroupComponent,
+  GogNavItemDirective,
+  GogNavMenuComponent,
+  GogCarouselComponent,
+  GogCarouselItemDirective,
+  GogImageViewerComponent,
+  GogVideoPlayerComponent,
+  GogSplitterComponent,
+  GogSplitterPaneComponent,
+  GogSplitButtonComponent,
+  GogMultiselectComponent,
+  GogNumberfieldComponent,
+  GogOtpComponent,
+  GogPicklistComponent,
+  GogPicklistOptionDirective,
+  GogPaginatorComponent,
+  GogPanelComponent,
+  GogProgressbarComponent,
+  GogRadioGroupComponent,
+  GogScrollComponent,
+  GogSelectComponent,
+  GogSkeletonComponent,
+  GogSliderComponent,
+  GogSpinnerComponent,
+  GogSpinnerOverlayComponent,
+  GogTabComponent,
+  GogTabsComponent,
+  GogTagComponent,
+  GogTextareaComponent,
   ThemeService,
   ToastService,
-  ToggleComponent,
-  PopoverComponent,
+  GogToggleComponent,
+  GogPopoverComponent,
   GogPopoverTriggerDirective,
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuContentDirective,
   GogContextMenuTriggerDirective,
   startOfDay,
   type GogIconName,
   type GogSeverity,
 } from '@guildofgleks/ui';
-import { CalendarComponent, DatepickerComponent } from '@guildofgleks/ui/datepicker';
+import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/datepicker';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   type ConfirmDialogData,
+  ConfirmService,
   DialogService,
+  GogDialogComponent,
+  GogDialogFooterDirective,
 } from '@guildofgleks/ui/dialog';
+import { GogDrawerComponent, GogDrawerFooterDirective } from '@guildofgleks/ui/drawer';
 import {
   GogColumn,
+  GogColumnFilterDirective,
   GogColumnBodyDirective,
+  GogRowDetailDirective,
+  GogRowGroupDirective,
   GogTableEmptyDirective,
   GogColumnHeaderDirective,
-  TableComponent,
+  GogTableComponent,
+  GogTableDirective,
 } from '@guildofgleks/ui/table';
-import { GogSchedulerEventDirective, SchedulerComponent } from '@guildofgleks/ui/scheduler';
+import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 import {
   ACTIVITY,
@@ -119,6 +152,7 @@ import {
   STATUS_VARIANT,
   TAG_OPTIONS,
 } from './specimen-data';
+import { DEMO_PHOTOS } from '../doc/demo-photos';
 
 /**
  * Every component of the library at least twice, composed into two screens an app might have. The
@@ -130,33 +164,40 @@ import {
   selector: 'app-specimen-page',
   imports: [
     DecimalPipe,
-    AccordionComponent,
-    AlertComponent,
-    AutocompleteComponent,
-    ButtonComponent,
-    ButtonToggleGroupComponent,
-    CalendarComponent,
-    CardComponent,
-    CheckboxComponent,
-    AvatarComponent,
-    AvatarGroupComponent,
-    BreadcrumbsComponent,
-    StepperComponent,
-    FileUploadComponent,
-    RatingComponent,
-    EmptyStateComponent,
+    GogAccordionComponent,
+    GogAccordionPanelComponent,
+    GogAlertComponent,
+    GogDialogComponent,
+    GogDialogFooterDirective,
+    GogDrawerComponent,
+    GogDrawerFooterDirective,
+    GogAutocompleteComponent,
+    GogAutocompleteFooterDirective,
+    GogButtonComponent,
+    GogButtonToggleGroupComponent,
+    GogCalendarComponent,
+    GogCardComponent,
+    GogCheckboxComponent,
+    GogAvatarComponent,
+    GogAvatarGroupComponent,
+    GogBreadcrumbsComponent,
+    GogStepperComponent,
+    GogFileUploadComponent,
+    GogRatingComponent,
+    GogEmptyStateComponent,
     GogEmptyStateActionsDirective,
     GogEmptyStateMediaDirective,
     GogBreadcrumbDirective,
     GogBreadcrumbItemDirective,
-    ChipComponent,
-    CollapsibleComponent,
-    DatepickerComponent,
-    DividerComponent,
+    GogChipComponent,
+    GogCollapsibleComponent,
+    GogDatepickerComponent,
+    GogDividerComponent,
     GogAccordionChevronDirective,
     GogAccordionContentDirective,
     GogAccordionHeaderDirective,
     GogAlertIconDirective,
+    GogBadgeComponent,
     GogBadgeDirective,
     GogButtonDirective,
     GogButtonToggleOptionDirective,
@@ -168,18 +209,22 @@ import {
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,
     GogColumn,
+    GogColumnFilterDirective,
     GogColumnBodyDirective,
+    GogRowDetailDirective,
+    GogRowGroupDirective,
     GogTableEmptyDirective,
     GogSchedulerEventDirective,
-    SchedulerComponent,
-    PopoverComponent,
+    GogSchedulerComponent,
+    GogPopoverComponent,
     GogPopoverTriggerDirective,
-    ContextMenuComponent,
+    GogContextMenuComponent,
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
     GogColumnHeaderDirective,
     GogDropdownChevronDirective,
     GogDropdownOptionDirective,
+    GogDropdownValueDirective,
     GogInputAddonEndDirective,
     GogInputAddonStartDirective,
     GogMaskDirective,
@@ -193,26 +238,48 @@ import {
     GogTabHeaderDirective,
     GogTagIconDirective,
     GogTooltipDirective,
-    IconComponent,
-    InputfieldComponent,
-    MenuComponent,
-    MultiselectComponent,
-    PaginatorComponent,
-    PanelComponent,
-    ProgressbarComponent,
-    RadioGroupComponent,
-    ScrollComponent,
-    SelectComponent,
-    SkeletonComponent,
-    SliderComponent,
-    SpinnerComponent,
-    SpinnerOverlayComponent,
-    TabComponent,
-    TableComponent,
-    TabsComponent,
-    TagComponent,
-    TextareaComponent,
-    ToggleComponent,
+    GogIconComponent,
+    GogInputfieldComponent,
+    GogInputGroupComponent,
+    GogInputGroupTextDirective,
+    GogMenuComponent,
+    GogTreeComponent,
+    GogTreeNodeDirective,
+    GogTreeSelectComponent,
+    GogMenubarComponent,
+    GogMenubarItemDirective,
+    GogNavGroupComponent,
+    GogNavItemDirective,
+    GogNavMenuComponent,
+    GogCarouselComponent,
+    GogCarouselItemDirective,
+    GogImageViewerComponent,
+    GogVideoPlayerComponent,
+    GogSplitterComponent,
+    GogSplitterPaneComponent,
+    GogSplitButtonComponent,
+    GogMultiselectComponent,
+    GogNumberfieldComponent,
+    GogOtpComponent,
+    GogPicklistComponent,
+    GogPicklistOptionDirective,
+    GogPaginatorComponent,
+    GogPanelComponent,
+    GogProgressbarComponent,
+    GogRadioGroupComponent,
+    GogScrollComponent,
+    GogSelectComponent,
+    GogSkeletonComponent,
+    GogSliderComponent,
+    GogSpinnerComponent,
+    GogSpinnerOverlayComponent,
+    GogTabComponent,
+    GogTableComponent,
+    GogTableDirective,
+    GogTabsComponent,
+    GogTagComponent,
+    GogTextareaComponent,
+    GogToggleComponent,
   ],
   templateUrl: './specimen-page.html',
   styleUrl: './specimen-page.scss',
@@ -220,6 +287,7 @@ import {
 })
 export class SpecimenPage {
   private readonly dialogs = inject(DialogService);
+  private readonly questions = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
   private readonly themes = inject(ThemeService);
 
@@ -228,6 +296,15 @@ export class SpecimenPage {
   protected readonly size = signal<GogSize>('md');
   protected readonly disabled = signal(false);
   protected readonly busy = signal(false);
+  /** The two declared dialogs, one per scene. */
+  protected readonly leaveOpen = signal(false);
+  protected readonly issueOpen = signal(false);
+  protected readonly rulesOpen = signal(false);
+  protected readonly boxesOpen = signal(false);
+  protected readonly photos = DEMO_PHOTOS;
+  protected readonly photoIndex = signal(0);
+  protected readonly photosOpen = signal(false);
+  protected readonly packingOpen = signal(false);
 
   // Account settings.
   protected readonly countries = COUNTRIES;
@@ -260,6 +337,18 @@ export class SpecimenPage {
   protected readonly bio = signal('Runs the finance team. Prefers spreadsheets to meetings.');
   protected readonly country = signal<string | number | null>('ua');
   protected readonly city = signal<string | number | null>('kyiv');
+  protected readonly sections = [
+    {
+      id: 1,
+      name: 'Catalogue',
+      children: [
+        { id: 11, name: 'Products' },
+        { id: 12, name: 'Prices' },
+      ],
+    },
+    { id: 2, name: 'Orders' },
+  ];
+  protected readonly access = signal<readonly (string | number)[]>([11]);
   protected readonly spoken = signal<(string | number)[]>(['en', 'uk']);
   protected readonly birthday = signal<Date | GogDateRange | null>(new Date(1990, 4, 17));
   protected readonly plan = signal<string | number | null>('team');
@@ -385,7 +474,16 @@ export class SpecimenPage {
   protected clearFilters(): void {
     this.search.set('');
     this.status.set(null);
+    this.columnFilters.set({});
   }
+  protected readonly orderStatuses = [...new Set(ORDERS.map((order) => order.status))].map(
+    (status) => ({ id: status, name: status }),
+  );
+  protected readonly orderTags = [...new Set(ORDERS.flatMap((order) => order.tags))].map((tag) => ({
+    id: tag,
+    name: tag,
+  }));
+  protected readonly columnFilters = signal<Readonly<Record<string, unknown>>>({});
   protected readonly tags = signal<(string | number)[]>(['priority']);
   protected readonly customer = signal<string | number | null>(null);
   protected readonly range = signal<Date | GogDateRange | null>(null);
@@ -430,7 +528,9 @@ export class SpecimenPage {
     this.toasts.success('Settings saved.');
   }
 
-  protected exportOrders(): void {
+  protected async exportOrders(): Promise<void> {
+    const title = `Export ${this.orders().length} orders?`;
+    if (!(await this.questions.ask({ title, confirmText: 'Export' }))) return;
     this.toasts.info(`Exporting ${this.orders().length} orders…`, {
       actions: [{ label: 'Cancel', onClick: (toast) => this.toasts.dismiss(toast.id) }],
     });
@@ -456,12 +556,22 @@ export class SpecimenPage {
     });
   }
 
+  protected requestLeave(): void {
+    this.leaveOpen.set(false);
+    this.toasts.success('Leave request sent.');
+  }
+
+  protected reportIssue(): void {
+    this.issueOpen.set(false);
+    this.toasts.info('Issue reported to the carrier desk.');
+  }
+
   /** Named by the confirmation's own heading, so the question is not shown twice. */
   private confirm(data: ConfirmDialogData): void {
     const { confirmText } = data;
     const titleId = 'specimen-confirm-question';
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       role: 'alertdialog',
       ariaLabelledBy: titleId,
       data: { ...data, titleId },

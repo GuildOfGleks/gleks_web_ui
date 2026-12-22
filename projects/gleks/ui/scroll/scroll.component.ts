@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  NgZone,
   PLATFORM_ID,
   afterNextRender,
   afterRenderEffect,
@@ -77,7 +78,7 @@ function clamp(value: number, min: number, max: number): number {
   styleUrl: './scroll.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScrollComponent {
+export class GogScrollComponent {
   /** Which axes get an overlay thumb. Native scrolling on the other axis is unaffected. */
   readonly axis = input<GogScrollAxis>('vertical');
   /** Unset, falls back to `GOG_CONFIG.scroll.size`, then to `'normal'`. */
@@ -242,7 +243,10 @@ export class ScrollComponent {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly zone = inject(NgZone);
+
   private resizeObserver: ResizeObserver | null = null;
+  private childObserver: MutationObserver | null = null;
   private updateFrame: number | null = null;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -275,6 +279,7 @@ export class ScrollComponent {
         observer.observe(viewportEl);
         observer.observe(contentEl);
         this.resizeObserver = observer;
+        this.watchChildren();
       }
 
       this.scheduleMeasure();
@@ -290,18 +295,47 @@ export class ScrollComponent {
       );
     });
 
+    // Listened for only where it can do something. A wheel listener that may prevent the scroll makes
+    // the browser wait for it on every turn, and a move over the viewport fires constantly, so a
+    // viewport without `horizontalWheel`, or with no hidden track to bring up, has neither.
+    afterRenderEffect((onCleanup) => {
+      if (!this.resolvedHorizontalWheel()) return;
+      const el = this.viewportRef().nativeElement;
+      const onWheel = (event: WheelEvent) => this.onWheel(event);
+      el.addEventListener('wheel', onWheel, { passive: false });
+      onCleanup(() => el.removeEventListener('wheel', onWheel));
+    });
+    afterRenderEffect((onCleanup) => {
+      const hasTrack = this.resolvedShowTrack() && (this.showTrackV() || this.showTrackH());
+      if (!hasTrack || !this.resolvedAutoHide()) return;
+      const el = this.viewportRef().nativeElement;
+      const onActivity = () => this.onActivity();
+      // Outside the zone: the signal schedules its own render, and only when it changes, where
+      // inside it every pixel of movement would run change detection over the whole app.
+      this.zone.runOutsideAngular(() => {
+        el.addEventListener('pointerenter', onActivity, { passive: true });
+        el.addEventListener('pointermove', onActivity, { passive: true });
+      });
+      onCleanup(() => {
+        el.removeEventListener('pointerenter', onActivity);
+        el.removeEventListener('pointermove', onActivity);
+      });
+    });
+
     // Re-measures on axis/size changes; guarded because this also fires once before
     // afterNextRender has run, when there is nothing yet to measure.
     effect(() => {
       this.axis();
       this.resolvedSize();
       if (!this.resizeObserver) return;
+      this.watchChildren();
       this.refreshTokens();
       this.scheduleMeasure();
     });
 
     this.destroyRef.onDestroy(() => {
       this.resizeObserver?.disconnect();
+      this.childObserver?.disconnect();
       if (this.updateFrame !== null) cancelAnimationFrame(this.updateFrame);
       if (this.hideTimer !== null) clearTimeout(this.hideTimer);
     });
@@ -336,7 +370,7 @@ export class ScrollComponent {
     this.scheduleMeasure();
   }
 
-  protected onActivity(): void {
+  private onActivity(): void {
     this.interacting.set(true);
     this.restartHideTimer();
   }
@@ -345,7 +379,7 @@ export class ScrollComponent {
    * See the `horizontalWheel` input for the rules. Every early return here hands the event back
    * to the browser untouched, which is the default this feature is a narrow exception to.
    */
-  protected onWheel(event: WheelEvent): void {
+  private onWheel(event: WheelEvent): void {
     if (!this.resolvedHorizontalWheel()) return;
     // Pinch-zoom arrives as a wheel event with ctrlKey set, on every platform.
     if (event.ctrlKey) return;
@@ -479,6 +513,25 @@ export class ScrollComponent {
     this.thumbMinSizePx = resolveLengthToken(viewport, '--gog-scroll-thumb-min-size', 32);
   }
 
+  /**
+   * Sideways, the content's own box says nothing: it stays as wide as the viewport while a child
+   * grows past it. So the projected elements are observed too, where the axis can scroll that way.
+   */
+  private watchChildren(): void {
+    const observer = this.resizeObserver;
+    if (!observer || this.childObserver || this.axis() === 'vertical') return;
+    const contentEl = this.contentRef().nativeElement;
+    for (const child of Array.from(contentEl.children)) observer.observe(child);
+    this.childObserver = new MutationObserver((records) => {
+      for (const { addedNodes, removedNodes } of records) {
+        removedNodes.forEach((node) => node instanceof Element && observer.unobserve(node));
+        addedNodes.forEach((node) => node instanceof Element && observer.observe(node));
+      }
+      this.scheduleMeasure();
+    });
+    this.childObserver.observe(contentEl, { childList: true });
+  }
+
   /** Coalesces scroll/resize bursts into one measurement per frame. */
   private scheduleMeasure(): void {
     if (this.updateFrame !== null) return;
@@ -552,3 +605,8 @@ export class ScrollComponent {
     state.end = atEnd;
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogScrollComponent`. Removed in 22.0.0. */
+export const ScrollComponent = GogScrollComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogScrollComponent`. Removed in 22.0.0. */
+export type ScrollComponent = GogScrollComponent;

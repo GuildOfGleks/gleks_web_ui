@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   GogButtonDirective,
   GogPopoverTriggerDirective,
-  IconComponent,
-  InputfieldComponent,
-  PopoverComponent,
+  GogIconComponent,
+  GogInputfieldComponent,
+  GogPopoverComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -16,9 +16,9 @@ import { DocSection } from '../../doc/doc-section';
   imports: [
     GogButtonDirective,
     GogPopoverTriggerDirective,
-    IconComponent,
-    InputfieldComponent,
-    PopoverComponent,
+    GogIconComponent,
+    GogInputfieldComponent,
+    GogPopoverComponent,
     DocAttrs,
     DocPage,
     DocSection,

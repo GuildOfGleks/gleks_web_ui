@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { type GogStep, StepperComponent } from './stepper.component';
+import { type GogStep, GogStepperComponent } from './stepper.component';
 
 const STEPS: GogStep[] = [
   { label: 'Account', state: 'complete' },
@@ -10,16 +10,16 @@ const STEPS: GogStep[] = [
   { label: 'Review' },
 ];
 
-describe('StepperComponent', () => {
-  let fixture: ComponentFixture<StepperComponent>;
+describe('GogStepperComponent', () => {
+  let fixture: ComponentFixture<GogStepperComponent>;
   let host: HTMLElement;
 
   async function render(inputs: Record<string, unknown>, providers: unknown[] = []) {
     await TestBed.configureTestingModule({
-      imports: [StepperComponent],
+      imports: [GogStepperComponent],
       providers: providers as never[],
     }).compileComponents();
-    fixture = TestBed.createComponent(StepperComponent);
+    fixture = TestBed.createComponent(GogStepperComponent);
     for (const [name, value] of Object.entries(inputs)) fixture.componentRef.setInput(name, value);
     host = fixture.nativeElement;
     await fixture.whenStable();

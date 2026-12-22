@@ -33,13 +33,10 @@ export function resolveDropdownDirection(
   const spaceAbove = Math.max(0, triggerRect.top - gap - viewportPadding);
   const spaceBelow = Math.max(0, viewportHeight - triggerRect.bottom - gap - viewportPadding);
 
-  if (spaceBelow >= panelHeight && spaceAbove < panelHeight) {
-    return 'down';
-  }
-
-  if (spaceAbove >= panelHeight && spaceBelow < panelHeight) {
-    return 'up';
-  }
+  // Down wherever it fits, however much more room there is above: a panel that opens up covers what
+  // the reader has just read, and one that fits below has no reason to.
+  if (spaceBelow >= panelHeight) return 'down';
+  if (spaceAbove >= panelHeight) return 'up';
 
   return spaceBelow >= spaceAbove ? 'down' : 'up';
 }

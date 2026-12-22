@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ProgressbarComponent,
+  GogProgressbarComponent,
   type GogProgressbarAnimation,
   type GogProgressbarMode,
   type GogProgressbarVariant,
@@ -14,7 +14,7 @@ import { DocSection } from '../../doc/doc-section';
 
 @Component({
   selector: 'app-progressbar-page',
-  imports: [ProgressbarComponent, DocAttrs, DocCell, DocMatrix, DocPage, DocSection],
+  imports: [GogProgressbarComponent, DocAttrs, DocCell, DocMatrix, DocPage, DocSection],
   templateUrl: './progressbar-page.html',
   styleUrl: './progressbar-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

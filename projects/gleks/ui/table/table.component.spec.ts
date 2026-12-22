@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { vi } from 'vitest';
 
 import {
-  TableComponent,
+  GogTableComponent,
   type GogTableRowClickEvent,
   type GogTableSelectionMode,
   type GogTableSortEvent,
@@ -12,11 +12,12 @@ import {
 import {
   GogColumn,
   GogColumnBodyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
   GogTableEmptyDirective,
 } from './column';
-import { PaginatorComponent } from '@guildofgleks/ui/paginator';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogPaginatorComponent } from '@guildofgleks/ui/paginator';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import { type GogGlobalConfig, provideGogConfig } from '@guildofgleks/ui/shared';
 
 interface Row {
@@ -32,7 +33,7 @@ const DEFAULT_ROWS: Row[] = [
 
 @Component({
   standalone: true,
-  imports: [TableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
+  imports: [GogTableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
   template: `
     <gog-table
       [value]="rows()"
@@ -61,16 +62,16 @@ class TableHostComponent {
   readonly emptyPlaceholder = input('-');
 }
 
-describe('TableComponent', () => {
-  let component: TableComponent<object>;
-  let fixture: ComponentFixture<TableComponent<object>>;
+describe('GogTableComponent', () => {
+  let component: GogTableComponent<object>;
+  let fixture: ComponentFixture<GogTableComponent<object>>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TableComponent],
+      imports: [GogTableComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TableComponent);
+    fixture = TestBed.createComponent(GogTableComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -144,9 +145,9 @@ describe('TableComponent', () => {
   describe('maxHeight', () => {
     /** `axis` is a signal input, so it is read off the instance — it never lands in the DOM. */
     function scroller(): { axis: string; maxHeight: string } {
-      const debugEl = fixture.debugElement.query(By.directive(ScrollComponent));
+      const debugEl = fixture.debugElement.query(By.directive(GogScrollComponent));
       return {
-        axis: (debugEl.componentInstance as ScrollComponent).axis(),
+        axis: (debugEl.componentInstance as GogScrollComponent).axis(),
         maxHeight: (debugEl.nativeElement as HTMLElement).style.maxHeight,
       };
     }
@@ -281,10 +282,10 @@ describe('TableComponent', () => {
   });
 });
 
-describe('TableComponent with a custom column comparator', () => {
+describe('GogTableComponent with a custom column comparator', () => {
   @Component({
     standalone: true,
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table [value]="rows">
         <gog-column field="name" [sortable]="true" [comparator]="reverseAlpha"></gog-column>
@@ -305,8 +306,8 @@ describe('TableComponent with a custom column comparator', () => {
     hostFixture.detectChanges();
     await hostFixture.whenStable();
 
-    const table = hostFixture.debugElement.query(By.directive(TableComponent))
-      .componentInstance as TableComponent<{ name: string }>;
+    const table = hostFixture.debugElement.query(By.directive(GogTableComponent))
+      .componentInstance as GogTableComponent<{ name: string }>;
     table.toggleSort(table.columns()[0]);
     await hostFixture.whenStable();
 
@@ -314,7 +315,7 @@ describe('TableComponent with a custom column comparator', () => {
   });
 });
 
-describe('TableComponent with projected columns and templates', () => {
+describe('GogTableComponent with projected columns and templates', () => {
   let hostFixture: ComponentFixture<TableHostComponent>;
 
   beforeEach(async () => {
@@ -438,8 +439,8 @@ describe('TableComponent with projected columns and templates', () => {
     });
 
     it('clamps the current page back when the data set shrinks', async () => {
-      const table = hostFixture.debugElement.query(By.directive(TableComponent))
-        .componentInstance as TableComponent<Row>;
+      const table = hostFixture.debugElement.query(By.directive(GogTableComponent))
+        .componentInstance as GogTableComponent<Row>;
       table.currentPage.set(2);
       await hostFixture.whenStable();
       expect(table.currentPage()).toBe(2);
@@ -458,7 +459,7 @@ describe('TableComponent with projected columns and templates', () => {
  */
 @Component({
   standalone: true,
-  imports: [TableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
+  imports: [GogTableComponent, GogColumn, GogColumnBodyDirective, GogColumnHeaderDirective],
   template: `
     <gog-table [value]="rows">
       <gog-column field="id" header="ID">
@@ -484,7 +485,7 @@ class ScopedTemplateHostComponent {
   readonly rows: Row[] = [{ id: 7, name: 'Delta' }];
 }
 
-describe('TableComponent — column-scoped templates', () => {
+describe('GogTableComponent — column-scoped templates', () => {
   let fixture: ComponentFixture<ScopedTemplateHostComponent>;
 
   beforeEach(async () => {
@@ -514,7 +515,7 @@ describe('TableComponent — column-scoped templates', () => {
   });
 });
 
-describe('TableComponent — outputs, lazy mode and selection', () => {
+describe('GogTableComponent — outputs, lazy mode and selection', () => {
   interface Person {
     id: number;
     name: string;
@@ -526,7 +527,7 @@ describe('TableComponent — outputs, lazy mode and selection', () => {
   ];
 
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table
         [value]="rows()"
@@ -1064,7 +1065,7 @@ describe('TableComponent — outputs, lazy mode and selection', () => {
   });
 });
 
-describe('TableComponent — page size', () => {
+describe('GogTableComponent — page size', () => {
   interface Person {
     id: number;
     name: string;
@@ -1076,7 +1077,7 @@ describe('TableComponent — page size', () => {
   }));
 
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table
         [value]="ROWS"
@@ -1131,7 +1132,7 @@ describe('TableComponent — page size', () => {
   it('writes a size chosen in the paginator back through the table model', async () => {
     // The point of `pageSize` being a `model` rather than an `input`: no intermediate signal
     // between the select and whatever the consumer bound.
-    const paginator = fixture.debugElement.query(By.directive(PaginatorComponent));
+    const paginator = fixture.debugElement.query(By.directive(GogPaginatorComponent));
     paginator.componentInstance.pageSize.set(20);
     await settle();
 
@@ -1180,7 +1181,7 @@ describe('TableComponent — page size', () => {
     host.options.set([5, 15]);
     await settle();
 
-    const paginator = fixture.debugElement.query(By.directive(PaginatorComponent));
+    const paginator = fixture.debugElement.query(By.directive(GogPaginatorComponent));
     expect(paginator.componentInstance.pageSizeOptions()).toEqual([5, 15]);
   });
 });
@@ -1193,8 +1194,8 @@ describe('TableComponent — page size', () => {
  * browser, which is the frame worth covering — the corrections that follow are `GogVariableWindow`'s
  * own specs.
  */
-describe('TableComponent — virtualize', () => {
-  let fixture: ComponentFixture<TableComponent<object>>;
+describe('GogTableComponent — virtualize', () => {
+  let fixture: ComponentFixture<GogTableComponent<object>>;
 
   const manyRows = Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Row ${i}` }));
 
@@ -1220,8 +1221,8 @@ describe('TableComponent — virtualize', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [TableComponent] }).compileComponents();
-    fixture = TestBed.createComponent(TableComponent);
+    await TestBed.configureTestingModule({ imports: [GogTableComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogTableComponent);
     await fixture.whenStable();
   });
 
@@ -1445,13 +1446,13 @@ describe('TableComponent — virtualize', () => {
 });
 
 // The server has no window to measure; it used to seed a viewport of 0 and prerender every row.
-describe('TableComponent — virtualize on the server', () => {
+describe('GogTableComponent — virtualize on the server', () => {
   it('prerenders a window, not the whole list', async () => {
     await TestBed.configureTestingModule({
-      imports: [TableComponent],
+      imports: [GogTableComponent],
       providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
     }).compileComponents();
-    const fixture = TestBed.createComponent(TableComponent);
+    const fixture = TestBed.createComponent(GogTableComponent);
     fixture.componentRef.setInput(
       'value',
       Array.from({ length: 1000 }, (_, i) => ({ id: i, name: `Row ${i}` })),
@@ -1467,9 +1468,9 @@ describe('TableComponent — virtualize on the server', () => {
   });
 });
 
-describe('TableComponent — the sort input', () => {
+describe('GogTableComponent — the sort input', () => {
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table
         [value]="rows"
@@ -1503,8 +1504,8 @@ describe('TableComponent — the sort input', () => {
       (r) => r.querySelectorAll('td')[2].textContent?.trim(),
     );
   const table = () =>
-    fixture.debugElement.query(By.directive(TableComponent))
-      .componentInstance as TableComponent<Row>;
+    fixture.debugElement.query(By.directive(GogTableComponent))
+      .componentInstance as GogTableComponent<Row>;
   const settle = async () => {
     fixture.detectChanges();
     await fixture.whenStable();
@@ -1552,9 +1553,9 @@ describe('TableComponent — the sort input', () => {
   });
 });
 
-describe('TableComponent — the empty message', () => {
+describe('GogTableComponent — the empty message', () => {
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table [value]="[]" [emptyMessage]="message()">
         <gog-column field="id" header="ID" />
@@ -1591,9 +1592,9 @@ describe('TableComponent — the empty message', () => {
   });
 });
 
-describe('TableComponent — ariaLabel', () => {
+describe('GogTableComponent — ariaLabel', () => {
   @Component({
-    imports: [TableComponent, GogColumn],
+    imports: [GogTableComponent, GogColumn],
     template: `
       <gog-table [value]="rows" ariaLabel="Orders">
         <gog-column field="id" header="ID" />
@@ -1616,9 +1617,9 @@ describe('TableComponent — ariaLabel', () => {
   });
 });
 
-describe('TableComponent — gogTableEmpty', () => {
+describe('GogTableComponent — gogTableEmpty', () => {
   @Component({
-    imports: [TableComponent, GogColumn, GogTableEmptyDirective],
+    imports: [GogTableComponent, GogColumn, GogTableEmptyDirective],
     template: `
       <gog-table [value]="rows()">
         <gog-column field="id" header="ID" />
@@ -1644,5 +1645,202 @@ describe('TableComponent — gogTableEmpty', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(root.querySelector('.custom-empty')).toBeNull();
+  });
+});
+
+interface Order {
+  id: number;
+  client: string;
+}
+
+@Component({
+  imports: [GogTableComponent, GogColumn, GogColumnBodyDirective, GogColumnFilterDirective],
+  template: `
+    <gog-table
+      [value]="rows"
+      [pageSize]="pageSize()"
+      [showRowNumbers]="showRowNumbers()"
+      [selectionMode]="selectionMode()"
+      [striped]="striped()"
+      [showHeader]="showHeader()"
+      [showColumnFilters]="filters()"
+      [rowClass]="rowClass"
+      [rowStyle]="rowStyle"
+      [loading]="loading()"
+      [virtualize]="virtualize()"
+      [maxHeight]="virtualize() ? '200px' : null"
+    >
+      @for (field of fields(); track field) {
+        <gog-column
+          [field]="field"
+          [header]="field"
+          [sortable]="true"
+          [align]="field === 'id' ? 'end' : 'start'"
+          [cellClass]="field === 'id' ? idClass : 'plain'"
+        >
+          <ng-template gogColumnBody [gogColumnBodyTypeOf]="rows" let-row>
+            @if (field === 'id') {
+              <b>{{ row.id }}</b>
+            } @else {
+              {{ row.client }}
+            }
+          </ng-template>
+          @if (filters()) {
+            <ng-template gogColumnFilter let-header let-name="field">
+              <input [attr.aria-label]="header + '/' + name" />
+            </ng-template>
+          }
+        </gog-column>
+      }
+      @if (extra()) {
+        <ng-container><gog-column field="extra" header="extra" align="center" /></ng-container>
+      }
+      <gog-column field="last" header="last" [filterMatch]="null" />
+    </gog-table>
+  `,
+})
+class ShapeHostComponent {
+  readonly rows: Order[] = [1, 2, 3, 4, 5].map((id) => ({ id, client: `Client ${id}` }));
+  readonly fields = signal(['id', 'client']);
+  readonly extra = signal(false);
+  readonly filters = signal(false);
+  readonly pageSize = signal(0);
+  readonly showRowNumbers = signal(false);
+  readonly selectionMode = signal<GogTableSelectionMode>('none');
+  readonly striped = signal(false);
+  readonly showHeader = signal(true);
+  readonly loading = signal(false);
+  readonly virtualize = signal(false);
+  // Typed over the row, which `cellClass` has to accept although a column does not know the type.
+  readonly idClass = (row: Order, index: number) => (row.id > 3 ? `big at-${index}` : '');
+  readonly rowClass = (row: Order, index: number) => (row.id === 4 ? `late at-${index}` : '');
+  readonly rowStyle = (row: Order): Record<string, string> =>
+    row.id === 2 ? { 'text-decoration': 'line-through' } : {};
+}
+
+describe('GogTableComponent — the shape of columns and rows', () => {
+  let fixture: ComponentFixture<ShapeHostComponent>;
+  let host: ShapeHostComponent;
+  const all = (selector: string) =>
+    Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(selector));
+  const texts = (selector: string) => all(selector).map((el) => el.textContent?.trim());
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(ShapeHostComponent);
+    host = fixture.componentInstance;
+    await fixture.whenStable();
+  });
+
+  it('takes columns from a loop, behind a condition and inside an ng-container, in order', async () => {
+    expect(texts('th')).toEqual(['id', 'client', 'last']);
+
+    host.fields.set(['client', 'id']);
+    host.extra.set(true);
+    await fixture.whenStable();
+
+    expect(texts('th')).toEqual(['client', 'id', 'extra', 'last']);
+    expect(all('tbody tr:first-child td')[1].querySelector('b')?.textContent).toBe('1');
+  });
+
+  it('aligns a column’s header and cells together, and leaves the rest alone', async () => {
+    host.extra.set(true);
+    await fixture.whenStable();
+
+    const row = all('tbody tr:first-child td');
+    expect(all('th')[0].classList).toContain('gog-table__cell--end');
+    expect(row[0].classList).toContain('gog-table__cell--end');
+    expect(all('th')[2].classList).toContain('gog-table__cell--center');
+    expect(row[2].classList).toContain('gog-table__cell--center');
+    expect(row[1].className).not.toContain('gog-table__cell--');
+  });
+
+  it('puts cellClass on the cell, as a string or per row, beside its own classes', () => {
+    const cells = all('tbody tr:nth-child(4) td');
+    expect(cells[0].classList).toContain('big');
+    expect(cells[0].classList).toContain('at-3');
+    expect(cells[0].classList).toContain('gog-table__td');
+    expect(cells[1].classList).toContain('plain');
+    expect(all('tbody tr:first-child td')[0].classList).not.toContain('big');
+  });
+
+  it('puts rowClass and rowStyle on the row, with the index on the page', async () => {
+    expect(all('tr.late').length).toBe(1);
+    expect(all('tr.late')[0].classList).toContain('at-3');
+    expect(all('tr.late')[0].classList).toContain('gog-table__row');
+    expect(all('tbody tr')[1].style.textDecoration).toBe('line-through');
+    expect(all('tbody tr')[0].style.textDecoration).toBe('');
+
+    host.pageSize.set(3);
+    await fixture.whenStable();
+    fixture.debugElement.query(By.directive(GogPaginatorComponent)).componentInstance.page.set(2);
+    await fixture.whenStable();
+    expect(all('tr.late')[0].classList).toContain('at-0');
+  });
+
+  it('stripes every second row only when asked', async () => {
+    expect(all('.gog-table__row--striped').length).toBe(0);
+    host.striped.set(true);
+    await fixture.whenStable();
+    expect(all('tbody tr').map((tr) => tr.classList.contains('gog-table__row--striped'))).toEqual([
+      false,
+      true,
+      false,
+      true,
+      false,
+    ]);
+  });
+
+  it('showHeader off renders no thead and keeps the rows', async () => {
+    host.filters.set(true);
+    host.showHeader.set(false);
+    await fixture.whenStable();
+    expect(all('thead').length).toBe(0);
+    expect(all('tbody tr').length).toBe(5);
+  });
+
+  describe('gogColumnFilter', () => {
+    it('has a row only with `showColumnFilters`', async () => {
+      expect(all('thead tr').length).toBe(1);
+      host.filters.set(true);
+      await fixture.whenStable();
+      expect(all('thead tr').length).toBe(2);
+    });
+
+    it('places each filter under its own title, past the selection and number columns', async () => {
+      host.filters.set(true);
+      host.showRowNumbers.set(true);
+      host.selectionMode.set('multiple');
+      await fixture.whenStable();
+
+      const [titles, filters] = all('thead tr');
+      expect(filters.children.length).toBe(titles.children.length);
+      expect(filters.children[2].querySelector('input')?.getAttribute('aria-label')).toBe('id/id');
+      expect(filters.children[4].children.length).toBe(0);
+    });
+
+    it('keeps the same field in the DOM while loading', async () => {
+      host.filters.set(true);
+      await fixture.whenStable();
+      const field = all('thead input')[0];
+      host.loading.set(true);
+      await fixture.whenStable();
+      expect(all('thead input')[0]).toBe(field);
+    });
+  });
+
+  it('counts the header rows it renders in aria-rowcount and aria-rowindex', async () => {
+    host.virtualize.set(true);
+    const read = async () => {
+      await fixture.whenStable();
+      return [
+        all('table')[0].getAttribute('aria-rowcount'),
+        all('tbody .gog-table__row')[0].getAttribute('aria-rowindex'),
+      ];
+    };
+    expect(await read()).toEqual(['6', '2']);
+    host.filters.set(true);
+    expect(await read()).toEqual(['7', '3']);
+    host.showHeader.set(false);
+    expect(await read()).toEqual(['5', '1']);
   });
 });

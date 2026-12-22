@@ -101,6 +101,38 @@
       </gog-accordion>
     </div>
 
+    <h3>gog-accordion-panel</h3>
+    <p class="accordion-page__note">
+      When sections differ, declare each one instead of passing <code>items</code>. The body is the
+      panel's own content, built at once; inside <code>gogAccordionContent</code> it is built the
+      first time the panel opens, as in Delivery. A <code>gogAccordionHeader</code> or
+      <code>gogAccordionChevron</code> inside a panel applies to that panel, and one on the
+      accordion to every panel without its own. <code>id</code> and <code>class</code> on a panel
+      are yours: it is the row's own element.
+    </p>
+    <div class="accordion-page__stack">
+      <gog-accordion size="md">
+        <gog-accordion-panel title="Contact">
+          <gog-inputfield label="Email" type="email" />
+        </gog-accordion-panel>
+        <gog-accordion-panel panelId="delivery">
+          <ng-template gogAccordionHeader>
+            <span class="accordion-page__status">Delivery <gog-tag size="sm">New</gog-tag></span>
+          </ng-template>
+          <ng-template gogAccordionContent>
+            <gog-select label="Time zone" [options]="timezones" [(value)]="timezone" />
+          </ng-template>
+        </gog-accordion-panel>
+        <gog-accordion-panel title="Gift wrapping" disabled>Not available.</gog-accordion-panel>
+        <gog-accordion-panel title="Returns">
+          <gog-accordion size="sm">
+            <gog-accordion-panel title="Within 30 days">Free of charge.</gog-accordion-panel>
+            <gog-accordion-panel title="Later">At the cost of the courier.</gog-accordion-panel>
+          </gog-accordion>
+        </gog-accordion-panel>
+      </gog-accordion>
+    </div>
+
     <h3>an overlay inside the content</h3>
     <p class="accordion-page__note">
       Open the last item and its select: the list runs past the body and the items below. The body
@@ -144,6 +176,23 @@
       </gog-accordion>
     </div>
     <code>openIds: {{ ids(singleOpen()) }} · gogToggle: {{ lastToggle() }}</code>
+
+    <h3>[(openId)], one section by name</h3>
+    <p class="accordion-page__note">
+      For single-open mode: the id of the open section, or <code>null</code>. Here each step's
+      button opens the next one. Under <code>multi</code>, bind <code>openIds</code> instead.
+    </p>
+    <div class="accordion-page__stack">
+      <gog-accordion size="md" [(openId)]="section">
+        <gog-accordion-panel panelId="contact" title="1. Contact">
+          <gog-button size="sm" (click)="section.set('payment')">Continue to payment</gog-button>
+        </gog-accordion-panel>
+        <gog-accordion-panel panelId="payment" title="2. Payment">
+          <gog-button size="sm" (click)="section.set(null)">Done</gog-button>
+        </gog-accordion-panel>
+      </gog-accordion>
+    </div>
+    <code>openId: {{ section() ?? 'null' }}</code>
 
     <h3>[multi]="true", driven from outside</h3>
     <p class="accordion-page__note">

@@ -2,12 +2,12 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { GogTabContentDirective, TabComponent } from './tab.component';
-import { GogTabHeaderDirective, TabsComponent } from './tabs.component';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogTabContentDirective, GogTabComponent } from './tab.component';
+import { GogTabHeaderDirective, GogTabsComponent } from './tabs.component';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 @Component({
-  imports: [TabsComponent, TabComponent],
+  imports: [GogTabsComponent, GogTabComponent],
   template: `
     <gog-tabs
       [(activeIndex)]="index"
@@ -31,7 +31,7 @@ class TabsHost {
   readonly showScrollTrack = signal<boolean | undefined>(undefined);
 }
 
-describe('TabsComponent', () => {
+describe('GogTabsComponent', () => {
   let fixture: ComponentFixture<TabsHost>;
   let host: TabsHost;
 
@@ -287,13 +287,13 @@ describe('TabsComponent', () => {
   });
 
   describe('showScrollTrack', () => {
-    function scrollComponent(): ScrollComponent {
-      return fixture.debugElement.query(By.directive(ScrollComponent))
-        .componentInstance as ScrollComponent;
+    function scrollComponent(): GogScrollComponent {
+      return fixture.debugElement.query(By.directive(GogScrollComponent))
+        .componentInstance as GogScrollComponent;
     }
 
     it('should hide the header scroll track by default, since scrollActiveIntoView is on', () => {
-      // TabsComponent always passes its own resolved boolean down, so gog-scroll's `showTrack`
+      // GogTabsComponent always passes its own resolved boolean down, so gog-scroll's `showTrack`
       // input is never actually unset here — this is what it resolved to.
       expect(scrollComponent().showTrack()).toBe(false);
     });
@@ -319,7 +319,7 @@ describe('TabsComponent', () => {
 });
 
 @Component({
-  imports: [TabsComponent, TabComponent],
+  imports: [GogTabsComponent, GogTabComponent],
   template: `
     <gog-tabs [(activeIndex)]="index" (gogTabChange)="changes.push($event)">
       <gog-tab label="One">one</gog-tab>
@@ -332,7 +332,7 @@ class OutputHost {
   readonly changes: number[] = [];
 }
 
-describe('TabsComponent — gogTabChange', () => {
+describe('GogTabsComponent — gogTabChange', () => {
   it('should emit once per real change and not on a re-click of the active tab', async () => {
     await TestBed.configureTestingModule({ imports: [OutputHost] }).compileComponents();
     const fixture = TestBed.createComponent(OutputHost);
@@ -355,7 +355,7 @@ describe('TabsComponent — gogTabChange', () => {
 });
 
 @Component({
-  imports: [TabsComponent, TabComponent, GogTabContentDirective],
+  imports: [GogTabsComponent, GogTabComponent, GogTabContentDirective],
   template: `
     <gog-tabs [(activeIndex)]="index">
       <gog-tab label="Eager">
@@ -373,7 +373,7 @@ class LazyHost {
   readonly index = signal(0);
 }
 
-describe('TabsComponent — lazy content', () => {
+describe('GogTabsComponent — lazy content', () => {
   let fixture: ComponentFixture<LazyHost>;
 
   function lazy(): Element | null {
@@ -417,7 +417,7 @@ describe('TabsComponent — lazy content', () => {
 });
 
 @Component({
-  imports: [TabsComponent, TabComponent, GogTabHeaderDirective],
+  imports: [GogTabsComponent, GogTabComponent, GogTabHeaderDirective],
   template: `
     <gog-tabs>
       <ng-template gogTabHeader let-tab let-active="active">
@@ -430,7 +430,7 @@ describe('TabsComponent — lazy content', () => {
 })
 class HeaderSlotHost {}
 
-describe('TabsComponent — gogTabHeader slot', () => {
+describe('GogTabsComponent — gogTabHeader slot', () => {
   it('should render the projected header with its typed context', async () => {
     await TestBed.configureTestingModule({ imports: [HeaderSlotHost] }).compileComponents();
     const fixture = TestBed.createComponent(HeaderSlotHost);

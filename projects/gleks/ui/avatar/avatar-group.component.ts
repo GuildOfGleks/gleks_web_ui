@@ -10,7 +10,7 @@ import {
   input,
 } from '@angular/core';
 
-import { AvatarComponent } from './avatar.component';
+import { GogAvatarComponent } from './avatar.component';
 import { GOG_CONFIG, GogSize } from '@guildofgleks/ui/shared';
 
 /** Built-in default, used when `GOG_CONFIG.labels.moreAvatars` is unset. */
@@ -38,7 +38,7 @@ const OVERFLOWED_CLASS = 'gog-avatar-group__overflowed';
  */
 @Component({
   selector: 'gog-avatar-group',
-  imports: [AvatarComponent],
+  imports: [GogAvatarComponent],
   templateUrl: './avatar-group.component.html',
   styleUrl: './avatar-group.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,7 +49,7 @@ const OVERFLOWED_CLASS = 'gog-avatar-group__overflowed';
     '[style.--gog-avatar-size]': 'sizeToken()',
   },
 })
-export class AvatarGroupComponent {
+export class GogAvatarGroupComponent {
   /** The most avatars drawn, the `+N` one included. Unset, every avatar is drawn. */
   readonly max = input<number | null>(null);
   /** One size for the whole row; an avatar's own `size` does not apply inside a group. */
@@ -59,7 +59,7 @@ export class AvatarGroupComponent {
 
   private readonly globalConfig = inject(GOG_CONFIG);
   private readonly renderer = inject(Renderer2);
-  private readonly avatars = contentChildren(AvatarComponent, { read: ElementRef });
+  private readonly avatars = contentChildren(GogAvatarComponent, { read: ElementRef });
 
   /** How many projected avatars are drawn. With an overflow, one slot goes to the `+N`. */
   private readonly shownCount = computed(() => {
@@ -91,3 +91,8 @@ export class AvatarGroupComponent {
     });
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAvatarGroupComponent`. Removed in 22.0.0. */
+export const AvatarGroupComponent = GogAvatarGroupComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogAvatarGroupComponent`. Removed in 22.0.0. */
+export type AvatarGroupComponent = GogAvatarGroupComponent;

@@ -1,18 +1,18 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SpinnerOverlayComponent } from './spinner-overlay.component';
+import { GogSpinnerOverlayComponent } from './spinner-overlay.component';
 
-describe('SpinnerOverlayComponent', () => {
-  let component: SpinnerOverlayComponent;
-  let fixture: ComponentFixture<SpinnerOverlayComponent>;
+describe('GogSpinnerOverlayComponent', () => {
+  let component: GogSpinnerOverlayComponent;
+  let fixture: ComponentFixture<GogSpinnerOverlayComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SpinnerOverlayComponent],
+      imports: [GogSpinnerOverlayComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SpinnerOverlayComponent);
+    fixture = TestBed.createComponent(GogSpinnerOverlayComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -65,9 +65,9 @@ describe('SpinnerOverlayComponent', () => {
 
 // The scrim stops the pointer; inert stops the keyboard. Focus that was inside waits on the scrim
 // and comes back, rather than being dropped on <body> by inert.
-describe('SpinnerOverlayComponent — keyboard', () => {
+describe('GogSpinnerOverlayComponent — keyboard', () => {
   @Component({
-    imports: [SpinnerOverlayComponent],
+    imports: [GogSpinnerOverlayComponent],
     template: `<gog-spinner-overlay [loading]="loading()">
       <button class="inside">Refresh</button>
     </gog-spinner-overlay>`,

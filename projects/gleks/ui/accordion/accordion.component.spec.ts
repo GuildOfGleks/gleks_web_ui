@@ -3,19 +3,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 import { By } from '@angular/platform-browser';
 
-import { SkeletonComponent } from '@guildofgleks/ui/skeleton';
+import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
 
+import { GogAccordionComponent } from './accordion.component';
 import {
-  AccordionComponent,
   GogAccordionChevronDirective,
   GogAccordionContentDirective,
   GogAccordionHeaderDirective,
-} from './accordion.component';
+} from './accordion-slots';
 
 @Component({
   standalone: true,
   imports: [
-    AccordionComponent,
+    GogAccordionComponent,
     GogAccordionHeaderDirective,
     GogAccordionChevronDirective,
     GogAccordionContentDirective,
@@ -39,16 +39,16 @@ class AccordionHostComponent {
   lastToggle: unknown = null;
 }
 
-describe('AccordionComponent', () => {
-  let component: AccordionComponent;
-  let fixture: ComponentFixture<AccordionComponent>;
+describe('GogAccordionComponent', () => {
+  let component: GogAccordionComponent;
+  let fixture: ComponentFixture<GogAccordionComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AccordionComponent],
+      imports: [GogAccordionComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(AccordionComponent);
+    fixture = TestBed.createComponent(GogAccordionComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -339,8 +339,8 @@ describe('AccordionComponent', () => {
     // `width` is a signal input, so it is read off the instance — it never lands in the DOM.
     // Filtered to the title bars: the chevron placeholders are circles at a flat `100%`.
     const widths = fixture.debugElement
-      .queryAll(By.directive(SkeletonComponent))
-      .map((bar) => bar.componentInstance as SkeletonComponent)
+      .queryAll(By.directive(GogSkeletonComponent))
+      .map((bar) => bar.componentInstance as GogSkeletonComponent)
       .filter((bar) => bar.shape() === 'text')
       .map((bar) => bar.width());
 
@@ -405,11 +405,11 @@ describe('AccordionComponent', () => {
   });
 
   it('should generate distinct button/body ids across multiple instances so ARIA wiring never collides', async () => {
-    const fixtureA = TestBed.createComponent(AccordionComponent);
+    const fixtureA = TestBed.createComponent(GogAccordionComponent);
     fixtureA.componentRef.setInput('items', [{ id: 1, title: 'First' }]);
     await fixtureA.whenStable();
 
-    const fixtureB = TestBed.createComponent(AccordionComponent);
+    const fixtureB = TestBed.createComponent(GogAccordionComponent);
     fixtureB.componentRef.setInput('items', [{ id: 1, title: 'First' }]);
     await fixtureB.whenStable();
 
@@ -444,8 +444,8 @@ describe('AccordionComponent', () => {
 
 // An open body stops clipping once it has finished opening, so a dropdown inside is not cut off;
 // closing clips again at once, so the collapse animates as before.
-describe('AccordionComponent — settled bodies', () => {
-  let fixture: ComponentFixture<AccordionComponent>;
+describe('GogAccordionComponent — settled bodies', () => {
+  let fixture: ComponentFixture<GogAccordionComponent>;
   const body = (index: number) =>
     (fixture.nativeElement as HTMLElement).querySelectorAll('.gog-accordion__body')[
       index
@@ -454,8 +454,8 @@ describe('AccordionComponent — settled bodies', () => {
 
   beforeEach(async () => {
     vi.useFakeTimers();
-    await TestBed.configureTestingModule({ imports: [AccordionComponent] }).compileComponents();
-    fixture = TestBed.createComponent(AccordionComponent);
+    await TestBed.configureTestingModule({ imports: [GogAccordionComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogAccordionComponent);
     fixture.componentRef.setInput('items', [
       { id: 'a', title: 'A' },
       { id: 'b', title: 'B' },

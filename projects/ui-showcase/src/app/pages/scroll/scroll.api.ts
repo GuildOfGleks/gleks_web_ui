@@ -1,10 +1,10 @@
-import { ScrollComponent } from '@guildofgleks/ui';
+import { GogScrollComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const SCROLL_API: readonly DocApi[] = [
   {
-    type: ScrollComponent,
+    type: GogScrollComponent,
     inputs: [
       { name: 'axis', type: 'GogScrollAxis', default: "'vertical'" },
       {

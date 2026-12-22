@@ -1,15 +1,16 @@
-import { GogMultiselectClearIconDirective, MultiselectComponent } from '@guildofgleks/ui';
+import { GogMultiselectClearIconDirective, GogMultiselectComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const MULTISELECT_API: readonly DocApi[] = [
   {
-    type: MultiselectComponent,
+    type: GogMultiselectComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },
       { name: 'placeholder', type: 'string', default: "'Select...'" },
       { name: 'options', type: 'readonly TOption[]', default: '[]' },
+      { name: 'dataKey', type: 'string', default: "''" },
       { name: 'optionLabel', type: 'GogOptionAccessor<TOption, string>', default: "'name'" },
       {
         name: 'optionValue',
@@ -54,14 +55,24 @@ export const MULTISELECT_API: readonly DocApi[] = [
         default: 'false',
         config: 'GOG_CONFIG.dropdown.filter',
       },
-      { name: 'filterPlaceholder', type: 'string', default: "'Search...'" },
+      {
+        name: 'filterPlaceholder',
+        type: 'string | undefined',
+        default: "'Search...'",
+        config: 'GOG_CONFIG.labels.filterPlaceholder',
+      },
       {
         name: 'filterPosition',
         type: 'GogDropdownFilterPosition | undefined',
         default: "'top'",
         config: 'GOG_CONFIG.dropdown.filterPosition',
       },
-      { name: 'filterEmptyMessage', type: 'string', default: "'No matches'" },
+      {
+        name: 'filterEmptyMessage',
+        type: 'string | undefined',
+        default: "'No matches'",
+        config: 'GOG_CONFIG.labels.filterEmpty',
+      },
       {
         name: 'filterMatch',
         type: '((option: TOption, query: string) => boolean) | null',
@@ -123,7 +134,11 @@ export const MULTISELECT_API: readonly DocApi[] = [
         config: 'GOG_CONFIG.ripple.enabled',
       },
     ],
-    outputs: [{ name: 'valueChange', payload: 'TValue[]' }],
+    outputs: [
+      { name: 'valueChange', payload: 'TValue[]' },
+      { name: 'gogOpened', payload: 'void' },
+      { name: 'gogClosed', payload: 'void' },
+    ],
   },
   {
     type: GogMultiselectClearIconDirective,

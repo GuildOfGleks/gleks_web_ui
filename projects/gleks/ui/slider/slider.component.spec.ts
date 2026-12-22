@@ -2,18 +2,18 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { SliderComponent } from './slider.component';
+import { GogSliderComponent } from './slider.component';
 
-describe('SliderComponent', () => {
-  let component: SliderComponent;
-  let fixture: ComponentFixture<SliderComponent>;
+describe('GogSliderComponent', () => {
+  let component: GogSliderComponent;
+  let fixture: ComponentFixture<GogSliderComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SliderComponent],
+      imports: [GogSliderComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(SliderComponent);
+    fixture = TestBed.createComponent(GogSliderComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -467,7 +467,7 @@ describe('SliderComponent', () => {
 
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
-      imports: [SliderComponent, ReactiveFormsModule],
+      imports: [GogSliderComponent, ReactiveFormsModule],
       template: `<gog-slider
         [formControl]="control"
         [min]="0"
@@ -497,7 +497,7 @@ describe('SliderComponent', () => {
       // The range JSDoc and AGENTS.md once said a form control was ignored in range mode. It
       // never was: writeValue fills rangeValue, and either thumb reports the pair back.
       @Component({
-        imports: [SliderComponent, ReactiveFormsModule],
+        imports: [GogSliderComponent, ReactiveFormsModule],
         template: `<gog-slider [formControl]="control" [range]="true" [min]="0" [max]="100" />`,
         changeDetection: ChangeDetectionStrategy.OnPush,
       })
@@ -536,7 +536,7 @@ describe('SliderComponent', () => {
 
     it('withholds the error until touched when errorDisplay is auto', async () => {
       @Component({
-        imports: [SliderComponent, ReactiveFormsModule],
+        imports: [GogSliderComponent, ReactiveFormsModule],
         template: `
           <gog-slider
             [formControl]="control"

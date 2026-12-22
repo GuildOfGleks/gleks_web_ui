@@ -30,7 +30,7 @@ import {
     '(pointerdown)': 'onPointerDown()',
   },
 })
-export class CollapsibleComponent {
+export class GogCollapsibleComponent {
   private static nextUid = 0;
 
   /** Two-way bindable open state: `[(open)]="signal"`. */
@@ -46,7 +46,7 @@ export class CollapsibleComponent {
   readonly collapseOnFocusOut = input(false, { transform: booleanAttribute });
 
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly uid = `gog-collapsible-${CollapsibleComponent.nextUid++}`;
+  private readonly uid = `gog-collapsible-${GogCollapsibleComponent.nextUid++}`;
   readonly contentId = computed(() => `${this.uid}-content`);
 
   /**
@@ -92,3 +92,8 @@ export class CollapsibleComponent {
     this.open.set(false);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCollapsibleComponent`. Removed in 22.0.0. */
+export const CollapsibleComponent = GogCollapsibleComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCollapsibleComponent`. Removed in 22.0.0. */
+export type CollapsibleComponent = GogCollapsibleComponent;

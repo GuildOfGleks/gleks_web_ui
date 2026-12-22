@@ -11,9 +11,9 @@ import {
 } from '@angular/core';
 import {
   GogButtonDirective,
-  IconComponent,
+  GogIconComponent,
   type Toast,
-  ToastComponent,
+  GogToastComponent,
   type ToastPosition,
   ToastService,
   type ToastType,
@@ -37,8 +37,8 @@ const NO_ACTION = (): void => undefined;
   selector: 'app-toast-page',
   imports: [
     GogButtonDirective,
-    IconComponent,
-    ToastComponent,
+    GogIconComponent,
+    GogToastComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -67,6 +67,17 @@ export class ToastPage {
       name: 'isSticky: true',
       isFront: true,
       toast: { message: 'Report exported.', actions: [], isSticky: true, duration: 4000 },
+    },
+    {
+      name: 'title',
+      isFront: true,
+      toast: {
+        title: 'Monthly report',
+        message: 'Report exported.',
+        actions: [],
+        isSticky: true,
+        duration: 4000,
+      },
     },
     {
       name: 'actions: [Undo, View]',
@@ -202,6 +213,21 @@ export class ToastPage {
       ],
     });
     this.lastEvent.set(`show() returned ${id.slice(0, 8)}…`);
+  }
+
+  protected upload(): void {
+    for (const file of ['a.png', 'b.png']) {
+      this.toasts.success(`${file} uploaded`, { group: 'upload', isSticky: true });
+    }
+    this.toasts.error('c.png is over 10 MB', { group: 'upload', isSticky: true });
+  }
+
+  protected unrelated(): void {
+    this.toasts.info('Report ready', { isSticky: true });
+  }
+
+  protected dismissUploads(): void {
+    this.toasts.dismissAll('upload');
   }
 
   protected deduped(): void {

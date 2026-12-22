@@ -64,9 +64,9 @@ export class GogTabContentDirective {
     '[attr.tabindex]': 'active() ? 0 : null',
   },
 })
-export class TabComponent {
+export class GogTabComponent {
   private static nextUid = 0;
-  private readonly uid = `gog-tab-${++TabComponent.nextUid}`;
+  private readonly uid = `gog-tab-${++GogTabComponent.nextUid}`;
 
   /** Header text. */
   readonly label = input('');
@@ -103,3 +103,8 @@ export class TabComponent {
     });
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTabComponent`. Removed in 22.0.0. */
+export const TabComponent = GogTabComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTabComponent`. Removed in 22.0.0. */
+export type TabComponent = GogTabComponent;

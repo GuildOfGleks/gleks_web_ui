@@ -130,8 +130,9 @@ export interface GogGlobalConfig {
    * - `size` applies to `gog-button` and `[gogButton]`, `gog-button-toggle-group`,
    *   `gog-checkbox`, `gog-toggle`, `gog-radio-group`, `gog-inputfield`, `gog-textarea`,
    *   `gog-select`, `gog-multiselect`, `gog-autocomplete` and `gog-datepicker`. Deliberately
-   *   **not** to `gog-table`, `gog-accordion` or `gog-paginator` (whose `size` means row/layout
-   *   density and whose defaults differ), nor to `gog-spinner`, `gog-skeleton`, `gog-tag` or
+   *   **not** to `gog-table`, `gog-accordion` or `gog-paginator`, whose `size` means row/layout
+   *   density and whose defaults differ — each has its own key (`table.size`, `accordion.size`,
+   *   `paginator.size`) — nor to `gog-spinner`, `gog-skeleton`, `gog-tag` or
    *   `gog-chip` (sized to fit whatever they sit next to, not to a form's density).
    * - `errorDisplay` applies to every control that renders a validation message:
    *   `gog-inputfield`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-autocomplete`,
@@ -200,6 +201,11 @@ export interface GogGlobalConfig {
      */
     virtualize?: boolean;
   };
+  /** `gog-numberfield`. */
+  number?: {
+    /** BCP 47 tag for the separators and the place of the currency. Unset, Angular's `LOCALE_ID`. */
+    locale?: string;
+  };
   /**
    * Applies to `gog-datepicker` and `gog-calendar`, and `locale`, `firstDayOfWeek` and `timeZone`
    * to `gog-scheduler` as well — they are the app's calendar, not one widget's. Every field here is
@@ -211,7 +217,10 @@ export interface GogGlobalConfig {
     locale?: string;
     /** 0 = Sunday … 6 = Saturday. Unset, it comes from the locale. */
     firstDayOfWeek?: number;
-    /** Display and parse pattern (`dd.MM.yyyy`, `yyyy-MM-dd`, …). */
+    /**
+     * Display and parse pattern (`dd.MM.yyyy`, `yyyy-MM-dd`, …). A field with `precision="month"` or
+     * `"year"` takes its order and separator and leaves the day out.
+     */
     format?: string;
     /**
      * IANA zone (`'Europe/Berlin'`, `'UTC'`) the fields and the calendar read and write in. Unset,
@@ -244,10 +253,31 @@ export interface GogGlobalConfig {
    * of the app uses `20, 50, 100`.
    */
   paginator?: {
+    /**
+     * The paginator's size, including the one `gog-table` renders for its own pagination.
+     * `'sm'` by default. Its own key rather than `control.size`: a paginator sits under a table,
+     * and its density follows the table's rather than a form's.
+     */
+    size?: GogSize;
     /** Whether the rows-per-page select renders at all. **Off by default.** */
     showPageSizeSelect?: boolean;
     /** The choices it offers. Defaults to `[10, 20, 30, 40, 50]`. */
     pageSizeOptions?: readonly number[];
+  };
+  /** Applies to `gog-table`. */
+  table?: {
+    /**
+     * Row density: `'lg'` (the default), `'md'` compact, `'sm'` dense — set once by an app whose
+     * tables are all dense, which is the usual case for a data-heavy one. Not `control.size`: a
+     * table's `'lg'` default is not a form control's `'md'`. Its pagination follows
+     * `paginator.size`, not this.
+     */
+    size?: GogSize;
+  };
+  /** Applies to `gog-accordion`. */
+  accordion?: {
+    /** Header and body density, `'lg'` by default. Its own key for the reason `table.size` is. */
+    size?: GogSize;
   };
   /** Applies to `gog-autocomplete`. */
   autocomplete?: {
@@ -263,6 +293,8 @@ export interface GogGlobalConfig {
      * Defaults to `true`.
      */
     openOnFocus?: boolean;
+    /** Whether the field has a button that shows the whole list. Defaults to `false`. */
+    showDropdownButton?: boolean;
   };
   /** Applies to `gog-inputfield`. */
   inputfield?: {
@@ -306,6 +338,8 @@ export interface GogGlobalConfig {
      * selection rather than text.
      */
     clearSelection?: string;
+    /** `gog-autocomplete`'s `showDropdownButton`. Default `'Show options'`. */
+    showOptions?: string;
     /** Clear button on `gog-datepicker`. */
     clearDate?: string;
     /** `gog-multiselect`'s select-all / clear-all buttons — visible text, not just a label. */
@@ -319,6 +353,11 @@ export interface GogGlobalConfig {
     hidePassword?: string;
     /** Close buttons on the two service-driven overlays. */
     closeDialog?: string;
+    /** The button of a `maximizable` dialog, before the press and after it. */
+    maximizeDialog?: string;
+    restoreDialog?: string;
+    /** `ConfirmService`'s confirming button, where the call names none; the other one is `cancel`. */
+    confirm?: string;
     closeToast?: string;
     /**
      * `gog-alert`'s dismiss button. Separate from `closeToast` on purpose: a toast closes
@@ -365,6 +404,8 @@ export interface GogGlobalConfig {
      * formatters, like `page`, because they interpolate a name or a count.
      */
     fileDrop?: string;
+    /** The same for a field that takes one file. Unset, `fileDrop`, then `'Drop a file here or'`. */
+    fileDropOne?: string;
     fileBrowse?: string;
     fileRemove?: (name: string) => string;
     filesAdded?: (count: number) => string;
@@ -375,6 +416,68 @@ export interface GogGlobalConfig {
      */
     ratingStar?: (value: number, max: number) => string;
     ratingValue?: (value: number | null, max: number) => string;
+    /**
+     * `gog-picklist`: the two lists' titles, its four moving buttons and two ordering ones, each
+     * search box's name, and what its hidden status line says after a move and after a step up or
+     * down. Defaults: `'Available'`, `'Selected'`, `'Add marked'`, `'Add all'`, `'Remove marked'`,
+     * `'Remove all'`, `'Move up'`, `'Move down'`, "Search: Available", "Ann moved to: Selected" or
+     * "3 moved to: Selected", "Ann, 2 of 5".
+     */
+    picklistSource?: string;
+    picklistTarget?: string;
+    picklistAdd?: string;
+    picklistAddAll?: string;
+    picklistRemove?: string;
+    picklistRemoveAll?: string;
+    picklistUp?: string;
+    picklistDown?: string;
+    picklistSearch?: (list: string) => string;
+    picklistMoved?: (items: readonly string[], list: string) => string;
+    picklistPosition?: (item: string, position: number, count: number) => string;
+    /** The button `gog-menubar` folds into when its items do not fit. Default `'Menu'`. */
+    menubarToggle?: string;
+    /** `gog-split-button`'s button that opens the menu. Default `'More options'`. */
+    splitButtonMenu?: string;
+    /** `gog-splitter`'s handle, given the `ariaLabel` of the pane before it. Default `"Resize Files"`. */
+    resizePane?: (pane: string) => string;
+    /** `gog-carousel`'s arrows and dots, and the position it and `gog-image-viewer` read out. */
+    previousSlide?: string;
+    nextSlide?: string;
+    /** The button that stops `gog-carousel`'s `autoplayInterval`, and starts it again. */
+    pauseSlides?: string;
+    playSlides?: string;
+    /** Default `"Go to slide 3"`. */
+    goToSlide?: (slide: number) => string;
+    /** Default `"3 of 12"`. */
+    slidePosition?: (slide: number, count: number) => string;
+    /** `gog-image-viewer`: its name when it has no `ariaLabel`, its buttons, and a failed image. */
+    imageViewer?: string;
+    closeImageViewer?: string;
+    previousImage?: string;
+    nextImage?: string;
+    zoomIn?: string;
+    zoomOut?: string;
+    imageError?: string;
+    /** `gog-video-player`'s controls, and what it says when the video cannot be played. */
+    videoPlay?: string;
+    videoPause?: string;
+    videoSeek?: string;
+    /** The time line's value. Default `"1:05 of 4:20"`. */
+    videoTime?: (time: string, duration: string) => string;
+    videoMute?: string;
+    videoUnmute?: string;
+    videoVolume?: string;
+    videoCaptions?: string;
+    /** No captions. Default `'Off'`. */
+    videoCaptionsOff?: string;
+    videoSettings?: string;
+    videoQuality?: string;
+    videoSpeed?: string;
+    videoFullscreen?: string;
+    videoExitFullscreen?: string;
+    videoError?: string;
+    /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
+    treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */
     openCalendar?: string;
     /**
@@ -395,6 +498,26 @@ export interface GogGlobalConfig {
      * column to state it (`showSelectionColumn` off).
      */
     tableRowSelected?: string;
+    /** `gog-table`'s button that opens a row's `gogRowDetail`. */
+    rowDetails?: string;
+    /** `gog-table`'s arrow that shows a row's nested rows. Default `'Nested rows'`. */
+    tableRowChildren?: string;
+    /** The hidden words before a nested row's text. Default `"Level 2"`. */
+    tableRowLevel?: (level: number) => string;
+    /** `gog-table`'s column resize handle; the column's own header follows it. */
+    resizeColumn?: string;
+    /** `gog-table`'s field under a column's title, for a screen reader; the column's header follows. */
+    filterColumn?: string;
+    /**
+     * The placeholder of the search box inside `gog-select`, `gog-multiselect`, `gog-tree-select`,
+     * `gog-tree` and `gog-picklist`. Default `'Search...'`; an instance's `filterPlaceholder` wins.
+     */
+    filterPlaceholder?: string;
+    /**
+     * What those, and `gog-autocomplete`, say when nothing matches. Default `'No matches'`; an
+     * instance's `filterEmptyMessage` or `emptyMessage` wins.
+     */
+    filterEmpty?: string;
     /** `gog-table`'s message when there are no rows; an instance's `emptyMessage` wins. */
     tableEmpty?: string;
     /** `gog-calendar` navigation and shortcuts; `today` is also `gog-scheduler`'s Today button. */
@@ -404,6 +527,14 @@ export interface GogGlobalConfig {
     nextMonth?: string;
     previousYear?: string;
     nextYear?: string;
+    /** `gog-calendar`'s arrows over its years, which step a decade. */
+    previousYears?: string;
+    nextYears?: string;
+    /** The footer's button in a calendar with `precision="year"`. */
+    thisYear?: string;
+    /** Follows the title's own text in its name: "December 2026, choose month". */
+    chooseMonth?: string;
+    chooseYear?: string;
     /** `gog-calendar`'s time section. */
     hours?: string;
     minutes?: string;
@@ -441,6 +572,7 @@ export interface GogGlobalConfig {
     deleteEvent?: string;
     movingEvent?: (title: string) => string;
     resizingEvent?: (title: string) => string;
+    /** Ends a keyboard move or resize in `gog-scheduler`, and says no to `ConfirmService`. */
     cancel?: string;
     /** `gog-scheduler`'s loading bar, while `loading` is on. Default `'Loading events'`. */
     loadingEvents?: string;
@@ -467,8 +599,23 @@ export interface GogGlobalConfig {
     /** Theme names `toggleTheme()` alternates between, and `followSystem` maps the OS setting to. */
     lightTheme?: string;
     darkTheme?: string;
+    /**
+     * The attribute on `<html>` that `ThemeService` reads and writes. `'data-theme'` by default.
+     *
+     * `'data-gog-theme'` is for an app that already uses `data-theme` for its own themes: the
+     * library's palettes answer to both attributes (`theme.css` and every preset declare each
+     * selector twice), so the two can sit on `<html>` side by side — the app's `data-theme` left
+     * alone, the library's theme in `data-gog-theme`. Overlays appended to `<body>` keep the
+     * palette, which scoping a theme to `<app-root>` instead would not do. Set one attribute per
+     * element: with both naming a library theme on the same element, the later block in the
+     * stylesheet wins.
+     */
+    attribute?: GogThemeAttribute;
   };
 }
+
+/** The attributes the library's palettes are keyed on. See `GOG_CONFIG.theme.attribute`. */
+export type GogThemeAttribute = 'data-theme' | 'data-gog-theme';
 
 /**
  * Resolves to `{}` — every field falls through to its component's own hardcoded default —

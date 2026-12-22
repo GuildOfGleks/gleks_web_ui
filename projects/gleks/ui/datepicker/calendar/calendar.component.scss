@@ -50,6 +50,22 @@
   text-align: center;
 }
 
+/* Pressed, it opens the months or the years to jump to. */
+.gog-calendar__title--button {
+  min-height: var(--gog-calendar-nav-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-calendar-nav-radius);
+  background-color: var(--gog-calendar-nav-bg);
+  font: inherit;
+  font-weight: var(--gog-calendar-title-font-weight);
+  cursor: pointer;
+}
+
+.gog-calendar__title--button:hover {
+  background-color: var(--gog-calendar-nav-hover-bg);
+}
+
 .gog-calendar__nav {
   flex: 0 0 auto;
   width: var(--gog-calendar-nav-size);
@@ -80,6 +96,7 @@
 }
 
 .gog-calendar__nav:focus-visible,
+.gog-calendar__title--button:focus-visible,
 .gog-calendar__day:focus-visible,
 .gog-calendar__action:focus-visible,
 .gog-calendar__meridiem:focus-visible,
@@ -90,6 +107,8 @@
 
 .gog-calendar__months {
   display: flex;
+  /* Two months side by side are wider than a phone. */
+  flex-wrap: wrap;
   gap: var(--gog-calendar-months-gap);
 }
 
@@ -137,6 +156,27 @@
     color var(--gog-calendar-transition-duration) var(--gog-easing);
 }
 
+/*
+ * Four rows of three over a month's seven columns, its six weeks and the weekday line above them, so
+ * the panel keeps its size.
+ */
+.gog-calendar__pick {
+  width: calc(
+    var(
+        --gog-calendar-day-size,
+        var(--gog-calendar-size-day-size, var(--gog-calendar-md-day-size))
+      ) *
+      7 / 3
+  );
+  height: calc(
+    var(
+        --gog-calendar-day-size,
+        var(--gog-calendar-size-day-size, var(--gog-calendar-md-day-size))
+      ) *
+      1.5 + (var(--gog-calendar-weekday-font-size) + 2 * var(--gog-space-4)) / 4
+  );
+}
+
 .gog-calendar__day:hover:not(:disabled) {
   background-color: var(--gog-calendar-day-hover-bg);
 }
@@ -157,6 +197,11 @@
   color: var(--gog-calendar-range-color);
 }
 
+.gog-calendar__day--highlighted {
+  background-color: var(--gog-calendar-range-bg);
+  color: var(--gog-calendar-range-color);
+}
+
 .gog-calendar__day--range-start {
   border-start-end-radius: 0;
   border-end-end-radius: 0;
@@ -167,8 +212,12 @@
   border-end-start-radius: 0;
 }
 
-/* After the range rules, so the two ends stay solid against the wash between them. */
-.gog-calendar__day--selected {
+/*
+ * After the range rules, so the two ends stay solid against the wash between them, and under the
+ * pointer too: the hover fill would leave the selected text colour on a ground it cannot be read on.
+ */
+.gog-calendar__day--selected,
+.gog-calendar__day--selected:hover:not(:disabled) {
   background-color: var(--gog-calendar-selected-bg);
   color: var(--gog-calendar-selected-color);
   font-weight: var(--gog-calendar-selected-font-weight);

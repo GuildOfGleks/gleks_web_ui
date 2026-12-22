@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { ToastComponent } from '../toast.component';
+import { GogToastComponent } from '../toast.component';
 import { Toast, ToastPosition, ToastService } from '../toast-service';
 
 const POSITIONS: ToastPosition[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
@@ -27,12 +27,12 @@ interface ToastAnnouncement {
  */
 @Component({
   selector: 'gog-toast-container',
-  imports: [ToastComponent],
+  imports: [GogToastComponent],
   templateUrl: './toast-container.component.html',
   styleUrl: './toast-container.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ToastContainerComponent {
+export class GogToastContainerComponent {
   private readonly toastService = inject(ToastService);
   readonly maxVisiblePerPosition = input(5);
 
@@ -40,10 +40,12 @@ export class ToastContainerComponent {
     POSITIONS.map((position) => ({
       position,
       // Keep the oldest toasts first: they're at the front of the queue (actively ticking),
-      // while newer arrivals wait their turn at the back of the visible stack.
+      // while newer arrivals wait their turn at the back of the visible stack. A sticky toast goes
+      // behind every timed one: in front it would hold the queue until somebody closed it.
       toasts: this.toastService
         .toasts()
         .filter((toast) => toast.position === position)
+        .sort((a, b) => Number(a.isSticky) - Number(b.isSticky))
         .slice(0, Math.max(0, this.maxVisiblePerPosition())),
     })).filter((group) => group.toasts.length > 0),
   );
@@ -90,5 +92,11 @@ export class ToastContainerComponent {
 }
 
 function toAnnouncement(toast: Toast): ToastAnnouncement {
-  return { key: `${toast.id}:${toast.revision}`, message: toast.message };
+  const message = toast.title ? `${toast.title}. ${toast.message}` : toast.message;
+  return { key: `${toast.id}:${toast.revision}`, message };
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToastContainerComponent`. Removed in 22.0.0. */
+export const ToastContainerComponent = GogToastContainerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToastContainerComponent`. Removed in 22.0.0. */
+export type ToastContainerComponent = GogToastContainerComponent;

@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 
-import { MultiselectComponent } from '@guildofgleks/ui/multiselect';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogMultiselectComponent } from '@guildofgleks/ui/multiselect';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 import { getByPath, isSameOptionValue, readOption } from '@guildofgleks/ui/shared';
 import { GogDropdownOptionDirective } from '@guildofgleks/ui/shared/dropdown';
 
@@ -22,7 +22,7 @@ const USERS: User[] = [
 
 @Component({
   standalone: true,
-  imports: [SelectComponent],
+  imports: [GogSelectComponent],
   template: `
     <gog-select
       [options]="users"
@@ -40,7 +40,7 @@ class DtoSelectHost {
 
 @Component({
   standalone: true,
-  imports: [SelectComponent],
+  imports: [GogSelectComponent],
   template: `
     <gog-select [options]="users" [optionLabel]="label" [optionValue]="null" [(value)]="selected" />
   `,
@@ -53,7 +53,7 @@ class WholeObjectSelectHost {
 
 @Component({
   standalone: true,
-  imports: [MultiselectComponent],
+  imports: [GogMultiselectComponent],
   template: `
     <gog-multiselect
       [options]="users"
@@ -71,7 +71,7 @@ class DtoMultiselectHost {
 
 @Component({
   standalone: true,
-  imports: [SelectComponent, GogDropdownOptionDirective],
+  imports: [GogSelectComponent, GogDropdownOptionDirective],
   template: `
     <gog-select [options]="users" optionLabel="profile.fullName" optionValue="uuid">
       <ng-template

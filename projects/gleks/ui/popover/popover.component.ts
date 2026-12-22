@@ -22,24 +22,29 @@ import {
 } from '@angular/core';
 
 import {
+  GOG_CONFIG,
   GOG_FOCUSABLE,
   gogAriaTarget,
   type GogDropdownDirection,
   GogDropdownOverlay,
   type GogMenuPlacement,
   gogScrolledOutOfView,
+  gogTriggerOf,
   nextGogControlId,
   resolveLengthToken,
   resolveMenuPlacement,
   resolveNumberToken,
   scopedOverlayDirection,
 } from '@guildofgleks/ui/shared';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 /** Fallback for `--gog-popover-panel-gap` before layout, matching the token's default at density 1. */
 const DEFAULT_PANEL_GAP = 4;
 /** First-pass size, before the panel exists to be measured. */
 const ESTIMATED_SIZE = { width: 280, height: 200 };
+
+/** Every open panel's trigger, so that a popover knows one opened from inside it as its own. */
+const TRIGGER_OF = new WeakMap<Element, HTMLElement>();
 
 /**
  * A panel of anything — text, a list, a small form — anchored to the element that opened it,
@@ -64,12 +69,12 @@ const ESTIMATED_SIZE = { width: 280, height: 200 };
  */
 @Component({
   selector: 'gog-popover',
-  imports: [ScrollComponent],
+  imports: [GogScrollComponent],
   templateUrl: './popover.component.html',
   styleUrl: './popover.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PopoverComponent {
+export class GogPopoverComponent {
   /** `'auto'` opens above the trigger when there is no room below. */
   readonly direction = input<GogDropdownDirection>('auto');
   /** The dialog's name. Without one, give the panel's first heading an id and pass `ariaLabelledby`. */
@@ -84,11 +89,23 @@ export class PopoverComponent {
   private readonly document = inject(DOCUMENT);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
-  private readonly overlay = new GogDropdownOverlay(inject(ApplicationRef), this.document);
+  private readonly overlay = new GogDropdownOverlay(
+    inject(ApplicationRef),
+    this.document,
+    inject(GOG_CONFIG).theme?.attribute,
+  );
   private readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTpl');
 
   private readonly openState = signal(false);
   readonly isOpen = this.openState.asReadonly();
+
+  /** Internal, for `ConfirmService`. */
+  readonly panelRole = signal<'dialog' | 'alertdialog'>('dialog');
+  /** Internal, for `ConfirmService`. */
+  readonly panelDescribedBy = signal<string | null>(null);
+  /** Internal, for `ConfirmService`: while on, nothing closes the popover. */
+  readonly held = signal(false);
+
   private triggerEl: HTMLElement | null = null;
 
   protected readonly placement = signal<GogMenuPlacement | null>(null);
@@ -110,7 +127,11 @@ export class PopoverComponent {
         }
         if (this.overlay.isAttached) return;
         this.overlay.attach(this.panelTemplate(), this.triggerEl);
-        if (this.triggerEl) this.measure(this.triggerEl, this.panelElement());
+        const panel = this.panelElement();
+        if (this.triggerEl) {
+          if (panel) TRIGGER_OF.set(panel, this.triggerEl);
+          this.measure(this.triggerEl, panel);
+        }
         this.focusInside();
       });
     });
@@ -121,8 +142,7 @@ export class PopoverComponent {
       const onPointerDown = (event: Event) => {
         const target = event.target as Node | null;
         if (!target) return;
-        if (this.triggerEl?.contains(target) || this.panelElement()?.contains(target)) return;
-        this.close(false);
+        if (!this.owns(target)) this.close(false);
       };
       this.document.addEventListener('pointerdown', onPointerDown, true);
       onCleanup(() => this.document.removeEventListener('pointerdown', onPointerDown, true));
@@ -154,12 +174,42 @@ export class PopoverComponent {
       });
     });
 
+    // Content that arrives after the opening makes another size of panel, which may belong elsewhere.
+    effect((onCleanup) => {
+      if (!this.isBrowser || !this.openState() || typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() => {
+        if (this.triggerEl) this.measure(this.triggerEl, this.panelElement());
+      });
+      afterNextRender(
+        () => {
+          const panel = this.panelElement();
+          if (panel && this.openState()) observer.observe(panel);
+        },
+        { injector: this.injector },
+      );
+      onCleanup(() => observer.disconnect());
+    });
+
+    // A trigger that leaves the page — its row deleted, its route left — takes the popover with it.
+    effect((onCleanup) => {
+      if (!this.isBrowser || !this.openState()) return;
+      const observer = new MutationObserver(() => {
+        if (this.triggerEl && !this.triggerEl.isConnected) this.close(false);
+      });
+      observer.observe(this.document.body, { childList: true, subtree: true });
+      onCleanup(() => observer.disconnect());
+    });
+
     inject(DestroyRef).onDestroy(() => this.overlay.detach());
   }
 
-  /** Opens anchored to `trigger`, and moves focus inside. */
-  open(trigger: HTMLElement): void {
+  /**
+   * Opens anchored to `from`, and moves focus inside. An event stands for the element it was handled
+   * on, so a handler can pass its own: `(click)="load(); details.open($event)"`.
+   */
+  open(from: HTMLElement | Event): void {
     if (!this.isBrowser) return;
+    const trigger = gogTriggerOf(from);
     const wasOpen = this.openState();
     this.triggerEl = trigger;
     this.measure(trigger, wasOpen ? this.panelElement() : null);
@@ -182,7 +232,7 @@ export class PopoverComponent {
 
   /** Closes and, unless told otherwise, returns focus to the trigger. */
   close(restoreFocus = true): void {
-    if (!this.openState()) return;
+    if (!this.openState() || this.held()) return;
     this.openState.set(false);
     const trigger = this.triggerEl;
     this.triggerEl = null;
@@ -190,9 +240,9 @@ export class PopoverComponent {
     this.gogClosed.emit();
   }
 
-  toggle(trigger: HTMLElement): void {
+  toggle(from: HTMLElement | Event): void {
     if (this.openState()) this.close();
-    else this.open(trigger);
+    else this.open(from);
   }
 
   /** True while `trigger` is the element this popover is open from. */
@@ -211,8 +261,19 @@ export class PopoverComponent {
   protected onPanelFocusOut(event: FocusEvent): void {
     const next = event.relatedTarget as Node | null;
     if (!next) return;
-    if (this.panelElement()?.contains(next) || this.triggerEl?.contains(next)) return;
-    this.close(false);
+    if (!this.owns(next)) this.close(false);
+  }
+
+  /** Whether `node` is in the panel, the trigger, or a popover opened from inside this one. */
+  private owns(node: Node): boolean {
+    const panel = this.panelElement();
+    for (let at: Node | undefined = node; at;) {
+      if (this.triggerEl?.contains(at) || panel?.contains(at)) return true;
+      const element: Element | null = at instanceof Element ? at : at.parentElement;
+      const other: Element | null | undefined = element?.closest('.gog-popover');
+      at = other ? TRIGGER_OF.get(other) : undefined;
+    }
+    return false;
   }
 
   private panelElement(): HTMLElement | null {
@@ -222,13 +283,16 @@ export class PopoverComponent {
   private focusInside(): void {
     const panel = this.panelElement();
     if (!panel) return;
-    const first = Array.from(panel.querySelectorAll<HTMLElement>(GOG_FOCUSABLE)).find(
+    const focusable = Array.from(panel.querySelectorAll<HTMLElement>(GOG_FOCUSABLE)).filter(
       (element) => !(element as HTMLButtonElement).disabled,
     );
-    (first ?? panel).focus({ preventScroll: true });
+    const preferred = focusable.find((element) => element.closest('[data-gog-initial-focus]'));
+    (preferred ?? focusable[0] ?? panel).focus({ preventScroll: true });
   }
 
   private measure(trigger: HTMLElement, panel: HTMLElement | null): void {
+    // Held open without its trigger, the panel stays where it was.
+    if (!trigger.isConnected) return;
     const rect = trigger.getBoundingClientRect();
     const styles = getComputedStyle(trigger);
     const written = scopedOverlayDirection(trigger, this.document.documentElement);
@@ -268,7 +332,7 @@ export class PopoverComponent {
   host: { '(click)': 'onClick($event)' },
 })
 export class GogPopoverTriggerDirective {
-  readonly popover = input.required<PopoverComponent>({ alias: 'gogPopoverTrigger' });
+  readonly popover = input.required<GogPopoverComponent>({ alias: 'gogPopoverTrigger' });
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly isOpen = computed(() => this.popover().isOpenFrom(this.host));
@@ -289,3 +353,8 @@ export class GogPopoverTriggerDirective {
     this.popover().toggle(this.host);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPopoverComponent`. Removed in 22.0.0. */
+export const PopoverComponent = GogPopoverComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPopoverComponent`. Removed in 22.0.0. */
+export type PopoverComponent = GogPopoverComponent;

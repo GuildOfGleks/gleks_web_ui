@@ -1,0 +1,197 @@
+/*
+ * `gog-input-group`: global, because it joins components the consumer projects into it, and an
+ * encapsulated stylesheet reaches neither their hosts nor the boxes inside.
+ *
+ * The corners go through each control's own radius token, and the rest through the one box each
+ * control draws: its border stays its own, for focus and errors to colour.
+ */
+.gog-input-group {
+  --gog-input-group-size-font-size: var(--gog-field-md-font-size);
+  --gog-input-group-size-padding-y: var(--gog-field-md-padding-y);
+  --gog-input-group-size-padding-x: var(--gog-field-md-padding-x);
+  /* What a floating label adds to a field, and what stands above the boxes; see the end. */
+  --gog-input-group-reserve: 0px;
+  --gog-input-group-lead: 0px;
+
+  display: flex;
+  align-items: flex-start;
+}
+
+.gog-input-group--xsm {
+  --gog-input-group-size-font-size: var(--gog-field-xsm-font-size);
+  --gog-input-group-size-padding-y: var(--gog-field-xsm-padding-y);
+  --gog-input-group-size-padding-x: var(--gog-field-xsm-padding-x);
+}
+
+.gog-input-group--sm {
+  --gog-input-group-size-font-size: var(--gog-field-sm-font-size);
+  --gog-input-group-size-padding-y: var(--gog-field-sm-padding-y);
+  --gog-input-group-size-padding-x: var(--gog-field-sm-padding-x);
+}
+
+.gog-input-group--lg {
+  --gog-input-group-size-font-size: var(--gog-field-lg-font-size);
+  --gog-input-group-size-padding-y: var(--gog-field-lg-padding-y);
+  --gog-input-group-size-padding-x: var(--gog-field-lg-padding-x);
+}
+
+.gog-input-group--slg {
+  --gog-input-group-size-font-size: var(--gog-field-slg-font-size);
+  --gog-input-group-size-padding-y: var(--gog-field-slg-padding-y);
+  --gog-input-group-size-padding-x: var(--gog-field-slg-padding-x);
+}
+
+.gog-input-group > * {
+  --gog-input-group-item-radius: 0;
+  --gog-input-radius: var(--gog-input-group-item-radius);
+  --gog-select-radius: var(--gog-input-group-item-radius);
+  --gog-multiselect-radius: var(--gog-input-group-item-radius);
+  --gog-autocomplete-radius: var(--gog-input-group-item-radius);
+  --gog-datepicker-radius: var(--gog-input-group-item-radius);
+  --gog-button-radius: var(--gog-input-group-item-radius);
+
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Physical corners, as these go through `border-radius` tokens; mirrored below. */
+.gog-input-group > :first-child {
+  --gog-input-group-item-radius: var(--gog-input-group-radius) 0 0 var(--gog-input-group-radius);
+}
+
+.gog-input-group > :last-child {
+  --gog-input-group-item-radius: 0 var(--gog-input-group-radius) var(--gog-input-group-radius) 0;
+}
+
+[dir='rtl'] .gog-input-group > :first-child {
+  --gog-input-group-item-radius: 0 var(--gog-input-group-radius) var(--gog-input-group-radius) 0;
+}
+
+[dir='rtl'] .gog-input-group > :last-child {
+  --gog-input-group-item-radius: var(--gog-input-group-radius) 0 0 var(--gog-input-group-radius);
+}
+
+.gog-input-group > :only-child,
+[dir='rtl'] .gog-input-group > :only-child {
+  --gog-input-group-item-radius: var(--gog-input-group-radius);
+}
+
+/* Neighbours share one line. */
+.gog-input-group > :not(:first-child) {
+  margin-inline-start: calc(-1 * var(--gog-control-border-width));
+}
+
+.gog-input-group > gog-button,
+.gog-input-group > .gog-btn,
+.gog-input-group > .gog-host--auto-width,
+.gog-input-group > .gog-input-group__text {
+  flex: 0 0 auto;
+}
+
+.gog-input-group > gog-button {
+  display: flex;
+}
+
+/*
+ * One height for all: a text field's, give or take. The line is the relaxed one rather than the field's own ratio
+ * because that is whole pixels at every size, and at a fraction neighbours round to different edges.
+ */
+.gog-input-group > .gog-btn,
+.gog-input-group > gog-button > .gog-btn,
+.gog-input-group > .gog-input-group__text,
+.gog-input-group .gog-input__field,
+.gog-input-group .gog-select__control,
+.gog-input-group .gog-ms,
+.gog-input-group .gog-autocomplete__control,
+.gog-input-group .gog-datepicker__control {
+  box-sizing: border-box;
+  min-height: calc(
+    var(--gog-input-group-size-font-size) * var(--gog-line-height-relaxed) + 2 *
+      (var(--gog-input-group-size-padding-y) + var(--gog-control-border-width)) +
+      var(--gog-input-group-reserve)
+  );
+}
+
+.gog-input-group__text {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--gog-input-group-size-padding-x);
+  border: var(--gog-control-border-width) var(--gog-control-border-style)
+    var(--gog-input-group-text-border-color);
+  border-radius: var(--gog-input-group-item-radius);
+  background-color: var(--gog-input-group-text-bg);
+  color: var(--gog-input-group-text-color);
+  font-family: var(--gog-input-font-family);
+  font-size: var(--gog-input-group-size-font-size);
+  white-space: nowrap;
+}
+
+/*
+ * @legacy(firefox<121) Unwrap. Without `:has()` a neighbour covers one edge of a focused field, and a
+ * button beside a field whose label stands above it stays at the label's height. The lift is in here
+ * too: it would hold an open panel under whatever the page stacks above 1.
+ */
+@supports selector(:has(*)) {
+  /* A shared line is drawn by the later neighbour, so the field it speaks for comes forward. */
+  .gog-input-group > :has([aria-invalid='true'], .gog-ms--error) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .gog-input-group.gog-input-group > :focus-within {
+    position: relative;
+    z-index: 2;
+  }
+
+  .gog-input-group.gog-input-group > :has([aria-expanded='true']) {
+    position: relative;
+    z-index: var(--gog-dropdown-z);
+  }
+
+  /* A label floating inside its field makes the box taller. */
+  .gog-input-group:has(
+    .gog-input-wrapper--float-in,
+    .gog-select--float-in,
+    .gog-ms-wrapper--float-in,
+    .gog-autocomplete--float-in,
+    .gog-datepicker--float-in
+  ) {
+    --gog-input-group-reserve: var(--gog-field-float-label-reserve);
+  }
+
+  /* One that stands above a field, or floats there, moves what has none down beside the box. */
+  .gog-input-group:has(
+    .gog-input-wrapper--float-over,
+    .gog-select--float-over,
+    .gog-ms-wrapper--float-over,
+    .gog-autocomplete--float-over,
+    .gog-datepicker--float-over
+  ) {
+    --gog-input-group-lead: var(--gog-field-float-label-over-reserve);
+  }
+
+  .gog-input-group:has(
+    .gog-input__label:not(.gog-input__label--float),
+    .gog-select__label:not(.gog-select__label--float),
+    .gog-ms__label:not(.gog-ms__label--float),
+    .gog-autocomplete__label:not(.gog-autocomplete__label--float),
+    .gog-datepicker__label:not(.gog-datepicker__label--float)
+  ) {
+    --gog-input-group-lead: calc(
+      var(--gog-field-label-font-size) * var(--gog-field-label-line-height) + var(--gog-space-4)
+    );
+  }
+
+  .gog-input-group
+    > :not(
+      :has(
+        .gog-input__label,
+        .gog-select__label,
+        .gog-ms__label,
+        .gog-autocomplete__label,
+        .gog-datepicker__label
+      )
+    ) {
+    margin-block-start: var(--gog-input-group-lead);
+  }
+}

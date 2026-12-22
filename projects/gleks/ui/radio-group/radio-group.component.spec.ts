@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
-import { RadioGroupComponent, type GogRadioOption } from './radio-group.component';
+import { GogRadioGroupComponent, type GogRadioOption } from './radio-group.component';
 
 const OPTIONS: GogRadioOption[] = [
   { id: 'a', label: 'Option A' },
@@ -10,16 +10,16 @@ const OPTIONS: GogRadioOption[] = [
   { id: 'c', label: 'Option C', disabled: true },
 ];
 
-describe('RadioGroupComponent', () => {
-  let component: RadioGroupComponent;
-  let fixture: ComponentFixture<RadioGroupComponent>;
+describe('GogRadioGroupComponent', () => {
+  let component: GogRadioGroupComponent;
+  let fixture: ComponentFixture<GogRadioGroupComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RadioGroupComponent],
+      imports: [GogRadioGroupComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(RadioGroupComponent);
+    fixture = TestBed.createComponent(GogRadioGroupComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('options', OPTIONS);
     await fixture.whenStable();
@@ -123,7 +123,7 @@ describe('RadioGroupComponent', () => {
     // plain-field write never marks the host view dirty, so change detection only picks
     // it up in the dev-mode verification pass and throws NG0100.
     @Component({
-      imports: [RadioGroupComponent],
+      imports: [GogRadioGroupComponent],
       template: ` <gog-radio-group [options]="options" [(value)]="selected" label="Pick one" />`,
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -163,7 +163,7 @@ describe('RadioGroupComponent', () => {
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
       standalone: true,
-      imports: [RadioGroupComponent, ReactiveFormsModule],
+      imports: [GogRadioGroupComponent, ReactiveFormsModule],
       template: ` <gog-radio-group [options]="options" [formControl]="control" label="Pick one" />`,
     })
     class RadioGroupFormHostComponent {
@@ -239,7 +239,7 @@ describe('RadioGroupComponent', () => {
     it('should show an errorDisplay="auto" error once the control is touched and invalid', () => {
       @Component({
         standalone: true,
-        imports: [RadioGroupComponent, ReactiveFormsModule],
+        imports: [GogRadioGroupComponent, ReactiveFormsModule],
         template: `<gog-radio-group
           [options]="options"
           [formControl]="control"
@@ -289,7 +289,7 @@ describe('RadioGroupComponent', () => {
   });
 });
 
-describe('RadioGroupComponent — option accessors', () => {
+describe('GogRadioGroupComponent — option accessors', () => {
   interface Plan {
     code: string;
     title: string;
@@ -297,7 +297,7 @@ describe('RadioGroupComponent — option accessors', () => {
   }
 
   @Component({
-    imports: [RadioGroupComponent],
+    imports: [GogRadioGroupComponent],
     template: `
       <gog-radio-group
         label="Plan"

@@ -66,4 +66,37 @@ describe('ToastService', () => {
     expect(service.toasts().length).toBe(1);
     expect(service.toasts()[0].revision).toBe(2);
   });
+
+  describe('group', () => {
+    it('dismissAll(group) removes only that group, and leaves ungrouped toasts', () => {
+      const plain = service.show({ message: 'Saved' });
+      service.info('Uploading a.png', { group: 'upload' });
+      const other = service.info('Report ready', { group: 'reports' });
+      service.error('b.png failed', { group: 'upload', isSticky: true });
+
+      service.dismissAll('upload');
+      expect(service.toasts().map((toast) => toast.id)).toEqual([plain, other]);
+    });
+
+    it('dismissAll() with no group still removes everything', () => {
+      service.show({ message: 'Saved' });
+      service.info('Uploading', { group: 'upload' });
+      service.dismissAll();
+      expect(service.toasts()).toEqual([]);
+    });
+
+    it('keeps the same message in two groups as two toasts', () => {
+      service.info('Done', { group: 'a' });
+      service.info('Done', { group: 'b' });
+      service.info('Done', { group: 'a' });
+      expect(service.toasts().map((toast) => toast.group)).toEqual(['a', 'b']);
+    });
+
+    it('leaves the inferred dedupeKey of an ungrouped toast unchanged', () => {
+      service.show({ message: 'Saved' });
+      const [toast] = service.toasts();
+      expect(toast.dedupeKey).toBe('Saved|info|info|bottom-right|default|');
+      expect('group' in toast).toBe(false);
+    });
+  });
 });

@@ -10,6 +10,7 @@ export type { ToastPosition };
 
 export interface Toast {
   id: string;
+  title?: string;
   message: string;
   type: ToastType;
   iconName: GogIconName;
@@ -20,6 +21,8 @@ export interface Toast {
   position: ToastPosition;
   dedupeKey: string;
   revision: number;
+  /** The group the toast was shown in, if any — see `ToastConfig.group`. */
+  group?: string;
 }
 
 export interface ToastAction {
@@ -31,6 +34,8 @@ export interface ToastAction {
 
 export interface ToastConfig {
   message: string;
+  /** A short heading above the message. Read out together with it. */
+  title?: string;
   type?: ToastType;
   iconName?: GogIconName;
   iconTemplate?: TemplateRef<unknown> | null;
@@ -39,6 +44,12 @@ export interface ToastConfig {
   isSticky?: boolean;
   duration?: number;
   position?: ToastPosition;
+  /**
+   * A label shared by toasts that belong together — an upload's progress and result, one form's
+   * errors — so `dismissAll(group)` can clear them without touching the rest. Part of the inferred
+   * `dedupeKey`, so the same message in two groups is two toasts.
+   */
+  group?: string;
 }
 
 const DEFAULT_DURATION = 4000;
@@ -84,6 +95,8 @@ export class ToastService {
         position,
         actions,
         config.iconTemplate ?? null,
+        config.group,
+        config.title,
       );
 
     let createdId = this.generateId();
@@ -100,6 +113,7 @@ export class ToastService {
       }
       const nextToast: Toast = {
         id: existingIndex >= 0 ? list[existingIndex].id : createdId,
+        ...(config.title === undefined ? {} : { title: config.title }),
         message: config.message,
         type,
         iconName,
@@ -110,6 +124,7 @@ export class ToastService {
         position,
         dedupeKey,
         revision: existingIndex >= 0 ? list[existingIndex].revision + 1 : 0,
+        ...(config.group === undefined ? {} : { group: config.group }),
       };
 
       if (existingIndex >= 0) {
@@ -130,8 +145,16 @@ export class ToastService {
     this.toasts.update((list) => list.filter((t) => t.id !== id));
   }
 
-  dismissAll(): void {
-    this.toasts.set([]);
+  /**
+   * Removes every toast, or with `group` only the toasts shown in that group (`ToastConfig.group`).
+   * A toast shown without a group is never matched by a group.
+   */
+  dismissAll(group?: string): void {
+    if (group === undefined) {
+      this.toasts.set([]);
+      return;
+    }
+    this.toasts.update((list) => list.filter((toast) => toast.group !== group));
   }
 
   success(message: string, config?: Partial<ToastConfig>): string {
@@ -170,6 +193,8 @@ export class ToastService {
     position: ToastPosition,
     actions: ToastAction[],
     iconTemplate: TemplateRef<unknown> | null,
+    group: string | undefined,
+    title: string | undefined,
   ): string {
     // Actions carry closures that can't be compared by value, so only their
     // label/icon "shape" is used — this lets repeated calls with equivalent
@@ -177,13 +202,17 @@ export class ToastService {
     const actionsSignature = actions
       .map((action) => `${action.label}:${action.iconName ?? ''}`)
       .join(',');
-    return [
+    const parts = [
       message,
       type,
       iconName,
       position,
       iconTemplate ? 'template' : 'default',
       actionsSignature,
-    ].join('|');
+    ];
+    // Appended only when set, so every key inferred without them is what it always was.
+    if (group !== undefined) parts.push(`group:${group}`);
+    if (title !== undefined) parts.push(`title:${title}`);
+    return parts.join('|');
   }
 }

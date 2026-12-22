@@ -1,4 +1,5 @@
-﻿export type GogSize = 'xsm' | 'sm' | 'md' | 'lg' | 'slg';
+﻿/** **`'slg'` is deprecated** since 21.21.0 and goes in 22.0.0: use `'lg'`. */
+export type GogSize = 'xsm' | 'sm' | 'md' | 'lg' | 'slg';
 export type GogVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 /**
  * The `aria-haspopup` values that make sense on a button, matching the ARIA 1.2 enumeration.
@@ -27,6 +28,8 @@ export type GogSurfaceVariant = 'outlined' | 'elevated' | 'filled';
 export type GogOrientation = 'horizontal' | 'vertical';
 export type GogSpinnerVariant = 'runic' | 'ring' | 'custom';
 export type GogTagVariant = 'success' | 'danger' | 'warning' | 'info';
+/** `gog-badge`'s and `gogBadge`'s colour: a status, or `'neutral'` for a plain count. */
+export type GogBadgeVariant = GogTagVariant | 'neutral';
 export type GogTagShape = 'rounded' | 'pill';
 export type GogSkeletonShape = 'text' | 'circle' | 'rect';
 /** `'circle'` for a person, `'rounded'` for an organisation or a product. */
@@ -208,3 +211,14 @@ export type GogInputMode =
  * bundle, and one that a secondary entry point cannot express at all.
  */
 export type ToastPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+/** A photo, as `gog-carousel` and `gog-image-viewer` take it. */
+export interface GogImage {
+  src: string;
+  /** What the picture shows, for a reader who cannot see it; `''` for one that only decorates. */
+  alt: string;
+  /** Shown under the picture. */
+  caption?: string;
+  /** A small copy for `gog-image-viewer`'s thumbnails; `src` when left out. */
+  thumbnail?: string;
+}

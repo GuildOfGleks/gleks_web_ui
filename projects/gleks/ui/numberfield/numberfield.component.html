@@ -1,0 +1,34 @@
+<gog-inputfield
+  class="gog-numberfield__field"
+  [label]="label()"
+  [ariaLabel]="ariaLabel()"
+  [placeholder]="placeholder()"
+  [name]="name()"
+  [inputId]="inputId()"
+  [inputMode]="inputMode()"
+  [disabled]="isDisabled()"
+  [readonly]="readonly()"
+  [size]="size()"
+  [fullWidth]="fullWidth()"
+  [iconStart]="iconStart()"
+  [iconEnd]="iconEnd()"
+  [clearable]="clearable()"
+  [clearAriaLabel]="clearAriaLabel()"
+  [incrementLabel]="incrementLabel()"
+  [decrementLabel]="decrementLabel()"
+  [floatLabel]="floatLabel()"
+  [floatLabelShowPlaceholder]="floatLabelShowPlaceholder()"
+  [value]="text()"
+  (valueChange)="onText($event)"
+>
+  @if (addonStart()) {
+    <span gogInputAddonStart class="gog-numberfield__addon">
+      <ng-content select="[gogInputAddonStart]" />
+    </span>
+  }
+  @if (addonEnd()) {
+    <span gogInputAddonEnd class="gog-numberfield__addon">
+      <ng-content select="[gogInputAddonEnd]" />
+    </span>
+  }
+</gog-inputfield>

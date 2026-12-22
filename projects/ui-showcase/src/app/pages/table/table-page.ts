@@ -8,17 +8,29 @@ import {
   signal,
 } from '@angular/core';
 import {
-  CheckboxComponent,
-  EmptyStateComponent,
-  TagComponent,
+  GogCheckboxComponent,
+  GogEmptyStateComponent,
+  GogInputfieldComponent,
+  GogSelectComponent,
+  GogTagComponent,
   type GogSize,
+  GogContextMenuComponent,
+  GogContextMenuContentDirective,
+  GogContextMenuTriggerDirective,
+  GogIconComponent,
+  GogMenuItemDirective,
 } from '@guildofgleks/ui';
 import {
   GogColumn,
   GogColumnBodyDirective,
+  GogColumnFilterDirective,
   GogColumnHeaderDirective,
+  GogRowDetailDirective,
+  GogRowGroupDirective,
   GogTableEmptyDirective,
-  TableComponent,
+  GogTableComponent,
+  GogTableDirective,
+  type GogColumnWidths,
   type GogTableRowClickEvent,
   type GogTableSortEvent,
 } from '@guildofgleks/ui/table';
@@ -29,11 +41,15 @@ import { DocPage } from '../../doc/doc-page';
 import { DocSection } from '../../doc/doc-section';
 import { TABLE_SCOPE_CONFIG, TableConfigScope } from './table-config-scope';
 import {
+  DEPARTMENTS,
+  FOLDERS,
   MANY_ROWS,
   ROWS,
   SERVER_ROWS,
   STATUS_VARIANTS,
   TALL_ROWS,
+  type DemoDepartment,
+  type DemoFolder,
   type DemoRow,
   type ServerRow,
 } from './table-data';
@@ -52,14 +68,25 @@ interface A11yRow {
   selector: 'app-table-page',
   imports: [
     JsonPipe,
-    CheckboxComponent,
-    TagComponent,
+    GogCheckboxComponent,
+    GogInputfieldComponent,
+    GogSelectComponent,
+    GogTagComponent,
+    GogContextMenuComponent,
+    GogContextMenuContentDirective,
+    GogContextMenuTriggerDirective,
+    GogIconComponent,
+    GogMenuItemDirective,
     GogColumn,
     GogColumnBodyDirective,
+    GogColumnFilterDirective,
     GogColumnHeaderDirective,
+    GogRowDetailDirective,
+    GogRowGroupDirective,
     GogTableEmptyDirective,
-    EmptyStateComponent,
-    TableComponent,
+    GogEmptyStateComponent,
+    GogTableComponent,
+    GogTableDirective,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -89,6 +116,18 @@ export class TablePage {
   /** The single column of a matrix whose rows are the only axis. */
   protected readonly controlColumn = ['table'] as const;
 
+  protected readonly serverSample = SERVER_ROWS.slice(0, 5);
+  protected readonly scoreClass = (row: ServerRow): string =>
+    row.score > 70 ? 'table-demo-high' : '';
+  protected readonly plannedStyle = (row: DemoRow): Record<string, string> =>
+    row.status === 'Planned' ? { 'font-style': 'italic', opacity: '0.75' } : {};
+
+  protected readonly columnFiltersShown = signal(true);
+  protected readonly columnFilters = signal<Readonly<Record<string, unknown>>>({});
+  protected readonly ownerOptions = [...new Set(TALL_ROWS.map((row) => row.owner))].map(
+    (owner) => ({ id: owner, name: owner }),
+  );
+
   protected readonly lastSort = signal('none yet');
   protected readonly startSort = signal<GogTableSortEvent | null>({
     field: 'component',
@@ -107,6 +146,38 @@ export class TablePage {
   protected readonly names = (rows: readonly DemoRow[]): string =>
     rows.map((row) => row.component).join(', ') || 'nothing';
 
+  protected readonly groupedRows = TALL_ROWS.slice(0, 9);
+  protected readonly departments = DEPARTMENTS;
+  protected readonly departmentSearch = signal('');
+  protected readonly openDepartments = signal<readonly number[]>([1]);
+  protected readonly pickedDepartments = signal<DemoDepartment[]>([]);
+  protected readonly departmentNames = computed(
+    () =>
+      this.pickedDepartments()
+        .map((row) => row.name)
+        .join(', ') || 'nothing',
+  );
+
+  protected readonly folders = FOLDERS;
+  protected readonly folderError = signal('none yet');
+  private archiveTries = 0;
+  protected readonly fetchFolder = (folder: DemoFolder): Promise<DemoFolder[]> =>
+    new Promise((resolve, reject) =>
+      setTimeout(() => {
+        if (folder.path === 'archive' && this.archiveTries++ === 0) return reject(new Error('503'));
+        resolve([
+          { path: `${folder.path}/old`, name: 'Old', size: '' },
+          { path: `${folder.path}/notes.txt`, name: 'notes.txt', size: '4 KB', file: true },
+        ]);
+      }, 600),
+    );
+
+  protected readonly menuPick = signal('nothing yet');
+  protected readonly search = signal('');
+  protected readonly openRows = signal<DemoRow[]>([]);
+  protected readonly hasOwner = (row: DemoRow): boolean => !!row.owner;
+  protected readonly widths = signal<GogColumnWidths>({});
+  protected readonly order = signal<readonly string[]>([]);
   protected readonly virtualizeRows = signal(true);
 
   // A fake server for the lazy table.

@@ -144,6 +144,11 @@
   text-align: start;
 }
 
+/* A field with nothing to show, placeholder included, still stands a line high. */
+.gog-select__value::before {
+  content: '\200b';
+}
+
 .gog-select__value--placeholder {
   color: var(--gog-select-placeholder-color);
 }

@@ -1,10 +1,10 @@
-import { ProgressbarComponent } from '@guildofgleks/ui';
+import { GogProgressbarComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const PROGRESSBAR_API: readonly DocApi[] = [
   {
-    type: ProgressbarComponent,
+    type: GogProgressbarComponent,
     inputs: [
       { name: 'value', type: 'number (0–100, clamped)', default: '0' },
       { name: 'buffer', type: 'number (0–100, clamped)', default: '0' },

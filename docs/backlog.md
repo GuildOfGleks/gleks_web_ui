@@ -685,7 +685,8 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
   in 21.17.0 (`docs/avatar.md`). `breadcrumbs` **came off on
   2026-10-04 as well**, into the in-progress 21.18.0 (`docs/breadcrumbs.md`). `stepper` came off
   the same day, into the same 21.18.0 (`docs/stepper.md`). `file upload` too
-  (`docs/file-upload.md`), `rating` (`docs/rating.md`) and `empty state` (`docs/empty-state.md`). **The list is empty.** Each is additive and
+  (`docs/file-upload.md`), `rating` (`docs/rating.md`) and `empty state` (`docs/empty-state.md`). **The list is empty**;
+  what may come next is in `docs/component-proposals.md`. Each is additive and
   independent; none blocks anything else.
 
   **What building the first one taught, and it is not about alerts.** The plan's required question
@@ -1138,7 +1139,30 @@ primitive at all: its rows genuinely vary in height, so it needed a second one.
    bar spanning several days instead of a piece per day, drag/resize, recurrence, resources, a
    `loading` state — is in that file's _What it does not do_, not here, until someone asks.
 
+9. ~~Media: a photo carousel, an image viewer and a video player.~~ **Built into 21.21.0** (2026-12-18):
+   `docs/media.md`, which lists what was left out.
+
 ---
+
+### What a second PrimeNG app asked for (2026-12-18)
+
+Counted by `migrate-primeng` over an app with 355 templates; each number is places left to a person
+because the library has no counterpart. Additive, and none is decided.
+
+- ~~The end of a column resize as an output of `gog-table`~~ (15): it was there, as `(columnWidthsChange)`, which
+  comes once per drag. `migrate-primeng` converts `(onColResize)` to it since 2026-12-22.
+- ~~**`maximizable` on `gog-dialog`** (11), with an output for the change.~~ Built 2026-12-22 into 21.21.0, on
+  `DialogService` as well, with an inset for the app's own top bar: two of that app's dialogs keep it in view.
+- ~~**A second title row in `gog-table`** (8).~~ Not a gap, seen 2026-12-22: in seven of the eight the second row is
+  filters, which `gogColumnFilter` has been since 21.21.0, and in one it is empty. `migrate-primeng` moves it there.
+  What three of the seven do ask for is **a filter by one column inside the table**, PrimeNG's
+  `table.filter(value, field, mode)`. Built the same day, by the owner's decision, as `showColumnFilters`.
+- **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
+- ~~**`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
+  `p-contextmenu` (12) and `p-picklist` (14).~~ Done 2026-12-22 and run over that app: 50 of the 62 tags, all
+  14 pick lists (each with a `TODO`), 6 of the 12 menus and 11 of the 15 radio buttons. What is left there: a
+  `severity` read off the data (12), a menu that a table left as PrimeNG opens (6), and radio buttons in a loop with a
+  tooltip around each (3) or an object for a value (1).
 
 ## What is not here
 

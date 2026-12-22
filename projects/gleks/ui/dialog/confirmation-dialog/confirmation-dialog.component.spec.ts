@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DIALOG_DATA, DIALOG_REF } from '../dialog.tokens';
-import { ConfirmationDialogComponent } from './confirmation-dialog.component';
+import { GogConfirmationDialogComponent } from './confirmation-dialog.component';
 
-describe('ConfirmationDialogComponent', () => {
-  let component: ConfirmationDialogComponent;
-  let fixture: ComponentFixture<ConfirmationDialogComponent>;
+describe('GogConfirmationDialogComponent', () => {
+  let component: GogConfirmationDialogComponent;
+  let fixture: ComponentFixture<GogConfirmationDialogComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConfirmationDialogComponent],
+      imports: [GogConfirmationDialogComponent],
       providers: [
         {
           provide: DIALOG_DATA,
@@ -29,7 +29,7 @@ describe('ConfirmationDialogComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ConfirmationDialogComponent);
+    fixture = TestBed.createComponent(GogConfirmationDialogComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

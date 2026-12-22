@@ -1,0 +1,92 @@
+<app-doc-page unit="menubar">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="An application's main menu: your own buttons and links in a row, with a gog-menu under any of them."
+  >
+    <p class="menubar-page__note">
+      An item is a <code>&lt;button gogMenubarItem&gt;</code> or an <code>&lt;a&gt;</code>. With
+      <code>gogMenuTrigger</code> on it, it opens a menu; without, it is a command or a link. Open
+      one, then move the mouse along the bar or press the arrows: the others open as you reach them.
+    </p>
+    <div class="menubar-page__header" id="menubar-demo">
+      <strong>Acme</strong>
+      <gog-menubar ariaLabel="Main menu">
+        <button gogMenubarItem [gogMenuTrigger]="fileMenu">File</button>
+        <button gogMenubarItem [gogMenuTrigger]="editMenu">Edit</button>
+        <button gogMenubarItem disabled>Review</button>
+        <button gogMenubarItem (click)="act('Settings')">
+          <gog-icon name="settings" /> Settings
+        </button>
+        <a gogMenubarItem href="/popover">Help</a>
+      </gog-menubar>
+      <span>Ann</span>
+    </div>
+    <gog-menu #fileMenu ariaLabel="File">
+      <button gogMenuItem (click)="act('New')">New</button>
+      <button gogMenuItem [gogMenuTrigger]="recentMenu">Open recent</button>
+      <button gogMenuItem (click)="act('Save')">Save</button>
+    </gog-menu>
+    <gog-menu #recentMenu ariaLabel="Open recent">
+      <button gogMenuItem (click)="act('Open budget.xlsx')">budget.xlsx</button>
+      <button gogMenuItem (click)="act('Open notes.md')">notes.md</button>
+    </gog-menu>
+    <gog-menu #editMenu ariaLabel="Edit">
+      <button gogMenuItem (click)="act('Undo')">Undo</button>
+      <button gogMenuItem disabled>Redo</button>
+    </gog-menu>
+    <code>last action: {{ lastAction() }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="When the items stop fitting, the bar folds into one button with a list under it."
+  >
+    <p class="menubar-page__note">
+      It measures its own room, not the page's, so there is no breakpoint to set. Narrow the header
+      below. In the list ArrowUp and ArrowDown move, ArrowRight goes into an item's menu, ArrowLeft
+      comes back and Escape folds the list away.
+    </p>
+    <label class="menubar-page__width">
+      header width
+      <input
+        type="range"
+        min="220"
+        max="900"
+        [value]="width()"
+        (input)="width.set(+$any($event.target).value)"
+      />
+      {{ width() }}px
+    </label>
+    <div class="menubar-page__header" id="menubar-fold-demo" [style.width.px]="width()">
+      <strong>Acme</strong>
+      <gog-menubar ariaLabel="Project menu">
+        <button gogMenubarItem [gogMenuTrigger]="projectMenu">Project</button>
+        <button gogMenubarItem [gogMenuTrigger]="viewMenu">View</button>
+        <button gogMenubarItem (click)="act('Reports')">Reports</button>
+        <button gogMenubarItem (click)="act('Settings')">Settings</button>
+      </gog-menubar>
+    </div>
+    <gog-menu #projectMenu ariaLabel="Project">
+      <button gogMenuItem (click)="act('Rename')">Rename</button>
+      <button gogMenuItem (click)="act('Archive')">Archive</button>
+    </gog-menu>
+    <gog-menu #viewMenu ariaLabel="View">
+      <button gogMenuItem (click)="act('Board')">Board</button>
+      <button gogMenuItem (click)="act('Timeline')">Timeline</button>
+    </gog-menu>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="role='menubar' of role='menuitem' entries with one tab stop, named by ariaLabel."
+  >
+    <p class="menubar-page__note">
+      For an application's commands. A site's plain list of links reads better to a screen reader as
+      a
+      <code>&lt;nav&gt;</code> with links in it.
+    </p>
+  </app-doc-section>
+</app-doc-page>

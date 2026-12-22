@@ -1,6 +1,6 @@
 <gog-button
   variant="ghost"
-  [size]="size()"
+  [size]="resolvedSize()"
   [disabled]="disabled() || page() === 1"
   [ariaLabel]="resolvedPreviousLabel()"
   (gogClick)="prev()"
@@ -10,12 +10,12 @@
 @for (item of pageNumbers(); track $index) {
   @if (isNumber(item)) {
     <gog-button
-      [size]="size()"
+      [size]="resolvedSize()"
       [variant]="item === page() ? 'primary' : 'ghost'"
       [disabled]="disabled()"
       [ariaLabel]="pageLabel(item)"
       [ariaCurrent]="item === page() ? 'page' : null"
-      (gogClick)="goTo(item)"
+      (gogClick)="onPagePress(item)"
       >{{ item }}</gog-button
     >
   } @else {
@@ -25,7 +25,7 @@
 
 <gog-button
   variant="ghost"
-  [size]="size()"
+  [size]="resolvedSize()"
   [disabled]="disabled() || page() === resolvedTotalPages()"
   [ariaLabel]="resolvedNextLabel()"
   (gogClick)="next()"
@@ -39,7 +39,7 @@
     the select sizes to its content instead of stretching the paginator row.
 
     A plain `@if`, not `@defer`, and that was measured rather than assumed: `@defer` does move
-    `SelectComponent` out of this component's static `dependencies` and into
+    `GogSelectComponent` out of this component's static `dependencies` and into
     `deferBlockDependencies`, but ng-packagr flattens the whole library into one FESM, so the
     deferred reference compiles to `Promise.resolve().then(() => select_component)` — a binding in
     the *same module*, not a dynamic `import()`. With no import boundary there is nothing for a
@@ -53,7 +53,7 @@
     [value]="pageSize()"
     [disabled]="disabled()"
     [fullWidth]="false"
-    [size]="size()"
+    [size]="resolvedSize()"
     [ariaLabel]="resolvedRowsPerPageLabel()"
     (valueChange)="onPageSizeChange($event)"
   />

@@ -2,11 +2,11 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
-import { AvatarGroupComponent } from './avatar-group.component';
-import { AvatarComponent } from './avatar.component';
+import { GogAvatarGroupComponent } from './avatar-group.component';
+import { GogAvatarComponent } from './avatar.component';
 
 @Component({
-  imports: [AvatarComponent, AvatarGroupComponent],
+  imports: [GogAvatarComponent, GogAvatarGroupComponent],
   template: `
     <gog-avatar-group [max]="max()" size="sm" ariaLabel="Assignees">
       @for (person of people(); track person) {
@@ -42,7 +42,7 @@ async function render(providers: unknown[] = []) {
   return { fixture, group, projected, drawn, more, update };
 }
 
-describe('AvatarGroupComponent', () => {
+describe('GogAvatarGroupComponent', () => {
   it('is a named group that draws every avatar when there is no max', async () => {
     const { group, drawn, more } = await render();
     expect(group.getAttribute('role')).toBe('group');

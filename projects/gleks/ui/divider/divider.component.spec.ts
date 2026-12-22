@@ -1,18 +1,18 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DividerComponent } from './divider.component';
+import { GogDividerComponent } from './divider.component';
 
-describe('DividerComponent', () => {
-  let component: DividerComponent;
-  let fixture: ComponentFixture<DividerComponent>;
+describe('GogDividerComponent', () => {
+  let component: GogDividerComponent;
+  let fixture: ComponentFixture<GogDividerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DividerComponent],
+      imports: [GogDividerComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DividerComponent);
+    fixture = TestBed.createComponent(GogDividerComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -73,15 +73,15 @@ describe('DividerComponent', () => {
 });
 
 @Component({
-  imports: [DividerComponent],
+  imports: [GogDividerComponent],
   template: `<gog-divider>OR</gog-divider>`,
 })
 class LabelledHost {}
 
-describe('DividerComponent — projected label', () => {
+describe('GogDividerComponent — projected label', () => {
   it('should leave the label element empty when nothing is projected, so CSS can collapse it', async () => {
-    await TestBed.configureTestingModule({ imports: [DividerComponent] }).compileComponents();
-    const fixture = TestBed.createComponent(DividerComponent);
+    await TestBed.configureTestingModule({ imports: [GogDividerComponent] }).compileComponents();
+    const fixture = TestBed.createComponent(GogDividerComponent);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -113,7 +113,7 @@ describe('DividerComponent — projected label', () => {
     expect(host.getAttribute('aria-labelledby')).toBe(label.id);
     expect(document.getElementById(label.id)).toBe(label);
     // Another divider gets its own id, so two on one page never share a name.
-    const other = TestBed.createComponent(DividerComponent);
+    const other = TestBed.createComponent(GogDividerComponent);
     await other.whenStable();
     expect((other.nativeElement as HTMLElement).getAttribute('aria-labelledby')).not.toBe(label.id);
   });

@@ -13,6 +13,8 @@
  *   <html data-theme="parchment">
  */
 
+:root[data-gog-theme='parchment'],
+[data-gog-theme='parchment'],
 :root[data-theme='parchment'],
 [data-theme='parchment'] {
   color-scheme: light;

@@ -5,26 +5,45 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
 } from './inputfield.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
-describe('InputfieldComponent', () => {
-  let component: InputfieldComponent;
-  let fixture: ComponentFixture<InputfieldComponent>;
+describe('GogInputfieldComponent', () => {
+  let component: GogInputfieldComponent;
+  let fixture: ComponentFixture<GogInputfieldComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InputfieldComponent],
+      imports: [GogInputfieldComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(InputfieldComponent);
+    fixture = TestBed.createComponent(GogInputfieldComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ariaLabel', () => {
+    const name = () =>
+      (fixture.nativeElement as HTMLElement).querySelector('input')!.getAttribute('aria-label');
+
+    it('names the native field when there is no visible label', async () => {
+      expect(name()).toBeNull();
+      fixture.componentRef.setInput('ariaLabel', 'Search orders');
+      await fixture.whenStable();
+      expect(name()).toBe('Search orders');
+    });
+
+    it('gives way to a visible label, so the two cannot disagree', async () => {
+      fixture.componentRef.setInput('ariaLabel', 'Search orders');
+      fixture.componentRef.setInput('label', 'Orders');
+      await fixture.whenStable();
+      expect(name()).toBeNull();
+    });
   });
 
   describe('fullWidth', () => {
@@ -294,7 +313,7 @@ describe('InputfieldComponent', () => {
 
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
-      imports: [InputfieldComponent, ReactiveFormsModule],
+      imports: [GogInputfieldComponent, ReactiveFormsModule],
       template: `<gog-inputfield [formControl]="control" errorMessage="Required" />`,
       changeDetection: ChangeDetectionStrategy.OnPush,
     })
@@ -344,7 +363,7 @@ describe('InputfieldComponent', () => {
 
     it('withholds the error until touched when errorDisplay is auto', async () => {
       @Component({
-        imports: [InputfieldComponent, ReactiveFormsModule],
+        imports: [GogInputfieldComponent, ReactiveFormsModule],
         template: `<gog-inputfield
           [formControl]="control"
           errorMessage="Required"
@@ -376,7 +395,7 @@ describe('InputfieldComponent', () => {
 
   describe('type="number"', () => {
     @Component({
-      imports: [InputfieldComponent, ReactiveFormsModule],
+      imports: [GogInputfieldComponent, ReactiveFormsModule],
       template: `<gog-inputfield
         type="number"
         [min]="1"
@@ -523,13 +542,13 @@ describe('InputfieldComponent', () => {
       it('should fall back to GOG_CONFIG.inputfield.showSpinButtons when unset', async () => {
         TestBed.resetTestingModule();
         await TestBed.configureTestingModule({
-          imports: [InputfieldComponent],
+          imports: [GogInputfieldComponent],
           providers: [
             { provide: GOG_CONFIG, useValue: { inputfield: { showSpinButtons: false } } },
           ],
         }).compileComponents();
 
-        const configFixture = TestBed.createComponent(InputfieldComponent);
+        const configFixture = TestBed.createComponent(GogInputfieldComponent);
         configFixture.componentRef.setInput('type', 'number');
         await configFixture.whenStable();
         configFixture.detectChanges();
@@ -584,11 +603,11 @@ describe('InputfieldComponent', () => {
     it('instance floatLabel input wins over GOG_CONFIG.floatLabel.variant', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [InputfieldComponent],
+        imports: [GogInputfieldComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'over' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(InputfieldComponent);
+      const providedFixture = TestBed.createComponent(GogInputfieldComponent);
       providedFixture.componentRef.setInput('label', 'Email');
       providedFixture.componentRef.setInput('floatLabel', 'in');
       await providedFixture.whenStable();
@@ -601,11 +620,11 @@ describe('InputfieldComponent', () => {
     it('falls back to GOG_CONFIG.floatLabel.variant when the instance input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [InputfieldComponent],
+        imports: [GogInputfieldComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'on' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(InputfieldComponent);
+      const providedFixture = TestBed.createComponent(GogInputfieldComponent);
       providedFixture.componentRef.setInput('label', 'Email');
       await providedFixture.whenStable();
 
@@ -685,7 +704,7 @@ describe('InputfieldComponent', () => {
     });
 
     it('gives two instances different ids', async () => {
-      const second = TestBed.createComponent(InputfieldComponent);
+      const second = TestBed.createComponent(GogInputfieldComponent);
       await second.whenStable();
       fixture.detectChanges();
       second.detectChanges();
@@ -781,7 +800,7 @@ describe('InputfieldComponent', () => {
       // end slot, and the spin buttons win that branch — a number field only ever offers a
       // clear button with them switched off.
       @Component({
-        imports: [InputfieldComponent, ReactiveFormsModule],
+        imports: [GogInputfieldComponent, ReactiveFormsModule],
         template: `<gog-inputfield
           type="number"
           [clearable]="true"
@@ -809,7 +828,7 @@ describe('InputfieldComponent', () => {
       const control = new FormControl<string | null>('hello');
 
       @Component({
-        imports: [InputfieldComponent, ReactiveFormsModule],
+        imports: [GogInputfieldComponent, ReactiveFormsModule],
         template: '<gog-inputfield [clearable]="true" [formControl]="control" />',
         changeDetection: ChangeDetectionStrategy.OnPush,
       })
@@ -832,11 +851,11 @@ describe('InputfieldComponent', () => {
     async function configuredFixture(labels: Record<string, string>) {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [InputfieldComponent],
+        imports: [GogInputfieldComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { labels } }],
       }).compileComponents();
 
-      const configured = TestBed.createComponent(InputfieldComponent);
+      const configured = TestBed.createComponent(GogInputfieldComponent);
       configured.componentRef.setInput('clearable', true);
       configured.componentRef.setInput('value', 'text');
       return configured;
@@ -894,7 +913,7 @@ describe('InputfieldComponent', () => {
       const control = new FormControl<number | null>(7);
 
       @Component({
-        imports: [InputfieldComponent, ReactiveFormsModule],
+        imports: [GogInputfieldComponent, ReactiveFormsModule],
         template: '<gog-inputfield type="number" [clearable]="true" [formControl]="control" />',
         changeDetection: ChangeDetectionStrategy.OnPush,
       })
@@ -919,7 +938,7 @@ describe('InputfieldComponent', () => {
 
     it('still lets the clear button displace a projected end addon on a text field', async () => {
       @Component({
-        imports: [InputfieldComponent, GogInputAddonEndDirective],
+        imports: [GogInputfieldComponent, GogInputAddonEndDirective],
         template: `<gog-inputfield [clearable]="true" [value]="value()">
           <span gogInputAddonEnd>kg</span>
         </gog-inputfield>`,
@@ -977,7 +996,7 @@ describe('InputfieldComponent', () => {
 
     it('hands each addon slot its measured width, and 0 once the slot is gone', async () => {
       @Component({
-        imports: [InputfieldComponent, GogInputAddonStartDirective, GogInputAddonEndDirective],
+        imports: [GogInputfieldComponent, GogInputAddonStartDirective, GogInputAddonEndDirective],
         template: `<gog-inputfield [clearable]="true" [value]="value()">
           <span gogInputAddonStart>https://</span>
           <span gogInputAddonEnd>.example</span>
@@ -1009,7 +1028,7 @@ describe('InputfieldComponent', () => {
     const PHONE = '+38 (000) 000-00-00';
 
     @Component({
-      imports: [InputfieldComponent, ReactiveFormsModule],
+      imports: [GogInputfieldComponent, ReactiveFormsModule],
       template: `<gog-inputfield
         [mask]="mask()"
         [maskValue]="kind()"
@@ -1114,7 +1133,7 @@ describe('InputfieldComponent', () => {
     });
 
     it('conforms a value bound without a form', async () => {
-      const plain = TestBed.createComponent(InputfieldComponent);
+      const plain = TestBed.createComponent(GogInputfieldComponent);
       plain.componentRef.setInput('mask', '00/00');
       plain.componentRef.setInput('value', '1225');
       await plain.whenStable();
@@ -1124,7 +1143,7 @@ describe('InputfieldComponent', () => {
 
     it('does nothing on a number field, and says why in dev mode', async () => {
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const number = TestBed.createComponent(InputfieldComponent);
+      const number = TestBed.createComponent(GogInputfieldComponent);
       number.componentRef.setInput('type', 'number');
       number.componentRef.setInput('mask', '000');
       await number.whenStable();

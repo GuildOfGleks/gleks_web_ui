@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { DIALOG_DATA, DIALOG_REF } from '../dialog.tokens';
 
 export interface ConfirmDialogData {
@@ -16,15 +16,15 @@ export interface ConfirmDialogData {
 
 @Component({
   selector: 'gog-confirmation-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   templateUrl: './confirmation-dialog.component.html',
   styleUrl: './confirmation-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ConfirmationDialogComponent {
+export class GogConfirmationDialogComponent {
   private static count = 0;
 
-  protected readonly instanceId = ++ConfirmationDialogComponent.count;
+  protected readonly instanceId = ++GogConfirmationDialogComponent.count;
   protected readonly data = inject<ConfirmDialogData>(DIALOG_DATA);
   protected readonly titleId = this.data.titleId ?? `confirm-title-${this.instanceId}`;
   private readonly ref = inject(DIALOG_REF);
@@ -37,3 +37,8 @@ export class ConfirmationDialogComponent {
     this.ref.close(false);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogConfirmationDialogComponent`. Removed in 22.0.0. */
+export const ConfirmationDialogComponent = GogConfirmationDialogComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogConfirmationDialogComponent`. Removed in 22.0.0. */
+export type ConfirmationDialogComponent = GogConfirmationDialogComponent;

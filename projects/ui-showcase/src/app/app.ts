@@ -3,12 +3,12 @@ import { ChangeDetectionStrategy, Component, computed, DOCUMENT, inject } from '
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import {
   type GogDropdownOption,
-  SelectComponent,
+  GogSelectComponent,
   ThemeService,
-  ToastContainerComponent,
-  ToggleComponent,
+  GogToastContainerComponent,
+  GogToggleComponent,
 } from '@guildofgleks/ui';
-import { DialogComponent } from '@guildofgleks/ui/dialog';
+import { GogDynamicDialogComponent } from '@guildofgleks/ui/dialog';
 
 import { registryByGroup } from './registry/registry';
 import { ShowcaseSettings } from './shell/showcase-settings';
@@ -20,10 +20,10 @@ import { THEMES } from './shell/themes';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    DialogComponent,
-    SelectComponent,
-    ToastContainerComponent,
-    ToggleComponent,
+    GogDynamicDialogComponent,
+    GogSelectComponent,
+    GogToastContainerComponent,
+    GogToggleComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',

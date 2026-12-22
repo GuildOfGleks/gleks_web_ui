@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 
-import { MultiselectComponent } from '@guildofgleks/ui/multiselect';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogMultiselectComponent } from '@guildofgleks/ui/multiselect';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 
 const FRUIT = [
   { id: 'ap', name: 'Apple' },
@@ -15,7 +15,7 @@ const FRUIT = [
 
 @Component({
   standalone: true,
-  imports: [SelectComponent],
+  imports: [GogSelectComponent],
   template: `
     <gog-select
       label="Fruit"
@@ -37,7 +37,7 @@ class FilterSelectHost {
 
 @Component({
   standalone: true,
-  imports: [MultiselectComponent],
+  imports: [GogMultiselectComponent],
   template: `
     <gog-multiselect
       label="Fruit"

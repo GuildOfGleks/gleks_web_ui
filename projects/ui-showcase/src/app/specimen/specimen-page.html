@@ -31,23 +31,76 @@
 
 <!-- Scene 1: account settings -->
 <section class="specimen__scene" aria-labelledby="specimen-account">
+  <gog-menubar ariaLabel="Workspace menu">
+    <button gogMenubarItem type="button" [gogMenuTrigger]="workspaceMenu">Workspace</button>
+    <a gogMenubarItem href="#specimen-account">Account</a>
+    <a gogMenubarItem href="#specimen-orders">Orders</a>
+  </gog-menubar>
+  <gog-menu #workspaceMenu ariaLabel="Workspace">
+    <button gogMenuItem type="button">Rename</button>
+    <button gogMenuItem type="button" [gogMenuTrigger]="switchMenu">Switch to</button>
+  </gog-menu>
+  <gog-menu #switchMenu ariaLabel="Switch to">
+    <button gogMenuItem type="button">Northwind</button>
+    <button gogMenuItem type="button">Contoso</button>
+  </gog-menu>
   <gog-breadcrumbs [size]="size()">
     <a *gogBreadcrumb href="#specimen-account">Workspace</a>
     <a *gogBreadcrumb href="#specimen-account">People</a>
     <span *gogBreadcrumb>{{ fullName() }}</span>
   </gog-breadcrumbs>
   <h2 id="specimen-account" class="specimen__scene-title">Account settings</h2>
+  <gog-nav-menu class="specimen__nav" ariaLabel="Settings sections">
+    <a gogNavItem href="#specimen-account" aria-current="page">
+      <gog-icon name="user" /> Account
+    </a>
+    <gog-nav-group label="Workspace" icon="settings">
+      <a gogNavItem href="#specimen-orders">Orders</a>
+    </gog-nav-group>
+  </gog-nav-menu>
+  <gog-splitter class="specimen__split">
+    <gog-splitter-pane ariaLabel="Letters" minSize="20%"
+      ><p class="specimen__muted">Three letters from support.</p></gog-splitter-pane
+    >
+    <gog-splitter-pane ariaLabel="Letter" minSize="20%"
+      ><p class="specimen__muted">Your plan renews in May.</p></gog-splitter-pane
+    >
+  </gog-splitter>
+  <div class="specimen__gallery">
+    <gog-carousel
+      [items]="photos"
+      [(activeIndex)]="photoIndex"
+      clickable
+      ariaLabel="Office photos"
+      (gogItemClick)="photosOpen.set(true)"
+    />
+    <gog-image-viewer
+      [images]="photos"
+      [(open)]="photosOpen"
+      [(activeIndex)]="photoIndex"
+      showThumbnails
+      ariaLabel="Office photos"
+    />
+    <gog-video-player
+      src="media/demo.webm"
+      preload="none"
+      [poster]="photos[0].src"
+      ariaLabel="A tour of the office"
+    />
+  </div>
 
   <div class="specimen__layout">
     <gog-panel [size]="size()">
       <h3 gogPanelHeader>Account</h3>
 
-      <gog-stepper
-        ariaLabel="Account setup"
-        [steps]="setupSteps"
-        [size]="size()"
-        [(activeIndex)]="setupStep"
-      />
+      <div class="specimen__scroll">
+        <gog-stepper
+          ariaLabel="Account setup"
+          [steps]="setupSteps"
+          [size]="size()"
+          [(activeIndex)]="setupStep"
+        />
+      </div>
 
       <gog-tabs ariaLabel="Settings" [size]="size()" [(activeIndex)]="settingsTab">
         <ng-template gogTabHeader let-tab let-active="active">
@@ -83,6 +136,82 @@
                 [disabled]="disabled()"
                 [(value)]="phone"
               />
+              <gog-input-group ariaLabel="Extension" [size]="size()">
+                <span gogInputGroupText>ext.</span>
+                <gog-inputfield ariaLabel="Extension" [disabled]="disabled()" />
+                <gog-button variant="outline" [disabled]="disabled()">Apply</gog-button>
+              </gog-input-group>
+              <gog-numberfield
+                label="Budget"
+                currency="EUR"
+                showButtons
+                step="50"
+                [size]="size()"
+                [disabled]="disabled()"
+                [value]="1250"
+              />
+              <gog-picklist
+                label="Site languages"
+                height="160px"
+                [options]="languages"
+                filter
+                reorder
+                [(value)]="spoken"
+                [size]="size()"
+                [disabled]="disabled()"
+                ><ng-template gogPicklistOption [gogPicklistOptionTypeOf]="languages" let-language
+                  ><gog-icon name="globe" /> {{ language.name }}</ng-template
+                ></gog-picklist
+              >
+              <gog-picklist
+                label="Translate into"
+                height="160px"
+                [options]="languages"
+                [value]="[]"
+                [size]="size()"
+                [disabled]="disabled()"
+                ><ng-template gogPicklistOption [gogPicklistOptionTypeOf]="languages" let-language
+                  ><gog-icon name="star" /> {{ language.name }}</ng-template
+                ></gog-picklist
+              >
+              <gog-tree
+                ariaLabel="Access to sections"
+                selectionMode="checkbox"
+                filter
+                [nodes]="sections"
+                [(selection)]="access"
+                [expanded]="[1]"
+                [size]="size()"
+                ><ng-template gogTreeNode let-label="label"
+                  ><gog-icon name="folder" /> {{ label }}</ng-template
+                ></gog-tree
+              >
+              <gog-tree
+                ariaLabel="Start page"
+                selectionMode="single"
+                [nodes]="sections"
+                [selection]="[2]"
+                [size]="size()"
+                ><ng-template gogTreeNode let-label="label"
+                  ><gog-icon name="file" /> {{ label }}</ng-template
+                ></gog-tree
+              >
+              <gog-otp
+                label="Code from the SMS"
+                groupSize="3"
+                value="0123"
+                [size]="size()"
+                [disabled]="disabled()"
+              />
+              <gog-otp
+                label="Delivery PIN"
+                length="4"
+                masked
+                autocomplete="off"
+                value="12"
+                [size]="size()"
+                [disabled]="disabled()"
+              />
               <gog-inputfield
                 label="Website"
                 [size]="size()"
@@ -116,14 +245,33 @@
                 >
                   <code class="specimen__code">{{ option.id }}</code> {{ label }}
                 </ng-template>
+                <ng-template
+                  gogDropdownValue
+                  [gogDropdownValueTypeOf]="countries"
+                  let-option
+                  let-label="label"
+                >
+                  <code class="specimen__code">{{ option.id }}</code> {{ label }}
+                </ng-template>
                 <ng-template gogDropdownChevron><gog-icon name="chevron-down" /></ng-template>
               </gog-select>
               <gog-autocomplete
                 label="City"
                 [options]="cities"
+                showDropdownButton
                 [size]="size()"
                 [disabled]="disabled()"
                 [(value)]="city"
+              >
+                <ng-template gogAutocompleteFooter>{{ cities.length }} cities</ng-template>
+              </gog-autocomplete>
+              <gog-tree-select
+                label="Home section"
+                clearable
+                [nodes]="sections"
+                [value]="12"
+                [size]="size()"
+                [disabled]="disabled()"
               />
               <gog-multiselect
                 label="Languages"
@@ -291,6 +439,7 @@
               <gog-table
                 ariaLabel="Active sessions"
                 [value]="sessions"
+                groupBy="place"
                 [showRowNumbers]="false"
                 dataKey="id"
                 [size]="size()"
@@ -316,6 +465,14 @@
                     </span>
                   </ng-template>
                 </gog-column>
+                <ng-template gogRowGroup [gogRowGroupTypeOf]="sessions" let-place let-rows="rows">
+                  {{ place }} ({{ rows.length }})
+                </ng-template>
+                <ng-template gogRowDetail [gogRowDetailTypeOf]="sessions" let-session>
+                  <p class="specimen__muted">
+                    Signed in from {{ session.place }}, last seen {{ session.seen }}.
+                  </p>
+                </ng-template>
                 <ng-template gogTableEmpty>
                   <gog-empty-state heading="No other sessions" live="off" size="xsm">
                     You are signed in on this device only.
@@ -386,13 +543,17 @@
         </gog-menu>
         <span class="specimen__spacer"></span>
         <gog-button variant="ghost" [size]="size()" [disabled]="disabled()">Cancel</gog-button>
-        <gog-button
+        <gog-split-button
+          [menu]="saveMenu"
           [size]="size()"
           [disabled]="disabled()"
           [loading]="busy()"
           (gogClick)="saveSettings()"
-          >Save</gog-button
+          >Save</gog-split-button
         >
+        <gog-menu #saveMenu ariaLabel="Other ways to save">
+          <button gogMenuItem type="button" (click)="saveSettings()">Save and close</button>
+        </gog-menu>
       </div>
     </gog-panel>
 
@@ -505,7 +666,7 @@
         <gog-icon [name]="entry.icon" /> {{ entry.title }}
       </ng-template>
     </gog-scheduler>
-    <div class="specimen__inline">
+    <div class="specimen__inline specimen__wrap">
       <button
         type="button"
         gogButton
@@ -515,6 +676,27 @@
       >
         <gog-icon name="help" /> Leave policy
       </button>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="leaveOpen.set(true)">
+        <gog-icon name="calendar" /> Request leave
+      </button>
+      <gog-dialog [(open)]="leaveOpen" title="Request leave" width="24rem">
+        <p class="specimen__muted">Leave is booked at least two weeks ahead.</p>
+        <div gogDialogFooter>
+          <button type="button" gogButton variant="ghost" (click)="leaveOpen.set(false)">
+            Cancel
+          </button>
+          <button type="button" gogButton (click)="requestLeave()">Send request</button>
+        </div>
+      </gog-dialog>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="rulesOpen.set(true)">
+        <gog-icon name="info" /> Leave rules
+      </button>
+      <gog-drawer [(open)]="rulesOpen" title="Leave rules">
+        <p class="specimen__muted">Unused days move to the next year, five at most.</p>
+        <div gogDrawerFooter>
+          <button type="button" gogButton (click)="rulesOpen.set(false)">Got it</button>
+        </div>
+      </gog-drawer>
       <ul
         class="specimen__away"
         aria-label="Away this week"
@@ -549,12 +731,71 @@
 
 <!-- Scene 2: orders -->
 <section class="specimen__scene" aria-labelledby="specimen-orders">
+  <gog-menubar ariaLabel="Orders menu">
+    <button gogMenubarItem type="button" [gogMenuTrigger]="ordersMenu">Orders</button>
+    <button gogMenubarItem type="button" (click)="clearFilters()">Clear filters</button>
+  </gog-menubar>
+  <gog-menu #ordersMenu ariaLabel="Orders">
+    <button gogMenuItem type="button" (click)="exportOrders()">Export</button>
+  </gog-menu>
   <gog-breadcrumbs [size]="size()" [maxItems]="3" [items]="ordersTrail">
     <ng-template gogBreadcrumbItem let-crumb [gogBreadcrumbItemTypeOf]="ordersTrail">
       {{ crumb.label }}
     </ng-template>
   </gog-breadcrumbs>
   <h2 id="specimen-orders" class="specimen__scene-title">Orders</h2>
+  <gog-nav-menu class="specimen__nav" ariaLabel="Order views">
+    <gog-nav-group label="Views" [open]="true">
+      <a gogNavItem href="#specimen-orders" aria-current="page">All orders</a>
+      <a gogNavItem href="#specimen-account">Customer accounts</a>
+    </gog-nav-group>
+  </gog-nav-menu>
+  <gog-splitter class="specimen__split" orientation="vertical">
+    <gog-splitter-pane ariaLabel="Order" minSize="20%"
+      ><p class="specimen__muted">Order 1042, paid.</p></gog-splitter-pane
+    >
+    <gog-splitter-pane ariaLabel="History" minSize="20%"
+      ><p class="specimen__muted">Packed, then sent.</p></gog-splitter-pane
+    >
+  </gog-splitter>
+  <div class="specimen__gallery">
+    <gog-carousel
+      [items]="photos"
+      [itemsPerView]="2"
+      loop
+      indicator="counter"
+      ariaLabel="Packing photos"
+    >
+      <ng-template gogCarouselItem let-photo [gogCarouselItemTypeOf]="photos">
+        <img class="specimen__photo" [src]="photo.src" [alt]="photo.alt" />
+      </ng-template>
+    </gog-carousel>
+    <gog-carousel [items]="photos" indicator="dots" ariaLabel="Packing steps">
+      <ng-template gogCarouselItem let-photo [gogCarouselItemTypeOf]="photos">
+        <img class="specimen__photo" [src]="photo.src" [alt]="photo.alt" />
+      </ng-template>
+    </gog-carousel>
+    <gog-image-viewer
+      [images]="photos"
+      [(open)]="packingOpen"
+      [(activeIndex)]="photoIndex"
+      loop
+      ariaLabel="Packing photos"
+    />
+    <div>
+      <gog-video-player
+        src="media/demo.webm"
+        muted
+        preload="none"
+        [playbackRates]="[1, 2]"
+        [poster]="photos[1].src"
+        ariaLabel="How to pack an order"
+      />
+      <button type="button" gogButton variant="ghost" (click)="packingOpen.set(true)">
+        Packing photos
+      </button>
+    </div>
+  </div>
   <gog-stepper
     ariaLabel="Fulfilment"
     orientation="vertical"
@@ -599,11 +840,11 @@
     </gog-card>
 
     <gog-card variant="filled" [size]="size()" [loading]="true" [skeletonLines]="2">
-      <h3 gogCardHeader>Refunds</h3>
+      <h3 gogCardHeader>Refunds <gog-badge [value]="4" [size]="size()" /></h3>
     </gog-card>
 
     <gog-card [size]="size()">
-      <h3 gogCardHeader>Disputes</h3>
+      <h3 gogCardHeader>Disputes <gog-badge [value]="0" variant="neutral" [size]="size()" /></h3>
       <gog-empty-state heading="No open disputes" live="off" size="xsm">
         <svg gogEmptyStateMedia width="48" height="32" viewBox="0 0 48 32" fill="none">
           <path d="M4 16 L16 28 L44 4" stroke="currentColor" stroke-width="2" />
@@ -638,6 +879,11 @@
           >
             <kbd gogInputAddonEnd class="specimen__kbd">/</kbd>
           </gog-inputfield>
+          <gog-input-group ariaLabel="Total from" [size]="size()">
+            <span gogInputGroupText>€</span>
+            <gog-numberfield ariaLabel="Total from" [disabled]="disabled()" />
+            <gog-button variant="outline" [disabled]="disabled()">Apply</gog-button>
+          </gog-input-group>
           <gog-select
             label="Status"
             [options]="statusOptions"
@@ -654,8 +900,24 @@
             >
               <gog-tag size="xsm" [variant]="statusVariant[option.status]">{{ label }}</gog-tag>
             </ng-template>
+            <ng-template
+              gogDropdownValue
+              [gogDropdownValueTypeOf]="statusOptions"
+              let-option
+              let-label="label"
+            >
+              <gog-tag size="xsm" [variant]="statusVariant[option.status]">{{ label }}</gog-tag>
+            </ng-template>
             <ng-template gogDropdownChevron><gog-icon name="filter" /></ng-template>
           </gog-select>
+          <gog-tree-select
+            label="Sections"
+            selectionMode="checkbox"
+            [nodes]="sections"
+            [value]="[11, 2]"
+            [size]="size()"
+            [disabled]="disabled()"
+          />
           <gog-multiselect
             label="Tags"
             [options]="tagOptions"
@@ -672,7 +934,11 @@
             [size]="size()"
             [disabled]="disabled()"
             [(value)]="customer"
-          />
+          >
+            <ng-template gogAutocompleteFooter>
+              {{ customerOptions.length }} customers
+            </ng-template>
+          </gog-autocomplete>
           <gog-datepicker
             label="Placed"
             selectionMode="range"
@@ -797,16 +1063,18 @@
         <div gogPanelFooter class="specimen__actions">
           <gog-button variant="ghost" [size]="size()" [disabled]="disabled()">Reset</gog-button>
           <span class="specimen__spacer"></span>
-          <button
-            type="button"
-            gogButton
+          <gog-split-button
             variant="outline"
+            [menu]="exportMenu"
             [size]="size()"
+            [disabled]="disabled()"
             gogTooltip="CSV, with the columns the table shows"
-            (click)="exportOrders()"
+            (gogClick)="exportOrders()"
+            ><gog-icon name="download" /> Export</gog-split-button
           >
-            <gog-icon name="download" /> Export
-          </button>
+          <gog-menu #exportMenu ariaLabel="Other formats">
+            <button gogMenuItem type="button" (click)="exportOrders()">Spreadsheet</button>
+          </gog-menu>
         </div>
       </gog-panel>
 
@@ -846,13 +1114,18 @@
             dataKey="id"
             selectionMode="multiple"
             [value]="orders()"
+            groupBy="status"
+            [showRowNumbers]="false"
             [pageSize]="8"
             [showPageSizeSelect]="true"
             [pageSizeOptions]="[5, 8, 20]"
             [showTotal]="true"
+            [striped]="true"
             [loading]="busy()"
             [size]="size()"
             [(selection)]="selected"
+            showColumnFilters
+            [(columnFilters)]="columnFilters"
           >
             <gog-column field="id" header="Order" [sortable]="true" />
             <gog-column field="customer" header="Customer" [sortable]="true">
@@ -860,19 +1133,49 @@
                 <span class="specimen__inline"><gog-icon name="user" /> {{ header }}</span>
               </ng-template>
             </gog-column>
-            <gog-column field="total" header="Total" [sortable]="true">
+            <gog-column
+              field="total"
+              header="Total"
+              [filterMatch]="null"
+              align="end"
+              [sortable]="true"
+            >
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row
                 >€{{ row.total | number: '1.2-2' }}</ng-template
               >
             </gog-column>
-            <gog-column field="status" header="Status">
+            <gog-column field="status" header="Status" filterMatch="equals">
+              <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+                <gog-select
+                  ariaLabel="Filter by status"
+                  [size]="size"
+                  placeholder="Any"
+                  [options]="orderStatuses"
+                  [clearable]="true"
+                  [appendToBody]="true"
+                  [value]="value"
+                  (valueChange)="set($event)"
+                />
+              </ng-template>
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row>
                 <gog-tag [variant]="statusVariant[row.status]" [size]="size()">{{
                   row.status
                 }}</gog-tag>
               </ng-template>
             </gog-column>
-            <gog-column field="tags" header="Tags">
+            <gog-column field="tags" header="Tags" filterMatch="equals">
+              <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+                <gog-select
+                  ariaLabel="Filter by tags"
+                  [size]="size"
+                  placeholder="Any"
+                  [options]="orderTags"
+                  [clearable]="true"
+                  [appendToBody]="true"
+                  [value]="value"
+                  (valueChange)="set($event)"
+                />
+              </ng-template>
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row>
                 <span class="specimen__inline specimen__wrap">
                   @for (tag of row.tags; track tag) {
@@ -881,7 +1184,7 @@
                 </span>
               </ng-template>
             </gog-column>
-            <gog-column field="actions" header="">
+            <gog-column field="actions" header="" [filterable]="false">
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row>
                 <button
                   type="button"
@@ -896,6 +1199,16 @@
                 </button>
               </ng-template>
             </gog-column>
+            <ng-template gogRowGroup [gogRowGroupTypeOf]="orders()" let-status let-rows="rows">
+              <span class="specimen__inline"
+                >{{ status }} <gog-tag size="xsm">{{ rows.length }}</gog-tag></span
+              >
+            </ng-template>
+            <ng-template gogRowDetail [gogRowDetailTypeOf]="orders()" let-order>
+              <p class="specimen__muted">
+                {{ order.customer }} is billed {{ order.total }} for order {{ order.id }}.
+              </p>
+            </ng-template>
             <ng-template gogTableEmpty>
               <gog-empty-state heading="No matching orders" [size]="size()">
                 <svg gogEmptyStateMedia width="64" height="48" viewBox="0 0 64 48" fill="none">
@@ -1003,6 +1316,26 @@
               <gog-icon [name]="open ? 'minus' : 'plus'" />
             </ng-template>
           </gog-accordion>
+          <gog-divider>Still stuck?</gog-divider>
+          <gog-accordion [size]="size()">
+            <gog-accordion-panel title="Call us">
+              <table gogTable striped size="xsm">
+                <tbody>
+                  <tr>
+                    <th scope="row">Monday to Thursday</th>
+                    <td>9:00 to 18:00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Friday</th>
+                    <td>9:00 to 16:00</td>
+                  </tr>
+                </tbody>
+              </table>
+            </gog-accordion-panel>
+            <gog-accordion-panel title="Write to us">
+              <p class="specimen__muted">We answer within one business day.</p>
+            </gog-accordion-panel>
+          </gog-accordion>
         </gog-tab>
       </gog-tabs>
     </div>
@@ -1018,11 +1351,40 @@
       >
         <gog-icon name="truck" /> Carrier status
       </button>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="issueOpen.set(true)">
+        <gog-icon name="warning" /> Report a delivery issue
+      </button>
+      <gog-dialog [(open)]="issueOpen" title="Report a delivery issue" width="24rem">
+        <p class="specimen__muted">The carrier desk answers within the hour.</p>
+        <div gogDialogFooter>
+          <button type="button" gogButton variant="ghost" (click)="issueOpen.set(false)">
+            Cancel
+          </button>
+          <button type="button" gogButton (click)="reportIssue()">Report</button>
+        </div>
+      </gog-dialog>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="boxesOpen.set(true)">
+        <gog-icon name="file" /> Packing list
+      </button>
+      <gog-drawer [(open)]="boxesOpen" side="bottom" title="Packing list">
+        <p class="specimen__muted">Two boxes, 3.4 kg together.</p>
+        <div gogDrawerFooter>
+          <button type="button" gogButton (click)="boxesOpen.set(false)">Close</button>
+        </div>
+      </gog-drawer>
       <gog-popover #carriers ariaLabel="Carrier status">
-        <ul class="specimen__muted">
-          <li>DHL — on time</li>
-          <li>DPD — label service down since 09:40</li>
-        </ul>
+        <table gogTable size="xsm">
+          <tbody>
+            <tr>
+              <th scope="row">DHL</th>
+              <td>On time</td>
+            </tr>
+            <tr>
+              <th scope="row">DPD</th>
+              <td>Label service down since 09:40</td>
+            </tr>
+          </tbody>
+        </table>
       </gog-popover>
       <gog-context-menu #tileMenu ariaLabel="Quick actions">
         <ng-template gogContextMenuContent let-tile [gogContextMenuContentTypeOf]="tileNames">

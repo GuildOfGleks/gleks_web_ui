@@ -1,17 +1,20 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   inject,
   signal,
   type TemplateRef,
   viewChild,
 } from '@angular/core';
-import { GogButtonDirective, IconComponent } from '@guildofgleks/ui';
+import { GogButtonDirective, GogIconComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   type ConfirmDialogData,
   type DialogConfig,
   DialogService,
+  GogDialogComponent,
+  GogDialogFooterDirective,
 } from '@guildofgleks/ui/dialog';
 
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -21,11 +24,13 @@ import { DIALOG_CONFIG_ROWS } from './dialog.api';
 import {
   DialogAttrsProbe,
   LongDialog,
+  PageScopeService,
   type ProbeData,
   type RenameData,
   type RenameResult,
   RenameDialog,
   type StackData,
+  ScopeDialog,
   StackDialog,
 } from './dialog-demos';
 
@@ -37,16 +42,30 @@ interface ConfigRow {
 
 @Component({
   selector: 'app-dialog-page',
-  imports: [GogButtonDirective, IconComponent, DocCell, DocMatrix, DocPage, DocSection],
+  imports: [
+    GogButtonDirective,
+    GogDialogComponent,
+    GogDialogFooterDirective,
+    GogIconComponent,
+    DocCell,
+    DocMatrix,
+    DocPage,
+    DocSection,
+  ],
   templateUrl: './dialog-page.html',
   styleUrl: './dialog-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [PageScopeService],
 })
 export class DialogPage {
   private readonly dialogs = inject(DialogService);
+  private readonly injector = inject(Injector);
   private readonly closeTemplate = viewChild.required<TemplateRef<unknown>>('closeTemplate');
 
   protected readonly configRows = DIALOG_CONFIG_ROWS;
+
+  protected readonly termsOpen = signal(false);
+  protected readonly terms = Array.from({ length: 30 }, (_, i) => `${i + 1}. One more term.`);
 
   /** The single column of a matrix whose rows are the only axis. */
   protected readonly openColumn = ['open'] as const;
@@ -55,6 +74,10 @@ export class DialogPage {
     { name: '{ title } — every default', config: { title: 'Archive project' } },
     { name: 'modal: false', config: { title: 'Archive project', modal: false } },
     { name: 'closable: false', config: { title: 'Archive project', closable: false } },
+    {
+      name: 'closeOnBackdrop: false',
+      config: { title: 'Archive project', closeOnBackdrop: false },
+    },
     { name: 'draggable: false', config: { title: 'Archive project', draggable: false } },
     { name: "role: 'alertdialog'", config: { title: 'Archive project', role: 'alertdialog' } },
     { name: 'no title', config: {} },
@@ -87,7 +110,7 @@ export class DialogPage {
   protected confirm(row: ConfigRow): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
       ...row.config,
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       data: {
         title: 'Archive this project?',
         description: `Opened with ${row.name}. Archived projects stay readable and can be restored.`,
@@ -101,7 +124,7 @@ export class DialogPage {
   protected closeIcon(kind: 'name' | 'template'): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
       title: kind === 'name' ? "closeIconName: 'arrow-left'" : 'closeIconTemplate',
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       ...(kind === 'name'
         ? { closeIconName: 'arrow-left' }
         : { closeIconTemplate: this.closeTemplate() }),
@@ -131,6 +154,28 @@ export class DialogPage {
       this.dialogs.open<void>({ title: 'Release notes', component: LongDialog, width: '32rem' })
         .afterClosed,
     );
+  }
+
+  /** `gog-dialog`: open state and a field the projected content binds to. */
+  protected readonly windowOpen = signal(false);
+  protected readonly windowName = signal('Atlas');
+  protected readonly windowEvents = signal<readonly string[]>([]);
+  protected readonly notesOpen = signal(false);
+  protected readonly reportOpen = signal(false);
+  protected readonly reportMaximized = signal(false);
+
+  protected windowChanged(open: boolean): void {
+    this.windowEvents.update((list) => [...list.slice(-3), `openChange(${open})`]);
+  }
+
+  /** `withInjector`: the page's injector as the content's parent, so its providers resolve. */
+  protected scoped(withInjector: boolean): void {
+    this.dialogs.open({
+      title: withInjector ? 'injector: inject(Injector)' : 'injector unset',
+      component: ScopeDialog,
+      width: '28rem',
+      injector: withInjector ? this.injector : undefined,
+    });
   }
 
   protected stacked(): void {

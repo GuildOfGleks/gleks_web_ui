@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  ButtonComponent,
-  CardComponent,
+  GogButtonComponent,
+  GogCardComponent,
   GogCardFooterDirective,
   GogCardHeaderDirective,
   GogCardLinkDirective,
   GogCardMediaDirective,
-  TagComponent,
+  GogTagComponent,
   type GogSize,
   type GogSurfaceVariant,
 } from '@guildofgleks/ui';
@@ -39,13 +39,13 @@ interface A11yRow {
   selector: 'app-card-page',
   imports: [
     RouterLink,
-    ButtonComponent,
-    CardComponent,
+    GogButtonComponent,
+    GogCardComponent,
     GogCardFooterDirective,
     GogCardHeaderDirective,
     GogCardLinkDirective,
     GogCardMediaDirective,
-    TagComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

@@ -8,8 +8,8 @@ import {
   type GogSize,
 } from '@guildofgleks/ui';
 import {
-  CalendarComponent,
-  DatepickerComponent,
+  GogCalendarComponent,
+  GogDatepickerComponent,
   type GogDatepickerValue,
 } from '@guildofgleks/ui/datepicker';
 
@@ -44,8 +44,8 @@ const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    CalendarComponent,
-    DatepickerComponent,
+    GogCalendarComponent,
+    GogDatepickerComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -61,10 +61,25 @@ export class DatepickerPage {
   protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
 
   protected readonly today = TODAY;
+  protected readonly month = signal<GogDatepickerValue>(
+    new Date(TODAY.getFullYear(), TODAY.getMonth(), 1),
+  );
+  protected readonly quarter = signal<GogDatepickerValue>(null);
+  protected readonly year = signal<GogDatepickerValue>(null);
   protected readonly monthStart = new Date(TODAY.getFullYear(), TODAY.getMonth(), 1);
   protected readonly monthEnd = new Date(TODAY.getFullYear(), TODAY.getMonth() + 1, 0);
   /** A year out, so the "Today" button has nothing it is allowed to pick. */
   protected readonly nextYear = new Date(TODAY.getFullYear() + 1, TODAY.getMonth(), 1);
+
+  protected readonly severalDays = signal<readonly Date[]>([]);
+  protected readonly stayFrom = signal<GogDatepickerValue>(TODAY);
+  protected readonly stayTo = signal<GogDatepickerValue>(
+    new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 5),
+  );
+  protected readonly inStay = (date: Date): boolean => {
+    const [from, to] = [this.stayFrom(), this.stayTo()];
+    return from instanceof Date && to instanceof Date && date >= from && date <= to;
+  };
 
   /** Weekends are unpickable — a predicate, which a list of dates could not express. */
   protected readonly noWeekends = (date: Date): boolean =>

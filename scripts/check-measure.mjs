@@ -56,6 +56,9 @@ const DECISIONS = [
   // inside already caps itself at 90vw, and the body's padding makes the space available here
   // tighter than any `100vw - margin` above an 80px viewport, so a clamp could never bind.
   { token: '--gog-confirmation-dialog-max-width', wraps: true, clamp: false },
+  { token: '--gog-confirmation-dialog-anchored-max-width', wraps: true, clamp: false },
+  // A photo's caption: prose, in a column of the viewport's own width, which already holds it.
+  { token: '--gog-image-viewer-caption-max-width', wraps: true, clamp: false },
   { token: '--gog-autocomplete-panel-max-width', wraps: false, clamp: false },
   { token: '--gog-multiselect-panel-max-width', wraps: false, clamp: false },
   { token: '--gog-select-panel-max-width', wraps: false, clamp: false },

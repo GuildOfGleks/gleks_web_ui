@@ -1,5 +1,14 @@
+import type { GogThemeAttribute } from './config';
+
 /**
- * Which `data-theme` an overlay rendered into `<body>` has to carry, if any.
+ * Which theme an overlay rendered into `<body>` has to carry, if any.
+ *
+ * Read from `attribute` — the one `ThemeService` owns, `data-theme` unless
+ * `GOG_CONFIG.theme.attribute` says `data-gog-theme` — and written back under the same name. With
+ * `data-gog-theme`, an app's own `data-theme` is not the library's: the app that needed the setting
+ * wrote its own on `<html>` *and* `<body>`, and reading that one made every portal copy the app's
+ * value, as if `<body>` were a scoped theme, while a subtree scoped with `data-gog-theme` lost its
+ * theme on every overlay.
  *
  * A panel or tooltip bubble is appended to `<body>`, which puts it outside whatever subtree it
  * was opened from. `data-theme` can be scoped to any subtree — several themes rendering side by
@@ -26,9 +35,10 @@
 export function scopedOverlayTheme(
   themeSource: Element | null,
   documentElement: Element,
+  attribute: GogThemeAttribute = 'data-theme',
 ): string | null {
-  const themedAncestor = themeSource?.closest('[data-theme]');
+  const themedAncestor = themeSource?.closest(`[${attribute}]`);
   if (!themedAncestor || themedAncestor === documentElement) return null;
 
-  return themedAncestor.getAttribute('data-theme');
+  return themedAncestor.getAttribute(attribute);
 }

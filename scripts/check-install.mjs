@@ -47,7 +47,15 @@
  */
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -77,25 +85,30 @@ const LABELS = {
 /**
  * One page per public entry point. `imports` are named per module path; `components` is what the
  * template uses (an unused entry in `imports: []` is a compiler warning); `template` is the page;
- * `expectHtml` must appear in its prerendered HTML; `interact` runs against the live page.
+ * `expectHtml` must appear in its prerendered HTML; `interact` runs against the live page;
+ * `notInitial` is text that must be in a lazy chunk and in no initial one, for code loaded by a
+ * dynamic import from initial code, which `minLazyBytes` cannot see.
  * Entry points in `INTERNAL` are not public and get no page.
  */
 const INTERNAL = new Set([
   `${PACKAGE}/shared`,
   `${PACKAGE}/shared/date`,
   `${PACKAGE}/shared/dropdown`,
+  `${PACKAGE}/shared/tree`,
   `${PACKAGE}/shared/virtual`,
 ]);
 const SMOKE = {
   [PACKAGE]: {
-    imports: { [PACKAGE]: ['ButtonComponent', 'IconComponent'] },
-    components: ['ButtonComponent', 'IconComponent'],
+    // `ButtonComponent` is the deprecated alias of `GogButtonComponent` (until 22.0.0): a
+    // consumer's compiler must still resolve it to the component through the published typings.
+    imports: { [PACKAGE]: ['ButtonComponent', 'GogIconComponent'] },
+    components: ['ButtonComponent', 'GogIconComponent'],
     template: `<gog-button>Root</gog-button><gog-icon name="check" />`,
     expectHtml: [],
   },
   [`${PACKAGE}/table`]: {
-    imports: { [`${PACKAGE}/table`]: ['GogColumn', 'TableComponent'] },
-    components: ['GogColumn', 'TableComponent'],
+    imports: { [`${PACKAGE}/table`]: ['GogColumn', 'GogTableComponent'] },
+    components: ['GogColumn', 'GogTableComponent'],
     fields: `protected readonly rows = [{ name: 'a' }, { name: 'b' }, { name: 'c' }];`,
     template: `<gog-table [value]="rows" [showTotal]="true" [pageSize]="2">
       <gog-column field="name" header="Name" />
@@ -104,27 +117,30 @@ const SMOKE = {
     minLazyBytes: 2048,
   },
   [`${PACKAGE}/datepicker`]: {
-    imports: { [`${PACKAGE}/datepicker`]: ['CalendarComponent', 'DatepickerComponent'] },
-    components: ['CalendarComponent', 'DatepickerComponent'],
+    imports: { [`${PACKAGE}/datepicker`]: ['GogCalendarComponent', 'GogDatepickerComponent'] },
+    components: ['GogCalendarComponent', 'GogDatepickerComponent'],
     template: `<gog-calendar /><gog-datepicker label="When" />`,
     expectHtml: [LABELS.today],
     minLazyBytes: 2048,
   },
   [`${PACKAGE}/dialog`]: {
     imports: {
-      [PACKAGE]: ['ButtonComponent'],
-      [`${PACKAGE}/dialog`]: ['ConfirmationDialogComponent', 'DialogComponent', 'DialogService'],
+      [PACKAGE]: ['GogButtonComponent'],
+      // `DialogComponent` is the deprecated alias, kept here on purpose beside the root page's
+      // `ButtonComponent`: one alias through the root's `export *`, one through a subpath's
+      // named re-export, both resolved by a consumer's AOT compiler from the published typings.
+      [`${PACKAGE}/dialog`]: ['GogConfirmationDialogComponent', 'DialogComponent', 'DialogService'],
     },
-    components: ['ButtonComponent', 'DialogComponent'],
+    components: ['GogButtonComponent', 'DialogComponent'],
     inject: `private readonly dialogs = inject(DialogService);`,
     fields: `protected open(): void {
     this.dialogs.open({
       title: 'Check',
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       data: { title: 'Check', description: 'Opened from the dialog entry point.', confirmText: 'Yes' },
     });
   }`,
-    template: `<gog-button id="open" (gogClick)="open()">Open</gog-button><gog-dialog />`,
+    template: `<gog-button id="open" (gogClick)="open()">Open</gog-button><gog-dynamic-dialog />`,
     expectHtml: [],
     minLazyBytes: 1024,
     async interact(page) {
@@ -132,11 +148,49 @@ const SMOKE = {
       await page.waitForSelector(`[aria-label="${LABELS.closeDialog}"]`, { timeout: 5000 });
     },
   },
+  // It renders through the outlet of another entry point: one `DialogService` has to reach both.
+  [`${PACKAGE}/drawer`]: {
+    imports: {
+      [PACKAGE]: ['GogButtonComponent'],
+      [`${PACKAGE}/dialog`]: ['GogDynamicDialogComponent'],
+      [`${PACKAGE}/drawer`]: ['GogDrawerComponent'],
+    },
+    components: ['GogButtonComponent', 'GogDynamicDialogComponent', 'GogDrawerComponent'],
+    fields: `protected isOpen = false;`,
+    template: `<gog-button id="open" (gogClick)="isOpen = true">Open</gog-button>
+      <gog-drawer [(open)]="isOpen" title="Check"><p>Drawer</p></gog-drawer><gog-dynamic-dialog />`,
+    expectHtml: [],
+    minLazyBytes: 1024,
+    async interact(page) {
+      await page.click('#open button, #open');
+      await page.waitForSelector('[data-side="end"] [role="dialog"]', { timeout: 5000 });
+      await page.click(`[aria-label="${LABELS.closeDialog}"]`);
+      await page.waitForSelector('[role="dialog"]', { state: 'detached', timeout: 5000 });
+    },
+  },
+  // The root does not export these names, so the generated `/subpaths` page cannot compare them.
+  [`${PACKAGE}/primeng-compat`]: {
+    imports: {
+      [PACKAGE]: ['GogButtonComponent', 'GogToastContainerComponent'],
+      [`${PACKAGE}/primeng-compat`]: ['MessageService'],
+    },
+    components: ['GogButtonComponent', 'GogToastContainerComponent'],
+    inject: `private readonly messages = inject(MessageService);`,
+    fields: `protected add(): void {
+    this.messages.add({ severity: 'success', summary: 'Compat', detail: 'Shown', sticky: true });
+  }`,
+    template: `<gog-button id="add" (gogClick)="add()">Add</gog-button><gog-toast-container />`,
+    expectHtml: [],
+    async interact(page) {
+      await page.click('#add button, #add');
+      await page.waitForSelector('.gog-toast__title', { timeout: 5000 });
+    },
+  },
   // A fixed week in a fixed zone: the page is prerendered at build time and hydrated later, so a
   // scheduler drawn around "now" in the machine's zone would hydrate a different week.
   [`${PACKAGE}/scheduler`]: {
-    imports: { [`${PACKAGE}/scheduler`]: ['SchedulerComponent'] },
-    components: ['SchedulerComponent'],
+    imports: { [`${PACKAGE}/scheduler`]: ['GogSchedulerComponent'] },
+    components: ['GogSchedulerComponent'],
     fields: `protected readonly day = new Date(Date.UTC(2026, 0, 14, 12));
   protected readonly events = [
     { title: 'Check event', start: new Date(Date.UTC(2026, 0, 14, 9)), end: new Date(Date.UTC(2026, 0, 14, 10)) },
@@ -149,14 +203,29 @@ const SMOKE = {
       await page.waitForSelector('.gog-scheduler__event:focus', { timeout: 5000 });
     },
   },
+  // A built-in no library component renders comes from `/icons`, loaded by `gog-icon` with a
+  // dynamic import (docs/icon-entry-point.md). The page imports only `/icon`: the glyph must still
+  // be in the prerendered HTML (the server waits for the chunk), survive hydration with no console
+  // error, and the glyph's markup must sit in a lazy chunk and in no initial one. The page's own
+  // chunk is tiny and says nothing: the catalogue is imported from `gog-icon`, which is initial.
+  [`${PACKAGE}/icons`]: {
+    imports: { [`${PACKAGE}/icon`]: ['GogIconComponent'] },
+    components: ['GogIconComponent'],
+    template: `<gog-icon id="lazy-glyph" name="home" /><gog-icon name="check" />`,
+    expectHtml: ['lucide-house', 'lucide-check'],
+    notInitial: ['lucide-house'],
+    async interact(page) {
+      await page.waitForSelector('#lazy-glyph svg.lucide-house', { timeout: 5000 });
+    },
+  },
   // The directive on a native input and the field's own mask, typed into after hydration: the
   // engine, the controller and the field's import of `/mask` all have to arrive in the lazy chunk.
   [`${PACKAGE}/mask`]: {
     imports: {
       [`${PACKAGE}/mask`]: ['GogMaskDirective', 'formatMask'],
-      [`${PACKAGE}/inputfield`]: ['InputfieldComponent'],
+      [`${PACKAGE}/inputfield`]: ['GogInputfieldComponent'],
     },
-    components: ['GogMaskDirective', 'InputfieldComponent'],
+    components: ['GogMaskDirective', 'GogInputfieldComponent'],
     fields: `protected readonly formatted = formatMask('380501234567', '+00 (000) 000-00-00');`,
     template: `<p>{{ formatted }}</p>
     <input id="native" aria-label="Phone" gogMask="+00 (000) 000-00-00" />
@@ -392,7 +461,7 @@ function writeApp(appDir, specifiers) {
   for (const specifier of specifiers) {
     const smoke = SMOKE[specifier];
     const slug = specifier === PACKAGE ? 'root' : specifier.slice(PACKAGE.length + 1);
-    const className = `Page${slug[0].toUpperCase()}${slug.slice(1)}`;
+    const className = `Page${slug.replace(/(?:^|-)(.)/g, (_, letter) => letter.toUpperCase())}`;
     const importLines = Object.entries(smoke.imports)
       .map(([from, names]) => `import { ${names.join(', ')} } from '${from}';`)
       .join('\n');
@@ -656,7 +725,13 @@ async function main() {
     const pages = writeApp(appDir, covered);
 
     step('Building and prerendering the app');
-    const build = run('npx', ['ng', 'build'], { cwd: appDir, timeoutMs: 600_000, allowFail: true });
+    // `--verbose`, because the CLI lists only the 15 largest lazy chunks otherwise ("...and 3 more
+    // lazy chunks files"), and a small page past the 15th looked like a page with no lazy chunk.
+    const build = run('npx', ['ng', 'build', '--verbose'], {
+      cwd: appDir,
+      timeoutMs: 600_000,
+      allowFail: true,
+    });
     writeFileSync(path.join(scratch, 'build.log'), build.output);
     if (build.status !== 0) {
       problems.push(
@@ -684,7 +759,33 @@ async function main() {
       notes.push(`lazy load for ${page.specifier}: ${bytes ?? '?'} bytes`);
       if (bytes === undefined) {
         problems.push(`[not-lazy] no lazy chunk named ep-${page.slug} in the build output`);
-      } else if (page.smoke.minLazyBytes && bytes < page.smoke.minLazyBytes) {
+      }
+      // Code a page loads with a dynamic import from the *initial* bundle is not in the page's
+      // chunk graph at all, so its weight cannot prove it lazy. `notInitial` names text that must
+      // be in some lazy chunk and in no initial one.
+      for (const marker of page.smoke.notInitial ?? []) {
+        const js = readdirSync(browserDir).filter((name) => name.endsWith('.js'));
+        const inInitial = js.filter(
+          (name) =>
+            !lazy.byFile.has(name) &&
+            readFileSync(path.join(browserDir, name), 'utf8').includes(marker),
+        );
+        const inLazy = js.some(
+          (name) =>
+            lazy.byFile.has(name) &&
+            readFileSync(path.join(browserDir, name), 'utf8').includes(marker),
+        );
+        if (inInitial.length > 0) {
+          problems.push(
+            `[not-lazy] "${marker}" (${page.specifier}) is in the initial bundle: ${inInitial.join(', ')}`,
+          );
+        } else if (!inLazy) {
+          problems.push(
+            `[not-lazy] "${marker}" (${page.specifier}) is in no chunk of the build at all`,
+          );
+        }
+      }
+      if (bytes !== undefined && page.smoke.minLazyBytes && bytes < page.smoke.minLazyBytes) {
         problems.push(
           `[not-lazy] ${page.specifier}'s lazy chunks come to ${bytes} bytes, under ${page.smoke.minLazyBytes} — ` +
             `its code landed in the initial bundle (a root that re-exports it drags it there)`,

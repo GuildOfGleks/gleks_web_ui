@@ -1,0 +1,112 @@
+<app-doc-page unit="confirm">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A yes-or-no question in one call: await confirm.ask({ title }) is true or false. It opens as a popup over the page, or as a popover beside the button that asked."
+  >
+    <h3>confirmation popup</h3>
+    <p class="confirm-page__note">
+      A modal dialog. With <code>severity: 'danger'</code> it opens on Cancel, so that an Enter
+      pressed out of habit destroys nothing.
+    </p>
+    <div class="confirm-page__row" id="confirm-demo">
+      <button type="button" gogButton variant="outline" (click)="ask('title')">title alone</button>
+      <button type="button" gogButton variant="outline" (click)="ask('danger')">danger</button>
+    </div>
+
+    <h3>confirmation popover</h3>
+    <p class="confirm-page__note">
+      The same call with <code>anchor: $event</code>. A short text and two buttons are enough for
+      most of them; a press elsewhere is a "no".
+    </p>
+    <ul class="confirm-page__list" id="confirm-list">
+      @for (file of files(); track file) {
+        <li>
+          {{ file }}
+          <button
+            type="button"
+            gogButton
+            variant="ghost"
+            severity="danger"
+            size="sm"
+            [attr.aria-label]="'Delete ' + file"
+            (click)="remove(file, $event)"
+          >
+            <gog-icon name="trash" />
+          </button>
+        </li>
+      }
+    </ul>
+    <div class="confirm-page__row" id="confirm-anchor-demo">
+      <button type="button" gogButton variant="outline" (click)="ask('title', $event)">
+        title alone
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('danger', $event)">
+        danger
+      </button>
+    </div>
+    <code>last answer: {{ lastAnswer() }}</code>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="An action runs while the question waits with its button loading; if it fails, the question stays."
+  >
+    <div class="confirm-page__row">
+      <button type="button" gogButton variant="outline" (click)="ask('action')">
+        popup, action
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('failing')">
+        popup, action that fails once
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('action', $event)">
+        popover, action
+      </button>
+      <button type="button" gogButton variant="outline" (click)="ask('failing', $event)">
+        popover, action that fails once
+      </button>
+    </div>
+    <code>last answer: {{ lastAnswer() }}</code>
+
+    <h3>ConfirmOptions</h3>
+    <table class="confirm-page__table">
+      <tbody>
+        <tr>
+          <th scope="row"><code>title</code></th>
+          <td>The question. The only one required.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>description</code></th>
+          <td>What the answer will do, under the question.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>confirmText</code>, <code>cancelText</code></th>
+          <td><code>GOG_CONFIG.labels</code>, then "Confirm" and "Cancel".</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>severity</code>, <code>icon</code></th>
+          <td>The colour of the confirming button and the icon.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>action</code></th>
+          <td>What to do on "yes", before closing: a function, its promise or an observable.</td>
+        </tr>
+        <tr>
+          <th scope="row"><code>anchor</code></th>
+          <td>The click event or an element: asks in a popover beside it.</td>
+        </tr>
+      </tbody>
+    </table>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="Both are a role='alertdialog' named by the question and described by the text under it."
+  >
+    <p class="confirm-page__note">
+      The focus goes in when it opens and comes back to the button that asked. Escape is a "no".
+    </p>
+  </app-doc-section>
+</app-doc-page>

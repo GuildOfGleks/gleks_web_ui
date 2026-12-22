@@ -131,18 +131,32 @@
   border-color: var(--gog-multiselect-error-color);
 }
 
-.gog-ms__value {
+/* The text and its "+N", which follows the text instead of standing at the far end of the field. */
+.gog-ms__summary {
+  flex: 1;
+  min-width: 0;
+  align-self: baseline;
+  display: flex;
+  align-items: baseline;
+  column-gap: var(--gog-multiselect-overflow-gap);
   font-family: var(--gog-multiselect-font-family);
   font-size: var(
     --gog-multiselect-font-size,
     var(--gog-multiselect-size-font-size, var(--gog-field-md-font-size))
   );
-  flex: 1;
-  align-self: baseline;
+}
+
+.gog-ms__value {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--gog-multiselect-value-color);
+}
+
+/* A field with nothing to show, placeholder included, still stands a line high. */
+.gog-ms__value::before {
+  content: '\200b';
 }
 
 .gog-ms__value--placeholder {
@@ -513,15 +527,11 @@
 
 /*
  * "+N" — the count of selected labels that did not fit; never shrinks, so it stays readable.
- * `align-self: baseline` (shared with .gog-ms__value, not with the icons in .gog-ms__actions)
- * lines its text up with the summary's baseline — the container's own `align-items: center`
- * centers each element's *box*, and a smaller font's box-center sits visibly above a larger
- * font's baseline, which is what made this chip look like it was floating above the text.
+ * It sits on the text's baseline rather than centred: a smaller font's box-center sits visibly
+ * above a larger font's baseline, which made this chip look like it was floating above the text.
  */
 .gog-ms__overflow {
   flex-shrink: 0;
-  align-self: baseline;
-  margin-inline-start: var(--gog-multiselect-overflow-gap);
   font-size: var(--gog-multiselect-overflow-font-size);
   line-height: var(--gog-multiselect-overflow-line-height);
   color: var(--gog-multiselect-overflow-color);

@@ -1,0 +1,27 @@
+.nav-menu-page__note {
+  margin-block: var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}
+
+// A side column as an app has one.
+.nav-menu-page__side {
+  box-sizing: border-box;
+  width: 280px;
+  max-width: 100%;
+  margin-block: var(--gog-space-12);
+  padding: var(--gog-space-8);
+  border: 1px solid var(--gog-border-color);
+  background: var(--gog-surface-color);
+}
+
+.nav-menu-page__badge {
+  margin-inline-start: auto;
+}
+
+.nav-menu-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gog-space-8);
+}

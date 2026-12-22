@@ -32,21 +32,25 @@
       (mouseleave)="preview(null)"
     >
       @for (star of stars(); track star.value) {
-        <label class="gog-rating__star" (mouseenter)="preview(star.value)">
-          <input
-            class="gog-rating__input"
-            type="radio"
-            [name]="uid"
-            [value]="star.value"
-            [checked]="value() === star.value"
-            [disabled]="isDisabled()"
-            [attr.aria-label]="resolvedLabels().star(star.value, stars().length)"
-            (click)="choose(star.value)"
-            (keydown.space)="clearWithSpace($event, star.value)"
-            (blur)="onTouched()"
-          />
+        <span class="gog-rating__star">
+          @for (choice of star.choices; track choice) {
+            <input
+              class="gog-rating__input"
+              [class.gog-rating__input--half]="allowHalf()"
+              type="radio"
+              [name]="uid"
+              [value]="choice"
+              [checked]="value() === choice"
+              [disabled]="isDisabled()"
+              [attr.aria-label]="resolvedLabels().star(choice, stars().length)"
+              (mouseenter)="preview(choice)"
+              (click)="choose(choice)"
+              (keydown.space)="clearWithSpace($event, choice)"
+              (blur)="onTouched()"
+            />
+          }
           <ng-container *ngTemplateOutlet="glyph; context: { $implicit: star }" />
-        </label>
+        </span>
       }
     </div>
   }

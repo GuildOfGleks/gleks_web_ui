@@ -40,7 +40,7 @@ const DEFAULT_SIZE: GogSize = 'md';
     '[class]': 'hostClasses()',
   },
 })
-export class ToggleComponent implements ControlValueAccessor {
+export class GogToggleComponent implements ControlValueAccessor {
   readonly label = input('');
   readonly ariaLabel = input('');
   /** Unset, falls back to `GOG_CONFIG.control.size`, then to `'md'`. */
@@ -131,3 +131,8 @@ export class ToggleComponent implements ControlValueAccessor {
 
   private onTouched: () => void = () => {};
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToggleComponent`. Removed in 22.0.0. */
+export const ToggleComponent = GogToggleComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogToggleComponent`. Removed in 22.0.0. */
+export type ToggleComponent = GogToggleComponent;

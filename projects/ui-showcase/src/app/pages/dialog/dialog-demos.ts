@@ -3,12 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  Injectable,
   inject,
   signal,
 } from '@angular/core';
-import { ButtonComponent, InputfieldComponent, SelectComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogInputfieldComponent, GogSelectComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   type ConfirmDialogData,
   DIALOG_DATA,
   DIALOG_REF,
@@ -33,7 +34,7 @@ export interface RenameResult {
  */
 @Component({
   selector: 'app-rename-dialog',
-  imports: [ButtonComponent, InputfieldComponent, SelectComponent],
+  imports: [GogButtonComponent, GogInputfieldComponent, GogSelectComponent],
   template: `
     <gog-inputfield label="Name" [(value)]="name" />
     <gog-select label="Folder" [options]="folders" [appendToBody]="true" [(value)]="folder" />
@@ -69,7 +70,7 @@ export class RenameDialog {
 
   protected confirmDelete(): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       role: 'alertdialog',
       data: {
         title: `Delete "${this.name()}"?`,
@@ -91,7 +92,7 @@ export interface StackData {
 /** Opens another of itself on top, or closes every open dialog through `DialogService.closeAll`. */
 @Component({
   selector: 'app-stack-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     <p>
       Dialog {{ data.depth }}. Each new one opens above the last with a higher z-index and its own
@@ -120,10 +121,44 @@ export class StackDialog {
   }
 }
 
+/**
+ * Provided in the Dialog page's own `providers`, never in root — the shape of a service a lazy
+ * route provides. A dialog's content sees it only when `open()` is given the page's injector.
+ */
+@Injectable()
+export class PageScopeService {
+  readonly scope = 'the Dialog page';
+}
+
+/** Says whether the page-scoped service reached it. */
+@Component({
+  selector: 'app-scope-dialog',
+  imports: [GogButtonComponent],
+  template: `
+    <p class="scope-dialog__result">
+      @if (scoped) {
+        PageScopeService resolved — provided by {{ scoped.scope }}.
+      } @else {
+        PageScopeService did not resolve: the content's injector descends from the outlet's, at the
+        app root, and the page's providers are not above it.
+      }
+    </p>
+    <div class="demo-dialog__actions">
+      <gog-button (gogClick)="ref.close()">Done</gog-button>
+    </div>
+  `,
+  styleUrl: './dialog-demos.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ScopeDialog {
+  protected readonly ref = inject(DIALOG_REF);
+  protected readonly scoped = inject(PageScopeService, { optional: true });
+}
+
 /** Enough text to pass `--gog-dialog-body-max-height`, so the body scrolls under a fixed header. */
 @Component({
   selector: 'app-long-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     @for (paragraph of paragraphs; track paragraph) {
       <p>
@@ -155,12 +190,12 @@ export interface ProbeData {
 
 /**
  * Prints the accessibility-relevant attributes of the panel it renders in, and the name of the
- * panel's close button, as the browser has them. The panel belongs to `gog-dialog`, so the page
+ * panel's close button, as the browser has them. The panel belongs to `gog-dynamic-dialog`, so the page
  * cannot read it with `app-doc-attrs` from where it stands.
  */
 @Component({
   selector: 'app-dialog-attrs-probe',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   template: `
     @if (data?.headingId; as headingId) {
       <h3 [id]="headingId">Archive project</h3>

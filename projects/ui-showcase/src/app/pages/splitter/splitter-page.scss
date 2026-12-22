@@ -1,0 +1,24 @@
+.splitter-page__note {
+  margin-block: var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}
+
+// The splitter draws no box and takes its container's height.
+.splitter-page__frame {
+  height: 280px;
+  margin-block: var(--gog-space-12);
+  border: 1px solid var(--gog-border-color);
+  background: var(--gog-surface-color);
+}
+
+.splitter-page__text {
+  margin: 0;
+  padding: var(--gog-space-16);
+}
+
+.splitter-page__actions {
+  display: flex;
+  gap: var(--gog-space-8);
+}

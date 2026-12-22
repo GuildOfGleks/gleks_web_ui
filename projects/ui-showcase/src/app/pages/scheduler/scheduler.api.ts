@@ -1,10 +1,10 @@
-import { GogSchedulerEventDirective, SchedulerComponent } from '@guildofgleks/ui/scheduler';
+import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const SCHEDULER_API: readonly DocApi[] = [
   {
-    type: SchedulerComponent,
+    type: GogSchedulerComponent,
     inputs: [
       { name: 'events', type: 'readonly T[]', default: '[]' },
       {

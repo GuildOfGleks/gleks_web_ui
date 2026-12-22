@@ -9,9 +9,12 @@
 @import './theme.css';
 @import './typography.css';
 @import './utilities.css';
-/* The next four are global because they style elements a consumer owns ([gogButton], gogMenuItem,
-   the card and panel slots, gogRipple). */
+/* The next seven are global because they style elements a consumer owns ([gogButton], gogMenuItem, gogNavItem,
+   the card and panel slots, table[gogTable], gogRipple) or components they project (gog-input-group). */
 @import './button.css';
 @import './menu.css';
+@import './nav-menu.css';
 @import './surfaces.css';
+@import './table.css';
 @import './ripple.css';
+@import './input-group.css';

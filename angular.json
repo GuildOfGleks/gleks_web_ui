@@ -103,6 +103,7 @@
               "projects/gleks/ui/src/styles/presets/ledger.css",
               "projects/gleks/ui/src/styles/presets/material.css",
               "projects/gleks/ui/src/styles/presets/primeng.css",
+              "projects/gleks/ui/src/styles/presets/primeng-dark.css",
               "projects/gleks/ui/src/styles/presets/terminal.css",
               "projects/gleks/ui/src/styles/presets/bevel.css",
               "projects/gleks/ui/src/styles/presets/parchment.css",

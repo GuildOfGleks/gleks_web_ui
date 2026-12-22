@@ -12,6 +12,8 @@
  *   <html data-theme="material">
  */
 
+:root[data-gog-theme='material'],
+[data-gog-theme='material'],
 :root[data-theme='material'],
 [data-theme='material'] {
   color-scheme: light;

@@ -1,10 +1,10 @@
-import { AlertComponent, GogAlertIconDirective } from '@guildofgleks/ui';
+import { GogAlertComponent, GogAlertIconDirective } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const ALERT_API: readonly DocApi[] = [
   {
-    type: AlertComponent,
+    type: GogAlertComponent,
     inputs: [
       { name: 'severity', type: 'GogSeverity', default: "'accent'" },
       { name: 'heading', type: 'string | undefined', default: 'undefined' },

@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 
 import { GogSize, GogSurfaceVariant, nextGogControlId } from '@guildofgleks/ui/shared';
-import { SkeletonComponent } from '@guildofgleks/ui/skeleton';
+import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
 
 /** Placeholder lines rendered under the title bar while `loading` is on. */
 const DEFAULT_SKELETON_LINES = 2;
@@ -59,7 +59,7 @@ export class GogCardMediaDirective {}
 export class GogCardFooterDirective {}
 
 /*
- * Declared above `CardComponent` on purpose. The partial-compiled bundle puts the component's
+ * Declared above `GogCardComponent` on purpose. The partial-compiled bundle puts the component's
  * `contentChild` predicates into a static `ɵcmp` field, evaluated when the class is declared, so
  * a directive declared below it is read in its temporal dead zone: loading the package in Node
  * (Vitest, Jest, a script) throws `ReferenceError` before anything renders. `forwardRef` does not
@@ -125,7 +125,7 @@ export class GogCardLinkDirective {
  */
 @Component({
   selector: 'gog-card',
-  imports: [SkeletonComponent],
+  imports: [GogSkeletonComponent],
   templateUrl: './card.component.html',
   styleUrl: './card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -139,7 +139,7 @@ export class GogCardLinkDirective {
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
   },
 })
-export class CardComponent {
+export class GogCardComponent {
   readonly variant = input<GogSurfaceVariant>('outlined');
   readonly size = input<GogSize>('md');
   /** Dims the card and takes its `gogCardLink` out of the tab order. */
@@ -204,3 +204,8 @@ export class CardComponent {
     });
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCardComponent`. Removed in 22.0.0. */
+export const CardComponent = GogCardComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogCardComponent`. Removed in 22.0.0. */
+export type CardComponent = GogCardComponent;

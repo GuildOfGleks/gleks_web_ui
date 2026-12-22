@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ChipComponent } from './chip.component';
+import { GogChipComponent } from './chip.component';
 
-describe('ChipComponent', () => {
-  let component: ChipComponent;
-  let fixture: ComponentFixture<ChipComponent>;
+describe('GogChipComponent', () => {
+  let component: GogChipComponent;
+  let fixture: ComponentFixture<GogChipComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChipComponent],
+      imports: [GogChipComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ChipComponent);
+    fixture = TestBed.createComponent(GogChipComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

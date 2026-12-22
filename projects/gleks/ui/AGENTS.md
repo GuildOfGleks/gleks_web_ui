@@ -5,8 +5,8 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.20.0`** (in progress — the
-released version is 21.19.0; see `CHANGELOG.md` for what 21.20.0 adds). 21.7.0 removed the three
+Everything below reflects the library's actual source as of **`21.21.0`** — the version of the
+package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
 version can be migrated — and `CHANGELOG.md` has the rest. `README.md` covers the same ground at a
@@ -16,10 +16,12 @@ defaults.
 
 > **Maintainers:** this file ships inside the npm package and is the API reference an agent reads
 > while writing code against it, so a stale table here becomes wrong code in someone else's app —
-> silently, because nothing fails a build. **Any change to an input, output, slot, type, service
+> silently, unless it is a missing name. **Any change to an input, output, slot, type, service
 > method or default updates this file in the same change**, and moves the version marker in the
-> paragraph above. See `.github/instructions/gleks-ui-library.instructions.md`, definition of
-> done, step 9.
+> paragraph above to the version being worked on. Two checks hold the floor: `check:agents-api`
+> fails on a public input, model or output named nowhere here, and `check:release` on a marker
+> that is not the version being published. Neither can tell a wrong description from a right one.
+> See `.github/instructions/gleks-ui-library.instructions.md`, definition of done, step 10.
 
 ## Quick facts
 
@@ -36,7 +38,7 @@ defaults.
 - Theming is 100% CSS custom properties (`--gog-*`) — no Sass config, no JS theme objects, no
   build step to restyle anything.
 - Tree-shakeable: `"sideEffects": false` and every component is a separate standalone import, so
-  importing `ButtonComponent` alone does not pull in the rest of the library — measured on the real
+  importing `GogButtonComponent` alone does not pull in the rest of the library — measured on the real
   CLI, a button costs about 10 kB gzip over an empty app and all 31 components about 75 kB.
   **It code-splits by route** (since 21.20.0): a component used only behind a lazy route ships in
   that route's chunk, whether it was imported from the root or from its own entry point.
@@ -44,12 +46,18 @@ defaults.
   component's folder: `/button`, `/select`, `/toast`, `/avatar` (with `gog-avatar-group`), `/tabs`
   (with `gog-tab`), and so on. App-wide pieces have theirs: `/config` (`provideGogConfig`,
   `GOG_CONFIG`, `GogSize` and the other shared types), `/icon` (also `provideGogIcons` and the icon
-  registry), `/toast` (also `ToastService`), `/theme` (`ThemeService`), `/date` (the date helpers),
+  registry), `/icons` (`ICON_DEFS`, every built-in glyph — loaded lazily by `gog-icon`, see
+  [`gog-icon`](#gog-icon)), `/toast` (also `ToastService`), `/theme` (`ThemeService`), `/date` (the date helpers),
   `/dropdown` (the dropdown base classes), `/tokens` (`GOG_TOKEN_GROUPS`), `/ripple`, `/mask`
   (`gogMask` and `formatMask`). **The root
-  re-exports all of them**, so `import { ButtonComponent } from '@guildofgleks/ui'` and
+  re-exports all of them**, so `import { GogButtonComponent } from '@guildofgleks/ui'` and
   `from '@guildofgleks/ui/button'` are the same class; either is fine, and neither is deprecated.
-- `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/virtual` also
+- **Every class is prefixed `Gog`**, components included: `GogButtonComponent`,
+  `GogTableComponent`, `GogSelectComponent` (since 21.21.0), as directives, types and tokens
+  already were. The unprefixed names that came before (`ButtonComponent`, `TableComponent`, …)
+  still import and still work — each is the same class under a second name — but are `@deprecated`
+  and go in 22.0.0. Write the `Gog` names in new code; `GOG_DEPRECATIONS` lists all 46 old ones.
+- `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/tree`, `/shared/virtual` also
   resolve — they are the package's internal entry points, shared so that `GOG_CONFIG` exists once.
   They are not an API to build an app on.
 - SSR-safe: anything touching `window`/`document` is guarded with `isPlatformBrowser`/
@@ -76,15 +84,37 @@ utility classes, so without it components render unstyled:
 ],
 ```
 
+**An app on PrimeNG**: `ng g @guildofgleks/ui:migrate-primeng` rewrites its components in templates and the
+`imports` beside them. Options: `--path` (a folder), `--components` (rules, comma-separated), `--report`
+(default `gog-migration-report.md`), `--dry-run`. Both libraries can run in one app. Then work through
+every `TODO(gog-migrate)` in the templates and the report, and build: a template reference to a converted
+component (`table.filterGlobal()`) no longer compiles. **`PRIMENG.md`, beside this file, maps every PrimeNG
+component, `.p-*` rule and `--p-*` variable** and has recipes for what has no counterpart.
+
+`MessageService`, `ConfirmationService` and `DialogService` move to `@guildofgleks/ui/primeng-compat` in
+a run over the whole app (no `--path`, and no `--components` or one with `service`). That entry point has
+PrimeNG's names and signatures over this library: `MessageService`, `ToastMessageOptions`,
+`ConfirmationService`, `Confirmation`, `ConfirmEventType`, `DialogService`, `DynamicDialogRef`,
+`DynamicDialogConfig`. **Do not use it in new code**: use `ToastService`, `ConfirmService` and `DialogService`
+from `@guildofgleks/ui/dialog`. What differs from PrimeNG:
+
+- The root component has one `<gog-toast-container />` and one `<gog-dynamic-dialog />`; there is no
+  `<p-toast>`, `<p-confirmDialog>` or `<p-confirmPopup>`, and `key` picks no container (`clear(key)` works).
+- `confirm({ target })` always asks beside the target. Leave `target` out for a dialog.
+- `reject` gets `ConfirmEventType.REJECT` for a dismissal too. `acceptVisible` and `rejectVisible` do nothing.
+- `icon` is a `GogIconName`. HTML in `message` is shown as text.
+- `ref.onClose` emits a microtask after `close()`. `footer`, `templates` and `position` do nothing
+  and warn in dev mode.
+
 Import components where you use them — every one is standalone:
 
 ```ts
 import { Component } from '@angular/core';
-import { ButtonComponent, SelectComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogSelectComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, SelectComponent],
+  imports: [GogButtonComponent, GogSelectComponent],
   template: `
     <gog-select label="Region" [options]="regions" [(value)]="region" />
     <gog-button (gogClick)="save()">Save</gog-button>
@@ -110,12 +140,14 @@ exist.
 - **Every input has a zero-config default.** Nothing requires configuration to render something
   reasonable.
 - **`size` is `GogSize = 'xsm' | 'sm' | 'md' | 'lg' | 'slg'`**, shared by every sized component.
+  **Do not write `'slg'`**: deprecated since 21.21.0, removed in 22.0.0, use `'lg'`.
   Default is `'md'` almost everywhere — exceptions: `gog-accordion` and `gog-table` default to
   `'lg'` (their `size` means row/section density, not form-control size), `gog-paginator`
   defaults to `'sm'`.
 - **`variant` is `GogVariant = 'primary' | 'secondary' | 'outline' | 'ghost'`** on `gog-button`.
-  Status-colored components (`gog-tag`, `gog-badge`) use a different, four-value
-  `GogTagVariant = 'success' | 'danger' | 'warning' | 'info'` instead — don't confuse the two.
+  Status-colored components use a different one: `gog-tag` takes
+  `GogTagVariant = 'success' | 'danger' | 'warning' | 'info'`, and `gog-badge` and `[gogBadge]` take
+  those four and `'neutral'` (`GogBadgeVariant`) — don't confuse the two.
 - **`errorDisplay: GogErrorDisplay = 'auto' | 'manual'`** (default `'manual'`) on every control
   that shows a validation message (inputfield, textarea, select, multiselect, autocomplete,
   radio-group, slider, datepicker). `'manual'`: the field shows `errorMessage` whenever it's
@@ -134,8 +166,11 @@ exist.
 - **`floatLabel: GogFloatLabelVariant = 'none' | 'in' | 'on' | 'over'`** (default `'none'`) on
   the six field controls: inputfield, textarea, select, multiselect, autocomplete, datepicker.
   `'in'` floats up but stays inside the border, `'on'` floats to sit centered on the top border
-  line, `'over'` floats fully above the field. Pair with `floatLabelShowPlaceholder` (default
-  `false`) to reveal the field's own `placeholder` once the label has floated clear.
+  line, `'over'` floats fully above the field. Only `'in'` makes the field taller. Pair with `floatLabelShowPlaceholder` (default
+  `false`) to reveal the field's own `placeholder` once the label has floated clear. It is the
+  whole of a PrimeNG `p-floatlabel`: there is no wrapper element, and an input group — a
+  `gog-inputfield` with `gogInputAddonStart`/`gogInputAddonEnd` — floats its label the same way,
+  starting after the start addon.
 - **`clearable`** (default varies) on inputfield, textarea, select, multiselect, autocomplete,
   datepicker — shows a clear (×) button once the field has content. Off by default everywhere
   except `gog-multiselect`, which had one before the input existed.
@@ -150,11 +185,14 @@ exist.
   ```html
   <gog-select [options]="members" [optionLabel]="nameOf" [optionValue]="null" [(value)]="member" />
   ```
+  **Plain strings and numbers are options too** (since 21.21.0, `gog-picklist` included): `[options]="['Kyiv', 'Lviv']"`
+  needs no accessors, and the value is the string. A property path is ignored for a plain option; a function is
+  called with it, `[optionLabel]="translate"`.
 - **Global defaults via `GOG_CONFIG` / `provideGogConfig(...)`** — see its own section below.
   Precedence is always: the instance's own input (if set) → `GOG_CONFIG` → the component's
   built-in default.
 - **Don't bind both a `model()` and a form directive on the same instance.** Every CVA control
-  (checkbox, toggle, radio-group, inputfield, textarea, select, multiselect, autocomplete,
+  (checkbox, toggle, radio-group, inputfield, numberfield, otp, picklist, textarea, select, multiselect, autocomplete,
   slider, datepicker) exposes its value as both a two-way `model()` (`[(checked)]`, `[(value)]`)
   and, separately, `ControlValueAccessor` for `[formControl]`/`formControlName`. Pick one per
   instance — wiring both gives the value two competing sources of truth.
@@ -171,8 +209,8 @@ exist.
 
   See the per-component tables below for which slot directives exist on which component.
 
-  **Three slots hand over the consumer's own object, and need a type token to check it**:
-  `gogDropdownOption`, `gogButtonToggleOption` and `gogColumnBody`. A template gives the compiler
+  **Four slots hand over the consumer's own object, and need a type token to check it**:
+  `gogDropdownOption`, `gogPicklistOption`, `gogButtonToggleOption` and `gogColumnBody`. A template gives the compiler
   nothing to infer the option or row type from, so unbound their `let-` variable is `unknown` and
   the first property read fails with `TS2571`. Bind the same array the component renders to the
   directive's `…TypeOf` input — it is never read at runtime — instead of writing `$any`:
@@ -256,9 +294,14 @@ Full model is in `README.md`'s Theming section; short version:
 - **Weight is `--gog-font-weight-medium | semibold | bold | heavy`** (500/600/700/900). Every
   component weight reads one of them, so a lighter or heavier house style is four declarations.
 
-- **`--gog-z-base` moves the whole stacking order.** Badge `+1`, toast `+100`, dropdowns, dialogs
-  and menus `+300`, tooltip `+400`, the blocking spinner overlay `+8000`. Set the base to lift
-  the library above your own chrome without disturbing its internal order.
+- **`--gog-z-base` moves the whole stacking order.** Badge `+1`; dropdowns, menus and popovers
+  `+300`; tooltip `+400`; dialogs from `+1000` (`--gog-dialog-z`, one step up per dialog opened,
+  and `+10`/`+20` for the dropdowns and tooltips inside one); the blocking spinner overlay `+8000`;
+  the toast stack `+9999` (`--gog-toast-z-index`). Set the base to lift the library above your
+  own chrome, or another component library's overlays, without disturbing its internal order —
+  beside PrimeNG, whose layers start at 1000–1100 and climb as overlays open, `--gog-z-base: 2000`
+  on `:root` keeps every gog layer above them. Since 21.21.0 the dialogs and the toast stack
+  follow the base too; before, they sat at a fixed 1000 and 9999, under a raised dropdown layer.
 
 - **`--gog-density` is the character layer for spacing** (since 21.7.0, `docs/themes.md`
   iteration 6). It multiplies the ten-step scale `--gog-space-4` … `--gog-space-48`, named
@@ -288,8 +331,8 @@ Full model is in `README.md`'s Theming section; short version:
   already do, and a `* { box-sizing: content-box }` in an app is the only thing that undoes it.
 - Theme switch is a `data-theme` attribute, usually on `<html>`, toggled through the
   `ThemeService` (`inject(ThemeService).setTheme('dark')` / `.toggleTheme()` / `.theme` signal).
-  Ships `light` and `dark`, plus nine importable presets at
-  `@guildofgleks/ui/styles/presets/<name>.css`. **All nine set palette and character** (since
+  Ships `light` and `dark`, plus ten importable presets at
+  `@guildofgleks/ui/styles/presets/<name>.css`. **All ten set palette and character** (since
   21.7.0 — before it, three were palette-only, which made them recoloured defaults):
 
   | Preset                 | Radius | Density | Identity                                         |
@@ -298,10 +341,18 @@ Full model is in `README.md`'s Theming section; short version:
   | `one-dark`/`one-light` | 4px    | 0.9     | editor chrome; identical character, two tones    |
   | `material`             | 4px    | 1.1     | Material Design 3, pill buttons                  |
   | `primeng`              | 6px    | 0.95    | PrimeNG Aura                                     |
+  | `primeng-dark`         | 6px    | 0.95    | Aura dark (since 21.21.0); `primeng`'s character |
   | `ledger`               | 0      | 0.9     | administrative — hard offset shadow, no motion   |
   | `terminal`             | 0      | 0.85    | green phosphor, monospaced throughout, no motion |
   | `bevel`                | 0      | 0.9     | early-web desktop — `outset`/`inset` borders     |
   | `parchment`            | 0      | 1.1     | ink on paper — old-style serif, oxblood          |
+
+  **Binding `primeng-dark` to an app's dark mode** — the library cannot read an app's own
+  `.dark-theme` class, so `ThemeService` carries it. PrimeNG's `darkModeSelector: 'system'` is
+  `provideGogConfig({ theme: { followSystem: true, lightTheme: 'primeng', darkTheme: 'primeng-dark' } })`;
+  a class the app toggles is one more line beside the toggle:
+  `inject(ThemeService).setTheme(dark ? 'primeng-dark' : 'primeng')`. Import both files. In an app
+  whose own themes use `data-theme`, add `theme.attribute: 'data-gog-theme'`.
 
   `material`, `primeng` and `bevel` also set a few genuinely per-component things the character
   layer has no vocabulary for (a pill button, a table's header font, a button bevel that has to
@@ -357,18 +408,21 @@ parent's config**, one level deep per key — it does not replace it.
 | `dropdown`     | `appendToBody`, `direction`, `filter`, `filterPosition`, `virtualize`                 | `gog-select`, `gog-multiselect`. `gog-datepicker`/`gog-autocomplete` honour `appendToBody`/`direction` too (autocomplete has no `filter` box — it filters via the trigger's own text). `virtualize` reaches all three dropdowns; not `gog-table`.                                                                                                                                                                                          |
 | `floatLabel`   | `variant`, `showPlaceholder`                                                          | inputfield, textarea, select, multiselect, autocomplete, datepicker.                                                                                                                                                                                                                                                                                                                                                                       |
 | `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler`.                                                                                                                                                                                                                                                                                                                                          |
-| `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`                                          | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`, `showDropdownButton`                    | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `tooltip`      | `position`, `showDelay`, `hideDelay`                                                  | the `gogTooltip` directive.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `spinner`      | `component`, `variant`                                                                | every spinner the library draws — `gog-spinner`, `gog-spinner-overlay`, and the ones inside `gog-button`, `gog-autocomplete` and `gog-table`, which have no input of their own. `component` takes **your** component and renders it in place of the built-in look. The overlay honoured neither key until 21.10.0, and `gog-table` was simply never listed.                                                                                |
 | `scroll`       | `autoHide`, `hideDelay`, `size`, `overscrollBehavior`, `showTrack`, `horizontalWheel` | `gog-scroll` (and every component that uses one internally).                                                                                                                                                                                                                                                                                                                                                                               |
 | `button`       | `debounce`                                                                            | `gog-button`.                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `ripple`       | `enabled`                                                                             | the press ripple on `gog-button`, `[gogButton]`, `gog-button-toggle-group`, `gog-chip`, `gog-tabs`, `gog-accordion`, `gogCollapsibleTrigger`, `gogMenuItem` and the `gog-select`/`gog-multiselect`/`gog-autocomplete` options. **Off by default.** Each of those takes a `ripple` input that wins over it. Not the `gogRipple` directive — writing that attribute is already the per-element decision.                                     |
 | `inputfield`   | `showSpinButtons`                                                                     | `gog-inputfield`.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `number`       | `locale`                                                                              | `gog-numberfield` (since 21.21.0).                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `textarea`     | `resize`                                                                              | `gog-textarea`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `paginator`    | `showPageSizeSelect`, `pageSizeOptions`                                               | `gog-paginator`, and through it `gog-table`'s built-in pagination.                                                                                                                                                                                                                                                                                                                                                                         |
+| `table`        | `size`                                                                                | `gog-table`'s row density (since 21.21.0). Its own key: a table's `'lg'` default is not a control's `'md'`, so `control.size` does not reach it.                                                                                                                                                                                                                                                                                           |
+| `accordion`    | `size`                                                                                | `gog-accordion` (since 21.21.0), for the same reason.                                                                                                                                                                                                                                                                                                                                                                                      |
+| `paginator`    | `size`, `showPageSizeSelect`, `pageSizeOptions`                                       | `gog-paginator`, and through it `gog-table`'s built-in pagination.                                                                                                                                                                                                                                                                                                                                                                         |
 | `scheduler`    | `monthEventLimit`, `moreEventsAction`, `readonly`                                     | `gog-scheduler` (since 21.20.0). Its `locale`, `firstDayOfWeek` and `timeZone` come from `datepicker`.                                                                                                                                                                                                                                                                                                                                     |
 | `toast`        | `position`, `duration`                                                                | `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`               | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
+| `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`, `attribute`  | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
 | `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, `DialogService`, `ToastService`.                                                                                                                                                                                                                                      |
 
 Anything visual does **not** belong here — override the `--gog-*` token instead.
@@ -383,6 +437,7 @@ provideGogConfig({
   labels: {
     clear: 'Löschen', // inputfield / textarea clear button
     clearSelection: 'Auswahl löschen', // select / multiselect / autocomplete
+    showOptions: 'Optionen anzeigen', // gog-autocomplete's showDropdownButton
     clearDate: 'Datum löschen', // datepicker
     selectAll: 'Alle auswählen', // multiselect panel
     clearAll: 'Alle löschen', // multiselect panel
@@ -391,6 +446,9 @@ provideGogConfig({
     showPassword: 'Passwort anzeigen',
     hidePassword: 'Passwort verbergen',
     closeDialog: 'Schließen',
+    maximizeDialog: 'Dialog maximieren', // a maximizable dialog's button, before the press and after
+    restoreDialog: 'Dialog verkleinern',
+    confirm: 'Bestätigen', // ConfirmService's confirming button; the other one is `cancel`
     closeToast: 'Schließen',
     closeAlert: 'Meldung schließen', // gog-alert's dismiss button
     pagination: 'Seitennavigation',
@@ -404,13 +462,25 @@ provideGogConfig({
     selectRow: 'Zeile auswählen',
     selectAllRows: 'Alle Zeilen auswählen',
     tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
+    filterPlaceholder: 'Suchen...', // the search box in select, multiselect, tree-select, tree and picklist
+    filterEmpty: 'Keine Treffer', // those and autocomplete, when nothing matches
     tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
+    rowDetails: 'Details', // gog-table's button that opens a gogRowDetail
+    tableRowChildren: 'Unterzeilen', // its arrow that shows a row's nested rows
+    tableRowLevel: (level) => `Ebene ${level}`, // hidden words before a nested row's text
+    resizeColumn: 'Spaltenbreite ändern:', // gog-table's resize handle; the column's header follows
+    filterColumn: 'Filtern nach', // its field under a column's title; the header follows
     today: 'Heute',
     thisMonth: 'Aktueller Monat',
     previousMonth: 'Vorheriger Monat',
     nextMonth: 'Nächster Monat',
     previousYear: 'Vorheriges Jahr',
     nextYear: 'Nächstes Jahr',
+    previousYears: 'Vorherige Jahre', // the arrows over gog-calendar's years
+    nextYears: 'Nächste Jahre',
+    thisYear: 'Dieses Jahr', // its footer button with precision="year"
+    chooseMonth: 'Monat wählen', // follows the title in its name: "Juni 2026, Monat wählen"
+    chooseYear: 'Jahr wählen',
     hours: 'Stunden',
     minutes: 'Minuten',
     seconds: 'Sekunden',
@@ -425,12 +495,56 @@ provideGogConfig({
     stepError: 'fehlerhaft',
     stepOptional: 'Optional',
     fileDrop: 'Dateien hierher ziehen oder', // gog-file-upload's prompt
+    fileDropOne: 'Datei hierher ziehen oder', // the same without `multiple`
     fileBrowse: 'durchsuchen',
     fileRemove: (name) => `${name} entfernen`,
     filesAdded: (count) => `${count} Datei(en) hinzugefügt`,
     fileRejected: (name, reason) => `${name} wurde nicht hinzugefügt (${reason})`,
     ratingStar: (value) => `${value} Sterne`, // gog-rating's star names
     ratingValue: (value, max) => (value === null ? 'Nicht bewertet' : `${value} von ${max}`),
+    menubarToggle: 'Menü', // the button gog-menubar folds into
+    splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
+    resizePane: (pane) => `Größe ändern: ${pane}`, // gog-splitter's handle, after the pane it names
+    previousSlide: 'Zurück', // gog-carousel
+    pauseSlides: 'Bilder anhalten',
+    playSlides: 'Bilder abspielen',
+    nextSlide: 'Weiter',
+    goToSlide: (slide) => `Zu Bild ${slide}`,
+    slidePosition: (slide, count) => `${slide} von ${count}`, // and gog-image-viewer
+    imageViewer: 'Bildansicht', // gog-image-viewer
+    closeImageViewer: 'Schließen',
+    previousImage: 'Vorheriges Bild',
+    nextImage: 'Nächstes Bild',
+    zoomIn: 'Vergrößern',
+    zoomOut: 'Verkleinern',
+    imageError: 'Das Bild wurde nicht geladen.',
+    videoPlay: 'Abspielen', // gog-video-player
+    videoPause: 'Pause',
+    videoSeek: 'Position',
+    videoTime: (time, duration) => `${time} von ${duration}`,
+    videoMute: 'Stumm',
+    videoUnmute: 'Ton an',
+    videoVolume: 'Lautstärke',
+    videoCaptions: 'Untertitel',
+    videoCaptionsOff: 'Aus',
+    videoSettings: 'Einstellungen',
+    videoQuality: 'Qualität',
+    videoSpeed: 'Geschwindigkeit',
+    videoFullscreen: 'Vollbild',
+    videoExitFullscreen: 'Vollbild beenden',
+    videoError: 'Das Video kann nicht abgespielt werden.',
+    treeSearch: (tree) => `Suchen: ${tree}`, // gog-tree's search box
+    picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
+    picklistTarget: 'Ausgewählt',
+    picklistAdd: 'Markierte hinzufügen',
+    picklistAddAll: 'Alle hinzufügen',
+    picklistRemove: 'Markierte entfernen',
+    picklistRemoveAll: 'Alle entfernen',
+    picklistUp: 'Nach oben',
+    picklistDown: 'Nach unten',
+    picklistSearch: (list) => `Suchen: ${list}`,
+    picklistMoved: (items, list) => `${items.length} verschoben nach: ${list}`,
+    picklistPosition: (item, position, count) => `${item}, ${position} von ${count}`,
     // gog-scheduler's toolbar; `today` above is its Today button too
     previousPeriod: (view) =>
       ({ month: 'Vorheriger Monat', week: 'Vorherige Woche', day: 'Vorheriger Tag' })[view],
@@ -449,7 +563,7 @@ provideGogConfig({
     deleteEvent: 'Löschen',
     movingEvent: (title) => `„${title}“ verschieben: neuen Beginn wählen`,
     resizingEvent: (title) => `Ende von „${title}“ ändern: wählen, wo er endet`,
-    cancel: 'Abbrechen',
+    cancel: 'Abbrechen', // ConfirmService's other button too
   },
 });
 ```
@@ -494,6 +608,17 @@ provideGogConfig({
 Resolution order at startup: existing `data-theme` on the document → persisted value →
 OS setting (if `followSystem`) → `defaultTheme` → `'light'`.
 
+**`theme.attribute: 'data-gog-theme'`** (since 21.21.0, type `GogThemeAttribute`) — for an app
+whose own themes already live in `data-theme`, as a PrimeNG or hand-rolled theme switcher's often
+do. `ThemeService` then reads and writes `data-gog-theme` on `<html>` and never touches
+`data-theme`; `theme.css` and every preset declare each palette for both attributes, so nothing
+else changes. Do not scope a library theme to `<app-root data-theme="…">` instead: overlays
+appended to `<body>` (`appendToBody`, dialogs, toasts) would fall outside it. A custom theme an
+app declares itself must use the attribute it chose — `[data-gog-theme='mine']`. A theme scoped to
+a subtree (`<section data-gog-theme="slate">`) reaches the dropdown panels, menus, popovers and
+tooltips opened inside it, which render into `<body>`: they carry that attribute across, and an
+app's own `data-theme` on `<body>` is not mistaken for a scope (fixed in 21.21.0).
+
 ### `ToastService`
 
 Root-provided singleton. Requires a `<gog-toast-container />` placed once in your app (see
@@ -507,10 +632,15 @@ this.toast.error('Could not save', {
   isSticky: true,
   actions: [{ label: 'Retry', onClick: () => this.save() }],
 });
-// also: .warning(msg, config?), .info(msg, config?), .show(config), .dismiss(id), .dismissAll()
+// also: .warning(msg, config?), .info(msg, config?), .show(config), .dismiss(id), .dismissAll(group?)
 ```
 
-`ToastConfig`: `{ message, type?, iconName?, iconTemplate?, actions?, dedupeKey?, isSticky?, duration?, position? }`.
+`ToastConfig`: `{ message, title?, type?, iconName?, iconTemplate?, actions?, dedupeKey?, isSticky?, duration?, position?, group? }`.
+
+**`group` clears a set of toasts together** (since 21.21.0): `show({ …, group: 'upload' })`, then
+`dismissAll('upload')` removes those and leaves the rest; `dismissAll()` with no argument still
+removes everything. It is PrimeNG's `MessageService.clear(key)` — `key` there, `group` here, since
+`dedupeKey` already names something else. A sticky toast is `isSticky: true`.
 Repeated calls with the same (explicit or inferred) `dedupeKey` replace the existing toast in
 place instead of stacking a duplicate.
 
@@ -521,15 +651,16 @@ deprecated, until 21.13.0), which is what lets a route that loads them lazily ke
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
 the paginator and select — still land wherever the root does.
 
-Root-provided singleton, imperative dynamic-component dialogs. Requires a `<gog-dialog />`
-placed once in your app (see [gog-dialog](#gog-dialog) below — also **not** automatic).
+Root-provided singleton, imperative dynamic-component dialogs. Requires a `<gog-dynamic-dialog />`
+placed once in your app (see [gog-dynamic-dialog](#gog-dynamic-dialog) below — also **not**
+automatic).
 
 ```ts
 private readonly dialogService = inject(DialogService);
 
 async confirmDelete(): Promise<void> {
   const handle = this.dialogService.open<boolean, ConfirmDialogData>({
-    component: ConfirmationDialogComponent, // or your own component
+    component: GogConfirmationDialogComponent, // or your own component
     role: 'alertdialog',
     // Named by the component's own heading, so the question is not shown twice.
     ariaLabelledBy: 'delete-item-question',
@@ -545,7 +676,18 @@ async confirmDelete(): Promise<void> {
 }
 ```
 
-`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, modal? (default true), closable?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, width?, maxWidth?, role? ('dialog' default | 'alertdialog'), zIndex? }`.
+`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, inputs?, modal? (default true), closable?, closeOnEscape?, closeOnBackdrop?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, ariaDescribedBy?, width?, maxWidth?, height?, side?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
+
+**`closable: false` turns off every way the reader closes it**: the button, Escape and the backdrop.
+`closeOnEscape` and `closeOnBackdrop` set those two on their own (since 21.21.0) — pass
+`closeOnBackdrop: false` for a form. `inputs` sets the component's inputs once, at opening.
+
+**Content opened from a lazy route: pass `injector`** (since 21.21.0). The component is created
+under the `<gog-dynamic-dialog />` outlet, which sits at the app root, so by default it cannot inject a
+service the opening route provides — `NullInjectorError`. `open({ component, injector:
+inject(Injector) })` makes the opener's injector its parent. `providers` adds the caller's own
+tokens to the content's injector; `DIALOG_DATA` and `DIALOG_REF` are provided after them and
+always win.
 
 **Every dialog needs a name: `title`, or `ariaLabelledBy`** (since 21.15.0) — the id of a heading
 inside your component, which wins over `title` when both are set. With neither the panel is an
@@ -556,7 +698,7 @@ already shows its own heading, rather than repeating it as a `title` above it.
 and a press on the page reaches the page and leaves the dialog open — it closes by its own buttons,
 the close button or Escape. Before 21.15.0 its transparent backdrop still covered the viewport and
 closed the dialog on any press.
-`open<TResult, TData>()` returns `{ close(result?), afterClosed: Promise<TResult | undefined> }`. Also:
+`open<TResult, TData>()` returns `{ close(result?), afterClosed: Promise<TResult | undefined>, maximized: Signal<boolean>, setMaximized(value) }`; `DIALOG_REF` has all but `afterClosed`. `DialogConfig` takes `maximizable` and `maximized`, as `gog-dialog` does. Also:
 `closeAll(result?)`, `updatePosition(id, offsetX, offsetY)` (for `draggable` dialogs).
 
 **`open<TResult, TData>()` type-checks `data` against `TData` when you supply both type
@@ -580,7 +722,63 @@ This checks only the call site. `EditDialogComponent` still reads its data via `
 per-call-site type through one shared token, so the receiving half of the round trip is still on
 trust — this closes only the half that can be closed.
 
-The library ships a ready-made `ConfirmationDialogComponent` for yes/no prompts — pass it as
+**For a yes-or-no question use `ConfirmService`** (since 21.21.0), through the same outlet:
+
+```ts
+private readonly confirm = inject(ConfirmService); // from '@guildofgleks/ui/dialog'
+
+if (await this.confirm.ask({ title: 'Delete the order?', confirmText: 'Delete', severity: 'danger' })) {
+  this.remove();
+}
+
+// Or with the work done while the dialog waits; it closes once the request completes.
+await this.confirm.ask({
+  title: 'Delete the order?',
+  description: 'This cannot be undone.',
+  icon: 'trash',
+  severity: 'danger',
+  action: () => this.http.delete(url),
+});
+```
+
+`ask(options: ConfirmOptions): Promise<boolean>` — `true` once confirmed, `false` for Cancel, the
+close button, Escape or a press outside; never `undefined`.
+
+| Option                      | Type                                  | Default                                                          |
+| --------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| `title`                     | `string`                              | required — the question                                          |
+| `description`               | `string`                              | none; describes the `alertdialog` too                            |
+| `confirmText`, `cancelText` | `string`                              | `GOG_CONFIG.labels.confirm` / `cancel`, `'Confirm'` / `'Cancel'` |
+| `severity`                  | `GogSeverity`                         | `'accent'`; `'danger'` opens with the focus on Cancel            |
+| `icon`                      | `GogIconName`                         | none                                                             |
+| `action`                    | `() => void \| Promise \| Observable` | none                                                             |
+| `anchor`                    | `Event \| HTMLElement`                | none — asks in a dialog                                          |
+
+While `action` runs the button is loading and the dialog cannot be closed. If it fails the dialog stays
+open for another try and the error goes to Angular's `ErrorHandler`: **show the reader your own
+message inside `action`**, then rethrow. Return the observable itself; do not subscribe to it.
+
+**Beside the button that asked** — the confirmation popover — for a small question that should not cover the page: pass the click
+event, or the element, as `anchor`. It opens as a popover there, with everything else the same, and needs
+no outlet.
+
+```ts
+// <gog-button severity="danger" (gogClick)="remove($event, row)">Delete</gog-button>
+async remove(event: Event, row: Row): Promise<void> {
+  if (await this.confirm.ask({ title: 'Delete the row?', severity: 'danger', anchor: event })) {
+    this.rows.update((rows) => rows.filter((other) => other !== row));
+  }
+}
+```
+
+`confirm.dismiss()` answers `false` to every question that is open.
+
+Pass the event from its own handler, before any `await`. A press elsewhere, scrolling the element out of
+sight and the element leaving the page are all `false`. From a `gog-menu` item, which is gone once
+pressed, pass the menu's button; with the item itself the question falls back to a dialog. One such
+question is open at a time.
+
+`GogConfirmationDialogComponent` is the same question as a component to open yourself — pass it as
 `component` with `data: { title, description, confirmText, cancelText, titleId? }`; it resolves the
 dialog's result to `true`/`false`. `titleId` is the id its heading renders with — pass the same
 string as the dialog's `ariaLabelledBy`, as the example above does.
@@ -609,11 +807,11 @@ export class EditDialogComponent {
 
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
-**except `gog-table`, `gog-datepicker`/`gog-calendar`, `gog-dialog` with `DialogService`, and
-`gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
-`/dialog` and (since 21.20.0) `/scheduler`. They are the components heavy enough to be worth
+**except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`,
+`gog-drawer`, and `gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
+`/dialog`, (since 21.20.0) `/scheduler` and (since 21.21.0) `/drawer`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
-exported from — `import { TableComponent } from '@guildofgleks/ui'` does not compile.
+exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
 
 ### Buttons & choices
@@ -782,8 +980,10 @@ toggles) — this is a real ARIA distinction, not cosmetic.
 
 | Input                                     | Type                   | Default                             | Notes                                                                                             |
 | ----------------------------------------- | ---------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `label`, `placeholder`                    | `string`               | `''`                                |                                                                                                   |
+| `label`, `ariaLabel`, `placeholder`       | `string`               | `''`                                | `ariaLabel` names a field with no visible `label`; ignored beside one                             |
 | `type`                                    | `GogInputType`         | `'text'`                            | `text`/`password`/`email`/`number`/`search`/`tel`/`url`/`date`/`time`/`datetime-local`            |
+| `name`                                    | `string`               | `''`                                | native attribute on the inner `<input>` — browsers and password managers key autofill by it       |
+| `autocomplete`                            | `string`               | `''` → see notes                    | native attribute; unset is `'current-password'` on `type="password"`, `'off'` otherwise           |
 | `readonly`                                | `boolean`              | `false`                             | value stays focusable and submitted, edits blocked; hides the clear button and stepper            |
 | `maxlength`, `minlength`                  | `number \| null`       | `null`                              | native attributes                                                                                 |
 | `pattern`                                 | `string`               | `''`                                | native attribute, regex source                                                                    |
@@ -804,7 +1004,7 @@ toggles) — this is a real ARIA distinction, not cosmetic.
 | `maskValue`                               | `GogMaskValue`         | `'raw'`                             | what the **form** gets: slot characters only (`'raw'`) or the text as shown (`'formatted'`)       |
 
 Model: `value: string` (always a string, even for `type="number"` — the _form control_ value is
-`number | null`, but the `[(value)]` model mirrors the raw text). CVA: yes.
+`number | null`, but the `[(value)]` model mirrors the raw text). Method `focus(options?)`, since 21.21.0. CVA: yes.
 
 Slots: project `<span gogInputAddonStart>`/`<span gogInputAddonEnd>` (or a `<button>`) for
 custom leading/trailing markup — a normal DOM element with its own `aria-label`, click handler
@@ -854,6 +1054,110 @@ is already that input's form accessor.
 </gog-inputfield>
 ```
 
+#### `gog-numberfield`
+
+A field for a number (since 21.21.0). The value is always `number | null`, in `[(value)]` and in a form.
+
+| Input                                                                    | Type                                             | Default                                                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------ | --------------------------------------------------------- |
+| `value` (model)                                                          | `number \| null`                                 | `null`                                                    |
+| `locale`                                                                 | `string \| undefined`                            | `GOG_CONFIG.number.locale`, then Angular's `LOCALE_ID`    |
+| `currency`                                                               | `string \| undefined`                            | unset — an ISO code, `'EUR'`                              |
+| `fractionDigits`                                                         | `GogFractionDigits` = `number \| { min?, max? }` | unset — the currency's own, or every digit the number has |
+| `grouping`                                                               | `boolean`                                        | `true` — `1 234`                                          |
+| `prefix`, `suffix`                                                       | `string`                                         | `''` — spaces included; hidden while edited               |
+| `min`, `max`                                                             | `number \| null`                                 | `null` — applied on leaving the field                     |
+| `step`                                                                   | `number`                                         | `1`                                                       |
+| `showButtons`                                                            | `boolean`                                        | `false`                                                   |
+| `incrementLabel`, `decrementLabel`                                       | `string \| undefined`                            | `GOG_CONFIG.labels`                                       |
+| `label`, `ariaLabel`, `placeholder`, `name`, `inputId`                   | `string`                                         | same as `gog-inputfield`                                  |
+| `disabled`, `readonly`, `size`, `fullWidth`, `iconStart`, `iconEnd`      |                                                  | same as `gog-inputfield`                                  |
+| `clearable`, `clearAriaLabel`, `floatLabel`, `floatLabelShowPlaceholder` |                                                  | same as `gog-inputfield`                                  |
+| `errorMessage`, `errorDisplay`                                           |                                                  | see conventions                                           |
+
+```html
+<gog-numberfield label="Amount" formControlName="amount" currency="EUR" />
+<gog-numberfield label="Weight" [(value)]="weight" [fractionDigits]="{ max: 3 }" suffix=" kg" />
+<gog-numberfield
+  label="Quantity"
+  [(value)]="quantity"
+  min="1"
+  max="99"
+  [fractionDigits]="0"
+  showButtons
+/>
+```
+
+- **Formatted at rest, plain while edited**: `€1,234.50` becomes `1234.5` under the caret. Do not add a
+  pipe or a mask of your own.
+- **The value follows each key, unbounded and unrounded**; `min`, `max` and `fractionDigits` settle it
+  on leaving or on Enter. A value set from code is never changed, only shown rounded.
+- A comma and a point both type the locale's separator. `1 234,50 €` and `1,234.50` can be pasted.
+- Arrows add `step`, Page Up / Page Down ten steps, Home / End go to `min` / `max` where set.
+- Takes `gogInputAddonStart` / `gogInputAddonEnd`, goes into a `gog-input-group`, and is themed by
+  `--gog-input-*`: it has no tokens of its own.
+- **Not for a phone, a card or a code**: those are text, for a `gog-inputfield` with a `mask`.
+
+#### `gog-otp`
+
+A one-time code from an SMS or an authenticator, a cell to a character (since 21.21.0).
+
+| Input                                                                   | Type                                          | Default                                                  |
+| ----------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------- |
+| `value` (model)                                                         | `string`                                      | `''` — a string: `012345` keeps its zero                 |
+| `length`                                                                | `number`                                      | `6`                                                      |
+| `type`                                                                  | `GogOtpType` = `'numeric' \| 'alphanumeric'`  | `'numeric'`                                              |
+| `groupSize`                                                             | `number`                                      | `0` — `3` draws `123 – 456`; the value has no dash       |
+| `cellShape`                                                             | `GogOtpCellShape` = `'rectangle' \| 'square'` | `'rectangle'` — taller than wide                         |
+| `masked`                                                                | `boolean`                                     | `false` — dots, for a PIN                                |
+| `autocomplete`                                                          | `string`                                      | `'one-time-code'` — a phone offers the code from the SMS |
+| `label`, `ariaLabel`, `name`, `inputId`, `disabled`, `readonly`, `size` |                                               | same as `gog-inputfield`                                 |
+| `errorMessage`, `errorDisplay`                                          |                                               | see conventions                                          |
+
+Output: `(gogComplete)` — the code, when the reader fills the last cell; not for a value set from code.
+
+```html
+<gog-otp label="Code from the SMS" [(value)]="code" (gogComplete)="verify($event)" />
+<gog-otp label="PIN" length="4" masked autocomplete="off" formControlName="pin" />
+```
+
+- An incomplete code puts `{ gogOtp: { actual, required } }` on the form control; an empty one is
+  `Validators.required`'s to judge.
+- A pasted `123-456` gives `123456`.
+- The cells are themed by `--gog-input-*`; `--gog-otp-gap`, `--gog-otp-cell-ratio` (a rectangle's width to
+  its height), `--gog-otp-separator-color` and `--gog-otp-caret-width` are its own.
+
+#### `gog-input-group`
+
+Fields, buttons and text joined into one row (21.21.0). For an icon, a unit or a small button
+_inside_ one field use `gogInputAddonStart`/`End` instead.
+
+```html
+<gog-input-group ariaLabel="Phone">
+  <gog-select class="code" ariaLabel="Country code" [options]="codes" [(value)]="code" />
+  <gog-inputfield ariaLabel="Number" [(value)]="phone" />
+  <gog-button>Check</gog-button>
+</gog-input-group>
+
+<gog-input-group ariaLabel="Weight">
+  <gog-inputfield ariaLabel="Weight" type="number" />
+  <span gogInputGroupText>kg</span>
+</gog-input-group>
+```
+
+| Input       | Type                   | Default                            | Notes                                                 |
+| ----------- | ---------------------- | ---------------------------------- | ----------------------------------------------------- |
+| `ariaLabel` | `string`               | `''`                               | makes the row a `role="group"`; names no field inside |
+| `size`      | `GogSize \| undefined` | `'md'` (`GOG_CONFIG.control.size`) | for everything inside with no `size` of its own       |
+
+- Takes `gog-inputfield`, `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-datepicker`,
+  `gog-button`, `[gogButton]` and text in a `gogInputGroupText`. **They must be its direct children**:
+  a wrapper element takes the corners and the width meant for the control in it.
+- Fields share the space evenly, buttons and text take their own. **Set one field's width with
+  `flex`** (`.code { flex: 0 0 7rem; }`); `width` is not read in a flex row that shares its space.
+- Every `floatLabel` works, and an error shows under its own field.
+- Its rules come with `styles/index.css`.
+
 #### `gogMask` — input masking
 
 `input[gogMask]` (`GogMaskDirective`, from `@guildofgleks/ui/mask` or the root) formats a native
@@ -892,17 +1196,18 @@ Types: `GogMask`, `GogMaskTokens`, `GogMaskValue`, `GogMaskState`.
 
 | Input                                                                    | Type                                                                          | Default                                        |
 | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------- |
-| `label`, `placeholder`                                                   | `string`                                                                      | `''`                                           |
+| `label`, `ariaLabel`, `placeholder`                                      | `string`                                                                      | `''`                                           |
 | `rows`                                                                   | `number`                                                                      | `4`                                            |
 | `readonly`                                                               | `boolean`                                                                     | `false`                                        |
 | `maxlength`, `minlength`                                                 | `number \| null`                                                              | `null`                                         |
 | `spellcheck`                                                             | `boolean \| null`                                                             | `null`                                         |
 | `inputId`                                                                | `string`                                                                      | `''` → generated, same as inputfield           |
+| `name`                                                                   | `string`                                                                      | `''`; native attribute on the `<textarea>`     |
 | `resize`                                                                 | `GogTextareaResize \| undefined` (`'vertical'\|'horizontal'\|'both'\|'none'`) | `'vertical'`; via `GOG_CONFIG.textarea.resize` |
 | `errorMessage`, `errorDisplay`, `disabled`, `size`, `fullWidth`          |                                                                               | same shape as inputfield                       |
 | `clearable`, `clearAriaLabel`, `floatLabel`, `floatLabelShowPlaceholder` |                                                                               | same shape as inputfield                       |
 
-Model: `value: string`. CVA: yes.
+Model: `value: string`. Method `focus(options?)`, since 21.21.0. CVA: yes.
 
 ```html
 <gog-textarea label="Notes" formControlName="notes" [rows]="6" resize="vertical" />
@@ -920,7 +1225,7 @@ and multiselect unless noted otherwise):
 | Input                                                  | Type                                    | Default                                                      | Notes                                                                               |
 | ------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `label`, `ariaLabel`, `placeholder`                    | `string`                                | `''`, `''`, `'Select...'`                                    |                                                                                     |
-| `options`                                              | `readonly TOption[]`                    | `[]`                                                         | your own objects                                                                    |
+| `options`                                              | `readonly TOption[]`                    | `[]`                                                         | your own objects, or plain strings and numbers                                      |
 | `optionLabel`                                          | accessor                                | `'name'`                                                     | path or fn                                                                          |
 | `optionValue`                                          | accessor \| `null`                      | `'id'`                                                       | `null` = emit the option object                                                     |
 | `optionDisabled`                                       | accessor                                | `'disabled'`                                                 |                                                                                     |
@@ -932,8 +1237,8 @@ and multiselect unless noted otherwise):
 | `filterMatch`                                          | `((option, query) => boolean) \| null`  | `null`                                                       | custom matcher, else case-insensitive substring on the resolved label               |
 | `errorMessage`, `errorDisplay`                         |                                         | `''`, `'manual'`                                             |                                                                                     |
 | `size`                                                 | `GogSize \| undefined`                  | `'md'`                                                       |                                                                                     |
-| `dropdownDirection`                                    | `'auto' \| 'up' \| 'down' \| undefined` | `'auto'`                                                     |                                                                                     |
-| `dropdownZIndex`, `dropdownWidth`, `dropdownMaxHeight` |                                         | `null`                                                       | only meaningful with `appendToBody`                                                 |
+| `dropdownDirection`                                    | `'auto' \| 'up' \| 'down' \| undefined` | `'auto'`                                                     | `'auto'` opens down whenever the panel fits there                                   |
+| `dropdownZIndex`, `dropdownWidth`, `dropdownMaxHeight` |                                         | `null`                                                       | only meaningful with `appendToBody`; a width may exceed the panel token             |
 | `appendToBody`                                         | `boolean \| undefined`                  | `false`                                                      | renders the panel into `<body>` — needed inside a scroll/overflow-clipped container |
 | `disabled`, `fullWidth`                                |                                         | `false`, `true`                                              |                                                                                     |
 | `floatLabel`, `floatLabelShowPlaceholder`              |                                         | `'none'`, `false`                                            |                                                                                     |
@@ -950,7 +1255,22 @@ CVA: yes, both. Slots (shared): `<ng-template gogDropdownChevron let-open>` (cus
 `open` is `GogDropdownChevronContext`'s, since 21.15.0 — the library turns only its own chevron, so a
 custom one draws its open state from `open`, the rule `gogAccordionChevron` follows),
 `<ng-template gogDropdownOption [gogDropdownOptionTypeOf]="options" let-opt let-selected="selected" let-label="label">`
-(custom option row, on all three — the `TypeOf` binding types `opt`). Multiselect adds `<ng-template gogMultiselectClearIcon>`.
+(custom option row, on all three — the `TypeOf` binding types `opt`). `gog-select` also takes
+`<ng-template gogDropdownValue [gogDropdownValueTypeOf]="options" let-opt let-label="label">`, since
+21.21.0: what the closed field shows for the chosen option, in place of its label. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
+
+Outputs, since 21.21.0, on every dropdown field (`gog-tree-select` too): `gogOpened: void` and
+`gogClosed: void`, whatever opened or closed the panel. Load options in `gogOpened` when they are not
+worth a request before.
+
+**`dataKey: string` (default `''`), since 21.21.0, with `[optionValue]="null"`**: the property, or path to
+one, that says which object a value is. Without it objects are compared by identity, and an option that a
+server sent again as a new object is not shown as the chosen one. `dataKey="id"` fixes that on
+`gog-select`, `gog-multiselect` and `gog-autocomplete`; what is emitted is still the whole object.
+
+Methods (via template ref), since 21.21.0: `focus(options?)`, `openPanel()`, `closePanel()` on every
+dropdown field, and, where there is a search box, `resetFilter()` and the signal `visibleOptions()` — what
+the search leaves.
 
 **`virtualize` for a list in the thousands, and only when you mean it.** Unwindowed, 10 000
 options build 10 000 DOM rows to show about six: measured in Chrome that is 512ms before the panel
@@ -1010,6 +1330,48 @@ the app rather than per dropdown, which is usually the right place for it.
 />
 ```
 
+#### `gog-picklist`
+
+Two lists and the moves between them, for choosing many and putting them in order (since 21.21.0).
+The value is an array, as in `gog-multiselect`: the right list is the options it names, in its
+order, and the left one is the rest.
+
+| Input                                                     | Type       | Default                                                                                             |
+| --------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `options`, `optionLabel`, `optionValue`, `optionDisabled` |            | same as `gog-select`                                                                                |
+| `value` (model)                                           | `TValue[]` | `[]`                                                                                                |
+| `dataKey`                                                 | `string`   | `''` — with `[optionValue]="null"`: the field that says which option a chosen object is, for copies |
+| `sourceLabel`, `targetLabel`                              | `string`   | `'Available'`, `'Selected'` — the lists' titles; app-wide in `GOG_CONFIG.labels`                    |
+| `filter`                                                  | `boolean`  | `false` — a search box over each list                                                               |
+| `filterPlaceholder`, `filterEmptyMessage`, `filterMatch`  |            | same as `gog-select`                                                                                |
+| `reorder`                                                 | `boolean`  | `false` — up and down buttons, and `Alt` + arrows, for the right list                               |
+| `height`                                                  | `string`   | `--gog-picklist-height` — of each list, any CSS length                                              |
+| `label`, `ariaLabel`, `disabled`, `size`                  |            | same as `gog-inputfield`                                                                            |
+| `errorMessage`, `errorDisplay`                            |            | see conventions                                                                                     |
+
+Output: `(valueChange)`. Slot: `gogPicklistOption`, the row in both lists, with `$implicit` (the
+option), `label`, `marked` and `disabled`; bind `gogPicklistOptionTypeOf` to the same `options`.
+
+```html
+<gog-picklist
+  label="Team"
+  [options]="users"
+  optionLabel="fullName"
+  optionValue="id"
+  filter
+  reorder
+  [(value)]="teamIds"
+/>
+```
+
+- Click marks, `Ctrl`/`Shift` + click mark more, a tap toggles; a double click or `Enter` moves.
+  From the keyboard: arrows, `Shift` + arrows, `Space`, `Ctrl` + `A`.
+- While a list is searched, "all" is what was found, and the right list cannot be put in order.
+- A disabled option stays in the list it is in. A value with no option is kept and not drawn.
+- The lists stack when the component is narrower than 560px. Give it a parent with a width: it takes
+  all of it and has none of its own.
+- Every row is in the DOM: for thousands of options use `gog-multiselect` with `virtualize`.
+
 #### `gog-autocomplete`
 
 Shares `GogDropdownBase` too, but the trigger is a real `<input>` (combobox pattern,
@@ -1022,6 +1384,7 @@ filters/searches off what's typed in the field itself.
 | `filterLocal`                                                                           | `boolean`              | `true`         | narrow `options` client-side as you type; turn **off** when `gogSearch` already returns a filtered server list (avoids double-filtering) |
 | `minLength`                                                                             | `number \| undefined`  | `1`            | via `GOG_CONFIG.autocomplete.minLength`                                                                                                  |
 | `openOnFocus`                                                                           | `boolean \| undefined` | `true`         | via `GOG_CONFIG.autocomplete.openOnFocus`                                                                                                |
+| `showDropdownButton`                                                                    | `boolean \| undefined` | `false`        | a chevron button that shows the whole list and hides it, since 21.21.0; via `GOG_CONFIG.autocomplete.showDropdownButton`                 |
 | `searchDebounce`                                                                        | `number \| undefined`  | `300`          | ms before `gogSearch` fires; via `GOG_CONFIG.autocomplete.searchDebounce`                                                                |
 | `loading`                                                                               | `boolean`              | `false`        | shows a spinner in the trailing slot                                                                                                     |
 | `emptyMessage`                                                                          | `string`               | `'No matches'` |                                                                                                                                          |
@@ -1036,7 +1399,29 @@ now a template compile error. Use `placeholder` and `emptyMessage`. `filterMatch
 Outputs: `gogSearch: string` (debounced query — wire your server lookup here),
 `gogLoadMore: void` (panel scrolled to the end — fetch the next page).
 
+Slots: `gogDropdownOption`; `gogDropdownChevron` for `showDropdownButton`; and, since 21.21.0,
+`<ng-template gogAutocompleteFooter let-query>` (`GogAutocompleteFooterDirective`), markup under the
+options that stays in sight while they scroll. `query` is the text in the field. A press in it leaves the
+panel open and the caret in the field; Tab goes from the field into it, Escape comes back.
+
+```html
+<gog-autocomplete #city [options]="cities()" showDropdownButton (gogOpened)="load()">
+  <ng-template gogAutocompleteFooter let-query>
+    <gog-button size="sm" variant="ghost" (gogClick)="add(query); city.closePanel()"
+      >Add "{{ query }}"</gog-button
+    >
+  </ng-template>
+</gog-autocomplete>
+```
+
+The button opens whatever `options` holds and does not emit `gogSearch`, so with a server behind it load
+the list in `gogOpened`.
+
 Model: `value: TValue | null`. CVA: yes.
+
+**With a server behind it, set `[optionValue]="null"`** and keep the whole option as the value: the field
+can then show it while `options` does not hold it, before the first search or after another one (since
+21.21.0). An id alone shows nothing until its option is loaded.
 
 **`forceSelection` matters.** On (default): the field always ends up reflecting a real
 selection — free-typed text that matches nothing snaps back on blur/Escape. Off: what the user
@@ -1062,6 +1447,7 @@ text — Escape only closes the panel — and the typed text is read from `gogSe
 | `label`, `ariaLabel`                     | `string`               | `''`    |
 | `size`                                   | `GogSize \| undefined` | `'md'`  |
 | `indeterminate`, `disabled`, `fullWidth` | `boolean`              | `false` |
+| `value`                                  | `unknown`              | unset   |
 
 Model: `checked: boolean`. CVA: yes. Slot: `<ng-template gogCheckboxIcon>` for a custom tick
 icon (the checked glyph only — the indeterminate dash is drawn by the stylesheet).
@@ -1074,6 +1460,23 @@ its children rather than from its own presses — `[checked]="allSelected()"` pl
 ```html
 <gog-checkbox label="I agree to the terms" formControlName="agree" />
 ```
+
+**Group mode — several checkboxes, one array** (since 21.21.0). Give each checkbox a `value` and
+bind them all to the same array-valued control; each adds or removes its own value. The form value
+is the array, `checked` mirrors membership. This is PrimeNG's `<p-checkbox [value]>` with an array
+model; without `value` the checkbox stays binary, as before.
+
+```html
+@for (tag of tags; track tag.id) {
+<gog-checkbox [label]="tag.name" [value]="tag.id" formControlName="tagIds" />
+}
+```
+
+Membership compares like `gog-select`: primitives as strings (`'1'` matches `1`), objects by
+identity — bind ids rather than freshly built objects. A press emits a new array (pressed values
+appended), never a mutated one. A control holding something other than an array or `null` renders
+every box unchecked and warns in dev mode. Without a form, bind `[checked]`/`(checkedChange)` per
+box as for any checkbox.
 
 #### `gog-toggle`
 
@@ -1096,15 +1499,15 @@ Model: `checked: boolean`. CVA: yes.
 
 #### `gog-radio-group`
 
-| Input                                            | Type                                                                    | Default                           |
-| ------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------- |
-| `options`                                        | your objects (`GogRadioOption`'s `{ id, label, disabled? }` by default) | `[]`                              |
-| `optionLabel` / `optionValue` / `optionDisabled` | property path or function                                               | `'label'` / `'id'` / `'disabled'` |
-| `label`, `ariaLabel`, `name`                     | `string`                                                                | `''`                              |
-| `size`                                           | `GogSize \| undefined`                                                  | `'md'`                            |
-| `disabled`, `fullWidth`                          | `boolean`                                                               | `false`                           |
-| `orientation`                                    | `GogOrientation`                                                        | `'vertical'`                      |
-| `errorMessage`, `errorDisplay`                   |                                                                         | `''`, `'manual'`                  |
+| Input                                            | Type                                                                                                  | Default                           |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `options`                                        | your objects, or plain strings and numbers (`GogRadioOption`'s `{ id, label, disabled? }` by default) | `[]`                              |
+| `optionLabel` / `optionValue` / `optionDisabled` | property path or function                                                                             | `'label'` / `'id'` / `'disabled'` |
+| `label`, `ariaLabel`, `name`                     | `string`                                                                                              | `''`                              |
+| `size`                                           | `GogSize \| undefined`                                                                                | `'md'`                            |
+| `disabled`, `fullWidth`                          | `boolean`                                                                                             | `false`                           |
+| `orientation`                                    | `GogOrientation`                                                                                      | `'vertical'`                      |
+| `errorMessage`, `errorDisplay`                   |                                                                                                       | `''`, `'manual'`                  |
 
 Model: `value: string | number | null`. CVA: yes. `optionValue` must give a string or a number,
 since that is what `value` holds; there is no `[optionValue]="null"` here as there is on select.
@@ -1197,12 +1600,13 @@ file a pick or drop refused.
   file is never checked against it. The component checks every file, picked or dropped, against
   `accept`, `maxSize` and `maxFiles` (which counts files already chosen). `gogFileMatchesAccept(file,
 accept)` is exported for the same check elsewhere.
-- **Without `multiple`** it holds one file, and a new one replaces it.
+- **`multiple`** takes several files at once, chosen or dropped, and adds each pick to the last. Without it
+  the field holds one file, and a new one replaces it.
 - **The real `<input type="file">` is the control**, laid over the zone: it is focusable, named by
   `label` (or `ariaLabel`), described by `hint` and the error, and opens with Enter or Space.
 - A polite live region says what happened ("2 files added", "setup.exe was not added: its type is
   not accepted"); removing a file moves focus to the next remove button, or the input. Words come
-  from `GOG_CONFIG.labels`: `fileDrop`, `fileBrowse`, and the formatters `fileRemove(name)`,
+  from `GOG_CONFIG.labels`: `fileDrop` (and `fileDropOne`, without `multiple`), `fileBrowse`, and the formatters `fileRemove(name)`,
   `filesAdded(count)`, `fileRejected(name, reason)`.
 
 #### `gog-rating`
@@ -1219,6 +1623,7 @@ A score out of a few stars, to give or to show.
 | `value`               | `number \| null` (model; and CVA) | `null`                             |
 | `max`                 | `number`                          | `5`                                |
 | `readonly`            | `boolean`                         | `false`                            |
+| `allowHalf`           | `boolean`                         | `false`                            |
 | `clearable`           | `boolean`                         | `false`                            |
 | `label` / `ariaLabel` | `string`                          | `''`                               |
 | `errorMessage`        | `string`                          | `''`                               |
@@ -1229,6 +1634,8 @@ A score out of a few stars, to give or to show.
 - **Interactive, it is a radio group** — the stars are drawn over native radios, so it is one tab
   stop, the arrow keys move the rating, and each star is read as "3 stars". The pointer previews
   the score a press would give. `null` means not rated.
+- **`allowHalf`** (since 21.21.0): each star's leading half is a score of its own, so the reader can give
+  3.5, and an arrow key moves by half. A half is half as wide to press: prefer `size="lg"` on a phone.
 - **`clearable`**: a press on the chosen star, or Space on it, sets `null`. Off, a rating once given
   can only change.
 - **`readonly` is a picture, not a control**: one `role="img"` named "Rated 4.7 out of 5" (with
@@ -1240,7 +1647,7 @@ A score out of a few stars, to give or to show.
 
 #### `gog-datepicker` / `gog-calendar`
 
-**Import from `@guildofgleks/ui/datepicker`** — `DatepickerComponent`, `CalendarComponent`, `GogCalendarDay` and `GogDatepickerValue`; the date
+**Import from `@guildofgleks/ui/datepicker`** — `GogDatepickerComponent`, `GogCalendarComponent`, `GogCalendarDay`, `GogDatePrecision` and `GogDatepickerValue`; the date
 helpers (`formatDate`, `parseDate`, …) and `GogDateRange` stay in the root. **The root does not export them** (it did,
 deprecated, until 21.13.0), which is what lets a route that loads them lazily keep their code out of
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
@@ -1254,28 +1661,31 @@ time; it has no week or day view and nothing that places events on dates. A book
 schedule or a month of appointments wants `gog-scheduler` (`@guildofgleks/ui/scheduler`, since
 21.20.0), not this component bent into one.
 
-| Input                                                 | Type                                         | Default                       | Notes                                                                        |
-| ----------------------------------------------------- | -------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
-| `inputId`, `label`, `ariaLabel`, `placeholder`        | `string`                                     | `''`                          |                                                                              |
-| `selectionMode`                                       | `GogDateSelectionMode` (`'single'\|'range'`) | `'single'`                    |                                                                              |
-| `min`, `max`                                          | `Date \| null`                               | `null`                        |                                                                              |
-| `disabledDates`                                       | `((date: Date) => boolean) \| null`          | `null`                        | predicate, not a list                                                        |
-| `defaultMonth`                                        | `Date \| null`                               | `null`                        | which month opens when nothing is selected                                   |
-| `numberOfMonths`                                      | `number`                                     | `1`                           | `2` is what makes a range picker usable                                      |
-| `showTime`, `hourFormat`, `minuteStep`, `showSeconds` |                                              | `false`, `'24'`, `1`, `false` |                                                                              |
-| `showTodayButton`                                     | `boolean`                                    | `true`                        | **selects** today                                                            |
-| `showThisMonthButton`                                 | `boolean`                                    | `false`                       | only moves the _view_, leaves selection alone                                |
-| `format`                                              | `string \| null`                             | `null`                        | display/parse pattern (`'dd.MM.yyyy'`); derived from `showTime` when unset   |
-| `locale`                                              | `string \| undefined`                        | `'en-US'`                     | via `GOG_CONFIG.datepicker.locale`                                           |
-| `firstDayOfWeek`                                      | `number \| undefined`                        | locale's own                  | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                   |
-| `timeZone`                                            | `string \| undefined`                        | the browser's own             | IANA name, via `GOG_CONFIG.datepicker.timeZone` — see below (21.20.0)        |
-| `allowTextInput`                                      | `boolean`                                    | `true`                        | typed text parsed against `format`; unparseable drafts don't clear the value |
-| `inline`                                              | `boolean`                                    | `false`                       | renders the calendar with no field/panel                                     |
-| `disabled`, `fullWidth`                               |                                              | `false`, `true`               |                                                                              |
-| `clearable`, `clearAriaLabel`                         |                                              | `false`, `'Clear date'`       |                                                                              |
-| `errorMessage`, `errorDisplay`, `size`                |                                              | `''`, `'manual'`, `'md'`      |                                                                              |
-| `floatLabel`, `floatLabelShowPlaceholder`             |                                              | `'none'`, `false`             |                                                                              |
-| `appendToBody`, `dropdownDirection`, `dropdownZIndex` |                                              | `false`, `'auto'`, `null`     |                                                                              |
+| Input                                                 | Type                                          | Default                       | Notes                                                                                      |
+| ----------------------------------------------------- | --------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `inputId`, `label`, `ariaLabel`, `placeholder`        | `string`                                      | `''`                          |                                                                                            |
+| `selectionMode`                                       | `GogDateSelectionMode` (`'single'\|'range'`)  | `'single'`                    |                                                                                            |
+| `precision`                                           | `GogDatePrecision` (`'day'\|'month'\|'year'`) | `'day'`                       | what is picked — see below (21.21.0)                                                       |
+| `min`, `max`                                          | `Date \| null`                                | `null`                        |                                                                                            |
+| `highlightedDates`                                    | `((date: Date) => boolean) \| null`           | `null`                        | days to wash with the range colour; picking is unchanged (21.21.0)                         |
+| `disabledDates`                                       | `((date: Date) => boolean) \| null`           | `null`                        | predicate, not a list                                                                      |
+| `defaultMonth`                                        | `Date \| null`                                | `null`                        | which month opens when nothing is selected                                                 |
+| `numberOfMonths`                                      | `number`                                      | `1`                           | `2` is what makes a range picker usable                                                    |
+| `showTime`, `hourFormat`, `minuteStep`, `showSeconds` |                                               | `false`, `'24'`, `1`, `false` |                                                                                            |
+| `showTodayButton`                                     | `boolean`                                     | `true`                        | **selects** today                                                                          |
+| `showThisMonthButton`                                 | `boolean`                                     | `false`                       | only moves the _view_, leaves selection alone                                              |
+| `format`                                              | `string \| null`                              | `null`                        | display/parse pattern (`'dd.MM.yyyy'`); derived from `precision` and `showTime` when unset |
+| `locale`                                              | `string \| undefined`                         | `'en-US'`                     | via `GOG_CONFIG.datepicker.locale`                                                         |
+| `firstDayOfWeek`                                      | `number \| undefined`                         | locale's own                  | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                                 |
+| `timeZone`                                            | `string \| undefined`                         | the browser's own             | IANA name, via `GOG_CONFIG.datepicker.timeZone` — see below (21.20.0)                      |
+| `allowTextInput`                                      | `boolean`                                     | `true`                        | typed text parsed against `format`; unparseable drafts don't clear the value               |
+| `inline`                                              | `boolean`                                     | `false`                       | renders the calendar with no field/panel                                                   |
+| `disabled`, `fullWidth`                               |                                               | `false`, `true`               |                                                                                            |
+| `clearable`, `clearAriaLabel`                         |                                               | `false`, `'Clear date'`       |                                                                                            |
+| `errorMessage`, `errorDisplay`, `size`                |                                               | `''`, `'manual'`, `'md'`      |                                                                                            |
+| `floatLabel`, `floatLabelShowPlaceholder`             |                                               | `'none'`, `false`             |                                                                                            |
+| `appendToBody`, `dropdownDirection`, `dropdownZIndex` |                                               | `false`, `'auto'`, `null`     |                                                                                            |
+| `openCalendarLabel`                                   | `string \| undefined`                         | `'Open calendar'`             | the field's calendar button; via `GOG_CONFIG.labels.openCalendar`                          |
 
 Model: `value: Date | GogDateRange | null` (`GogDateRange = { start: Date | null; end: Date | null }`).
 CVA: yes. Output: `gogDateSelect: GogDatepickerValue` (since 21.15.0) — a selection made in the
@@ -1287,6 +1697,20 @@ Labels: `todayLabel`, `thisMonthLabel`, `previousMonthLabel`, `nextMonthLabel`,
 as `gog-calendar`, handed to the calendar inside the field (all nine since 21.15.0; before, only the
 first two). Unset, each resolves through `GOG_CONFIG.labels`.
 
+**`locale` formats dates; it translates nothing.** Month and weekday names, the date order and the
+first day of the week follow `locale` (`Intl`), but the buttons and screen-reader names —
+"Today", "This month", "Open calendar", "Clear date", the month/year arrows — are English until
+`GOG_CONFIG.labels` says otherwise. An app in another language sets both, once, at the root:
+
+```ts
+provideGogConfig({
+  datepicker: { locale: 'de-DE' },
+  labels: { today: 'Heute', thisMonth: 'Dieser Monat', openCalendar: 'Kalender öffnen' },
+});
+```
+
+The full list of keys is in [`labels` — translating the library](#labels--translating-the-library).
+
 `gog-calendar` (usable standalone) takes most of the same date/range/time inputs directly, plus
 `gogDateSelect: output<GogDatepickerValue>()` fired only on a _complete_ selection. It resolves
 `locale` and `firstDayOfWeek` from `GOG_CONFIG.datepicker` itself, so a standalone calendar
@@ -1294,6 +1718,30 @@ honours an app-wide locale without being handed one; its navigation, shortcut an
 (`todayLabel`, `thisMonthLabel`, `previousMonthLabel`, `nextMonthLabel`, `previousYearLabel`,
 `nextYearLabel`, `hoursLabel`, `minutesLabel`, `secondsLabel`) resolve through
 `GOG_CONFIG.labels` the same way.
+
+**Several separate days** (21.21.0) are `gog-calendar` only: `selectionMode="multiple"` with the model
+`dates: readonly Date[]`, earliest first. A press adds a day and a second press takes it back; `value`,
+`gogDateSelect` and the time section are not used. `gog-datepicker` has no such mode.
+
+```html
+<gog-calendar selectionMode="multiple" [(dates)]="days" />
+```
+
+**Months and years** (21.21.0). The title over the days is a button: it opens the year's months,
+and the year over those opens a decade of years. That is a way around the calendar and picks
+nothing. To pick a month or a year, set `precision`:
+
+```html
+<gog-datepicker label="Period" precision="month" [(value)]="month" />
+```
+
+- **The value is still a `Date`**: the first day of the month or year, at midnight. **A range's `end`
+  is the first day of its last month too**, so filter up to the end of that month, not up to `end`.
+- The field shows and reads `MM.yyyy` or `yyyy`. An app's `GOG_CONFIG.datepicker.format` gives the
+  order and the separator (`MM/dd/yyyy` becomes `MM/yyyy`); a `format` on the field is used as it is.
+- `min` and `max` count by whole months or years, and `disabledDates` is asked about the first day.
+  `showTime`, `numberOfMonths` and `showThisMonthButton` have no effect, and the "Today" button
+  reads "This month" or "This year".
 
 **Time zone** (21.20.0). `timeZone` — on either component, or once as
 `GOG_CONFIG.datepicker.timeZone` — is an IANA name (`'Europe/Berlin'`, `'UTC'`) the field and the
@@ -1311,7 +1759,8 @@ back to the browser zone. A fixed zone also makes server and browser render the 
 included, and focus returns to the field. In the grid the arrows move by a day and by a week,
 <kbd>Home</kbd>/<kbd>End</kbd> go to the ends of the week, <kbd>PageUp</kbd>/<kbd>PageDown</kbd>
 change the month and with <kbd>Shift</kbd> the year, and <kbd>Enter</kbd> or <kbd>Space</kbd>
-picks. The 42 cells are one tab stop, not 42.
+picks. The 42 cells are one tab stop, not 42. Over months and years the arrows
+move by one and by a row, and <kbd>PageUp</kbd>/<kbd>PageDown</kbd> change the year or the decade.
 
 Also exported for direct reuse: `formatDate(date, pattern)`, `parseDate(text, pattern)`, and a
 family of date-math helpers (`addDays`, `addMonths`, `isSameDay`, `isWithinBounds`, …) from
@@ -1347,25 +1796,25 @@ Decorative by default. `[ariaHidden]="false"` makes it a named image — `role="
 `aria-label` from `title`, else from `name` — for an icon that carries meaning no text beside it
 repeats. Inside a button with no text, name the button instead (`ariaLabel` on `gog-button`).
 
-The package ships **136** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
+The package ships **142** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
 and inlined so the package keeps zero runtime dependencies:
 
-| Group                | Names                                                                                                                                                                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Chevrons & arrows    | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `arrow-left`, `arrow-right`                                                                                                                                              |
-| Confirm & dismiss    | `check`, `close`, `checkbox`, `checkbox-checked`                                                                                                                                                                                        |
-| Status               | `success`, `error`, `warning`, `info`                                                                                                                                                                                                   |
-| Sorting              | `sort`, `sort-up`, `sort-down`, `filter`                                                                                                                                                                                                |
-| Actions              | `search`, `plus`, `minus`, `trash`, `pencil`, `copy`, `download`, `upload`, `refresh`, `external-link`                                                                                                                                  |
-| Chrome               | `menu`, `more-horizontal`, `more-vertical`, `settings`                                                                                                                                                                                  |
-| Objects & state      | `user`, `lock`, `mail`, `calendar`, `clock`, `eye`, `eye-off`, `star`, `star-filled`                                                                                                                                                    |
-| Navigation & layout  | `home`, `arrow-up`, `arrow-down`, `arrow-up-right`, `chevrons-left`, `chevrons-right`, `chevrons-up-down`, `log-in`, `log-out`, `grid`, `list`, `dashboard`, `layers`, `sliders`, `drag`, `maximize`, `minimize`, `zoom-in`, `zoom-out` |
-| More actions         | `save`, `share`, `link`, `send`, `printer`, `archive`, `bookmark`, `flag`, `pin`, `undo`, `redo`, `clipboard`, `power`                                                                                                                  |
-| Files & media        | `file`, `file-text`, `folder`, `folder-open`, `paperclip`, `image`, `camera`, `video`, `mic`, `play`, `pause`, `volume`, `volume-off`, `cloud`, `database`, `code`, `terminal`                                                          |
-| Communication        | `bell`, `bell-off`, `message`, `inbox`, `phone`, `at-sign`, `globe`, `map-pin`                                                                                                                                                          |
-| People & status      | `users`, `user-plus`, `heart`, `thumbs-up`, `thumbs-down`, `help`, `ban`, `shield`, `shield-check`, `key`, `unlock`, `history`, `hourglass`, `zap`, `sparkles`, `lightbulb`                                                             |
-| Commerce & data      | `shopping-cart`, `credit-card`, `wallet`, `tag`, `gift`, `package`, `truck`, `building`, `briefcase`, `percent`, `chart-bar`, `chart-pie`, `trending-up`, `trending-down`, `activity`                                                   |
-| Appearance & devices | `sun`, `moon`, `monitor`, `smartphone`, `wifi`, `wifi-off`, `book-open`                                                                                                                                                                 |
+| Group                | Names                                                                                                                                                                                                                                                                   |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chevrons & arrows    | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `arrow-left`, `arrow-right`                                                                                                                                                                              |
+| Confirm & dismiss    | `check`, `close`, `checkbox`, `checkbox-checked`                                                                                                                                                                                                                        |
+| Status               | `success`, `error`, `warning`, `info`                                                                                                                                                                                                                                   |
+| Sorting              | `sort`, `sort-up`, `sort-down`, `filter`                                                                                                                                                                                                                                |
+| Actions              | `search`, `plus`, `minus`, `trash`, `pencil`, `copy`, `download`, `upload`, `refresh`, `external-link`                                                                                                                                                                  |
+| Chrome               | `menu`, `more-horizontal`, `more-vertical`, `settings`                                                                                                                                                                                                                  |
+| Objects & state      | `user`, `lock`, `mail`, `calendar`, `clock`, `eye`, `eye-off`, `star`, `star-filled`                                                                                                                                                                                    |
+| Navigation & layout  | `home`, `arrow-up`, `arrow-down`, `arrow-up-right`, `chevrons-left`, `chevrons-right`, `chevrons-up`, `chevrons-down`, `chevrons-up-down`, `log-in`, `log-out`, `grid`, `list`, `dashboard`, `layers`, `sliders`, `drag`, `maximize`, `minimize`, `zoom-in`, `zoom-out` |
+| More actions         | `save`, `share`, `link`, `send`, `printer`, `archive`, `bookmark`, `flag`, `pin`, `undo`, `redo`, `clipboard`, `power`                                                                                                                                                  |
+| Files & media        | `file`, `file-text`, `file-plus`, `folder`, `folder-open`, `folder-plus`, `paperclip`, `image`, `camera`, `video`, `mic`, `play`, `pause`, `volume`, `volume-off`, `cloud`, `database`, `code`, `terminal`                                                              |
+| Communication        | `bell`, `bell-off`, `message`, `inbox`, `phone`, `at-sign`, `globe`, `map-pin`                                                                                                                                                                                          |
+| People & status      | `users`, `user-plus`, `heart`, `thumbs-up`, `thumbs-down`, `help`, `ban`, `shield`, `shield-check`, `key`, `unlock`, `history`, `hourglass`, `zap`, `sparkles`, `lightbulb`                                                                                             |
+| Commerce & data      | `shopping-cart`, `credit-card`, `wallet`, `tag`, `gift`, `package`, `truck`, `building`, `briefcase`, `percent`, `chart-bar`, `chart-pie`, `trending-up`, `trending-down`, `activity`                                                                                   |
+| Appearance & devices | `sun`, `moon`, `monitor`, `smartphone`, `wifi`, `wifi-off`, `book-open`, `graduation-cap`                                                                                                                                                                               |
 
 A few names are shorter than Lucide's own, for the word an app reaches for: `home` (Lucide's
 `house`), `grid` (`layout-grid`), `dashboard` (`layout-dashboard`), `sliders`
@@ -1382,6 +1831,22 @@ almost nothing needs. If you want a filled variant of something else, register i
 
 `Object.keys(ICON_DEFS)` is the runtime list, if you need to enumerate them (an icon picker, a
 gallery). Do not hand-copy the names into an array — that is what goes stale.
+
+**Most glyphs load on first use** (since 21.21.0). The 27 that library components draw themselves
+— chevrons, `close`, `check`, the statuses, the sort arrows, the password eye — ship with every
+component. The other 109 live in `@guildofgleks/ui/icons`, which `gog-icon` imports the first time
+it is asked for one of them, so an app that never names one never downloads them (about 5.5 kB
+over the wire). What that means in practice:
+
+- **Server rendering is unaffected.** The server waits for the glyphs, the HTML carries the
+  `<svg>`, and hydration keeps it on screen while the client fetches the chunk.
+- **Without SSR, such an icon appears one chunk request after the first render.** To draw every
+  built-in immediately, register them eagerly — `provideGogIcons(ICON_DEFS)` with `ICON_DEFS`
+  imported from `@guildofgleks/ui/icons`. Any static import of `ICON_DEFS` makes the set eager.
+- **In unit tests**, `await fixture.whenStable()` waits for the chunk like any pending work; a
+  synchronous `detectChanges()` alone sees such an icon empty.
+- **An unknown name** is reported (the dev-mode warning) once the catalogue has arrived and does
+  not have it.
 
 ```html
 <gog-icon name="calendar" />
@@ -1460,6 +1925,13 @@ keep directives of your own on it — `routerLink`, `href`, `target`, `download`
 and anything else keep working because they were never brokered through an input in the first
 place. That is also why the library still has no `@angular/router` dependency.
 
+**Never `<gog-button routerLink>` or `<gog-button href>`.** It half-works, which is worse than
+failing: `href` on the custom element does nothing, and Angular's `RouterLink`, finding no anchor,
+puts `tabindex="0"` on the host — a second, nameless tab stop in front of the real button — and
+navigates on click with no link semantics and no "open in new tab". In dev mode `gog-button` warns
+when its host carries `href`, `routerLink` or `tabindex` (since 21.21.0). Write
+`<a gogButton routerLink="…">`.
+
 Two things it deliberately does not do: no `disabled` on an `<a>` (there is no such thing — drop
 the `href` or render a real `<button>`), and no loading state (the spinner is a projected child a
 directive cannot add without taking over the element's content).
@@ -1531,6 +2003,29 @@ keeps its own inputs.
 - **The ring between avatars is the page background** (`--gog-avatar-group-ring-color`). On a card
   or a panel, set it to that surface: `style="--gog-avatar-group-ring-color: var(--gog-surface-color)"`.
 
+#### `gog-badge`
+
+A count, a short mark or a dot in a line of text: a heading, a tab, a table cell (since 21.21.0).
+
+| Input       | Type                                                                    | Default                               |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------- |
+| `value`     | `string \| number \| null \| undefined`                                 | `null`                                |
+| `variant`   | `GogBadgeVariant` (`'success'\|'danger'\|'warning'\|'info'\|'neutral'`) | `'danger'`                            |
+| `size`      | `GogSize`                                                               | `'md'` — 24px                         |
+| `max`       | `number`                                                                | `99` — beyond this, renders `99+`     |
+| `dot`       | `boolean`                                                               | `false` — bare dot, one size          |
+| `ariaLabel` | `string`                                                                | `''` — read out in place of the value |
+
+```html
+<h2>Orders <gog-badge [value]="orders()?.length" variant="neutral" /></h2>
+<gog-badge value="NEW" variant="success" />
+<gog-badge dot variant="warning" ariaLabel="Unsaved changes" />
+```
+
+**A zero is shown**, unlike `[gogBadge]`; `null`, `undefined` and `''` show nothing and take no room.
+Use `variant="neutral"` for a plain count: the default is red, for one that needs attention. To pin a
+badge to a button or an avatar use `[gogBadge]`, below; to say a status in words use `gog-tag`.
+
 #### `[gogBadge]` — directive, not a component
 
 Decorates an existing element (a button, an icon, an avatar) with a count/status dot — it never
@@ -1540,7 +2035,7 @@ wraps its host.
 | ---------------- | --------------------------------------------------------------------------- | -------------------------------- |
 | `gogBadge`       | `string \| number \| null`                                                  | `null` — the content             |
 | `badgePosition`  | `GogBadgePosition` (`'top-end'\|'top-start'\|'bottom-end'\|'bottom-start'`) | `'top-end'`                      |
-| `badgeVariant`   | `GogTagVariant`                                                             | `'danger'`                       |
+| `badgeVariant`   | `GogBadgeVariant`                                                           | `'danger'`                       |
 | `badgeDot`       | `boolean`                                                                   | `false` — bare dot, no text      |
 | `badgeMax`       | `number`                                                                    | `99` — beyond this, renders `N+` |
 | `badgeHidden`    | `boolean`                                                                   | `false`                          |
@@ -1563,6 +2058,36 @@ belongs to rather than on its icon.
 <gog-button gogBadge="12" badgeAriaLabel="12 unread">Inbox</gog-button>
 <gog-icon name="info" gogBadge badgeDot />
 ```
+
+#### `gog-split-button`
+
+Since 21.21.0. A main action, and beside it a small button that opens a menu of the others:
+
+```html
+<gog-split-button [menu]="more" (gogClick)="save()">Save</gog-split-button>
+
+<gog-menu #more ariaLabel="Other ways to save">
+  <button gogMenuItem (click)="saveAndClose()">Save and close</button>
+</gog-menu>
+```
+
+| Input       | Type                              | Default                                    | Notes                                                           |
+| ----------- | --------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| `menu`      | `GogMenuComponent` (required)     |                                            | opens under the small button, growing towards the main one      |
+| `variant`   | `GogVariant`                      | `'primary'`                                | as on `gog-button`                                              |
+| `severity`  | `GogSeverity`                     | `'accent'`                                 | as on `gog-button`                                              |
+| `size`      | `GogSize`                         | `'md'`, via `GOG_CONFIG.control.size`      |                                                                 |
+| `disabled`  | `boolean`                         | `false`                                    | both buttons                                                    |
+| `loading`   | `boolean`                         | `false`                                    | a spinner on the main one, and neither answers                  |
+| `fullWidth` | `boolean`                         | `false`                                    |                                                                 |
+| `joined`    | `boolean`                         | `false`                                    | no gap between the two; an outlined pair shares one line anyway |
+| `type`      | `'button' \| 'submit' \| 'reset'` | `'button'`                                 | the main button's                                               |
+| `ariaLabel` | `string \| null`                  | `null`                                     | the main button's name, when its content is not one             |
+| `menuLabel` | `string`                          | `labels.splitButtonMenu`, `'More options'` | the second button's name                                        |
+
+Output: `gogClick` — the main button. The menu's items have their own `(click)`.
+
+Tokens: `--gog-split-button-radius`, `-divider-width`, `-toggle-padding`; everything else is `--gog-button-*`.
 
 #### `gog-chip`
 
@@ -1719,6 +2244,92 @@ directives with the component.
   `gog-skeleton`. Not an error either: a failed request is `gog-alert`. When the last item vanishes
   by its own button, placing focus (usually on the empty state's action) is the app's.
 - No border or fill of its own: put it in a `gog-card`, `gog-panel`, or in place of a table.
+
+#### `gog-carousel` + `gogCarouselItem`
+
+Since 21.21.0. Photos, or anything else, in a row: one or a few in view, moved by a swipe, a trackpad, the
+arrows, the dots or the arrow keys.
+
+```html
+<gog-carousel [items]="photos()" [(activeIndex)]="index" ariaLabel="Photos of room 12" />
+
+<gog-carousel [items]="rooms()" [itemsPerView]="3" ariaLabel="Rooms">
+  <ng-template gogCarouselItem let-room let-index="index" let-active="active">…</ng-template>
+</gog-carousel>
+```
+
+| Input              | Type                            | Default  | Notes                                                                               |
+| ------------------ | ------------------------------- | -------- | ----------------------------------------------------------------------------------- |
+| `items`            | `readonly T[]`                  | `[]`     | without a template, photos: `GogImage`                                              |
+| `activeIndex`      | `model<number>`                 | `0`      | the first slide in view, from 0                                                     |
+| `itemsPerView`     | `number`                        | `1`      | `1.2` shows the edge of the next one                                                |
+| `loop`             | `boolean`                       | `false`  | an endless row: after the last slide the first again, and `activeIndex` starts over |
+| `autoplayInterval` | `number`                        | `0`      | milliseconds between slides; `0` never moves by itself                              |
+| `clickable`        | `boolean`                       | `false`  | makes every slide a button                                                          |
+| `showArrows`       | `boolean`                       | `true`   |                                                                                     |
+| `indicator`        | `'dots' \| 'counter' \| 'none'` | `'dots'` | past ten slides or so use `'counter'`                                               |
+| `ariaLabel`        | `string`                        | `''`     | names the region; dev mode warns without it                                         |
+
+Output: `(gogItemClick)` → `{ item, index }`, with `clickable`.
+
+- `GogImage` is `{ src, alt, caption?, thumbnail? }`. Its box is 16:9 and the photo fills it:
+  `--gog-carousel-image-aspect-ratio`, `--gog-carousel-image-fit`.
+- `[gogCarouselItemTypeOf]="rooms()"` types `let-room`. With `clickable` the template must hold no buttons or
+  links of its own.
+- To open a photo in full, share the index with `gog-image-viewer` (below).
+- With `loop` any slide can be the first in view, so there are as many dots as slides. The row is drawn with
+  copies past its ends; they are `inert`, but a template runs for them too, so keep ids out of it.
+- The arrows show while the pointer or the focus is on the slides, and always on a touch screen.
+  `--gog-carousel-arrow-idle-opacity: 1` keeps them in sight.
+- `autoplayInterval` waits under the pointer, under the keyboard's focus and behind a modal, stops at the last
+  slide without `loop`, starts paused under "reduce motion", and always has a button that stops it.
+- Labels: `pauseSlides`, `playSlides`, `previousSlide`, `nextSlide`, `goToSlide`, `slidePosition`.
+  Tokens: `--gog-carousel-*`.
+
+#### `gog-video-player`
+
+Since 21.21.0. A `<video>` with controls in the app's theme: play, seek, volume, captions, speed, full screen.
+
+```html
+<gog-video-player src="tour.mp4" poster="tour.jpg" ariaLabel="A tour of the building" />
+
+<gog-video-player ariaLabel="A tour of the building">
+  <source src="tour.webm" type="video/webm" />
+  <source src="tour.mp4" type="video/mp4" />
+  <track kind="captions" src="tour.en.vtt" srclang="en" label="English" default />
+</gog-video-player>
+```
+
+| Input           | Type                                            | Default                        | Notes                                                         |
+| --------------- | ----------------------------------------------- | ------------------------------ | ------------------------------------------------------------- |
+| `src`           | `string \| undefined`                           | `undefined`                    | or `<source>` elements inside                                 |
+| `qualities`     | `readonly GogVideoQuality[]`                    | `[]`                           | copies to choose from, `{ label, src? }`, the first one plays |
+| `quality`       | `model<string \| undefined>`                    | `undefined`                    | the `label` that plays; unset is the first                    |
+| `poster`        | `string \| undefined`                           | `undefined`                    | the picture before it plays                                   |
+| `ariaLabel`     | `string`                                        | `''`                           | names the player; dev mode warns without it                   |
+| `playbackRates` | `readonly number[]`                             | `[0.5, 0.75, 1, 1.25, 1.5, 2]` | one or none hides the choice                                  |
+| `preload`       | `'none' \| 'metadata' \| 'auto'`                | `'metadata'`                   | native                                                        |
+| `loop`          | `boolean`                                       | `false`                        | native                                                        |
+| `muted`         | `boolean`                                       | `false`                        | native                                                        |
+| `autoplay`      | `boolean`                                       | `false`                        | native; browsers allow it only with `muted`                   |
+| `crossorigin`   | `'anonymous' \| 'use-credentials' \| undefined` | `undefined`                    | native; for a `<track>` of another origin                     |
+
+Outputs: `(gogPlay)`, `(gogPause)`, `(gogEnded)`. Through a template reference: `play()`, `pause()` and `media`,
+the `<video>` itself, for the rest: `player.media.currentTime = 42`.
+
+- It is as wide as its container, and 16:9 whatever the video: `--gog-video-player-aspect-ratio`.
+- The bar lies over the picture, white on a shade in every theme, and goes away while the video plays and the
+  pointer is still. Captions move up while it is there, except cues with a `line` of their own.
+- A press on the picture plays and pauses, a double one is the full screen. A finger's first tap brings the bar;
+  two taps at a side move 10 seconds.
+- Keys with the focus inside: Space or K, the arrows for 5 seconds and the volume, J and L for 10 seconds, 0–9,
+  Home and End, M, C, F.
+- Give a video with speech a captions track.
+- The captions button turns them on and off; language, quality and speed are in the settings menu. Another
+  quality goes on from the same second. All copies should be the same cut.
+- It plays what the browser plays. HLS or DASH need their own library, attached to `media`; list its levels in
+  `qualities` without a `src` and switch it from `(qualityChange)`.
+- Labels: `GOG_CONFIG.labels.video*`. Tokens: `--gog-video-player-*`.
 
 #### `gog-spinner` / `gog-spinner-overlay`
 
@@ -1920,7 +2531,7 @@ description the host had whenever the tooltip was closed.
 
 #### `gog-scheduler<T>`
 
-**Import from `@guildofgleks/ui/scheduler`** (since 21.20.0) — `SchedulerComponent`,
+**Import from `@guildofgleks/ui/scheduler`** (since 21.20.0) — `GogSchedulerComponent`,
 `GogSchedulerEventDirective` and the types below (`GogSchedulerEventChange`,
 `GogSchedulerMoreAction` among them). The root does not export it, so a route that
 loads it lazily keeps it out of the initial bundle.
@@ -1984,7 +2595,9 @@ resource columns.
 ```
 
 **The slot** `gogSchedulerEvent` fills each event's button; the button — colour, name, keyboard —
-stays the scheduler's, so put text and icons in it, not controls. Its context
+stays the scheduler's, so put text and icons in it, not controls. Bind `gogSchedulerEventTypeOf` to
+the same array as `events` to type `let-` variables as your own event type — it is never read at
+runtime (see _The custom-content slot pattern_). Its context
 (`GogSchedulerEventContext<T>`): `$implicit`/`event`, `title`, `start`, `end` (instants), `allDay`,
 `time` (the range on the scheduler's clock and locale, `''` for all-day — use it rather than
 `start.getHours()`, which reads the browser's zone) and `view`.
@@ -2064,21 +2677,149 @@ hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-col
 `-agenda-date-width`, `-agenda-time-width`, `-loading-opacity`, `-resize-size` (the end handle),
 `-drag-shadow`, `-selection-bg` (the stretch dragged across to create).
 
+#### `gog-tree`
+
+Since 21.21.0. A tree of your own objects: name the fields, as on `gog-select`, and change nothing in the
+data.
+
+```html
+<gog-tree
+  ariaLabel="Departments"
+  [nodes]="departments"
+  selectionMode="checkbox"
+  [(selection)]="selectedIds"
+  [(expanded)]="openIds"
+  filter
+/>
+```
+
+| Input                | Type                                                | Default                               | Notes                                                                         |
+| -------------------- | --------------------------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| `nodes`              | `readonly TNode[]`                                  | `[]`                                  | the top level; never changed                                                  |
+| `nodeLabel`          | `GogOptionAccessor<TNode, string>`                  | `'name'`                              | a path or a function, like the five below                                     |
+| `nodeKey`            | `GogOptionAccessor<TNode, unknown>`                 | `'id'`                                | unique in the whole tree; what `selection` and `expanded` hold                |
+| `nodeChildren`       | `GogOptionAccessor<TNode, readonly TNode[]>`        | `'children'`                          |                                                                               |
+| `nodeDisabled`       | `GogOptionAccessor<TNode, boolean>`                 | `'disabled'`                          | cannot be chosen, can still be opened                                         |
+| `nodeIcon`           | `GogOptionAccessor<TNode, GogIconName> \| null`     | `null`                                | an icon before the label                                                      |
+| `nodeLeaf`           | `GogOptionAccessor<TNode, boolean>`                 | `'leaf'`                              | with `loadChildren`: known to have none, so no arrow                          |
+| `loadChildren`       | `((node: TNode) => Promise \| Observable) \| null`  | `null`                                | children on first opening, below                                              |
+| `selectionMode`      | `'none' \| 'single' \| 'multiple' \| 'checkbox'`    | `'none'`                              | `'none'`: a click on a row opens it                                           |
+| `leavesOnly`         | `boolean`                                           | `false`                               | only nodes without children are in `selection`; a click on any other opens it |
+| `selection`          | `readonly TKey[]` (two-way)                         | `[]`                                  | keys, an array in every mode                                                  |
+| `expanded`           | `readonly TKey[]` (two-way)                         | `[]`                                  | keys of the open nodes                                                        |
+| `guides`             | `boolean`                                           | `false`                               | lines from a node to its children                                             |
+| `filter`             | `boolean`                                           | `false`                               | a search box; shows the matches, their parents, and what is under them        |
+| `filterMatch`        | `((node: TNode, query: string) => boolean) \| null` | `null`                                | unset, the label contains the query                                           |
+| `filterPlaceholder`  | `string`                                            | `'Search...'`                         |                                                                               |
+| `filterEmptyMessage` | `string`                                            | `'No matches'`                        |                                                                               |
+| `ariaLabel`          | `string`                                            | `''`                                  | give it always                                                                |
+| `maxHeight`          | `string`                                            | `''`                                  | any CSS length; past it the tree scrolls inside itself                        |
+| `size`               | `GogSize`                                           | `'md'`, via `GOG_CONFIG.control.size` |                                                                               |
+
+Outputs: `gogNodeClick` (the node; a click or Enter) and `gogLoadError` (`{ node, error }`). Methods:
+`expandAll()`, `collapseAll()`, `reload(key?)`, and `nodeOf(element)`, which is made for a context menu:
+`[gogContextMenuResolve]="tree.nodeOf"`.
+
+**Checkboxes.** A node with children is checked when all of them are, and shows a dash when some are.
+`selection` then holds the key of every checked node, parents included. Reading is looser than writing: a
+parent's key alone means everything under it, and all the leaves mean the parent. Checking a parent skips
+disabled nodes, and during a search the ones it hides. A key with no node in the tree stays in
+`selection`. With `leavesOnly` a parent can still be checked, and `selection` holds only the leaves — and the
+key of a checked branch whose children have not been loaded.
+
+**`loadChildren`** is asked of a node whose children are `undefined` or `null` — `[]` says there are none —
+when it is first opened. The answer is kept by key, so it outlives new `nodes`; `reload(key)` forgets it. A
+node whose children failed to come closes, and opening it again asks again:
+
+```ts
+load = (folder: Folder) => this.http.get<Folder[]>(`/api/folders/${folder.id}/children`);
+```
+
+**Custom rows** — `gogTreeNode`, in place of the icon and the label. Its context: the node, `label`, `level`,
+`expanded`, `expandable`, `selected`, `partial`, `disabled`; bind `gogTreeNodeTypeOf` to the same `nodes` to
+type it. A button or a link inside does not select the
+row.
+
+```html
+<gog-tree ariaLabel="Folders" [nodes]="folders">
+  <ng-template gogTreeNode [gogTreeNodeTypeOf]="folders" let-folder let-label="label">
+    {{ label }} <gog-badge [value]="folder.count" variant="neutral" />
+  </ng-template>
+</gog-tree>
+```
+
+**Keyboard**: one tab stop. ArrowUp/ArrowDown, Home and End move; ArrowRight opens a node, then goes into it;
+ArrowLeft closes it, then goes to its parent (the two swap in RTL); `*` opens every node beside this one; a
+letter goes to the next label it starts. Space chooses, Enter chooses and raises `gogNodeClick`. With
+`'multiple'`: a click adds a node or takes it away, Shift with a click or Space adds all the way from the
+last one, and Ctrl+A adds all in sight.
+
+It is not a form control, and has no drag and drop and no `virtualize`.
+
+Tokens: `--gog-tree-*`; the boxes are `--gog-checkbox-*`. Label: `GOG_CONFIG.labels.treeSearch`.
+
+#### `gog-tree-select`
+
+Since 21.21.0. A field that opens a `gog-tree` and holds the key, or the keys, of what is chosen there.
+A form control.
+
+```html
+<gog-tree-select
+  label="Departments"
+  [nodes]="departments"
+  selectionMode="checkbox"
+  [(value)]="departmentIds"
+  filter
+  clearable
+/>
+```
+
+From `gog-tree`, with the same meaning and defaults: `nodes`, `nodeLabel`, `nodeKey`, `nodeChildren`,
+`nodeDisabled`, `nodeIcon`, `nodeLeaf`, `loadChildren`, `leavesOnly`, `expanded` (two-way),
+`filterPlaceholder`, `filterEmptyMessage`, `filterMatch`, the `gogTreeNode` slot, `(gogLoadError)` and
+`reload(key?)`. From `gog-select`: `label`, `ariaLabel`, `placeholder`, `clearable`, `clearAriaLabel`,
+`minWidth`, `errorMessage`, `errorDisplay`, `size`, `dropdownDirection`, `dropdownZIndex`,
+`dropdownWidth`, `dropdownMaxHeight`, `appendToBody`, `disabled`, `fullWidth`, `floatLabel`,
+`floatLabelShowPlaceholder`, `filter` (also `GOG_CONFIG.dropdown.filter`) and the `gogDropdownChevron`
+slot. Its own:
+
+| Input           | Type                                   | Default    | Notes                                                                                   |
+| --------------- | -------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
+| `selectionMode` | `'single' \| 'multiple' \| 'checkbox'` | `'single'` | `'single'` closes the panel on a choice; the others keep it open, and a click toggles   |
+| `value`         | `TValue` (two-way)                     | `null`     | `'single'`: a key or `null`. Otherwise an array of keys, `[]` when cleared              |
+| `missingLabel`  | `((key: unknown) => string) \| null`   | `null`     | names a chosen key that has no node, such as one in a branch not loaded; unset, the key |
+
+With checkboxes the field names a node checked whole once, not everything under it; what does not fit is
+`+N`, with the whole list in a tooltip. `value` is what `gog-tree`'s `selection` would be — every checked
+node, parents included — unless `leavesOnly` is set.
+
+The panel opens on what is chosen, with the way to it open. Children brought by `loadChildren` stay while
+it is closed.
+
+**Keyboard**: Enter or Space opens and closes; an arrow goes into the panel, to the search box first if
+there is one, and ArrowDown from there to the tree; then the tree's own keys. Escape closes and goes back to
+the field, Tab goes on past it.
+
+Tokens: `--gog-tree-select-panel-max-height`, `--gog-tree-select-panel-padding`; the field and the panel are
+`--gog-multiselect-*`, the rows `--gog-tree-*`.
+
 ### Layout & navigation
 
 #### `gog-accordion`
 
-| Input                             | Type                                                                               | Default                                                     |
-| --------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `items`                           | `readonly GogAccordionItem[]` (`{ id, title, disabled?, [key: string]: unknown }`) | `[]`                                                        |
-| `size`                            | `GogSize`                                                                          | `'lg'` (not `'md'` — see conventions)                       |
-| `expandFirst`, `multi`, `loading` | `boolean`                                                                          | `false`                                                     |
-| `skeletonCount`                   | `number`                                                                           | `3` — rows shown while `loading` and `items` is still empty |
-| `showChevron`                     | `boolean`                                                                          | `true`                                                      |
-| `headingLevel`                    | `2\|3\|4\|5\|6 \| undefined`                                                       | `undefined` — wraps headers in `role="heading"` when set    |
-| `ripple`                          | `boolean \| undefined`                                                             | `false`; via `GOG_CONFIG.ripple.enabled`                    |
+| Input                             | Type                                                                               | Default                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `items`                           | `readonly GogAccordionItem[]` (`{ id, title, disabled?, [key: string]: unknown }`) | `[]`                                                           |
+| `size`                            | `GogSize \| undefined`                                                             | `'lg'` (not `'md'`); via `GOG_CONFIG.accordion.size`           |
+| `expandFirst`, `multi`, `loading` | `boolean`                                                                          | `false`                                                        |
+| `skeletonCount`                   | `number`                                                                           | `3` — rows shown while `loading` with no `items` or panels yet |
+| `showChevron`                     | `boolean`                                                                          | `true`                                                         |
+| `headingLevel`                    | `2\|3\|4\|5\|6 \| undefined`                                                       | `undefined` — wraps headers in `role="heading"` when set       |
+| `ripple`                          | `boolean \| undefined`                                                             | `false`; via `GOG_CONFIG.ripple.enabled`                       |
 
-Model: `openIds: ReadonlySet<string | number>`. Output: `gogToggle: { item, open }`.
+Models: `openIds: ReadonlySet<string | number>`, and `openId: string | number | null` — the one open
+section, for single-open mode. They mirror each other, so bind one; writing `openId` closes every
+other section, so with `multi` bind `openIds`. Output: `gogToggle: { item, open }`.
 
 Slots: `<ng-template gogAccordionHeader let-item let-open="open">`,
 `<ng-template gogAccordionContent let-item>`, `<ng-template gogAccordionChevron let-item let-open="open">`.
@@ -2093,6 +2834,39 @@ that is a title if you want it to match.
   <ng-template gogAccordionContent let-item>{{ item.answer }}</ng-template>
 </gog-accordion>
 ```
+
+**`gog-accordion-panel` — sections with markup of their own.** `items` suits like things sharing one
+template; when the sections differ, declare each one instead of switching on `item.id`. Everything
+else (`multi`, `openId`, `expandFirst`, `loading`, sizes, keyboard) is the accordion's and works the
+same.
+
+| Input      | Type                            | Default                                                           |
+| ---------- | ------------------------------- | ----------------------------------------------------------------- |
+| `panelId`  | `string \| number \| undefined` | generated — set it when `openId`/`openIds` must name the panel    |
+| `title`    | `string`                        | `''` — the header text, unless a `gogAccordionHeader` replaces it |
+| `disabled` | `boolean`                       | `false`                                                           |
+
+```html
+<gog-accordion [(openId)]="section">
+  <gog-accordion-panel panelId="contact" title="Contact"><app-contact-form /></gog-accordion-panel>
+  <gog-accordion-panel panelId="billing" [disabled]="!canBill()">
+    <ng-template gogAccordionHeader let-open="open">Billing <gog-tag>New</gog-tag></ng-template>
+    <ng-template gogAccordionContent><app-billing /></ng-template>
+  </gog-accordion-panel>
+</gog-accordion>
+```
+
+- Content written directly in a panel is created at once and hidden while closed. Inside
+  `gogAccordionContent` it is created the first time the panel opens, and kept — `gogTabContent`'s
+  rule.
+- `gogAccordionHeader` and `gogAccordionChevron` inside a panel apply to that panel; on the accordion
+  they apply to every panel without its own. `let-item` and `gogToggle`'s `item` are
+  `{ id, title, disabled }`.
+- `id`, `class` and `data-*` on a panel stay yours: it is the row's own element, so `id="billing"`
+  is an anchor target. The input is `panelId` for that reason.
+- Put panels directly in the accordion, `@if` and `@for` included. One inside a wrapper component
+  opens and closes, but `expandFirst` and `loading` do not count it, and it draws the outer border
+  and corners of a first and last row.
 
 #### `gog-collapsible` + `gogCollapsibleTrigger` / `gogCollapsibleContent`
 
@@ -2388,7 +3162,7 @@ interface GogStep {
 | `visiblePages`                  | `number`                                         | `5` — `'window'` mode only                         |
 | `showFirstPage`, `showLastPage` | `boolean`                                        | `false` — `'window'` mode only                     |
 | `siblingCount`                  | `number`                                         | `2` — `'ellipsis'` mode only                       |
-| `size`                          | `GogSize`                                        | `'sm'`                                             |
+| `size`                          | `GogSize \| undefined`                           | `'sm'`; via `GOG_CONFIG.paginator.size`            |
 | `disabled`, `ariaLabel`         |                                                  | `false`, `'Pagination'`                            |
 | `totalRecords`                  | `number \| null`                                 | `null` — see below                                 |
 | `pageSize`                      | `model<number>`                                  | `10` — two-way bindable                            |
@@ -2403,6 +3177,11 @@ input-driven: `GOG_CONFIG.labels.previousPage`/`nextPage`, and `labels.page`, a
 should not say "current" in the name as well, or it is heard twice.
 
 Models: `page: number` (1-based, self-clamps) and `pageSize: number`.
+
+**`gogPaginate` is the one event to load rows from**, since 21.21.0: `GogPaginateEvent`
+(`{ page, pageSize, first }`, `first` being the 0-based index of the page's first row). It comes once
+for a press, a new page size or `goTo(page)`, and not when the app binds `page` or the page is clamped.
+`pageChange` and `pageSizeChange` both fire when a new size returns to page 1.
 
 **Give it `totalRecords` instead of `totalPages` when you know the row count** — it then derives
 the page count from `pageSize` itself, which is what removes the
@@ -2433,7 +3212,7 @@ they never asked to be.
 
 #### `gog-table<T>`
 
-**Import from `@guildofgleks/ui/table`** — `TableComponent`, `GogColumn` and its template directives, `defaultCompare`, and the table's
+**Import from `@guildofgleks/ui/table`** — `GogTableComponent`, `GogColumn` and its template directives, `defaultCompare`, and the table's
 event and context types. **The root does not export them** (it did,
 deprecated, until 21.13.0), which is what lets a route that loads them lazily keep their code out of
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
@@ -2459,9 +3238,13 @@ not. Import `GogTableEmptyDirective` from `@guildofgleks/ui/table`.
 | `totalPosition` | `'left'\|'right'\|'opposite'` | `'opposite'` |
 | `loading` | `boolean` | `false` |
 | `showColumnBorders` | `boolean` | `false` |
+| `striped` | `boolean` | `false` |
+| `showHeader` | `boolean` | `true` |
+| `rowClass` | `((row: T, index: number) => string) \| null` | `null` |
+| `rowStyle` | `((row: T, index: number) => Record<string, string>) \| null` | `null` |
 | `stickyHeader` | `boolean` | `false` — pair with `maxHeight` |
 | `maxHeight` | `string \| null` | `null` — any CSS length |
-| `size` | `GogSize` | `'lg'` (row density — not `'md'`) |
+| `size` | `GogSize \| undefined` | `'lg'` (row density — not `'md'`); via `GOG_CONFIG.table.size`. The built-in pagination follows `paginator.size` |
 | `lazy` | `boolean` | `false` — see below |
 | `sort` | `GogTableSortEvent \| null` | `null` — seeds the sort; see below |
 | `totalRecords` | `number \| null` | `null` — `lazy` only |
@@ -2476,7 +3259,8 @@ not. Import `GogTableEmptyDirective` from `@guildofgleks/ui/table`.
 Outputs: `gogSortChange: GogTableSortEvent` (`{ field, direction }`, `{ field: '', direction:
 null }` when the third click clears it), `gogPageChange: number` (1-based; **does not fire** on
 first render, nor for the page reset a new sort causes — that reset belongs to the sort),
-`gogRowClick: GogTableRowClickEvent<T>` (`{ row, index, originalEvent }`).
+`gogRowClick: GogTableRowClickEvent<T>` (`{ row, index, originalEvent }`), and `gogLoadError`, for
+`loadChildren` below.
 
 **`fullWidth` also picks the layout algorithm.** Left at its default the table is `100%` wide with
 `table-layout: fixed`; since 21.6.0 `[fullWidth]="false"` makes it `fit-content` with
@@ -2484,6 +3268,8 @@ first render, nor for the page reset a new sort causes — that reset belongs to
 total evenly. Before 21.6.0 that split clipped the widest header, and a `width` on the column was
 the workaround — under auto layout a stated `width` is a suggestion weighed against content
 rather than a hard split, so those can usually go.
+
+**`<ng-template gogRowDetail>`** opens under a row — see _Row detail_ below.
 
 **`virtualize` renders only the rows in view**, for a table long enough that stamping every row is
 the cost. It **requires `maxHeight` and `fullWidth`**, does nothing without either, and says which
@@ -2509,9 +3295,9 @@ the table hands out — `gogRowClick`'s `index`, the `showRowNumbers` column, an
 `GogColumnBodyContext.index` — still counts from the top of the page rather than the top of the
 window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **745 000 rows** at 45px, and a dev-mode warning says so once when a table passes it — past that the rows stay correct while the scrollbar stops reaching the end of the data.
 
-**Where `gog-table` stops.** No **column resizing or reordering** by the reader — a column's
-`width`/`minWidth`/`maxWidth` are set by whoever writes the template, not dragged by whoever reads
-it. No **frozen columns**, no **expandable rows**, no **row grouping**. `[lazy]="true"` keeps the
+**Nested rows** are `rowChildren`, below.
+
+**Where `gog-table` stops.** No **frozen columns**, and no collapsing of **row groups**. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
 neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
@@ -2553,6 +3339,328 @@ Columns are declared as **projected `gog-column` children**, not an input array:
   </gog-column>
 </gog-table>
 ```
+
+| `gog-column` input              | Type                                           | Default              |
+| ------------------------------- | ---------------------------------------------- | -------------------- |
+| `field`                         | `string`, a name or a dot-path                 | **required**, unique |
+| `header`                        | `string`                                       | `''`                 |
+| `sortable`                      | `boolean`                                      | `false`              |
+| `width`, `minWidth`, `maxWidth` | `string`, any CSS length                       | `''`                 |
+| `align`                         | `GogColumnAlign`: `'start'\|'center'\|'end'`   | `'start'`            |
+| `cellClass`                     | `string \| (row, index) => string`             | `''`                 |
+| `comparator`                    | `((a: unknown, b: unknown) => number) \| null` | `null`               |
+| `filterable`, `filterMatch`     | see _Searching the rows_ and _Column filters_  | `true`, `'contains'` |
+
+**Columns can come from a loop or sit behind `@if`**, in an `<ng-container>` too, and reordering the
+loop's array reorders them. Keep `field` unique, an actions column included.
+
+**`rowClass` and `cellClass` need a global class.** The `<tr>` and `<td>` belong to `gog-table`, so a
+class from your component's own stylesheet does not match them under Angular's default encapsulation;
+use a utility or a class from `styles.css`, or `rowStyle` for inline styles. Both functions take the
+row and its index on the page. A typed callback (`(row: Order) => string`) is accepted as it is.
+
+```html
+<gog-table [value]="orders()" striped [rowStyle]="overdueStyle">
+  <gog-column field="client" header="Client" cellClass="fw-bold" />
+  <gog-column field="total" header="Total" align="end" sortable />
+</gog-table>
+```
+
+**`[showHeader]="false"`** renders no `<thead>`: no titles, sorting, filters or select-all, and no
+column names for a screen reader.
+
+##### Resizable columns
+
+`[resizable]="true"` lets the reader drag a header's edge, or Tab to it and use the arrow keys (Shift
+for a larger step, Home for the narrowest, Escape to drop a drag).
+
+| Input          | Type                            | Default                            |
+| -------------- | ------------------------------- | ---------------------------------- |
+| `resizable`    | `boolean`                       | `false`; on a `gog-column`, `true` |
+| `resizeMode`   | `GogTableResizeMode`            | `'expand'`                         |
+| `columnWidths` | `model<Record<string, number>>` | `{}` — px by `field`, two-way      |
+
+- **`'expand'`** grows the table, which then scrolls sideways, and leaves the other columns alone.
+  **`'fit'`** keeps the table's width and takes from the next column.
+- **`(columnWidthsChange)` fires once per drag**, with every column, so save it as it comes and bind
+  it back on load. `{}` restores the columns' own widths.
+- A column's `minWidth` and `maxWidth` bound it when they are in `px` or `%`; the floor is 48px
+  otherwise.
+
+```html
+<gog-table [value]="rows" [resizable]="true" [(columnWidths)]="widths">
+  <gog-column field="name" header="Name" minWidth="120px" />
+  <gog-column field="actions" [resizable]="false" width="80px" />
+</gog-table>
+```
+
+##### Reorderable columns
+
+`[reorderable]="true"` lets the reader drag a header to another place with a mouse or a pen, or press
+Ctrl+Shift+ArrowLeft/ArrowRight on it. Every header then takes focus, not only the sortable ones. A
+drag does not sort, Escape drops it, and dragging to the side of a scrolled table scrolls it. Touch
+does not reorder: a finger scrolls.
+
+| Input         | Type                       | Default                                      |
+| ------------- | -------------------------- | -------------------------------------------- |
+| `reorderable` | `boolean`                  | `false`                                      |
+| `columnOrder` | `model<readonly string[]>` | `[]`, the declared order — `field`s, two-way |
+
+- **Save `(columnOrderChange)` as it comes** and bind it back on load. `[]` restores the declared order.
+- A saved order survives the columns changing: one it does not name appears where the template
+  declares it, and one hidden behind `@if` comes back to its place.
+- `columnOrder` works without `reorderable` too, for a settings dialog of your own.
+
+```html
+<gog-table [value]="rows" [reorderable]="true" [(columnOrder)]="order">
+  <gog-column field="name" header="Name" />
+  <gog-column field="team" header="Team" />
+</gog-table>
+```
+
+##### Row detail
+
+A `gogRowDetail` template is shown under an open row, across the whole table. Having the template is
+all it takes: the table adds the column of buttons itself, first.
+
+| Input           | Type                                 | Default                                    |
+| --------------- | ------------------------------------ | ------------------------------------------ |
+| `expandedRows`  | `model<T[]>`                         | `[]` — the open rows, two-way              |
+| `expandMode`    | `GogTableExpandMode`                 | `'multiple'`; `'single'` keeps one open    |
+| `rowExpandable` | `((row: T) => boolean) \| undefined` | every row; a row it refuses gets no button |
+
+```html
+<gog-table [value]="orders()" dataKey="id" [(expandedRows)]="open">
+  <gog-column field="id" header="Order" />
+  <ng-template gogRowDetail [gogRowDetailTypeOf]="orders()" let-order let-index="index">
+    <app-order-lines [order]="order" />
+  </ng-template>
+</gog-table>
+```
+
+- **Set `dataKey`** if the rows are ever fetched again; without it, new objects are closed rows.
+- The template is created when the row opens and destroyed when it closes, so a component in it loads
+  its data on demand. `(expandedRowsChange)` fires at the same moment.
+- The state is yours: `open.set([])` closes everything, `open.set(orders())` opens it. To open a row
+  by pressing it anywhere, set `interactiveRows` and write `expandedRows` from `gogRowClick`.
+- `gogRowDetailTypeOf` types `let-order` from the array you bind; it is never read at runtime.
+- A table inside the detail is an ordinary `gog-table`.
+- `virtualize` is off in a table with a `gogRowDetail`, with a dev-mode warning.
+
+##### Row groups — `groupBy`
+
+`groupBy="team"` puts the rows with one value of that field together, under a heading row. The data
+needs no order of its own.
+
+| Input          | Type                   | Default                                            |
+| -------------- | ---------------------- | -------------------------------------------------- |
+| `groupBy`      | `string`               | `''` — a field, dot-paths included                 |
+| `groupDisplay` | `GogTableGroupDisplay` | `'heading'`; `'span'` is one cell beside the group |
+
+```html
+<gog-table [value]="people()" groupBy="team">
+  <gog-column field="name" header="Name" [sortable]="true" />
+  <ng-template gogRowGroup [gogRowGroupTypeOf]="people()" let-team let-rows="rows">
+    {{ team }}: {{ rows.length }}
+  </ng-template>
+</gog-table>
+```
+
+- Without a `gogRowGroup` template the heading is the value. `gogRowGroupTypeOf` types `rows`. `let-team` is `unknown`, as a cell's
+  `value` is; take anything more from `rows[0]`.
+- **Groups come in the order the data first mentions them**, and a sort works inside each. Sorting by
+  the `groupBy` column orders the groups.
+- `pageSize` counts rows and not headings. A group that runs over a page is headed again on the next,
+  and `rows` is the whole of it.
+- **`groupDisplay="span"`** needs a column for the field, which draws the cell, and no `gogRowDetail`;
+  otherwise the groups get headings and a dev-mode warning. The spanning cell belongs to no row: a
+  press on it fires no `gogRowClick`, and `rowOf` gives `null`.
+- Under `lazy` the server orders the rows; the table joins neighbours, and `rows` is this page's.
+- `virtualize` is off with it, with a dev-mode warning.
+
+##### Nested rows — `rowChildren`
+
+`rowChildren="children"` shows the rows as a tree: a row with nested ones gets an arrow, and they open
+under it in the same columns. It **needs `dataKey`**, unique in the whole tree. For a tree without columns
+use `gog-tree`.
+
+| Input              | Type                                          | Default                                       |
+| ------------------ | --------------------------------------------- | --------------------------------------------- |
+| `rowChildren`      | `GogOptionAccessor<T, readonly T[]> \| null`  | `null` — a field, or a function of the row    |
+| `treeColumn`       | `string`                                      | the first column — where the arrows are       |
+| `expandedKeys`     | `model<readonly TKey[]>`                      | `[]` — `dataKey`s of the open rows, two-way   |
+| `loadChildren`     | `((row: T) => Promise \| Observable) \| null` | `null` — fetches nested rows on first opening |
+| `rowLeaf`          | `GogOptionAccessor<T, boolean>`               | `'leaf'` — with `loadChildren`: no arrow      |
+| `selectionCascade` | `boolean`                                     | `false` — ties a parent to those under it     |
+
+```html
+<gog-table
+  #table
+  [value]="departments()"
+  dataKey="id"
+  rowChildren="children"
+  [(expandedKeys)]="openIds"
+  selectionMode="multiple"
+  [selectionCascade]="true"
+  [(selection)]="selected"
+>
+  <gog-column field="name" header="Department" [sortable]="true" />
+  <gog-column field="people" header="People" [sortable]="true" />
+</gog-table>
+```
+
+- **`expandedKeys` holds keys and `expandedRows` holds rows**: the first is nested rows, the second the
+  `gogRowDetail` under a row. Both work in one table.
+- A sort orders each level by itself. `filter` keeps what it finds with its parents and what is under it,
+  opens the way to it, and never writes to `expandedKeys`.
+- **Pages count the top level**, and so do `showTotal`, the row numbers and `totalRecords`, so a page never
+  cuts a branch. `gogRowClick`'s `index` counts every row on the page.
+- **`selectionCascade`** needs `selectionMode="multiple"`. Checking a row checks all under it, and a row is
+  checked when all under it are; `selection` then holds every checked row, parents included. Without it each
+  row is chosen by itself, and select-all takes the rows in sight.
+- **`loadChildren`** is asked of a row whose own nested rows are `undefined` or `null`; `[]` says it has none.
+  The table keeps the answer and never changes `value`. A failure closes the row and emits
+  `gogLoadError: { row, error }`; opening it again tries again. `rowChildren` is then optional.
+- Methods: `expandAll()` (only what is already known), `collapseAll()`, `reloadChildren(key?)`.
+- Under `lazy`, nested rows are shown in the order they come; call `reloadChildren()` after a new sort if it
+  is to reach them.
+- `groupBy` does nothing with it and `virtualize` is off, each with a dev-mode warning.
+- It stays a plain `table` for assistive tech: the arrow is a button with `aria-expanded`
+  (`GOG_CONFIG.labels.tableRowChildren`), and a nested row's level is said in hidden words
+  (`tableRowLevel`). Tokens: `--gog-table-tree-indent`, `--gog-table-tree-gap`.
+
+##### A context menu on the rows — `rowOf`
+
+`table.rowOf(element)` is the row an element belongs to, or `null`. It is made to be handed straight
+to `gogContextMenuResolve`:
+
+```html
+<gog-table
+  #table
+  [value]="orders()"
+  [interactiveRows]="true"
+  [gogContextMenu]="menu"
+  [gogContextMenuResolve]="table.rowOf"
+  >…</gog-table
+>
+
+<gog-context-menu #menu ariaLabel="Order actions">
+  <ng-template gogContextMenuContent let-order [gogContextMenuContentTypeOf]="orders()">
+    <button gogMenuItem (click)="open(order)">Open</button>
+  </ng-template>
+</gog-context-menu>
+```
+
+- The menu types its data as `T | null`, so read a field as `order?.id`.
+- An open `gogRowDetail` counts as its row. Over the header, the paginator and an empty table it is
+  `null`, and the browser's own menu stays.
+- From the keyboard the menu needs focus in a row: `interactiveRows`, or a control in a cell.
+- In a table inside a cell, each table's `rowOf` gives its own row.
+
+##### A table you write yourself — `table[gogTable]`
+
+`GogTableDirective`, from `@guildofgleks/ui/table`, for a table that is not rows of one shape under
+columns: names and values, cells that span, rows that differ. It gives your own `<table>` the look of
+`gog-table`, from the same `--gog-table-*` tokens, and nothing else: no sorting, paging, selection or
+hover. **If the rows are alike, use `gog-table`.**
+
+| Input               | Type                   | Default                             |
+| ------------------- | ---------------------- | ----------------------------------- |
+| `size`              | `GogSize \| undefined` | `'lg'`; via `GOG_CONFIG.table.size` |
+| `striped`           | `boolean`              | `false`                             |
+| `showColumnBorders` | `boolean`              | `false`                             |
+
+```html
+<table gogTable size="sm">
+  <tbody>
+    <tr>
+      <th scope="row">Blocked</th>
+      <td>No</td>
+    </tr>
+  </tbody>
+</table>
+```
+
+Write the `<thead>`, `<tbody>` and `<tfoot>` out: rows directly under `<table>` are not styled. Give
+every `<th>` a `scope`. The cells are yours, so classes from your component's stylesheet do match
+them. Wrap it in `<gog-scroll axis="horizontal">` if it can be wider than its place.
+
+##### Searching the rows — `filter`
+
+`[filter]="search()"` shows only the rows with that text in one of their columns, ignoring case. The
+field the reader types into is yours, wherever it stands.
+
+| Input          | Type                | Default                                               |
+| -------------- | ------------------- | ----------------------------------------------------- |
+| `filter`       | `string`            | `''`, every row                                       |
+| `filterFields` | `readonly string[]` | `[]` — fields with no column to search too, dot-paths |
+| `filterable`   | `boolean`           | `true`, on a `gog-column`; `false` leaves it out      |
+
+```html
+<gog-inputfield ariaLabel="Search orders" [(value)]="search" />
+<gog-table [value]="orders()" [filter]="search()" [filterFields]="['client.phone']">
+  <gog-column field="client.name" header="Client" />
+  <gog-column field="actions" [filterable]="false" />
+</gog-table>
+```
+
+- **It searches the data, not the screen.** A `gogColumnBody` that draws a date or a status name is
+  not read, so add the text to the row if it has to be found.
+- `filter` is a model since 21.21.0, so a page that holds the table can write `table.filter.set(text)`.
+  `table.reset()` clears the text, the column filters, the sort and the page; `table.scrollToTop()` scrolls the rows back.
+- A new text goes to page 1, without `gogPageChange`; `showTotal` counts what was found.
+- A selected or open row that is filtered out stays in `selection` and `expandedRows`.
+- Put a `gog-empty-state` in `gogTableEmpty`, so that finding nothing is announced.
+- It does nothing under `lazy`, with a dev-mode warning. For anything cleverer, filter `value`
+  yourself in a `computed`.
+
+##### Column filters — `showColumnFilters`
+
+One switch. On, every column has a field under its title that filters by that column alone, together with
+the others and with `filter`. Off (the default), there is no such row and nothing is filtered by a column;
+what the fields held is kept for when they are back.
+
+```html
+<gog-table [value]="orders()" [showColumnFilters]="filtersOn()" [(columnFilters)]="filters">
+  <gog-column field="client" header="Client" />
+  <gog-column field="status" header="Status" filterMatch="equals">
+    <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+      <gog-select
+        ariaLabel="Filter by status"
+        [size]="size"
+        clearable
+        appendToBody
+        [options]="statuses"
+        [value]="value"
+        (valueChange)="set($event)"
+      />
+    </ng-template>
+  </gog-column>
+  <gog-column field="total" header="Total" [filterMatch]="null" />
+  <gog-column field="actions" [filterable]="false" />
+</gog-table>
+```
+
+| Input               | Type                             | Default                                                    |
+| ------------------- | -------------------------------- | ---------------------------------------------------------- |
+| `showColumnFilters` | `boolean`                        | `false`                                                    |
+| `columnFilters`     | `model<Record<string, unknown>>` | `{}` — the values by `field`; bind it to save or seed them |
+| `filterMatch`       | `GogColumnFilterMatch \| null`   | `'contains'`, on a `gog-column`; `null` gives it no field  |
+
+- `filterMatch` is `'contains'`, `'startsWith'`, `'equals'` (text, ignoring case) or
+  `(value, filter, row) => boolean`. A filter that is not text, a number or a `Date`, has to be the same
+  value; a list, as from `gog-multiselect`, matches any one of its values.
+- **`<ng-template gogColumnFilter>`** (`GogColumnFilterDirective`) puts another control in the column's place.
+  Its context has `value`, `set`, the `size` of the table's own fields, and the header template's. Give the control a name, and a dropdown
+  `appendToBody`, or the table's scroll region clips its panel.
+- `table.setColumnFilter('city', 'Lviv')` does the same from code, for a field with no column too; `null`,
+  `''` and `[]` stop it.
+- `[filterMatch]="null"` leaves the column to the table's `filter`; `[filterable]="false"` takes it from both.
+- It reads the data and not what a `gogColumnBody` draws, as `filter` does. The row pins with
+  `stickyHeader` and stays usable while `loading`. Each field is named by `labels.filterColumn` and the
+  column's header.
+- **Under `lazy` the table filters nothing**: send `columnFilters` with the request, from
+  `(columnFiltersChange)`, and ask for page 1, where the table already is, without a `gogPageChange`.
 
 ##### Server-driven tables — `lazy`
 
@@ -2670,7 +3778,7 @@ selection yourself (e.g. a `Set` keyed by row id) and render a `gogColumnBody` c
 
 Drop-in replacement for `overflow: auto` — content still scrolls natively (wheel, touch,
 keyboard); only the browser's own scrollbar chrome is replaced with a themeable overlay thumb.
-Used internally by several other components (`gog-dialog`'s body, `gog-select`'s panel,
+Used internally by several other components (a dialog's body, `gog-select`'s panel,
 `gog-tabs`' header row) and equally usable directly in your own markup for any scrollable
 region — the library's official recommendation over a raw `overflow-x`/`overflow-y`.
 
@@ -2719,7 +3827,7 @@ on its own.
 
 ### Overlays
 
-**Overlays and the viewport — the caveat that bites once per project.** `gog-dialog`'s backdrop,
+**Overlays and the viewport — the caveat that bites once per project.** `gog-dynamic-dialog`'s backdrop,
 `gog-toast-container` and `gog-spinner [overlay]` are `position: fixed`, which covers the viewport
 only while no ancestor establishes a containing block. `contain`, `transform`, `filter`,
 `backdrop-filter` or `will-change` anywhere above retargets them to that element's box — and
@@ -2730,6 +3838,39 @@ dropdown panels and `gog-menu` sidestep it by rendering into `<body>`.
 Those `<body>` overlays — the dropdown panels, the datepicker's panel, `gog-menu` and `gogTooltip`
 — follow their trigger while the page scrolls, and close once the trigger has scrolled entirely out
 of view (past the viewport or a clipping ancestor), without moving focus (since 21.15.0).
+
+#### `gog-image-viewer`
+
+Since 21.21.0. Photos over the whole window, to look at closely: next and previous, zoom by the buttons, the
+wheel, a double click or a pinch, and a drag of the zoomed image.
+
+```html
+<gog-carousel
+  [items]="photos()"
+  [(activeIndex)]="index"
+  clickable
+  (gogItemClick)="viewing.set(true)"
+  ariaLabel="Photos of room 12"
+/>
+<gog-image-viewer [images]="photos()" [(open)]="viewing" [(activeIndex)]="index" />
+```
+
+| Input            | Type                  | Default              | Notes                                               |
+| ---------------- | --------------------- | -------------------- | --------------------------------------------------- |
+| `images`         | `readonly GogImage[]` | `[]`                 | `{ src, alt, caption?, thumbnail? }`; one is enough |
+| `open`           | `model<boolean>`      | `false`              | Escape, the button and a press beside it close it   |
+| `activeIndex`    | `model<number>`       | `0`                  | from 0                                              |
+| `loop`           | `boolean`             | `false`              |                                                     |
+| `showThumbnails` | `boolean`             | `false`              | a row of small copies, from `thumbnail` or `src`    |
+| `ariaLabel`      | `string`              | `labels.imageViewer` | names the window                                    |
+
+- A native modal `<dialog>`: put it anywhere, a `gog-dialog` included. No outlet is needed, and the focus goes
+  back to what opened it.
+- Open it from a real `<button>`, not from a click on an `<img>`.
+- Toasts and tooltips of the page are under it while it is open.
+- The buttons fade out behind a still mouse. If any image has a caption, every image keeps the room for one.
+- Dark in every theme. Labels: `imageViewer`, `closeImageViewer`, `previousImage`, `nextImage`, `zoomIn`,
+  `zoomOut`, `imageError`, `slidePosition`. Tokens: `--gog-image-viewer-*`.
 
 #### `gog-menu` + `gogMenuTrigger` / `gogMenuItem`
 
@@ -2754,6 +3895,9 @@ a shortcut hint without an input per piece:
 | `direction` | `'auto' \| 'up' \| 'down'` | `'auto'` | `'auto'` drops down whenever the panel fits and flips up only when it cannot |
 | `ariaLabel` | `string`                   | `''`     | Names the panel itself                                                       |
 
+Methods `open(trigger)`, `close()`, `toggle(trigger)`: the trigger is the element or, since 21.21.0, the
+event of the press.
+
 **There is no `appendToBody`.** The panel always renders into `<body>` and is placed from the
 trigger's measured rect, so a menu inside `gog-scroll`, `gog-table` or any `overflow: hidden`
 ancestor is not clipped and needs no configuration. It also takes the `--gog-dropdown-z` its
@@ -2765,7 +3909,26 @@ so there is no `gogRipple` to add.
 
 Output: `gogClosed` — fires after every close, whatever caused it.
 
-Public methods, for driving it yourself: `open(trigger, 'first' | 'last')`, `close(restoreFocus?)`,
+**A submenu** (since 21.21.0) is an item that carries a `gogMenuTrigger` of its own. The menu it opens
+is a `gog-menu` like any other, declared beside the first and not inside it; any depth works, and so
+does an item of a `gog-context-menu`:
+
+```html
+<gog-menu #file ariaLabel="File">
+  <button gogMenuItem [gogMenuTrigger]="exportTo">Export</button>
+</gog-menu>
+<gog-menu #exportTo ariaLabel="Export">
+  <button gogMenuItem (click)="pdf()">PDF</button>
+</gog-menu>
+```
+
+It opens beside the panel — on the inline end, or the other side where there is no room — on hover, on
+a click, or with ArrowRight (ArrowLeft in RTL); the opposite arrow and Escape go back one level. Tab, a
+press outside and a chosen command close every level, with the focus back on the first trigger. The
+item draws its own arrow. An item may also be a link, `<a gogMenuItem routerLink="…">`, which answers
+Space as well as Enter.
+
+Public methods, for driving it yourself: `open(trigger, 'first' | 'last' | 'none')`, `close(restoreFocus?)`,
 `toggle(trigger)`, and the `isOpen` signal. Since 21.20.0 also `openAt({ x, y }, returnFocusTo,
 'first' | 'last')`, which opens at a viewport point instead of under a trigger and closes when the
 page scrolls — what `gog-context-menu` is built on. Items are found in the rendered panel, so items
@@ -2799,6 +3962,111 @@ as an inline `max-height`, which beat it; fixed in 21.5.1.
 A closed menu renders nothing at all, so its commands are not in the accessibility tree until it
 opens.
 
+#### `gog-menubar` + `gogMenubarItem`
+
+Since 21.21.0. An application's main menu: a row of your own buttons and links, each a command, a link,
+or — with `gogMenuTrigger` beside it — the way into a `gog-menu`. Submenus are `gog-menu`'s.
+
+```html
+<gog-menubar ariaLabel="Main menu">
+  <button gogMenubarItem [gogMenuTrigger]="file">File</button>
+  <button gogMenubarItem [gogMenuTrigger]="edit">Edit</button>
+  <a gogMenubarItem routerLink="/help">Help</a>
+</gog-menubar>
+
+<gog-menu #file ariaLabel="File"><button gogMenuItem (click)="save()">Save</button></gog-menu>
+<gog-menu #edit ariaLabel="Edit"><button gogMenuItem (click)="undo()">Undo</button></gog-menu>
+```
+
+| `gog-menubar` input | Type     | Default | Notes                         |
+| ------------------- | -------- | ------- | ----------------------------- |
+| `ariaLabel`         | `string` | `''`    | names the bar; give it always |
+
+`gogMenubarItem` takes `ripple`, as `gogMenuItem` does. The `collapsed` signal says whether the bar is
+folded.
+
+**It folds by itself** into one button with a list under it when the items stop fitting the width the
+bar has — its own width, not the page's, so there is no breakpoint to set. In a flex row it takes the
+free room; put a logo or a search box beside it, not in it. The button's name is
+`GOG_CONFIG.labels.menubarToggle`, `'Menu'` by default.
+
+**Keyboard**: one tab stop; ArrowLeft/ArrowRight, Home and End move between items, Enter, Space or
+ArrowDown open a menu. While one is open, moving to another item — by arrow, from inside the menu too, or
+by mouse — opens that one's. In the folded list ArrowUp/ArrowDown move, ArrowRight goes into an item's
+menu and ArrowLeft comes back.
+
+A disabled item is the native `disabled` on your button. **This is for an application's commands.** A
+site's plain list of links reads better to a screen reader as `<nav>` with links in it.
+
+Tokens: `--gog-menubar-gap`, `--gog-menubar-item-radius`; the rest is `--gog-menu-item-*`, and the folded
+list reads `--gog-menu-*`.
+
+#### `gog-nav-menu` + `gog-nav-group` / `gogNavItem`
+
+Since 21.21.0. An application's side navigation: your own links in a column, and groups of them that open in
+place, to any depth.
+
+```html
+<gog-nav-menu ariaLabel="Main">
+  <a gogNavItem routerLink="/orders" routerLinkActive ariaCurrentWhenActive="page">
+    <gog-icon name="file" /> Orders
+  </a>
+  <gog-nav-group label="Directories" icon="folder">
+    <a gogNavItem routerLink="/people" routerLinkActive ariaCurrentWhenActive="page">People</a>
+  </gog-nav-group>
+</gog-nav-menu>
+```
+
+| Input                        | Type                       | Default     | Notes                                |
+| ---------------------------- | -------------------------- | ----------- | ------------------------------------ |
+| `ariaLabel` (`gog-nav-menu`) | `string`                   | `''`        | names the navigation; give it always |
+| `label` (`gog-nav-group`)    | `string`                   | required    | the heading, which opens the group   |
+| `icon` (`gog-nav-group`)     | `GogIconName \| undefined` | `undefined` | in front of the label                |
+| `open` (`gog-nav-group`)     | `model<boolean>`           | `false`     | two-way                              |
+
+- **The current page is the link with `aria-current`.** With the router write
+  `routerLinkActive ariaCurrentWhenActive="page"` on it; a `routerLinkActive` class alone marks nothing here.
+  Without a router bind `[attr.aria-current]` yourself.
+- **A group opens by itself when it comes to hold the current page**, nested ones too. The reader can close it;
+  its heading then carries the bar of the page inside, until another page of it becomes current. This
+  happens in the browser, so a prerendered page has it closed: bind `[open]="true"` where that matters.
+- `gogNavItem` goes on an `<a>` or a `<button>` and takes `ripple`, as `gogMenuItem` does. Put an icon or a
+  `gog-badge` inside it; a disabled entry is the native `disabled` on a button.
+- It is `role="navigation"` with links in it, not a menu: Tab reaches each, and a closed group is skipped.
+  For an application's commands use `gog-menubar`.
+- There is no mode with icons alone. Its width is its container's.
+
+Tokens: `--gog-nav-menu-*`.
+
+#### `gog-splitter` + `gog-splitter-pane`
+
+Since 21.21.0. Two panes or more, with handles between them that the reader drags or moves from the keyboard.
+
+```html
+<gog-splitter [(sizes)]="sizes" style="height: 400px">
+  <gog-splitter-pane ariaLabel="Files" minSize="200px">…</gog-splitter-pane>
+  <gog-splitter-pane ariaLabel="Preview">…</gog-splitter-pane>
+</gog-splitter>
+```
+
+| Input                           | Type                       | Default        | Notes                                               |
+| ------------------------------- | -------------------------- | -------------- | --------------------------------------------------- |
+| `orientation` (`gog-splitter`)  | `GogOrientation`           | `'horizontal'` | panes side by side; `'vertical'`, one under another |
+| `sizes` (`gog-splitter`)        | `model<readonly number[]>` | `[]`           | percent per pane, in order; empty is equal          |
+| `minSize`, `maxSize` (the pane) | `string`                   | `''`           | any CSS length, along the splitter                  |
+| `ariaLabel` (the pane)          | `string`                   | `''`           | names the pane and the handle after it              |
+
+- **It takes its container's height.** `'vertical'` needs one, its own or the container's; `'horizontal'`
+  without one is as tall as its panes.
+- **`(sizesChange)` fires once per drag, at its end**, and after each key. Nothing is stored for you: save it
+  and bind it back.
+- A handle moves the edge between its two neighbours only. A pane scrolls by itself; put a splitter in a pane
+  to divide it further.
+- Keys on a handle: the arrows along the splitter, Shift for a larger step, Home and End for the limits,
+  Escape to drop a drag. Under RTL they turn round.
+- `@if` around a pane works, and `sizes` goes by position, so set it anew if its count should match.
+- It draws no box. Label: `GOG_CONFIG.labels.resizePane`. Tokens: `--gog-splitter-*`.
+
 #### `gog-context-menu` + `[gogContextMenu]` / `gogContextMenuContent`
 
 Since 21.20.0. `gog-menu` opened where the pointer right-clicks, where a touch or pen is **held
@@ -2830,13 +4098,14 @@ fileAt = (target: HTMLElement) =>
 
 | `[gogContextMenu]` input | Type                                                        | Default | Notes                                                             |
 | ------------------------ | ----------------------------------------------------------- | ------- | ----------------------------------------------------------------- |
-| `gogContextMenu`         | `ContextMenuComponent<T>` (required)                        |         | the menu this region opens                                        |
+| `gogContextMenu`         | `GogContextMenuComponent<T>` (required)                     |         | the menu this region opens                                        |
 | `gogContextMenuData`     | `T \| null`                                                 | `null`  | one value for the whole region                                    |
 | `gogContextMenuResolve`  | `((target: HTMLElement) => T \| null \| undefined) \| null` | `null`  | data from the clicked element; `null`/`undefined` = no menu there |
 | `gogContextMenuDisabled` | `boolean`                                                   | `false` | leaves the browser's own menu                                     |
 
 `gog-context-menu`: input `ariaLabel` (names the menu); outputs `gogOpened` (the data) and
-`gogClosed`; methods `openAt({ x, y }, source, data?)`, `openFor(element, data?)`, `close()`;
+`gogClosed`; methods `open(event, data?)` for a handler of your own, `openAt({ x, y }, source, data?)`,
+`openFor(element, data?)`, `close()`;
 signals `data` and `isOpen`. The items go in an `ng-template gogContextMenuContent` that receives the
 data as `let-x` (typed through `gogContextMenuContentTypeOf`), or straight between the tags when
 they do not depend on it. Focus goes to the first item and comes back to what was clicked; the menu
@@ -2873,27 +4142,115 @@ the trigger's `--gog-dropdown-z`.
 | `ariaLabelledby` | `string`                   | `''`     | or the id of a heading inside it          |
 
 Outputs `gogOpened`, `gogClosed`. Methods `open(trigger)`, `close(restoreFocus?)`,
-`toggle(trigger)`; signal `isOpen`. The trigger gets `aria-haspopup="dialog"`, `aria-expanded` and,
+`toggle(trigger)`; signal `isOpen`. `open` and `toggle` take the element or, since 21.21.0, the event of
+the press: `(click)="load(row); details.toggle($event)"`, which suits one popover shared by many rows.
+The panel is placed again when its content changes size. A `gogPopoverTrigger` gets `aria-haspopup="dialog"`, `aria-expanded` and,
 while open, `aria-controls`. Tokens `--gog-popover-*`; the width is a measure,
 `min(52ch, calc(100vw - 32px))`, and the height caps at `--gog-popover-max-height` and the room
 beside the trigger, scrolling inside.
 
-#### `gog-dialog`
+#### `gog-dynamic-dialog`
 
-A **single** `<gog-dialog />` renders **every** dialog `DialogService.open(...)` creates —
-place it once, typically in your root app component's template, not per-page and not per-dialog
-call:
+A **single** `<gog-dynamic-dialog />` renders **every** dialog — each `DialogService.open(...)`
+and each open `<gog-dialog>` — place it once, typically in your root app component's template,
+not per-page and not per-dialog call:
 
 ```html
 <!-- app.html -->
 <router-outlet />
-<gog-dialog />
+<gog-dynamic-dialog />
 ```
+
+**Renamed in 21.21.0: this outlet was `<gog-dialog />`**, and `GogDialogComponent` was its class.
+Both names now belong to the declarative dialog below; the outlet is `GogDynamicDialogComponent`
+(PrimeNG's `p-dynamicDialog`). An app that still writes `<gog-dialog />` gets a closed declarative
+dialog and no outlet — `DialogService.open()` warns about it once in dev mode.
 
 It has no inputs of its own — everything is driven through `DialogService` (see
 [Services](#services) above). Supports nesting, dragging (when `draggable !== false` and the
 dialog has a title or close button), a focus trap for modal dialogs, `Escape` to close (when
 `closable !== false`), and click-outside-to-close on a modal dialog's backdrop.
+
+#### `gog-dialog`
+
+A dialog **declared in the template that owns it**, opened and closed by `[(open)]` (since
+21.21.0) — PrimeNG's `<p-dialog [(visible)]>`. It renders through the same `<gog-dynamic-dialog />`
+outlet as `DialogService.open()`, so stacking, the focus trap, Escape, scroll lock and focus return
+are one implementation; the outlet must be in the app as for any dialog.
+
+| Input                              | Type                        | Default                                                 |
+| ---------------------------------- | --------------------------- | ------------------------------------------------------- |
+| `open`                             | `boolean` (model)           | `false`                                                 |
+| `title`, `ariaLabelledBy`          | `string \| undefined`       | unset — `ariaLabelledBy` wins; one of them is needed    |
+| `modal`, `closable`, `draggable`   | `boolean`                   | `true`                                                  |
+| `maximizable`                      | `boolean`                   | `false` — a header button that makes it fill the window |
+| `maximized`                        | `boolean` (model)           | `false` — whether it fills the window                   |
+| `closeOnEscape`, `closeOnBackdrop` | `boolean \| undefined`      | unset — follows `closable`                              |
+| `height`                           | `string \| undefined`       | unset — as tall as the content                          |
+| `role`                             | `'dialog' \| 'alertdialog'` | `'dialog'`                                              |
+| `width`, `maxWidth`                | `string \| undefined`       | `'auto'`, `'90vw'`                                      |
+| `closeIconName`                    | `GogIconName \| undefined`  | `'close'`                                               |
+| `closeAriaLabel`                   | `string \| undefined`       | `GOG_CONFIG.labels.closeDialog`, then English           |
+
+Outputs: `openChange` and `maximizedChange` (via the models). Escape, the close button and a backdrop press set `open` to
+`false`; setting it `false` yourself closes the dialog, and so does destroying the component.
+
+```html
+<gog-dialog [(open)]="editing" title="Edit project" width="28rem">
+  <app-project-form [project]="project()" (saved)="editing.set(false)" />
+</gog-dialog>
+```
+
+- **The content is yours, not the dialog's.** Its bindings, change detection and injector are the
+  declaring template's — a lazy route's services resolve, and there is no `DIALOG_DATA` or
+  `DIALOG_REF` to inject: read your own signals, and close by setting `open`.
+- **`gogDialogFooter` on an element of your own is the row of buttons** (since 21.21.0): it stays in sight while the
+  content scrolls. It is a direct child of `gog-dialog`, or alone in its own `@if`; inside a block with other
+  content it scrolls with them. A component opened by `DialogService` cannot have one.
+- **The content is created with the declaring template**, like any `<ng-content>`, and only
+  moved into the dialog while it is open — it is not lazy. Wrap a heavy body in `@if (open())`.
+- **`maximized` is kept when the dialog closes**, so it opens again as it was left; set it `false` in
+  `(openChange)` for one that always opens small. `[maximized]="true"` without `maximizable` always
+  fills the window. `--gog-dialog-maximized-inset` is what it leaves around it: `4rem 0 0` keeps a top
+  bar in view.
+- **The options are read when the dialog opens**, all but `maximized`. A `title` changed while it is open shows on the
+  next opening.
+- **`DialogService.open()` is still the path** for a dialog opened from code — a confirmation, a
+  result to await, content reused across pages.
+
+#### `gog-drawer`
+
+**Import from `@guildofgleks/ui/drawer`** (since 21.21.0): `GogDrawerComponent`, `GogDrawerFooterDirective`,
+`GogDrawerSide`. A panel that slides in from an edge of the window, over the page: filters, a record beside its table,
+a phone's navigation. It is a dialog in another place and **needs the same `<gog-dynamic-dialog />` in the app**;
+the focus trap, Escape, scroll lock and stacking are the dialogs'.
+
+| Input                              | Type                                    | Default                                                           |
+| ---------------------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| `open`                             | `boolean` (model)                       | `false`                                                           |
+| `side`                             | `'start' \| 'end' \| 'top' \| 'bottom'` | `'end'` — `start` and `end` follow the text direction             |
+| `title`, `ariaLabelledBy`          | `string \| undefined`                   | unset — `ariaLabelledBy` wins; one of them is needed              |
+| `width`                            | `string \| undefined`                   | unset — `--gog-drawer-width`; for `start` and `end` only          |
+| `height`                           | `string \| undefined`                   | unset — `--gog-drawer-height`, the content's; for `top`, `bottom` |
+| `modal`, `closable`                | `boolean`                               | `true`                                                            |
+| `closeOnEscape`, `closeOnBackdrop` | `boolean \| undefined`                  | unset — follows `closable`                                        |
+| `closeIconName`, `closeAriaLabel`  | as on `gog-dialog`                      |                                                                   |
+
+Output: `openChange` (via the model).
+
+```html
+<gog-drawer [(open)]="filtering" title="Filters">
+  <app-filters [(value)]="filters" />
+  <div gogDrawerFooter><gog-button (gogClick)="apply()">Apply</gog-button></div>
+</gog-drawer>
+```
+
+- `gogDrawerFooter` works as `gogDialogFooter` does, and so do the content's bindings, laziness and injector.
+- From code: `dialogs.open({ component: Order, title: 'Order 42', side: 'end' })`.
+- **It lies over the page and does not push it.** For a column that stays, use `gog-splitter` or `gog-nav-menu`.
+- A link in it does not close it: set `open` to `false` in its `(click)`. Put navigation in your own `<nav>`.
+- On a narrow window `--gog-drawer-gap` of the page stays in sight; `0px` lets `width="100vw"` fill it.
+- Tokens: `--gog-drawer-*` for the size and the motion; its colours, header and footer are `--gog-dialog-*`.
 
 #### `gog-toast` / `gog-toast-container`
 
@@ -2906,7 +4263,7 @@ Same pattern — place **one** `<gog-toast-container />`, typically in the root 
 `maxVisiblePerPosition` (default `5`) caps how many toasts stack at once per corner; the rest
 queue. Individual `gog-toast` instances are rendered internally by the container from
 `ToastService.toasts()` — you don't place these yourself. Toasts auto-dismiss after their
-`duration` unless `isSticky`; hovering pauses the countdown (front-of-stack toast only).
+`duration` unless `isSticky`; hovering pauses the countdown (front-of-stack toast only). Sticky toasts stand behind timed ones.
 
 Announcements come from two permanently-mounted, visually-hidden live regions the container
 owns — polite, and assertive for `error`/`warning`. The toasts themselves carry no
@@ -2922,18 +4279,19 @@ Everything the package currently deprecates, as data:
 ```ts
 import { GOG_DEPRECATIONS, type GogDeprecation } from '@guildofgleks/ui';
 
-GOG_DEPRECATIONS; // []
+GOG_DEPRECATIONS; // 46 entries, one per unprefixed component class name
 ```
 
 `kind` is `'symbol'` for an export or input and `'token'` for a `--gog-*` custom property. The
 list is generated from the library's source — tags for symbols, stylesheets for tokens — so it
 matches what actually still resolves in the version you installed.
 
-**As of 21.16.0 the list is empty on both halves** (it was in 21.7.0 too, until 21.15.0 deprecated
-`gog-autocomplete`'s four panel-filter inputs, removed in 21.16.0). Nothing in the TypeScript API is deprecated, and
-the three abbreviated token prefixes that used to fill the token half are gone rather than
-deprecated — see the removal table below. An empty list here means exactly that: nothing to
-migrate away from right now.
+**As of 21.21.0 the symbol half holds the 46 component class names without the `Gog` prefix** —
+`ButtonComponent` for `GogButtonComponent`, and so on: `name` is the old spelling,
+`replacement` the new one, `removedIn` `22.0.0`. Migrating is a rename of the identifier and
+nothing else; the selector, inputs and behaviour are the same class's. The token half is empty:
+the three abbreviated token prefixes that used to fill it are gone rather than deprecated — see the
+removal table below. (From 21.16.0 to 21.20.0 the list was empty on both halves.)
 
 ## Removed in 21.7.0
 
@@ -3002,6 +4360,7 @@ Shared enum-like types (`import type { ... } from '@guildofgleks/ui'`):
 | `GogFloatLabelVariant`        | `'none' \| 'in' \| 'on' \| 'over'`                                                                                  |
 | `GogDropdownFilterPosition`   | `'top' \| 'bottom'`                                                                                                 |
 | `GogDividerVariant`           | `'solid' \| 'dashed' \| 'dotted'`                                                                                   |
+| `GogBadgeVariant`             | `'success' \| 'danger' \| 'warning' \| 'info' \| 'neutral'`                                                         |
 | `GogBadgePosition`            | `'top-end' \| 'top-start' \| 'bottom-end' \| 'bottom-start'`                                                        |
 | `GogProgressbarMode`          | `'determinate' \| 'indeterminate' \| 'buffer'`                                                                      |
 | `GogProgressbarVariant`       | `'accent' \| 'success' \| 'danger' \| 'warning' \| 'info'`                                                          |

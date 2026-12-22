@@ -1,0 +1,25 @@
+.numberfield-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--gog-space-16);
+  max-width: 60rem;
+  margin-block-end: var(--gog-space-16);
+}
+
+.numberfield-page__row > * {
+  flex: 1 1 14rem;
+}
+
+// A matrix cell has no width of its own, and a field fills whatever it is given.
+.numberfield-page__cell {
+  display: block;
+  width: 12rem;
+}
+
+.numberfield-page__note {
+  margin-block: 0 var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}

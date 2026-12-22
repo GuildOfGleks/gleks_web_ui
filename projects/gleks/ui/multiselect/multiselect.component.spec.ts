@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { vi } from 'vitest';
 
-import { MultiselectComponent } from './multiselect.component';
+import { GogMultiselectComponent } from './multiselect.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import {
   GogDropdownChevronDirective,
@@ -11,7 +11,7 @@ import {
 } from '@guildofgleks/ui/shared/dropdown';
 
 /** See the note in select.component.spec.ts — generics have nothing to infer from here. */
-type DefaultMultiselect = MultiselectComponent<GogDropdownOption, string | number>;
+type DefaultMultiselect = GogMultiselectComponent<GogDropdownOption, string | number>;
 
 /** See the identical helper in select.component.spec.ts. */
 function stubRect(target: Element, rect: Partial<DOMRect>): void {
@@ -29,16 +29,18 @@ function stubRect(target: Element, rect: Partial<DOMRect>): void {
   } as DOMRect);
 }
 
-describe('MultiselectComponent', () => {
+describe('GogMultiselectComponent', () => {
   let component: DefaultMultiselect;
   let fixture: ComponentFixture<DefaultMultiselect>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MultiselectComponent],
+      imports: [GogMultiselectComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MultiselectComponent) as ComponentFixture<DefaultMultiselect>;
+    fixture = TestBed.createComponent(
+      GogMultiselectComponent,
+    ) as ComponentFixture<DefaultMultiselect>;
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
@@ -188,7 +190,7 @@ describe('MultiselectComponent', () => {
     });
 
     it('gives two instances different error ids', () => {
-      const second = TestBed.createComponent(MultiselectComponent);
+      const second = TestBed.createComponent(GogMultiselectComponent);
       fixture.componentRef.setInput('errorMessage', 'Required');
       second.componentRef.setInput('errorMessage', 'Required');
       fixture.detectChanges();
@@ -234,7 +236,7 @@ describe('MultiselectComponent', () => {
     });
 
     it('gives each instance its own ids so several can coexist on a page', async () => {
-      const second = TestBed.createComponent(MultiselectComponent);
+      const second = TestBed.createComponent(GogMultiselectComponent);
       second.componentRef.setInput('label', 'Other');
       fixture.componentRef.setInput('label', 'First');
       fixture.detectChanges();
@@ -751,7 +753,7 @@ describe('MultiselectComponent', () => {
 
   describe('ControlValueAccessor / Reactive Forms integration', () => {
     @Component({
-      imports: [MultiselectComponent, ReactiveFormsModule],
+      imports: [GogMultiselectComponent, ReactiveFormsModule],
       template: `
         <gog-multiselect
           [formControl]="control"
@@ -830,7 +832,7 @@ describe('MultiselectComponent', () => {
     // FormControl happens to be attached.
     it('defaults to manual even with a FormControl attached, showing the error immediately', async () => {
       @Component({
-        imports: [MultiselectComponent, ReactiveFormsModule],
+        imports: [GogMultiselectComponent, ReactiveFormsModule],
         template: `
           <gog-multiselect
             [formControl]="control"
@@ -889,11 +891,11 @@ describe('MultiselectComponent', () => {
     it('instance floatLabel input wins over GOG_CONFIG.floatLabel.variant', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [MultiselectComponent],
+        imports: [GogMultiselectComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'over' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(MultiselectComponent);
+      const providedFixture = TestBed.createComponent(GogMultiselectComponent);
       providedFixture.componentRef.setInput('label', 'Tags');
       providedFixture.componentRef.setInput('floatLabel', 'in');
       await providedFixture.whenStable();
@@ -906,11 +908,11 @@ describe('MultiselectComponent', () => {
     it('falls back to GOG_CONFIG.floatLabel.variant when the instance input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [MultiselectComponent],
+        imports: [GogMultiselectComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { floatLabel: { variant: 'on' } } }],
       }).compileComponents();
 
-      const providedFixture = TestBed.createComponent(MultiselectComponent);
+      const providedFixture = TestBed.createComponent(GogMultiselectComponent);
       providedFixture.componentRef.setInput('label', 'Tags');
       await providedFixture.whenStable();
 
@@ -974,9 +976,9 @@ describe('MultiselectComponent', () => {
 
 // One rule for the slot on every host, the gogAccordionChevron one: the library turns only its own
 // chevron, and a custom template gets `open` to draw the state itself.
-describe('MultiselectComponent — gogDropdownChevron', () => {
+describe('GogMultiselectComponent — gogDropdownChevron', () => {
   @Component({
-    imports: [MultiselectComponent, GogDropdownChevronDirective],
+    imports: [GogMultiselectComponent, GogDropdownChevronDirective],
     template: `
       <gog-multiselect class="default" [options]="options" />
       <gog-multiselect class="custom" [options]="options">

@@ -45,8 +45,17 @@ export const SHARED_SUB_ENTRY_POINTS = readdirSync(SHARED_DIR, { withFileTypes: 
 /**
  * The heavy units split out of the root so a lazy route can keep them out of an app's initial
  * bundle. The root does not export them and must never import one (`check:layering` rule D).
+ * `drawer` is here because it is a dialog, and imports that entry point.
+ * `primeng-compat` is here for its names: it has a `DialogService` of its own.
  */
-export const HEAVY_ENTRY_POINTS = ['table', 'datepicker', 'dialog', 'scheduler'];
+export const HEAVY_ENTRY_POINTS = [
+  'table',
+  'datepicker',
+  'dialog',
+  'drawer',
+  'scheduler',
+  'primeng-compat',
+];
 
 /**
  * One entry point per component, opt-in (`docs/component-entry-points.md`): `@guildofgleks/ui/icon`

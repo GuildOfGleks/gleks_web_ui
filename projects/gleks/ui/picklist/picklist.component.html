@@ -1,0 +1,158 @@
+<div
+  class="gog-picklist"
+  role="group"
+  [attr.aria-labelledby]="label() ? uid + '-label' : null"
+  [attr.aria-label]="label() ? null : ariaLabel() || null"
+>
+  @if (label()) {
+    <span class="gog-picklist__label" [id]="uid + '-label'">{{ label() }}</span>
+  }
+
+  <div class="gog-picklist__columns">
+    <ng-container [ngTemplateOutlet]="column" [ngTemplateOutletContext]="{ $implicit: source }" />
+
+    <div class="gog-picklist__moves">
+      <gog-button
+        variant="outline"
+        [size]="resolvedSize()"
+        [ariaLabel]="labels.add"
+        [disabled]="isDisabled() || !source.markedRows().length"
+        (gogClick)="move(source, source.markedRows(), $event)"
+      >
+        <gog-icon class="gog-picklist__arrow" name="chevron-right" />
+      </gog-button>
+      <gog-button
+        variant="outline"
+        [size]="resolvedSize()"
+        [ariaLabel]="labels.addAll"
+        [disabled]="isDisabled() || !source.enabled().length"
+        (gogClick)="move(source, source.enabled(), $event)"
+      >
+        <gog-icon class="gog-picklist__arrow" name="chevrons-right" />
+      </gog-button>
+      <gog-button
+        variant="outline"
+        [size]="resolvedSize()"
+        [ariaLabel]="labels.remove"
+        [disabled]="isDisabled() || !target.markedRows().length"
+        (gogClick)="move(target, target.markedRows(), $event)"
+      >
+        <gog-icon class="gog-picklist__arrow gog-picklist__arrow--back" name="chevron-right" />
+      </gog-button>
+      <gog-button
+        variant="outline"
+        [size]="resolvedSize()"
+        [ariaLabel]="labels.removeAll"
+        [disabled]="isDisabled() || !target.enabled().length"
+        (gogClick)="move(target, target.enabled(), $event)"
+      >
+        <gog-icon class="gog-picklist__arrow gog-picklist__arrow--back" name="chevrons-right" />
+      </gog-button>
+    </div>
+
+    <ng-container [ngTemplateOutlet]="column" [ngTemplateOutletContext]="{ $implicit: target }" />
+  </div>
+
+  @if (visibleError()) {
+    <span class="gog-picklist__error" [id]="errorId()" role="alert">{{ visibleError() }}</span>
+  }
+  <span class="gog-visually-hidden" role="status">{{ status() }}</span>
+</div>
+
+<ng-template #column let-side>
+  <div class="gog-picklist__column">
+    <div class="gog-picklist__head">
+      <span class="gog-picklist__title" [id]="listId(side) + '-title'">{{ titleOf(side) }}</span>
+      <span class="gog-picklist__count">{{ side.rows().length }}</span>
+      @if (side.target && reorder()) {
+        <span class="gog-picklist__order">
+          <gog-button
+            variant="ghost"
+            size="sm"
+            [debounce]="0"
+            [ariaLabel]="labels.up"
+            [disabled]="isDisabled() || !canMoveUp()"
+            (gogClick)="moveBy(-1, $event)"
+          >
+            <gog-icon name="chevron-up" />
+          </gog-button>
+          <gog-button
+            variant="ghost"
+            size="sm"
+            [debounce]="0"
+            [ariaLabel]="labels.down"
+            [disabled]="isDisabled() || !canMoveDown()"
+            (gogClick)="moveBy(1, $event)"
+          >
+            <gog-icon name="chevron-down" />
+          </gog-button>
+        </span>
+      }
+    </div>
+    @if (filter()) {
+      <gog-inputfield
+        class="gog-picklist__filter"
+        floatLabel="none"
+        clearable
+        [size]="resolvedSize()"
+        [placeholder]="resolvedFilterPlaceholder()"
+        [ariaLabel]="labels.search(titleOf(side))"
+        [disabled]="isDisabled()"
+        [value]="side.query()"
+        (valueChange)="side.query.set($event)"
+      />
+    }
+    <gog-scroll
+      class="gog-picklist__box"
+      [class.gog-picklist__box--error]="side.target && hasError()"
+      size="thin"
+      overscrollBehavior="contain"
+      [focusable]="false"
+    >
+      <!-- One tab stop: the keys move `aria-activedescendant`, so a row can leave without the focus. -->
+      <ul
+        class="gog-picklist__list"
+        role="listbox"
+        aria-multiselectable="true"
+        [id]="listId(side)"
+        [attr.tabindex]="isDisabled() ? -1 : 0"
+        [attr.aria-labelledby]="listId(side) + '-title'"
+        [attr.aria-activedescendant]="side.activeRow()?.id ?? null"
+        [attr.aria-disabled]="isDisabled()"
+        [attr.aria-invalid]="side.target ? hasError() : null"
+        [attr.aria-describedby]="side.target ? errorId() : null"
+        (focus)="onListFocus(side)"
+        (keydown)="onListKeydown(side, $event)"
+        (pointerdown)="onPointerdown($event)"
+      >
+        @for (row of side.visible(); track row.key) {
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- the keys are the listbox's, which holds the focus -->
+          <li
+            class="gog-picklist__option"
+            role="option"
+            [id]="row.id"
+            [class.gog-picklist__option--active]="row === side.activeRow()"
+            [class.gog-picklist__option--marked]="side.marked().has(row.key)"
+            [class.gog-picklist__option--disabled]="row.disabled"
+            [attr.aria-selected]="side.marked().has(row.key)"
+            [attr.aria-disabled]="row.disabled"
+            (click)="onRowClick(side, row, $event)"
+            (dblclick)="onRowDblclick(side, row)"
+          >
+            @if (optionSlot(); as slot) {
+              <ng-container
+                [ngTemplateOutlet]="slot.templateRef"
+                [ngTemplateOutletContext]="contextOf(side, row)"
+              />
+            } @else {
+              {{ row.label }}
+            }
+          </li>
+        }
+      </ul>
+      @if (side.rows().length && !side.visible().length) {
+        <p class="gog-picklist__empty">{{ resolvedFilterEmpty() }}</p>
+      }
+    </gog-scroll>
+  </div>
+</ng-template>

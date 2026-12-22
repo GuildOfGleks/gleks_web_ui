@@ -39,3 +39,14 @@
   font-size: var(--gog-text-xs);
   max-width: 60rem;
 }
+
+.badge-page__cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gog-space-8);
+}
+
+.badge-page__heading,
+.badge-page__text {
+  margin-block: 0 var(--gog-space-16);
+}

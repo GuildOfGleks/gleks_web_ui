@@ -2,12 +2,12 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { ButtonComponent } from '@guildofgleks/ui/button';
-import { GogMenuItemDirective, GogMenuTriggerDirective, MenuComponent } from './menu.component';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
+import { GogMenuItemDirective, GogMenuTriggerDirective, GogMenuComponent } from './menu.component';
 
 @Component({
   standalone: true,
-  imports: [MenuComponent, GogMenuItemDirective, GogMenuTriggerDirective],
+  imports: [GogMenuComponent, GogMenuItemDirective, GogMenuTriggerDirective],
   template: `
     <button class="trigger" [gogMenuTrigger]="rowMenu" aria-label="Row actions">Actions</button>
 
@@ -38,7 +38,7 @@ async function scrollPage(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
 }
 
-describe('MenuComponent', () => {
+describe('GogMenuComponent', () => {
   describe('scrolling', () => {
     it('stays open while its trigger is in view, and closes once it has scrolled away', async () => {
       await openByClick();
@@ -235,8 +235,8 @@ describe('MenuComponent', () => {
     it('emits gogClosed once per close', async () => {
       const closed = vi.fn();
       const menu = fixture.debugElement.query(
-        (node) => node.componentInstance instanceof MenuComponent,
-      ).componentInstance as MenuComponent;
+        (node) => node.componentInstance instanceof GogMenuComponent,
+      ).componentInstance as GogMenuComponent;
       menu.gogClosed.subscribe(closed);
 
       await openByClick();
@@ -339,7 +339,7 @@ describe('MenuComponent', () => {
 // focus the menu hands back when it closes.
 describe('GogMenuTriggerDirective on gog-button', () => {
   @Component({
-    imports: [MenuComponent, GogMenuItemDirective, GogMenuTriggerDirective, ButtonComponent],
+    imports: [GogMenuComponent, GogMenuItemDirective, GogMenuTriggerDirective, GogButtonComponent],
     template: `
       <gog-button [gogMenuTrigger]="menu">Actions</gog-button>
       <gog-menu #menu ariaLabel="Actions"><button gogMenuItem>Edit</button></gog-menu>

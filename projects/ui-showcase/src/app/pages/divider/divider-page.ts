@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  DividerComponent,
-  IconComponent,
-  TagComponent,
+  GogDividerComponent,
+  GogIconComponent,
+  GogTagComponent,
   type GogDividerVariant,
 } from '@guildofgleks/ui';
 
@@ -14,9 +14,9 @@ import { DocSection } from '../../doc/doc-section';
 @Component({
   selector: 'app-divider-page',
   imports: [
-    DividerComponent,
-    IconComponent,
-    TagComponent,
+    GogDividerComponent,
+    GogIconComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

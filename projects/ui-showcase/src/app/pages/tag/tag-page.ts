@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   GogTagIconDirective,
-  IconComponent,
-  TagComponent,
+  GogIconComponent,
+  GogTagComponent,
   type GogIconName,
   type GogSize,
   type GogTagVariant,
@@ -17,8 +17,8 @@ import { DocSection } from '../../doc/doc-section';
   selector: 'app-tag-page',
   imports: [
     GogTagIconDirective,
-    IconComponent,
-    TagComponent,
+    GogIconComponent,
+    GogTagComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  AutocompleteComponent,
+  GogAutocompleteComponent,
   GogDropdownChevronDirective,
   GogDropdownOptionDirective,
-  IconComponent,
-  MultiselectComponent,
-  SelectComponent,
+  GogDropdownValueDirective,
+  GogIconComponent,
+  GogMultiselectComponent,
+  GogSelectComponent,
   type GogDropdownOption,
 } from '@guildofgleks/ui';
 
@@ -24,12 +25,13 @@ interface Member {
 @Component({
   selector: 'app-dropdown-templates-page',
   imports: [
-    AutocompleteComponent,
+    GogAutocompleteComponent,
     GogDropdownChevronDirective,
     GogDropdownOptionDirective,
-    IconComponent,
-    MultiselectComponent,
-    SelectComponent,
+    GogDropdownValueDirective,
+    GogIconComponent,
+    GogMultiselectComponent,
+    GogSelectComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

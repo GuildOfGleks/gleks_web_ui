@@ -2,7 +2,7 @@
   <app-doc-section
     id="states"
     title="States"
-    lead="A dialog exists only while DialogService holds it, and one gog-dialog outlet in the app root renders every one, so a page cannot lay them side by side. Each cell opens one, with the library's ConfirmationDialogComponent inside."
+    lead="A dialog exists only while DialogService holds it, and one gog-dialog outlet in the app root renders every one, so a page cannot lay them side by side. Each cell opens one, with the library's GogConfirmationDialogComponent inside."
   >
     <h3>DialogConfig: modal, closable, draggable, role, title</h3>
     <p class="dialog-page__note">
@@ -88,6 +88,120 @@
       <button type="button" gogButton variant="outline" (click)="stacked()">Open a stack</button>
     </div>
 
+    <h3>gog-dialog: a dialog declared in the template</h3>
+    <p class="dialog-page__note">
+      The same outlet, opened by <code>[(open)]</code> instead of a service call. The content is
+      this page's own markup: it binds to the page's signals and injects from the page's injector.
+      Escape, the close button and the backdrop set <code>open</code> back to <code>false</code>;
+      the Rename button inside does it by hand.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="windowOpen.set(true)">
+        Open gog-dialog
+      </button>
+      <code
+        >open: {{ windowOpen() }} · {{ windowEvents().join(' · ') || 'no openChange yet' }}</code
+      >
+    </div>
+    <gog-dialog
+      [(open)]="windowOpen"
+      (openChange)="windowChanged($event)"
+      title="Rename project"
+      width="24rem"
+    >
+      <p class="dialog-window-demo__text">
+        Current name: <strong class="dialog-window-demo__name">{{ windowName() }}</strong>
+      </p>
+      <div class="dialog-page__row">
+        <button
+          type="button"
+          gogButton
+          variant="outline"
+          (click)="windowName.set(windowName() + '!')"
+        >
+          Append !
+        </button>
+        <button type="button" gogButton (click)="windowOpen.set(false)">Rename</button>
+      </div>
+    </gog-dialog>
+
+    <p class="dialog-page__note">
+      <code>[modal]="false"</code>: the page stays usable while it is open, and the toggle below
+      reaches the page — press it again to close.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="notesOpen.set(!notesOpen())">
+        {{ notesOpen() ? 'Close' : 'Open' }} non-modal gog-dialog
+      </button>
+    </div>
+    <gog-dialog [(open)]="notesOpen" title="Notes" [modal]="false" width="20rem">
+      <p class="dialog-window-demo__text">A non-modal window: no dim, no focus trap.</p>
+    </gog-dialog>
+
+    <h3>gogDialogFooter</h3>
+    <p class="dialog-page__note">
+      On an element of your own, a row of buttons that stays in sight while the content scrolls.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="termsOpen.set(true)">
+        Open a long gog-dialog
+      </button>
+    </div>
+    <gog-dialog [(open)]="termsOpen" title="Terms" width="24rem">
+      @for (term of terms; track term) {
+        <p class="dialog-window-demo__text">{{ term }}</p>
+      }
+      <div gogDialogFooter>
+        <button type="button" gogButton variant="ghost" (click)="termsOpen.set(false)">
+          Decline
+        </button>
+        <button type="button" gogButton (click)="termsOpen.set(false)">Accept</button>
+      </div>
+    </gog-dialog>
+
+    <h3>maximizable</h3>
+    <p class="dialog-page__note">
+      A button beside the close button makes the dialog fill the window and puts it back;
+      <code>[(maximized)]</code> follows it, and sets it. While it fills the window it cannot be
+      dragged. It is not reset on closing, so the dialog opens again the way it was left.
+      <code>--gog-dialog-maximized-inset</code> is the room it leaves for an app's own top bar.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="reportOpen.set(true)">
+        Open a maximizable gog-dialog
+      </button>
+      <code>maximized: {{ reportMaximized() }}</code>
+    </div>
+    <gog-dialog
+      [(open)]="reportOpen"
+      [(maximized)]="reportMaximized"
+      maximizable
+      title="Quarterly report"
+      width="28rem"
+    >
+      <p class="dialog-window-demo__text">
+        {{ reportMaximized() ? 'The whole window is yours.' : 'Drag me by the header.' }}
+      </p>
+    </gog-dialog>
+
+    <h3>injector: what the content can inject</h3>
+    <p class="dialog-page__note">
+      This page provides a <code>PageScopeService</code> in its own <code>providers</code>, as a
+      lazy route would. The content of a dialog is created under the
+      <code>&lt;gog-dynamic-dialog /&gt;</code> outlet at the app root, so it cannot see that
+      service — unless <code>open()</code> is given the opener's injector.
+      <code>providers</code> adds tokens of the caller's own beside <code>DIALOG_DATA</code> and
+      <code>DIALOG_REF</code>, which always win.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="scoped(false)">
+        Open without injector
+      </button>
+      <button type="button" gogButton variant="outline" (click)="scoped(true)">
+        Open with injector: inject(Injector)
+      </button>
+    </div>
+
     <h3>dismissing</h3>
     <p class="dialog-page__note">
       Escape, the close button, and a press that both starts and ends on the backdrop — a drag that
@@ -130,8 +244,10 @@
       </table>
     </div>
     <p class="dialog-page__note">
-      The one <code>GOG_CONFIG</code> key is <code>labels.closeDialog</code>, read by the outlet —
-      which sits in the app root, so it is app-wide. Per dialog, <code>closeAriaLabel</code> wins.
+      The <code>GOG_CONFIG</code> keys are <code>labels.closeDialog</code>,
+      <code>labels.maximizeDialog</code> and <code>labels.restoreDialog</code>, read by the outlet —
+      which sits in the app root, so they are app-wide. Per dialog, <code>closeAriaLabel</code> wins
+      over the first.
     </p>
   </app-doc-section>
 
@@ -143,8 +259,8 @@
     <p class="dialog-page__note">
       Without a <code>title</code> the panel has no name, and dev mode warns. When the content
       carries its own heading — the confirmation dialog does — point <code>ariaLabelledBy</code> at
-      it instead of repeating it as a title; for <code>ConfirmationDialogComponent</code> pass the
-      same id as <code>data.titleId</code>.
+      it instead of repeating it as a title; for <code>GogConfirmationDialogComponent</code> pass
+      the same id as <code>data.titleId</code>.
     </p>
     <app-doc-matrix rowAxis="config" colAxis="">
       <ng-template appDocCell [rows]="a11yRows" [cols]="openColumn" let-row>

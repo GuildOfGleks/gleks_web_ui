@@ -6,6 +6,8 @@
  * `lg` is the default size, so every chain bottoms out at --gog-table-lg-*.
  */
 .gog-table-wrapper {
+  /* What the dragged header and its drop line are placed in. */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--gog-table-gap);
@@ -156,6 +158,130 @@
   vertical-align: middle;
 }
 
+.gog-table__col--expand,
+.gog-table__th--expand,
+.gog-table__td--expand {
+  width: var(--gog-table-expand-col-width);
+}
+
+.gog-table__td.gog-table__td--expand {
+  padding-inline: 0;
+  text-align: center;
+  line-height: 0;
+}
+
+.gog-table__expand-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--gog-table-expand-button-size);
+  height: var(--gog-table-expand-button-size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--gog-table-expand-button-radius);
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+
+  gog-icon {
+    transition: transform var(--gog-table-row-transition-duration) var(--gog-easing);
+  }
+}
+
+.gog-table__expand-button:hover,
+.gog-table__expand-button:active {
+  color: var(--gog-table-accent-color);
+}
+
+.gog-table__expand-button:focus-visible {
+  outline: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+  outline-offset: calc(var(--gog-table-focus-ring-width) * -1);
+}
+
+.gog-table__expand-button[aria-expanded='true'] gog-icon {
+  transform: rotate(180deg);
+}
+
+/* Every row keeps the arrow's place, so the text of one level lines up. The arrow is out of the flow:
+   a cell template may be a block, and wrapped text stays clear of it. */
+.gog-table__td.gog-table__td--tree {
+  /* The template sets it inline, from the row's level. */
+  --gog-table-tree-depth: 0;
+  --gog-table-tree-start: calc(
+    var(--gog-table-padding-h) + var(--gog-table-tree-depth) * var(--gog-table-tree-indent)
+  );
+
+  position: relative;
+  padding-inline-start: calc(
+    var(--gog-table-tree-start) + var(--gog-table-expand-button-size) + var(--gog-table-tree-gap)
+  );
+}
+
+.gog-table__branch-button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--gog-table-tree-start);
+  margin-block: auto;
+}
+
+.gog-table__branch-button[aria-expanded='true'] gog-icon {
+  transform: rotate(90deg);
+}
+
+:host-context([dir='rtl']) .gog-table__branch-button[aria-expanded='false'] gog-icon {
+  transform: rotate(180deg);
+}
+
+/* A group's heading. The line above it is the last row's. */
+.gog-table__group {
+  padding: var(
+      --gog-table-td-padding-v,
+      var(--gog-table-size-td-padding-v, var(--gog-table-lg-padding-v))
+    )
+    var(--gog-table-padding-h);
+  text-align: start;
+  font-size: var(
+    --gog-table-td-font-size,
+    var(--gog-table-size-td-font-size, var(--gog-table-lg-td-font-size))
+  );
+  font-weight: var(--gog-font-weight-semibold);
+  line-height: var(--gog-table-td-line-height);
+  color: var(--gog-table-text-color);
+  background-color: var(--gog-table-group-bg);
+  border-bottom: var(--gog-table-row-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+/* The cell that spans a group: no one row's, so it takes none of their tints. */
+.gog-table__td.gog-table__td--group {
+  vertical-align: top;
+  background-color: var(--gog-table-surface);
+}
+
+.gog-table__td.gog-table__td--group-last {
+  border-bottom: none;
+}
+
+/* The row and its detail read as one, so the line between them goes; the detail draws the next. */
+.gog-table__row--expanded .gog-table__td {
+  border-bottom-color: transparent;
+}
+
+.gog-table__detail {
+  padding: var(--gog-table-detail-padding-v) var(--gog-table-detail-padding-h);
+  text-align: start;
+  background-color: var(--gog-table-detail-bg);
+  border-bottom: var(--gog-table-row-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+.gog-table__detail-row:last-child .gog-table__detail {
+  border-bottom: none;
+}
+
 .gog-table__th--sortable {
   cursor: pointer;
   user-select: none;
@@ -165,6 +291,102 @@
    header's `sticky`, which is a containing block for the button's `::after` just the same. */
 .gog-table__th--sortable {
   position: relative;
+}
+
+/* Containing block for the handle; a pinned header's `sticky` is one too, and wins. */
+.gog-table__th--resizable {
+  position: relative;
+}
+
+/* No `grab` cursor: a sortable header is a button first. */
+.gog-table__th--reorderable {
+  user-select: none;
+}
+
+.gog-table__th--reorderable:focus-visible {
+  outline: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+  outline-offset: calc(var(--gog-table-focus-ring-width) * -1);
+}
+
+.gog-table--reordering .gog-table__th {
+  cursor: grabbing;
+}
+
+/* A colour and not an opacity, which would let the rows show through a pinned header. */
+.gog-table__th.gog-table__th--dragged {
+  color: var(--gog-table-muted-color);
+}
+
+/* Where the column would land, through the rows too. Centred on the edge between two columns. */
+.gog-table__drop-line {
+  position: absolute;
+  z-index: 2;
+  width: var(--gog-table-drop-line-width);
+  background-color: var(--gog-table-accent-bright);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.gog-table__drag {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding-inline: var(--gog-table-padding-h);
+  border: var(--gog-table-border-width) var(--gog-table-border-style) var(--gog-table-accent-color);
+  background-color: var(--gog-table-header-bg);
+  box-shadow: var(--gog-table-drag-shadow);
+  color: var(--gog-table-accent-color);
+  font-family: var(--gog-table-header-font-family);
+  font-size: var(
+    --gog-table-th-font-size,
+    var(--gog-table-size-th-font-size, var(--gog-table-lg-th-font-size))
+  );
+  font-weight: bold;
+  line-height: var(--gog-table-th-line-height);
+  letter-spacing: var(--gog-table-header-letter-spacing);
+  text-transform: var(--gog-table-header-text-transform);
+  /* The pointer goes on meeting what is under it, and the cursor is that of the header there. */
+  pointer-events: none;
+}
+
+.gog-table__drag-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Inside the cell, since the cell clips. The line is what shows; the box around it is the target. */
+.gog-table__resize-handle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: var(--gog-table-resize-handle-size);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.gog-table__resize-handle::after {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-end: 0;
+  width: var(--gog-table-resize-line-width);
+  background-color: var(--gog-table-border-color);
+}
+
+.gog-table__resize-handle:hover::after,
+.gog-table__resize-handle--active::after {
+  inset-block: 0;
+  background-color: var(--gog-table-accent-bright);
+}
+
+.gog-table__resize-handle:focus-visible {
+  outline: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+  outline-offset: calc(var(--gog-table-focus-ring-width) * -1);
 }
 
 .gog-table__sort-button {
@@ -257,6 +479,39 @@
   overflow: hidden;
 }
 
+/* A column's `align`, on its header and its cells alike. */
+.gog-table__cell--center {
+  text-align: center;
+
+  .gog-table__th-inner {
+    justify-content: center;
+  }
+}
+
+.gog-table__cell--end {
+  text-align: end;
+
+  .gog-table__th-inner {
+    justify-content: flex-end;
+  }
+}
+
+/* The second header row, one cell per column. Not clipped like the cells around it: a field's focus
+   ring is drawn outside the field. */
+.gog-table__filter-cell {
+  padding: var(--gog-table-filter-padding-v) var(--gog-table-filter-padding-h);
+  text-align: start;
+  background-color: var(--gog-table-header-bg);
+  border-bottom: var(--gog-table-border-width) var(--gog-table-border-style)
+    var(--gog-table-border-color);
+}
+
+/* `top` is bound from the titles' measured height. */
+.gog-table--sticky-header .gog-table__filter-cell {
+  position: sticky;
+  z-index: 1;
+}
+
 .gog-table__td--num {
   text-align: center;
   color: var(--gog-table-muted-color);
@@ -281,6 +536,20 @@
 
 .gog-table__row {
   transition: background-color var(--gog-table-row-transition-duration) var(--gog-easing);
+}
+
+/* Before hover, press and selection, which all have to show over it. */
+.gog-table__row--striped {
+  background-color: var(--gog-table-stripe-bg);
+}
+
+/* Without `color-mix()` the stripe is the header's denser ground, where a muted row number falls
+   under AA in two themes.
+   @legacy(chrome<111 firefox<113 safari<16.2) Delete this block. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .gog-table__row--striped .gog-table__td--num {
+    color: var(--gog-table-text-color);
+  }
 }
 
 /*
@@ -343,7 +612,8 @@
   color: inherit;
 }
 
-.gog-table--loading thead {
+/* The titles only: a filter typed into is what starts the loading, and must not go dead under it. */
+.gog-table--loading .gog-table__title-row {
   opacity: var(--gog-table-loading-opacity);
   pointer-events: none;
 }
@@ -354,6 +624,7 @@
 }
 
 .gog-table--col-borders .gog-table__th:not(:last-child),
+.gog-table--col-borders .gog-table__filter-cell:not(:last-child),
 .gog-table--col-borders .gog-table__td:not(:last-child) {
   border-inline-end: var(--gog-table-row-border-width) var(--gog-table-border-style)
     var(--gog-table-border-color);
@@ -394,6 +665,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gog-table__expand-button gog-icon,
   .gog-table__row {
     transition: none;
   }

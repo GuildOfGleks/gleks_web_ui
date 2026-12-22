@@ -2,12 +2,12 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import { ToggleComponent } from './toggle.component';
+import { GogToggleComponent } from './toggle.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
-describe('ToggleComponent', () => {
-  let component: ToggleComponent;
-  let fixture: ComponentFixture<ToggleComponent>;
+describe('GogToggleComponent', () => {
+  let component: GogToggleComponent;
+  let fixture: ComponentFixture<GogToggleComponent>;
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -19,10 +19,10 @@ describe('ToggleComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ToggleComponent],
+      imports: [GogToggleComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ToggleComponent);
+    fixture = TestBed.createComponent(GogToggleComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
     fixture.detectChanges();
@@ -200,14 +200,14 @@ describe('ToggleComponent', () => {
   });
 });
 
-describe('ToggleComponent — GOG_CONFIG', () => {
+describe('GogToggleComponent — GOG_CONFIG', () => {
   it('should take control.size from the global config when the input is unset', async () => {
     await TestBed.configureTestingModule({
-      imports: [ToggleComponent],
+      imports: [GogToggleComponent],
       providers: [{ provide: GOG_CONFIG, useValue: { control: { size: 'sm' } } }],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(ToggleComponent);
+    const fixture = TestBed.createComponent(GogToggleComponent);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -218,11 +218,11 @@ describe('ToggleComponent — GOG_CONFIG', () => {
 
   it('should let the instance input win over the global config', async () => {
     await TestBed.configureTestingModule({
-      imports: [ToggleComponent],
+      imports: [GogToggleComponent],
       providers: [{ provide: GOG_CONFIG, useValue: { control: { size: 'sm' } } }],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(ToggleComponent);
+    const fixture = TestBed.createComponent(GogToggleComponent);
     fixture.componentRef.setInput('size', 'lg');
     await fixture.whenStable();
     fixture.detectChanges();
@@ -234,7 +234,7 @@ describe('ToggleComponent — GOG_CONFIG', () => {
 });
 
 @Component({
-  imports: [ToggleComponent, ReactiveFormsModule],
+  imports: [GogToggleComponent, ReactiveFormsModule],
   template: `<gog-toggle [formControl]="control" label="Notifications" />`,
 })
 class ReactiveHost {
@@ -242,7 +242,7 @@ class ReactiveHost {
   readonly touched = signal(false);
 }
 
-describe('ToggleComponent — Reactive Forms', () => {
+describe('GogToggleComponent — Reactive Forms', () => {
   let fixture: ComponentFixture<ReactiveHost>;
   let hostComponent: ReactiveHost;
 

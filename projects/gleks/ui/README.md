@@ -66,15 +66,15 @@ reset is untouched either way, and a single class of specificity means your own 
 **2. Import components where you use them** — each is standalone:
 
 ```ts
-import { ButtonComponent } from '@guildofgleks/ui';
-import { SelectComponent } from '@guildofgleks/ui/select';
+import { GogButtonComponent } from '@guildofgleks/ui';
+import { GogSelectComponent } from '@guildofgleks/ui/select';
 // Both paths work: every component also has its own entry point ('@guildofgleks/ui/select'), and
 // the root only re-exports them, so a component used behind a lazy route ships with that route
-// either way (since 21.20.0). Four are on their own entry point only, not the root:
-// '@guildofgleks/ui/table', '/datepicker', '/dialog' and '/scheduler'.
+// either way (since 21.20.0). Five are on their own entry point only, not the root:
+// '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer' and '/scheduler'.
 
 @Component({
-  imports: [ButtonComponent, SelectComponent],
+  imports: [GogButtonComponent, GogSelectComponent],
   template: `
     <gog-select label="Region" [options]="regions" [(value)]="region" />
     <gog-button (gogClick)="save()">Save</gog-button>
@@ -99,18 +99,39 @@ events. Inputs keep their natural names.
 ```ts
 @Component({
   selector: 'app-root',
-  imports: [DialogComponent, ToastContainerComponent],
+  imports: [GogDynamicDialogComponent, GogToastContainerComponent],
   template: `
     <router-outlet />
-    <gog-dialog />
+    <gog-dynamic-dialog />
     <gog-toast-container />
   `,
 })
 export class App {}
 ```
 
-One `<gog-dialog />` hosts every dialog (they stack); one `<gog-toast-container />` hosts all
+One `<gog-dynamic-dialog />` hosts every dialog (they stack) — those opened by `DialogService` and
+every `<gog-dialog [(open)]>` and `<gog-drawer>` alike; one `<gog-toast-container />` hosts all
 four toast corners.
+
+## Coming from PrimeNG
+
+```bash
+ng g @guildofgleks/ui:migrate-primeng --dry-run
+```
+
+It rewrites PrimeNG components in your templates as this library's and updates each component's
+`imports`. Commit first, then run it without `--dry-run`. `--path=src/app/orders` takes one folder and
+`--components=button,tooltip` takes some rules only; both libraries can run in one app, so you can go
+piece by piece.
+
+What it cannot convert stays PrimeNG and keeps working. Search the templates for `TODO(gog-migrate)`, and
+read `gog-migration-report.md` for the rest. `MessageService`, `ConfirmationService` and `DialogService`
+move to `@guildofgleks/ui/primeng-compat`, which has PrimeNG's calls over this library, in a run over the
+whole app. Build the app afterwards: code that called a PrimeNG component through a template
+reference no longer compiles.
+
+`PRIMENG.md`, beside this file in the package, has the rest: what each PrimeNG component is here, recipes for
+the ones without a counterpart, and which token replaces which `.p-*` rule in your stylesheets.
 
 ## Right-to-left
 
@@ -247,6 +268,11 @@ provideGogConfig({
 });
 ```
 
+**If your app already uses `data-theme` for themes of its own**, move the library to the second
+attribute every palette answers to — `theme: { attribute: 'data-gog-theme' }` — and the two live
+on `<html>` side by side. A theme you declare yourself then needs that selector:
+`[data-gog-theme='mine']`.
+
 A theme only declares what it changes — the derived layer re-resolves against whatever is in
 scope, so a theme restyles every component without listing any of them. **Eleven declarations
 are a whole visual identity**, not a recolour:
@@ -273,14 +299,15 @@ The palette half has always worked this way. The **character layer** (`--gog-rad
 lets a theme change the library's _shape_ — square or generous corners, thin borders,
 sentence-case labels, tight or roomy spacing — still without naming a single component.
 
-Nine presets ship alongside the built-in `light` and `dark`, each at `styles/presets/<name>.css`
-and activated by `data-theme="<name>"`. All nine set palette **and** character:
+Ten presets ship alongside the built-in `light` and `dark`, each at `styles/presets/<name>.css`
+and activated by `data-theme="<name>"`. All ten set palette **and** character:
 
 | Preset                  | The identity                                                            |
 | ----------------------- | ----------------------------------------------------------------------- |
 | `slate`                 | soft modern — 12px corners, hairline borders, roomier than the default  |
 | `one-dark`, `one-light` | editor chrome — 4px corners, compact, sentence case; one UI, two tones  |
 | `material`, `primeng`   | Material Design 3 and PrimeNG Aura, including their shape and density   |
+| `primeng-dark`          | Aura in dark mode — `primeng`'s character on zinc, blue-400 accent      |
 | `ledger`                | administrative software — square corners, hard offset shadow, no motion |
 | `terminal`              | green phosphor — monospaced throughout, square, no motion               |
 | `bevel`                 | the early-web desktop — raised buttons, sunken fields, grey and navy    |
@@ -295,6 +322,12 @@ difference, it lives in a separate opt-in file you import _after_ the preset:
 @import '@guildofgleks/ui/styles/presets/parchment.css';
 @import '@guildofgleks/ui/styles/presets/parchment.fonts.css'; /* optional: EB Garamond */
 ```
+
+`primeng` and `primeng-dark` are one UI in two tones, and the dark one follows the app's dark mode
+through `ThemeService` — the OS setting with
+`theme: { followSystem: true, lightTheme: 'primeng', darkTheme: 'primeng-dark' }`, or the app's own
+class with a `setTheme(dark ? 'primeng-dark' : 'primeng')` beside the line that toggles it. The
+preset's header has both.
 
 `terminal.fonts.css` (IBM Plex Mono) is the other one. `material` and `primeng` additionally set
 a few things the character layer has no vocabulary for (a pill button, a table's header font), and
@@ -384,9 +417,11 @@ provideGogConfig({
 });
 ```
 
-Keys: `control`, `dropdown`, `floatLabel`, `datepicker`, `autocomplete`, `inputfield`, `textarea`,
-`tooltip`, `scroll`, `button`, `ripple`, `spinner`, `paginator`, `scheduler`, `toast`, `theme`,
-`labels`. An
+Keys: `control`, `dropdown`, `floatLabel`, `datepicker`, `autocomplete`, `inputfield`, `number`, `textarea`,
+`tooltip`, `scroll`, `button`, `ripple`, `spinner`, `table`, `accordion`, `paginator`, `scheduler`,
+`toast`, `theme`, `labels`. `control.size` sizes form controls only; `gog-table`, `gog-accordion` and
+`gog-paginator` take theirs from `table.size`, `accordion.size` and `paginator.size`, because their
+defaults (`'lg'`, `'lg'`, `'sm'`) are not a control's `'md'`. An
 instance's own input always wins, and providing the config again lower in the injector tree layers
 onto the parent rather than replacing it.
 
@@ -416,7 +451,9 @@ so losing it costs a user nothing. Everywhere else the rule is the opposite — 
 drops the animation, never the information.** A chevron still turns to show a panel is open, a
 toggle still moves; only the tween between the two states goes away.
 
-Icons work the same way — 136 Lucide glyphs ship with the package, and your own register by name:
+Icons work the same way — 142 Lucide glyphs ship with the package, and your own register by name.
+The 27 that components draw themselves come with them; the rest load the first time one is named,
+so they cost an app nothing until then (`@guildofgleks/ui/icons`, see `AGENTS.md`):
 
 ```ts
 provideGogIcons({ cart: '<svg viewBox="0 0 24 24">…</svg>' });
@@ -429,7 +466,7 @@ provideGogIcons({ cart: '<svg viewBox="0 0 24 24">…</svg>' });
 ## Overlays and the viewport
 
 Three things this library renders cover the **viewport** with `position: fixed`:
-`<gog-dialog />`'s backdrop, `<gog-toast-container />`, and `<gog-spinner [overlay]="true" />`.
+`<gog-dynamic-dialog />`'s backdrop, `<gog-toast-container />`, and `<gog-spinner [overlay]="true" />`.
 
 That is true only while nothing above them establishes a containing block. `contain`,
 `transform`, `filter`, `backdrop-filter` and `will-change` on **any** ancestor silently retarget
@@ -445,29 +482,48 @@ against the scroller. Two rules keep it simple:
 - **A spinner overlay covers whatever contains it**, which is often what you want inside a card.
   For a genuinely full-screen one, render it at the root too.
 
-The dropdown panels (`gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-datepicker`) and
-`gog-menu` avoid the whole question by rendering into `<body>` — `appendToBody` for the
-dropdowns, always for the menu.
+The overlays anchored to a trigger avoid the question by rendering into `<body>`, under one rule
+per kind:
+
+- **`gog-menu`, `gog-context-menu`, `gog-popover` and `gogTooltip` always do**, and have no
+  input for it: none of them can be placed in position from where it is declared (a menu's host
+  has no box of its own), so there is no in-place mode to choose.
+- **The four field dropdowns — `gog-select`, `gog-multiselect`, `gog-autocomplete`,
+  `gog-datepicker` — render in place by default**, where they inherit the field's size tokens,
+  and into `<body>` with `appendToBody`, or `GOG_CONFIG.dropdown.appendToBody` for the whole app.
+  Set it when a field sits inside `gog-scroll` or any `overflow: hidden` box.
+
+**Stacking against your own layers, or another library's**, is one token: `--gog-z-base` on
+`:root` moves every gog overlay — dropdowns, menus, tooltips, dialogs, the toast stack — and keeps
+their order. `--gog-z-base: 2000` puts all of them above PrimeNG's, which start at 1000–1100.
+
+Whatever lands in `<body>` takes a scoped theme and writing direction along from where it was
+opened — the theme attribute being the one `ThemeService` owns (`GOG_CONFIG.theme.attribute`).
 
 ## Components
 
-| Group               | Components                                                                                                                                                                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Form controls       | `gog-inputfield`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
-| Actions             | `gog-button`, `gog-chip`                                                                                                                                                                                                                           |
-| Data                | `gog-table` (+ `gog-column`), `gog-paginator`, `gog-tag`, `gog-scheduler`                                                                                                                                                                          |
-| Layout & disclosure | `gog-accordion`, `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-stepper`                                                                                               |
-| Overlays            | `gog-dialog`, `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-context-menu`, `gog-popover`                                                                                 |
-| Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                            |
-| Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`)                                                                                                                                                                                                    |
+Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogButtonComponent`,
+`gog-button-toggle-group` is `GogButtonToggleGroupComponent`. The names without `Gog` that
+21.20.0 and earlier exported still work, deprecated until 22.0.0 (_Versioning_ below).
+
+| Group               | Components                                                                                                                                                                                                                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Form controls       | `gog-inputfield`, `gog-numberfield`, `gog-otp`, `gog-input-group`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-tree-select`, `gog-picklist`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
+| Actions             | `gog-button`, `gog-split-button`, `gog-chip`                                                                                                                                                                                                                                                                                           |
+| Data                | `gog-table` (+ `gog-column`), `gog-tree`, `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`                                                                                                                                                                                                                                     |
+| Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-nav-menu` (+ `gog-nav-group` / `gogNavItem`), `gog-splitter` (+ `gog-splitter-pane`), `gog-stepper`                                                              |
+| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-drawer`, `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-menubar` (+ `gogMenubarItem`), `gog-context-menu`, `gog-popover`, `gog-image-viewer`                                                           |
+| Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                                                                                                                |
+| Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`), `gog-carousel`, `gog-video-player`                                                                                                                                                                                                                                                    |
 
 **Directives:** `gogButton` (a link that looks like a button), `gogTooltip`, `gogBadge`,
 `gogRipple` (a press wash on any element), `gogCollapsibleTrigger`, `gogCollapsibleContent`,
 `gogCardLink` (a link the whole card activates), `*gogBreadcrumb` (your link as a breadcrumb item),
+`table[gogTable]` (the table look on a `<table>` you write, from `@guildofgleks/ui/table`),
 `gogMask` (formats an `<input>` you own to a fixed shape — a phone number, a postcode).
-**Services:** `DialogService`, `ToastService`, `ThemeService`.
+**Services:** `DialogService`, `ConfirmService`, `ToastService`, `ThemeService`.
 
-Seventeen more directives go on markup you own rather than configuring a component through an
+Twenty-four more directives go on markup you own rather than configuring a component through an
 input — slots like `gogColumnBody`, `gogInputAddonStart` and `gogDropdownOption`, and the menu's
 `gogMenuTrigger` / `gogMenuItem`.
 
@@ -478,10 +534,15 @@ A few things worth knowing before you reach for a workaround:
   the paginator, and `gogSortChange` / `gogPageChange` are your refetch signals. Row selection is
   `selectionMode` + `[(selection)]`; set `dataKey` or a refetch drops it.
 
+  Columns take `align` and `cellClass`, the table `striped`, `rowClass`, `rowStyle` and
+  `showHeader`, and `showColumnFilters` puts a filter field under every title. **A class
+  you give a row or a cell has to be global**: those elements belong to the table, so your component's
+  own stylesheet does not match them.
+
+  Rows with nested ones are a tree in the same columns: `rowChildren="children"`, with `dataKey` set.
+
   **And here is where it stops, so you find out now rather than halfway in.** `gog-table` has no
-  **column resizing or reordering** by the reader (a column's `width`/`minWidth`/`maxWidth` are
-  yours to set, not theirs to drag), no **frozen columns**, no **expandable rows** and no **row
-  grouping**.
+  **frozen columns** and no collapsing of **row groups**.
 
   It **does** virtualize, with `virtualize` — which needs `maxHeight` and `fullWidth`, and says so
   in a dev-mode warning if either is missing. That is the DOM half: `[lazy]="true"` keeps the fetch
@@ -545,4 +606,4 @@ Apache-2.0 © Roman Malitskyi
 Built-in icons are [Lucide](https://lucide.dev) glyphs, inlined so the package keeps zero runtime
 dependencies. Lucide is ISC licensed; portions are held by Cole Bemis 2013–2022 as part of
 Feather (MIT), all others by Lucide Contributors 2022 — full notice in
-`shared/icons.ts`.
+`shared/icons.ts` and `icons/icon-defs.ts`.

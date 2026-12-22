@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuContentDirective,
   GogContextMenuTriggerDirective,
   GogMenuItemDirective,
-  IconComponent,
+  GogIconComponent,
   type GogIconName,
 } from '@guildofgleks/ui';
 
@@ -22,11 +22,11 @@ interface FileRow {
 @Component({
   selector: 'app-context-menu-page',
   imports: [
-    ContextMenuComponent,
+    GogContextMenuComponent,
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
     GogMenuItemDirective,
-    IconComponent,
+    GogIconComponent,
     DocAttrs,
     DocPage,
     DocSection,

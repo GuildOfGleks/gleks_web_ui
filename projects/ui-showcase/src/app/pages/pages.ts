@@ -9,6 +9,7 @@ import { BREADCRUMBS_API } from './breadcrumbs/breadcrumbs.api';
 import { STEPPER_API } from './stepper/stepper.api';
 import { FILE_UPLOAD_API } from './file-upload/file-upload.api';
 import { RATING_API } from './rating/rating.api';
+import { DRAWER_API } from './drawer/drawer.api';
 import { SCHEDULER_API } from './scheduler/scheduler.api';
 import { EMPTY_STATE_API } from './empty-state/empty-state.api';
 import { BADGE_API } from './badge/badge.api';
@@ -19,15 +20,29 @@ import { CHECKBOX_API } from './checkbox/checkbox.api';
 import { CHIP_API } from './chip/chip.api';
 import { COLLAPSIBLE_API } from './collapsible/collapsible.api';
 import { DATEPICKER_API } from './datepicker/datepicker.api';
+import { CONFIRM_API } from './confirm/confirm.api';
 import { DIALOG_API } from './dialog/dialog.api';
 import { DIVIDER_API } from './divider/divider.api';
 import { DROPDOWN_TEMPLATES_API } from './dropdown-templates/dropdown-templates.api';
 import { ICON_API } from './icon/icon.api';
+import { INPUT_GROUP_API } from './input-group/input-group.api';
 import { INPUTFIELD_API } from './inputfield/inputfield.api';
 import { MASK_API } from './mask/mask.api';
 import { MENU_API } from './menu/menu.api';
+import { TREE_API } from './tree/tree.api';
+import { TREE_SELECT_API } from './tree-select/tree-select.api';
+import { MENUBAR_API } from './menubar/menubar.api';
+import { NAV_MENU_API } from './nav-menu/nav-menu.api';
+import { SPLITTER_API } from './splitter/splitter.api';
+import { CAROUSEL_API } from './carousel/carousel.api';
+import { IMAGE_VIEWER_API } from './image-viewer/image-viewer.api';
+import { VIDEO_PLAYER_API } from './video-player/video-player.api';
+import { SPLIT_BUTTON_API } from './split-button/split-button.api';
 import { CONTEXT_MENU_API } from './context-menu/context-menu.api';
 import { POPOVER_API } from './popover/popover.api';
+import { PICKLIST_API } from './picklist/picklist.api';
+import { OTP_API } from './otp/otp.api';
+import { NUMBERFIELD_API } from './numberfield/numberfield.api';
 import { MULTISELECT_API } from './multiselect/multiselect.api';
 import { PAGINATOR_API } from './paginator/paginator.api';
 import { PANEL_API } from './panel/panel.api';
@@ -63,6 +78,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     api: BUTTON_API,
     tokens: ['Button', 'Button severity'],
   },
+  'split-button': {
+    load: () => import('./split-button/split-button-page').then((m) => m.SplitButtonPage),
+    api: SPLIT_BUTTON_API,
+    tokens: ['Split button', 'Button', 'Button severity'],
+  },
   'button-toggle': {
     load: () => import('./button-toggle/button-toggle-page').then((m) => m.ButtonTogglePage),
     api: BUTTON_TOGGLE_API,
@@ -72,6 +92,25 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./inputfield/inputfield-page').then((m) => m.InputfieldPage),
     api: INPUTFIELD_API,
     tokens: ['Input field', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  numberfield: {
+    load: () => import('./numberfield/numberfield-page').then((m) => m.NumberfieldPage),
+    api: NUMBERFIELD_API,
+    tokens: ['Input field', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  otp: {
+    load: () => import('./otp/otp-page').then((m) => m.OtpPage),
+    api: OTP_API,
+    tokens: [
+      'One-time code (`gog-otp`; its cells read --gog-input-*)',
+      'Field sizing',
+      'Field label',
+    ],
+  },
+  'input-group': {
+    load: () => import('./input-group/input-group-page').then((m) => m.InputGroupPage),
+    api: INPUT_GROUP_API,
+    tokens: ['Input group', 'Field sizing'],
   },
   mask: {
     load: () => import('./mask/mask-page').then((m) => m.MaskPage),
@@ -92,6 +131,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./multiselect/multiselect-page').then((m) => m.MultiselectPage),
     api: MULTISELECT_API,
     tokens: ['Multiselect', 'Field sizing', 'Float label geometry', 'Field label'],
+  },
+  picklist: {
+    load: () => import('./picklist/picklist-page').then((m) => m.PicklistPage),
+    api: PICKLIST_API,
+    tokens: ['Picklist', 'Field sizing', 'Field label'],
   },
   autocomplete: {
     load: () => import('./autocomplete/autocomplete-page').then((m) => m.AutocompletePage),
@@ -178,7 +222,9 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
   badge: {
     load: () => import('./badge/badge-page').then((m) => m.BadgePage),
     api: BADGE_API,
-    tokens: ['Badge (the `gogBadge` directive; its classes live in utilities.css)'],
+    tokens: [
+      'Badge (`gog-badge`, and the `gogBadge` directive, whose classes live in utilities.css)',
+    ],
   },
   chip: {
     load: () => import('./chip/chip-page').then((m) => m.ChipPage),
@@ -265,6 +311,46 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     api: MENU_API,
     tokens: ['Menu'],
   },
+  'tree-select': {
+    load: () => import('./tree-select/tree-select-page').then((m) => m.TreeSelectPage),
+    api: TREE_SELECT_API,
+    tokens: ['Tree select', 'Multiselect', 'Tree'],
+  },
+  tree: {
+    load: () => import('./tree/tree-page').then((m) => m.TreePage),
+    api: TREE_API,
+    tokens: ['Tree', 'Field sizing'],
+  },
+  menubar: {
+    load: () => import('./menubar/menubar-page').then((m) => m.MenubarPage),
+    api: MENUBAR_API,
+    tokens: ['Menu'],
+  },
+  'nav-menu': {
+    load: () => import('./nav-menu/nav-menu-page').then((m) => m.NavMenuPage),
+    api: NAV_MENU_API,
+    tokens: ['Navigation menu'],
+  },
+  splitter: {
+    load: () => import('./splitter/splitter-page').then((m) => m.SplitterPage),
+    api: SPLITTER_API,
+    tokens: ['Splitter'],
+  },
+  carousel: {
+    load: () => import('./carousel/carousel-page').then((m) => m.CarouselPage),
+    api: CAROUSEL_API,
+    tokens: ['Carousel'],
+  },
+  'image-viewer': {
+    load: () => import('./image-viewer/image-viewer-page').then((m) => m.ImageViewerPage),
+    api: IMAGE_VIEWER_API,
+    tokens: ['Image viewer'],
+  },
+  'video-player': {
+    load: () => import('./video-player/video-player-page').then((m) => m.VideoPlayerPage),
+    api: VIDEO_PLAYER_API,
+    tokens: ['Video player'],
+  },
   'context-menu': {
     load: () => import('./context-menu/context-menu-page').then((m) => m.ContextMenuPage),
     api: CONTEXT_MENU_API,
@@ -283,6 +369,16 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
   dialog: {
     load: () => import('./dialog/dialog-page').then((m) => m.DialogPage),
     api: DIALOG_API,
+    tokens: ['Dialog'],
+  },
+  drawer: {
+    load: () => import('./drawer/drawer-page').then((m) => m.DrawerPage),
+    api: DRAWER_API,
+    tokens: ['Drawer'],
+  },
+  confirm: {
+    load: () => import('./confirm/confirm-page').then((m) => m.ConfirmPage),
+    api: CONFIRM_API,
     tokens: ['Dialog'],
   },
   toast: {

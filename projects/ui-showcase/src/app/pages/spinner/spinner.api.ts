@@ -1,10 +1,10 @@
-import { SpinnerComponent, SpinnerOverlayComponent } from '@guildofgleks/ui';
+import { GogSpinnerComponent, GogSpinnerOverlayComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const SPINNER_API: readonly DocApi[] = [
   {
-    type: SpinnerComponent,
+    type: GogSpinnerComponent,
     inputs: [
       { name: 'size', type: 'GogSize', default: "'md'" },
       {
@@ -19,7 +19,7 @@ export const SPINNER_API: readonly DocApi[] = [
     outputs: [],
   },
   {
-    type: SpinnerOverlayComponent,
+    type: GogSpinnerOverlayComponent,
     inputs: [
       { name: 'loading', type: 'boolean', default: 'false' },
       { name: 'size', type: 'GogSize', default: "'md'" },

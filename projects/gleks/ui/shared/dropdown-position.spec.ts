@@ -20,7 +20,34 @@ describe('dropdown-position', () => {
     ).toBe('down');
   });
 
-  it('prefers up when there is more space above', () => {
+  it('opens down when the panel fits below, even with more space above', () => {
+    expect(
+      resolveDropdownDirection(
+        'auto',
+        { top: 420, bottom: 460, left: 20, width: 200 },
+        120,
+        600,
+        2,
+        8,
+      ),
+    ).toBe('down');
+  });
+
+  it('takes the larger side when the panel fits on neither', () => {
+    const at = (top: number) =>
+      resolveDropdownDirection(
+        'auto',
+        { top, bottom: top + 40, left: 20, width: 200 },
+        900,
+        600,
+        2,
+        8,
+      );
+    expect(at(100)).toBe('down');
+    expect(at(400)).toBe('up');
+  });
+
+  it('opens up when the panel fits only above', () => {
     expect(
       resolveDropdownDirection(
         'auto',

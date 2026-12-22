@@ -1,10 +1,10 @@
-import { AvatarComponent, AvatarGroupComponent } from '@guildofgleks/ui';
+import { GogAvatarComponent, GogAvatarGroupComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const AVATAR_API: readonly DocApi[] = [
   {
-    type: AvatarComponent,
+    type: GogAvatarComponent,
     inputs: [
       { name: 'src', type: 'string | null', default: 'null' },
       { name: 'name', type: 'string', default: "''" },
@@ -17,7 +17,7 @@ export const AVATAR_API: readonly DocApi[] = [
     outputs: [],
   },
   {
-    type: AvatarGroupComponent,
+    type: GogAvatarGroupComponent,
     inputs: [
       { name: 'max', type: 'number | null', default: 'null (draw every avatar)' },
       { name: 'size', type: 'GogSize', default: "'md'" },

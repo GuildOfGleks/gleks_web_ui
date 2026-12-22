@@ -2,7 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  RadioGroupComponent,
+  GogRadioGroupComponent,
   type GogOrientation,
   type GogRadioOption,
   type GogSize,
@@ -32,7 +32,7 @@ interface Layout {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    RadioGroupComponent,
+    GogRadioGroupComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

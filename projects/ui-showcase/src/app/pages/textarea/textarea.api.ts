@@ -1,12 +1,13 @@
-import { TextareaComponent } from '@guildofgleks/ui';
+import { GogTextareaComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const TEXTAREA_API: readonly DocApi[] = [
   {
-    type: TextareaComponent,
+    type: GogTextareaComponent,
     inputs: [
       { name: 'label', type: 'string', default: "''" },
+      { name: 'ariaLabel', type: 'string', default: "''" },
       { name: 'placeholder', type: 'string', default: "''" },
       { name: 'errorMessage', type: 'string', default: "''" },
       {

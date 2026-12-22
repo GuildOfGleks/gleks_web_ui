@@ -175,6 +175,31 @@
       </ng-template>
     </app-doc-matrix>
 
+    <h3>variant × value, with addons</h3>
+    <p class="inputfield-page__note">
+      An input group — a projected addon at either end — floats its label the same way; the resting
+      label starts after the start addon, not under it.
+    </p>
+    <app-doc-matrix rowAxis="variant" colAxis="state">
+      <ng-template
+        appDocCell
+        [rows]="floatLabelVariants"
+        [cols]="floatAddonStates"
+        let-variant
+        let-state="col"
+      >
+        <gog-inputfield
+          [floatLabel]="variant"
+          label="Price"
+          placeholder="0.00"
+          [value]="state.value"
+        >
+          <span gogInputAddonStart>€</span>
+          <span gogInputAddonEnd>EUR</span>
+        </gog-inputfield>
+      </ng-template>
+    </app-doc-matrix>
+
     <h3>floatLabelShowPlaceholder</h3>
     <p class="inputfield-page__note">
       Focus the field below: the placeholder reappears under the floated label once it has somewhere
@@ -327,6 +352,9 @@
           @switch (state) {
             @case ('default') {
               <gog-inputfield label="Name" />
+            }
+            @case ('ariaLabel, no label') {
+              <gog-inputfield ariaLabel="Search name" />
             }
             @case ('[disabled]="true"') {
               <gog-inputfield label="Name" [disabled]="true" />

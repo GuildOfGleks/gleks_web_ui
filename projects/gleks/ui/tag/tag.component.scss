@@ -30,26 +30,38 @@
   border: var(--gog-tag-border-width) var(--gog-tag-border-style)
     var(--gog-tag-border, var(--gog-tag-resolved-color));
   border-radius: var(--gog-tag-radius);
-  background-color: var(
-    --gog-tag-bg,
-    color-mix(in srgb, var(--gog-tag-resolved-color) var(--gog-tag-bg-mix), var(--gog-tag-bg-base))
-  );
+  /* Flat here, mixed in the `@supports` block below: a browser without `color-mix()` still gets a
+     legible tag, with the variant's colour on its border. */
+  background-color: var(--gog-tag-bg, var(--gog-tag-bg-base));
   box-shadow: inset 0 0 0 var(--gog-tag-inner-border-width)
     var(--gog-tag-border, var(--gog-tag-resolved-color));
-  color: var(
-    --gog-tag-color,
-    color-mix(
-      in srgb,
-      var(--gog-tag-resolved-color) var(--gog-tag-color-mix),
-      var(--gog-tag-color-base)
-    )
-  );
+  color: var(--gog-tag-color, var(--gog-tag-color-base));
   font-family: var(--gog-tag-font-family);
   font-size: var(--gog-tag-font-size, var(--gog-tag-size-font-size, var(--gog-tag-md-font-size)));
   font-weight: var(--gog-tag-font-weight);
   line-height: var(--gog-tag-line-height);
   white-space: nowrap;
   gap: var(--gog-tag-gap, var(--gog-tag-size-gap, var(--gog-tag-md-gap)));
+
+  /* @legacy(chrome<111 firefox<113 safari<16.2) Move both values over the flat ones above. */
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    background-color: var(
+      --gog-tag-bg,
+      color-mix(
+        in srgb,
+        var(--gog-tag-resolved-color) var(--gog-tag-bg-mix),
+        var(--gog-tag-bg-base)
+      )
+    );
+    color: var(
+      --gog-tag-color,
+      color-mix(
+        in srgb,
+        var(--gog-tag-resolved-color) var(--gog-tag-color-mix),
+        var(--gog-tag-color-base)
+      )
+    );
+  }
 }
 
 /* === Variants === */

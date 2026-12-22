@@ -1,5 +1,5 @@
 import {
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuContentDirective,
   GogContextMenuTriggerDirective,
 } from '@guildofgleks/ui';
@@ -8,7 +8,7 @@ import type { DocApi } from '../../doc/doc-api';
 
 export const CONTEXT_MENU_API: readonly DocApi[] = [
   {
-    type: ContextMenuComponent,
+    type: GogContextMenuComponent,
     inputs: [{ name: 'ariaLabel', type: 'string', default: "''" }],
     outputs: [
       { name: 'gogOpened', payload: 'T | null' },
@@ -18,7 +18,7 @@ export const CONTEXT_MENU_API: readonly DocApi[] = [
   {
     type: GogContextMenuTriggerDirective,
     inputs: [
-      { name: 'gogContextMenu', type: 'ContextMenuComponent<T> (required)', default: '—' },
+      { name: 'gogContextMenu', type: 'GogContextMenuComponent<T> (required)', default: '—' },
       { name: 'gogContextMenuData', type: 'T | null', default: 'null' },
       {
         name: 'gogContextMenuResolve',

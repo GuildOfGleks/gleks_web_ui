@@ -1,5 +1,5 @@
 import {
-  BreadcrumbsComponent,
+  GogBreadcrumbsComponent,
   GogBreadcrumbDirective,
   GogBreadcrumbItemDirective,
 } from '@guildofgleks/ui';
@@ -8,7 +8,7 @@ import type { DocApi } from '../../doc/doc-api';
 
 export const BREADCRUMBS_API: readonly DocApi[] = [
   {
-    type: BreadcrumbsComponent,
+    type: GogBreadcrumbsComponent,
     inputs: [
       { name: 'items', type: 'readonly T[]', default: '[] (use *gogBreadcrumb)' },
       { name: 'itemLabel', type: 'GogOptionAccessor<T, string>', default: "'label'" },

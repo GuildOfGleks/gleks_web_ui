@@ -30,3 +30,13 @@
   overflow-x: auto;
   font-size: var(--gog-text-xs);
 }
+
+.table-page__pair--wide {
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  max-width: none;
+}
+
+.table-page__search {
+  display: block;
+  max-width: 20rem;
+}

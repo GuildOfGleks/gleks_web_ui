@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { formatDate, startOfDay, type GogSeverity } from '@guildofgleks/ui';
 import {
   GogSchedulerEventDirective,
-  SchedulerComponent,
+  GogSchedulerComponent,
   type GogSchedulerEventChange,
   type GogSchedulerEventClick,
   type GogSchedulerRange,
@@ -44,7 +44,7 @@ const BOOKINGS: readonly Booking[] = [
 
 @Component({
   selector: 'app-scheduler-page',
-  imports: [SchedulerComponent, GogSchedulerEventDirective, DocAttrs, DocPage, DocSection],
+  imports: [GogSchedulerComponent, GogSchedulerEventDirective, DocAttrs, DocPage, DocSection],
   templateUrl: './scheduler-page.html',
   styleUrl: './scheduler-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

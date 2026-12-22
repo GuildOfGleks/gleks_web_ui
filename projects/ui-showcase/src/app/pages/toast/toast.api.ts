@@ -1,10 +1,10 @@
-import { ToastComponent, ToastContainerComponent } from '@guildofgleks/ui';
+import { GogToastComponent, GogToastContainerComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const TOAST_API: readonly DocApi[] = [
   {
-    type: ToastComponent,
+    type: GogToastComponent,
     inputs: [
       { name: 'toast', type: 'Toast (required)', default: '—' },
       { name: 'isFront', type: 'boolean', default: 'true' },
@@ -12,7 +12,7 @@ export const TOAST_API: readonly DocApi[] = [
     outputs: [{ name: 'dismissed', payload: 'string — the toast id' }],
   },
   {
-    type: ToastContainerComponent,
+    type: GogToastContainerComponent,
     inputs: [{ name: 'maxVisiblePerPosition', type: 'number', default: '5' }],
     outputs: [],
   },
@@ -25,6 +25,7 @@ export const TOAST_CONFIG_ROWS: readonly {
   readonly default: string;
 }[] = [
   { name: 'message', type: 'string (required)', default: '—' },
+  { name: 'title', type: 'string', default: 'undefined — no heading' },
   { name: 'type', type: 'ToastType', default: "'info'" },
   { name: 'iconName', type: 'GogIconName', default: "the type's own glyph" },
   { name: 'iconTemplate', type: 'TemplateRef<unknown> | null', default: 'null' },

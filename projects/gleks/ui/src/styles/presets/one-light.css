@@ -10,6 +10,8 @@
  *   <html data-theme="one-light">
  */
 
+:root[data-gog-theme='one-light'],
+[data-gog-theme='one-light'],
 :root[data-theme='one-light'],
 [data-theme='one-light'] {
   color-scheme: light;

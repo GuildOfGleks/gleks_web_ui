@@ -1,7 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { ToggleComponent, type GogSize } from '@guildofgleks/ui';
+import { GogToggleComponent, type GogSize } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -25,7 +25,7 @@ interface Labelled<T> {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    ToggleComponent,
+    GogToggleComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

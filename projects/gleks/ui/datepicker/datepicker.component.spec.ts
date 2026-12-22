@@ -2,7 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
-import { DatepickerComponent } from './datepicker.component';
+import { GogDatepickerComponent } from './datepicker.component';
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import type { GogDateRange } from '@guildofgleks/ui/shared/date';
 
@@ -18,9 +18,9 @@ async function scrollPage(): Promise<void> {
   await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
 }
 
-describe('DatepickerComponent', () => {
-  let fixture: ComponentFixture<DatepickerComponent>;
-  let component: DatepickerComponent;
+describe('GogDatepickerComponent', () => {
+  let fixture: ComponentFixture<GogDatepickerComponent>;
+  let component: GogDatepickerComponent;
 
   function host(): HTMLElement {
     return fixture.nativeElement as HTMLElement;
@@ -45,12 +45,28 @@ describe('DatepickerComponent', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [DatepickerComponent] }).compileComponents();
-    fixture = TestBed.createComponent(DatepickerComponent);
+    await TestBed.configureTestingModule({ imports: [GogDatepickerComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogDatepickerComponent);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('locale', 'en-US');
     await fixture.whenStable();
     fixture.detectChanges();
+  });
+
+  it('is placed at the height the panel turned out to have, not at the estimate', () => {
+    const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(520);
+    // Room below for the estimate and not for the panel, and room above for either.
+    placeAt(host().querySelector('.gog-datepicker__field')!, 600);
+    vi.stubGlobal('innerHeight', 1000);
+    try {
+      toggle().click();
+      fixture.detectChanges();
+      fixture.detectChanges();
+      expect(panel()!.classList).toContain('gog-datepicker__panel--up');
+    } finally {
+      height.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('should render an empty field with a calendar toggle', () => {
@@ -280,10 +296,10 @@ describe('DatepickerComponent', () => {
     it('takes the zone from the config when the input is unset', async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [DatepickerComponent],
+        imports: [GogDatepickerComponent],
         providers: [{ provide: GOG_CONFIG, useValue: { datepicker: { timeZone: 'UTC' } } }],
       }).compileComponents();
-      fixture = TestBed.createComponent(DatepickerComponent);
+      fixture = TestBed.createComponent(GogDatepickerComponent);
       fixture.componentRef.setInput('format', 'yyyy-MM-dd HH:mm');
       fixture.componentRef.setInput('value', new Date(Date.UTC(2026, 0, 1, 23, 30, 0)));
       await fixture.whenStable();
@@ -470,10 +486,10 @@ describe('DatepickerComponent', () => {
   });
 });
 
-describe('DatepickerComponent — GOG_CONFIG', () => {
+describe('GogDatepickerComponent — GOG_CONFIG', () => {
   it('should take the locale and format from the global config', async () => {
     await TestBed.configureTestingModule({
-      imports: [DatepickerComponent],
+      imports: [GogDatepickerComponent],
       providers: [
         {
           provide: GOG_CONFIG,
@@ -482,7 +498,7 @@ describe('DatepickerComponent — GOG_CONFIG', () => {
       ],
     }).compileComponents();
 
-    const fixture = TestBed.createComponent(DatepickerComponent);
+    const fixture = TestBed.createComponent(GogDatepickerComponent);
     fixture.componentRef.setInput('value', new Date(2026, 1, 3));
     await fixture.whenStable();
     fixture.detectChanges();
@@ -493,7 +509,7 @@ describe('DatepickerComponent — GOG_CONFIG', () => {
 });
 
 @Component({
-  imports: [DatepickerComponent, ReactiveFormsModule],
+  imports: [GogDatepickerComponent, ReactiveFormsModule],
   template: `<gog-datepicker [formControl]="control" label="Date" locale="en-US" />`,
 })
 class ReactiveHost {
@@ -501,7 +517,7 @@ class ReactiveHost {
   readonly touched = signal(false);
 }
 
-describe('DatepickerComponent — Reactive Forms', () => {
+describe('GogDatepickerComponent — Reactive Forms', () => {
   let fixture: ComponentFixture<ReactiveHost>;
   let hostComponent: ReactiveHost;
 

@@ -1,0 +1,106 @@
+/*
+ * What a real row and a skeleton row share. The real one is `gog-accordion-panel`, whose host element
+ * is the item; the skeleton is a plain `<div>` in `gog-accordion`. Each stylesheet is scoped to its
+ * own component, so both include these.
+ */
+
+/* `$item` selects the row element: `:host(...)` in the panel, the class in the accordion. */
+@mixin edges($item) {
+  #{$item} {
+    border-bottom: var(--gog-accordion-border-width) var(--gog-accordion-border-style)
+      var(--gog-accordion-border-color);
+  }
+
+  #{$item}:first-child {
+    border-top: var(--gog-accordion-border-width) var(--gog-accordion-border-style)
+      var(--gog-accordion-border-color);
+    border-top-left-radius: var(--gog-accordion-radius);
+    border-top-right-radius: var(--gog-accordion-radius);
+  }
+
+  #{$item}:last-child {
+    border-bottom-left-radius: var(--gog-accordion-radius);
+    border-bottom-right-radius: var(--gog-accordion-radius);
+  }
+
+  /*
+   * The last item's corners are carried by what paints in them — its header while closed, its body
+   * while open — rather than by `overflow: hidden` on the item, which also cut off a dropdown opened
+   * inside the last body.
+   */
+  #{$item}:last-child:not(.gog-accordion__item--open) .gog-accordion__header,
+  #{$item}:last-child > .gog-accordion__body > .gog-accordion__body-inner {
+    border-bottom-left-radius: max(
+      var(--gog-accordion-body-radius),
+      calc(var(--gog-accordion-radius) - var(--gog-accordion-border-width))
+    );
+    border-bottom-right-radius: max(
+      var(--gog-accordion-body-radius),
+      calc(var(--gog-accordion-radius) - var(--gog-accordion-border-width))
+    );
+  }
+}
+
+@mixin header {
+  .gog-accordion__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    /*
+     * WCAG 2.5.8's 24 CSS px. An `xsm` header computes to 20px tall (4 + 4 of padding over a 12px
+     * label), and unlike a button this target cannot borrow the space with an invisible `::before`:
+     * headers are stacked directly on one another, so an inflated hit area would overlap the
+     * neighbouring header's — two targets claiming the same pixels is worse than one small target.
+     * The row grows instead, by 4px at `xsm` and by nothing at any other size.
+     */
+    min-block-size: 24px;
+    padding: var(
+        --gog-accordion-padding-y,
+        var(--gog-accordion-size-padding-y, var(--gog-accordion-lg-padding-y))
+      )
+      var(
+        --gog-accordion-padding-x,
+        var(--gog-accordion-size-padding-x, var(--gog-accordion-lg-padding-x))
+      );
+    gap: var(--gog-accordion-header-gap);
+    background: var(--gog-accordion-header-bg);
+    border: none;
+    color: var(--gog-accordion-text-color);
+    text-align: start;
+    cursor: pointer;
+    font-family: var(--gog-accordion-font-family);
+    font-size: var(
+      --gog-accordion-font-size,
+      var(--gog-accordion-size-font-size, var(--gog-accordion-lg-font-size))
+    );
+    line-height: var(--gog-accordion-line-height);
+    transition:
+      color var(--gog-accordion-transition-duration) var(--gog-easing),
+      background-color var(--gog-accordion-transition-duration) var(--gog-easing);
+  }
+}
+
+@mixin chevron {
+  .gog-accordion__chevron {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(
+      --gog-accordion-chevron-size,
+      var(--gog-accordion-size-chevron-size, var(--gog-accordion-lg-chevron-size))
+    );
+    height: var(
+      --gog-accordion-chevron-size,
+      var(--gog-accordion-size-chevron-size, var(--gog-accordion-lg-chevron-size))
+    );
+    font-size: var(
+      --gog-accordion-chevron-font-size,
+      var(--gog-accordion-size-chevron-font-size, var(--gog-accordion-lg-chevron-font-size))
+    );
+    line-height: var(--gog-accordion-chevron-line-height);
+    color: var(--gog-accordion-border-color);
+    transition: color var(--gog-accordion-transition-duration) var(--gog-easing);
+  }
+}

@@ -143,6 +143,15 @@
       <code>value: {{ plan() | json }}</code>
     </div>
 
+    <h3>plain strings</h3>
+    <p class="select-page__note">
+      A list of strings or numbers needs no accessors: each one is its own label and its own value.
+    </p>
+    <div class="select-page__demo">
+      <gog-select label="City" [options]="cityNames" [(value)]="city" />
+      <code>value: {{ city() | json }}</code>
+    </div>
+
     <h3>filter</h3>
     <p class="select-page__note">
       Worth turning on past about seven options — or ordering them instead, since a list the reader

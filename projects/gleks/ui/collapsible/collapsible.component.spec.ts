@@ -2,12 +2,16 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { CollapsibleComponent } from './collapsible.component';
+import { GogCollapsibleComponent } from './collapsible.component';
 import { GogCollapsibleContentDirective } from './collapsible-content.directive';
 import { GogCollapsibleTriggerDirective } from './collapsible-trigger.directive';
 
 @Component({
-  imports: [CollapsibleComponent, GogCollapsibleTriggerDirective, GogCollapsibleContentDirective],
+  imports: [
+    GogCollapsibleComponent,
+    GogCollapsibleTriggerDirective,
+    GogCollapsibleContentDirective,
+  ],
   template: `
     <gog-collapsible
       [(open)]="open"
@@ -31,7 +35,11 @@ class CollapsibleHostComponent {
 }
 
 @Component({
-  imports: [CollapsibleComponent, GogCollapsibleTriggerDirective, GogCollapsibleContentDirective],
+  imports: [
+    GogCollapsibleComponent,
+    GogCollapsibleTriggerDirective,
+    GogCollapsibleContentDirective,
+  ],
   template: `
     <gog-collapsible [(open)]="open" [disabled]="disabled()">
       <div gogCollapsibleTrigger>Categories</div>
@@ -47,7 +55,11 @@ class DivTriggerHostComponent {
 
 /** The consumer said what the element is; the directive must not overrule them. */
 @Component({
-  imports: [CollapsibleComponent, GogCollapsibleTriggerDirective, GogCollapsibleContentDirective],
+  imports: [
+    GogCollapsibleComponent,
+    GogCollapsibleTriggerDirective,
+    GogCollapsibleContentDirective,
+  ],
   template: `
     <gog-collapsible>
       <div gogCollapsibleTrigger role="link" tabindex="-1">Categories</div>
@@ -58,7 +70,7 @@ class DivTriggerHostComponent {
 })
 class OwnRoleHostComponent {}
 
-describe('CollapsibleComponent', () => {
+describe('GogCollapsibleComponent', () => {
   let fixture: ComponentFixture<CollapsibleHostComponent>;
   let host: CollapsibleHostComponent;
 

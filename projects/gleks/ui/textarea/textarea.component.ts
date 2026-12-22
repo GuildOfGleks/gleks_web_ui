@@ -29,7 +29,7 @@ import {
   nextGogControlId,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 
 /** Built-in defaults, used when neither the instance input nor `GOG_CONFIG` supplies one. */
 const DEFAULT_SIZE: GogSize = 'md';
@@ -40,7 +40,7 @@ const DEFAULT_CLEAR_LABEL = 'Clear';
 
 @Component({
   selector: 'gog-textarea',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './textarea.component.html',
   styleUrl: './textarea.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,8 +52,14 @@ const DEFAULT_CLEAR_LABEL = 'Clear';
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class TextareaComponent implements ControlValueAccessor, DoCheck {
+export class GogTextareaComponent implements ControlValueAccessor, DoCheck {
   readonly label = input('');
+  /**
+   * Names the field for assistive tech where there is no room for a visible `label`: a search box,
+   * a table's column filter. Ignored when `label` is set. A `placeholder` is not a substitute, as
+   * it goes away once there is text.
+   */
+  readonly ariaLabel = input('');
   readonly placeholder = input('');
   readonly errorMessage = input('');
   /**
@@ -305,6 +311,11 @@ export class TextareaComponent implements ControlValueAccessor, DoCheck {
     this.fieldRef().nativeElement.focus();
   }
 
+  /** Puts the cursor in the field. */
+  focus(options?: FocusOptions): void {
+    this.fieldRef().nativeElement.focus(options);
+  }
+
   onFocus(): void {
     this.isFocused.set(true);
   }
@@ -314,3 +325,8 @@ export class TextareaComponent implements ControlValueAccessor, DoCheck {
     this._onTouched();
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTextareaComponent`. Removed in 22.0.0. */
+export const TextareaComponent = GogTextareaComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogTextareaComponent`. Removed in 22.0.0. */
+export type TextareaComponent = GogTextareaComponent;

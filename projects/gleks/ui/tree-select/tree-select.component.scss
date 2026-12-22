@@ -1,0 +1,11 @@
+/* After the multiselect's stylesheet, which draws the field and the panel: only the tree is new. */
+.gog-ms__dropdown {
+  max-height: var(--gog-tree-select-panel-max-height);
+}
+
+/* `min-height: 0` lets the tree shrink under the panel's max-height, and scroll inside itself. */
+.gog-tree-select__tree {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: var(--gog-tree-select-panel-padding);
+}

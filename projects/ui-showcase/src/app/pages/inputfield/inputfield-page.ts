@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   GogInputAddonEndDirective,
   GogInputAddonStartDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
   type GogFloatLabelVariant,
   type GogInputType,
   type GogSize,
@@ -71,7 +71,7 @@ interface MaskRow {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    InputfieldComponent,
+    GogInputfieldComponent,
     GogInputAddonStartDirective,
     GogInputAddonEndDirective,
     DocAttrs,
@@ -204,6 +204,10 @@ export class InputfieldPage {
     { name: 'value unset', value: '' },
     { name: 'value="Ada Lovelace"', value: 'Ada Lovelace' },
   ];
+  protected readonly floatAddonStates: readonly FloatState[] = [
+    { name: 'value unset', value: '' },
+    { name: 'value="42.00"', value: '42.00' },
+  ];
 
   /** The single column of a matrix whose rows are the only axis. */
   protected readonly controlColumn = ['control'] as const;
@@ -218,6 +222,7 @@ export class InputfieldPage {
 
   protected readonly a11yStates = [
     'default',
+    'ariaLabel, no label',
     '[disabled]="true"',
     '[readonly]="true" value="Ada"',
     'errorMessage="Required"',

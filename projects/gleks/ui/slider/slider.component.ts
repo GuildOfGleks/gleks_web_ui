@@ -63,7 +63,7 @@ function digitLength(value: number, decimals: number): number {
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class SliderComponent implements ControlValueAccessor, DoCheck {
+export class GogSliderComponent implements ControlValueAccessor, DoCheck {
   protected readonly inputId = nextGogControlId('gog-slider');
 
   readonly label = input('');
@@ -359,3 +359,8 @@ export class SliderComponent implements ControlValueAccessor, DoCheck {
     this.onChange(next);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSliderComponent`. Removed in 22.0.0. */
+export const SliderComponent = GogSliderComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSliderComponent`. Removed in 22.0.0. */
+export type SliderComponent = GogSliderComponent;

@@ -74,3 +74,8 @@ code {
   --gog-tooltip-border-color: var(--gog-accent-dim);
   --gog-tooltip-radius: 999px;
 }
+
+/* The Table page's cellClass demo. The cell is drawn by gog-table, so only global CSS matches. */
+.table-demo-high {
+  font-weight: var(--gog-font-weight-bold, 700);
+}

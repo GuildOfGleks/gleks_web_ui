@@ -2,7 +2,7 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
-  TextareaComponent,
+  GogTextareaComponent,
   type GogFloatLabelVariant,
   type GogSize,
   type GogTextareaResize,
@@ -42,7 +42,7 @@ const LONG_TEXT = [
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    TextareaComponent,
+    GogTextareaComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -128,6 +128,7 @@ export class TextareaPage {
 
   protected readonly a11yStates = [
     'default',
+    'ariaLabel, no label',
     '[disabled]="true"',
     '[readonly]="true" value="Notes"',
     'errorMessage="Required"',

@@ -30,6 +30,9 @@
  *                   script never read the CSS namespace map at all, so nothing enforced it. See
  *                   `docs/token-prefix-removal.md`, iteration 2.
  *
+ *   D. value-on-time  The same for `DEPRECATED_VALUES`: one member of a string union, which no tag can
+ *                   name. Fails once it is due and its type still lists it.
+ *
  * This exists because the ratchet has already slipped once in practice: `GogSelectOption` and
  * `GogMultiselectOption` were tagged `Removed in 21.4.0` and 21.4.0 shipped with both still
  * exported. See `docs/hardening-21.5.0.md`, iteration 3.
@@ -52,6 +55,7 @@ import {
   compareVersions,
   DEPRECATED_NAMESPACES,
   DEPRECATED_TOKENS,
+  DEPRECATED_VALUES,
   parseTag,
   readContext,
   readTag,
@@ -164,6 +168,15 @@ async function main() {
     );
   }
 
+  for (const value of DEPRECATED_VALUES) {
+    if (compareVersions(value.removedIn, currentVersion) > 0) continue;
+    if (!readFileSync(path.join(uiRoot, value.in), 'utf8').includes(value.declared)) continue;
+    problems.push(
+      `[value-overdue] ${value.name} (deprecations.mjs, DEPRECATED_VALUES)\n` +
+        `      due in ${value.removedIn}, the library is at ${currentVersion}, and ${value.in} still has it`,
+    );
+  }
+
   if (problems.length > 0) {
     console.error('Deprecation ratchet check FAILED\n');
     for (const problem of problems) console.error(`  ${problem}\n`);
@@ -178,6 +191,9 @@ async function main() {
     byVersion.set(tag.removedIn, (byVersion.get(tag.removedIn) ?? 0) + 1);
   }
   for (const { removedIn } of cssNamespacesDue) {
+    byVersion.set(removedIn, (byVersion.get(removedIn) ?? 0) + 1);
+  }
+  for (const { removedIn } of DEPRECATED_VALUES) {
     byVersion.set(removedIn, (byVersion.get(removedIn) ?? 0) + 1);
   }
   const due = [...byVersion.entries()]

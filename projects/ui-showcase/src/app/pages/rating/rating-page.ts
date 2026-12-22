@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RatingComponent, type GogSize } from '@guildofgleks/ui';
+import { GogRatingComponent, type GogSize } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -16,7 +16,7 @@ interface Labelled<T> {
   selector: 'app-rating-page',
   imports: [
     ReactiveFormsModule,
-    RatingComponent,
+    GogRatingComponent,
     DocAttrs,
     DocCell,
     DocMatrix,
@@ -41,6 +41,7 @@ export class RatingPage {
   protected readonly displayed: readonly number[] = [0, 1.2, 2.5, 3.7, 4.3, 5];
 
   protected readonly score = signal<number | null>(3);
+  protected readonly halfScore = signal<number | null>(3.5);
   protected readonly clearableScore = signal<number | null>(4);
 
   protected readonly control = new FormControl<number | null>(null, Validators.required);

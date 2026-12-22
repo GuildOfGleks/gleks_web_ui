@@ -1,0 +1,23 @@
+/** Why a component is still PrimeNG's, and what to use instead. */
+export const BY_HAND: Readonly<Record<string, string>> = {
+  'p-menu': 'gog-menu with [gogMenuTrigger], its items written as markup',
+  'p-tieredmenu': 'gog-menu with [gogMenuTrigger], its items written as markup',
+  'p-menubar': 'gog-menubar, its items written as markup',
+  'p-panelmenu': 'gog-nav-menu, its items written as markup',
+  'p-splitbutton': 'gog-split-button with a gog-menu',
+  'p-fileupload': 'gog-file-upload: it holds the files, and the app sends them',
+  'p-tree': 'gog-tree: its selection holds keys, not nodes',
+  'p-treeselect': 'gog-tree-select: its value holds keys, not nodes',
+  'p-treetable': 'gog-table with rowChildren',
+  'p-listbox': 'no counterpart: gog-select, gog-multiselect or gog-radio-group, by what it is for',
+  'p-chart': 'no counterpart: use Chart.js directly',
+  'p-speeddial': 'no counterpart: gog-menu',
+  'p-colorpicker': 'no counterpart: <input type="color">',
+  'p-knob': 'no counterpart: gog-slider or gog-progressbar',
+  'p-dataview': 'no counterpart: an @for over gog-card, or gog-table',
+  'p-editor': 'no counterpart: use Quill directly',
+  'p-galleria': 'gog-carousel, and gog-image-viewer for the full screen',
+  'p-image': 'an <img>, and gog-image-viewer for its preview',
+  'p-timeline': 'no counterpart',
+  'p-orderlist': 'no counterpart: gog-picklist orders its right list',
+};

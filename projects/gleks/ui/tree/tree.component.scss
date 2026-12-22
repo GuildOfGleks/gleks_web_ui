@@ -1,0 +1,215 @@
+:host {
+  --gog-tree-size-font-size: var(--gog-field-md-font-size);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gog-tree-filter-gap);
+  color: var(--gog-tree-color);
+  font-family: var(--gog-tree-font-family);
+}
+
+:host(.gog-tree--xsm) {
+  --gog-tree-size-font-size: var(--gog-field-xsm-font-size);
+}
+
+:host(.gog-tree--sm) {
+  --gog-tree-size-font-size: var(--gog-field-sm-font-size);
+}
+
+:host(.gog-tree--lg) {
+  --gog-tree-size-font-size: var(--gog-field-lg-font-size);
+}
+
+:host(.gog-tree--slg) {
+  --gog-tree-size-font-size: var(--gog-field-slg-font-size);
+}
+
+.gog-tree__filter {
+  flex: none;
+}
+
+/* `min-height: 0` lets it shrink under the host's max-height, and scroll. */
+.gog-tree__scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.gog-tree__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  outline: none;
+  user-select: none;
+}
+
+/* The bar is on every row and only coloured on a selected one, so selecting does not move the text. */
+.gog-tree__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--gog-tree-row-gap);
+  /* The leading side comes from the template, which knows the level. */
+  padding: var(--gog-tree-row-padding-y) var(--gog-tree-row-padding-x);
+  border-inline-start: var(--gog-tree-selected-bar-width) solid transparent;
+  font-size: var(--gog-tree-size-font-size);
+  line-height: var(--gog-tree-line-height);
+  cursor: pointer;
+}
+
+.gog-tree__row--inert {
+  cursor: default;
+}
+
+.gog-tree__row:hover:not(
+    .gog-tree__row--disabled,
+    .gog-tree__row--selected,
+    .gog-tree__row--inert
+  ) {
+  background-color: var(--gog-tree-row-hover-bg);
+}
+
+.gog-tree__row:active:not(.gog-tree__row--disabled, .gog-tree__row--inert) {
+  background-color: var(--gog-tree-row-press-bg);
+}
+
+.gog-tree__row--selected {
+  border-inline-start-color: var(--gog-tree-selected-bar-color);
+  background-color: var(--gog-tree-row-selected-bg);
+}
+
+/* Its arrow still works, so only what names and marks it fades. */
+.gog-tree__row--disabled {
+  cursor: not-allowed;
+
+  .gog-tree__mark,
+  .gog-tree__content {
+    opacity: var(--gog-disabled-opacity);
+  }
+}
+
+.gog-tree__list:focus-visible .gog-tree__row--active {
+  outline: var(--gog-focus-ring-width) solid var(--gog-accent-color);
+  outline-offset: calc(var(--gog-focus-ring-width) * -1);
+}
+
+/* As wide on a node without children, so labels of one level line up. The target is a whole 24px,
+   and its overhang is taken back, so it makes the row no taller. */
+.gog-tree__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-block: calc(-1 * var(--gog-tree-row-padding-y));
+  color: var(--gog-tree-arrow-color);
+  cursor: pointer;
+}
+
+.gog-tree__row--inert .gog-tree__toggle {
+  cursor: inherit;
+}
+
+.gog-tree__arrow {
+  transition: transform var(--gog-tree-transition-duration) var(--gog-easing);
+}
+
+.gog-tree__arrow--open {
+  transform: rotate(90deg);
+}
+
+:host-context([dir='rtl']) .gog-tree__arrow:not(.gog-tree__arrow--open) {
+  transform: rotate(180deg);
+}
+
+/* The checkbox's own look at the row's scale: a real one would be a second control in the row. */
+.gog-tree__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 1.25em;
+  height: 1.25em;
+  border: var(--gog-checkbox-border-width) var(--gog-checkbox-border-style)
+    var(--gog-checkbox-border-color);
+  border-radius: min(var(--gog-checkbox-radius), 0.25em);
+  background-color: var(--gog-checkbox-bg);
+
+  gog-icon {
+    font-size: 0.8em;
+  }
+}
+
+.gog-tree__mark--on {
+  border-color: var(--gog-checkbox-checked-border);
+  background-color: var(--gog-checkbox-checked-bg);
+  color: var(--gog-checkbox-icon-color);
+}
+
+.gog-tree__dash {
+  width: 50%;
+  height: var(--gog-checkbox-dash-height);
+  background-color: currentcolor;
+}
+
+/* A line past the row, to a later child of the same ancestor. */
+.gog-tree__guide {
+  position: absolute;
+  inset-block: 0;
+  border-inline-start: var(--gog-tree-guide-width) solid var(--gog-tree-guide-color);
+  pointer-events: none;
+}
+
+/* The line to this row itself: it turns off at the middle, up to the arrow or the label. */
+.gog-tree__guide--branch::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: calc(var(--gog-tree-indent) - 12px);
+  border-block-start: var(--gog-tree-guide-width) solid var(--gog-tree-guide-color);
+}
+
+.gog-tree__guide--leaf::after {
+  width: calc(var(--gog-tree-indent) + 8px);
+}
+
+.gog-tree__guide--last {
+  inset-block-end: 50%;
+}
+
+.gog-tree__guide--last::after {
+  inset-block-start: 100%;
+}
+
+.gog-tree__content {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--gog-tree-row-gap);
+  min-width: 0;
+}
+
+.gog-tree__icon {
+  flex: none;
+}
+
+.gog-tree__label {
+  overflow-wrap: anywhere;
+}
+
+.gog-tree__empty {
+  margin: 0;
+  padding: var(--gog-tree-row-padding-y) var(--gog-tree-row-padding-x);
+  color: var(--gog-tree-arrow-color);
+  font-size: var(--gog-tree-size-font-size);
+  line-height: var(--gog-tree-line-height);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-tree__arrow {
+    transition: none;
+  }
+}

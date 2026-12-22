@@ -1,0 +1,35 @@
+@if (index() > 0) {
+  <!-- ARIA's window splitter: a focusable separator whose value is the size of the pane before it. -->
+  <div
+    class="gog-splitter__handle"
+    [class.gog-splitter__handle--vertical]="splitter.orientation() === 'vertical'"
+    [class.gog-splitter__handle--active]="splitter.draggedHandle() === index() - 1"
+    role="separator"
+    tabindex="0"
+    [attr.aria-orientation]="splitter.orientation() === 'vertical' ? 'horizontal' : 'vertical'"
+    [attr.aria-label]="splitter.handleLabel(index() - 1)"
+    [attr.aria-controls]="splitter.paneId(index() - 1)"
+    [attr.aria-valuenow]="splitter.valueOf(index() - 1)"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    (pointerdown)="splitter.onPointerDown(index() - 1, $event)"
+    (pointermove)="splitter.onPointerMove($event)"
+    (pointerup)="splitter.onPointerUp($event)"
+    (pointercancel)="splitter.onPointerCancel($event)"
+    (keydown)="splitter.onKeydown(index() - 1, $event)"
+  ></div>
+}
+<div
+  #box
+  class="gog-splitter__pane"
+  [id]="id"
+  [attr.role]="ariaLabel() ? 'group' : null"
+  [attr.aria-label]="ariaLabel() || null"
+  [style.flex-grow]="splitter.shareOf(index())"
+  [style.min-width]="splitter.orientation() === 'horizontal' ? minSize() || null : null"
+  [style.max-width]="splitter.orientation() === 'horizontal' ? maxSize() || null : null"
+  [style.min-height]="splitter.orientation() === 'vertical' ? minSize() || null : null"
+  [style.max-height]="splitter.orientation() === 'vertical' ? maxSize() || null : null"
+>
+  <ng-content />
+</div>

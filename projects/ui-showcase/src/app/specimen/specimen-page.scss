@@ -50,6 +50,32 @@
   scroll-margin-block-start: var(--shell-bar-height, 0);
 }
 
+.specimen__split {
+  height: 160px;
+  margin-block-end: var(--gog-space-16);
+}
+
+.specimen__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--gog-space-16);
+  align-items: start;
+  max-width: 50rem;
+  margin-block-end: var(--gog-space-16);
+}
+
+.specimen__photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.specimen__nav {
+  max-width: 20rem;
+  margin-block-end: var(--gog-space-16);
+}
+
 .specimen__scene-title {
   margin-block: 0 var(--gog-space-16);
   padding-block-end: var(--gog-space-4);
@@ -113,6 +139,11 @@
   display: inline-flex;
   align-items: center;
   gap: var(--gog-space-8);
+}
+
+// A horizontal stepper is as wide as its longest words, which is more than a phone has.
+.specimen__scroll {
+  overflow-x: auto;
 }
 
 .specimen__wrap {

@@ -1,0 +1,104 @@
+<app-doc-page unit="picklist">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Two lists and the moves between them. The value is an array: the right list, in its order."
+  >
+    <h3>size × state</h3>
+    <app-doc-matrix rowAxis="size" colAxis="state">
+      <ng-template appDocCell [rows]="sizes" [cols]="states" let-size let-state="col">
+        <div class="picklist-page__cell">
+          <gog-picklist
+            ariaLabel="Team"
+            height="140px"
+            reorder
+            [options]="few"
+            [value]="[2]"
+            [size]="size"
+            [disabled]="state === 'disabled'"
+            [errorMessage]="state === 'errorMessage' ? 'Choose two at least' : ''"
+          />
+        </div>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+
+  <app-doc-section id="behaviour" title="Behaviour">
+    <h3>marking, moving, searching, ordering</h3>
+    <p class="picklist-page__note">
+      A press marks a row, <code>Ctrl</code> and <code>Shift</code> mark more, a tap adds to what is
+      marked. A double click or <code>Enter</code> moves; <code>Alt</code> with an arrow puts the
+      right list in order. A search narrows "all" too.
+    </p>
+    <div id="picklist-demo">
+      <gog-picklist
+        label="Team"
+        sourceLabel="Everyone"
+        targetLabel="On duty, first to last"
+        filter
+        reorder
+        [options]="users"
+        [(value)]="team"
+      />
+    </div>
+    <code>value: [{{ team().join(', ') }}]</code>
+
+    <h3>in a form</h3>
+    <gog-picklist
+      label="Reviewers"
+      errorDisplay="auto"
+      errorMessage="Choose one at least"
+      height="180px"
+      [options]="users"
+      [formControl]="control"
+    />
+    <code>control.valid: {{ control.valid }}</code>
+  </app-doc-section>
+
+  <app-doc-section id="content" title="Content & layout">
+    <h3>gogPicklistOption, height</h3>
+    <gog-picklist ariaLabel="Team" height="220px" [options]="users" [value]="[6, 5]">
+      <ng-template gogPicklistOption [gogPicklistOptionTypeOf]="users" let-user>
+        {{ user.name }}
+        <span class="picklist-page__email">{{ user.email }}</span>
+      </ng-template>
+    </gog-picklist>
+
+    <h3>in 320px</h3>
+    <p class="picklist-page__note">
+      The lists stack by the width the component is given, not the page's, and the arrows turn.
+    </p>
+    <div class="picklist-page__narrow" id="picklist-narrow">
+      <gog-picklist
+        ariaLabel="Team"
+        height="140px"
+        filter
+        reorder
+        [options]="users"
+        [value]="[6, 5]"
+      />
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="Two listboxes in a named group. The focus stays in the list while its rows come and go, and a hidden status line says what moved."
+  >
+    <h3>a list's attributes</h3>
+    <app-doc-matrix rowAxis="inputs" colAxis="">
+      <ng-template appDocCell [rows]="a11yStates" [cols]="listColumn" let-state>
+        <app-doc-attrs target="[role=listbox]">
+          <div class="picklist-page__cell">
+            <gog-picklist
+              ariaLabel="Team"
+              height="100px"
+              [options]="few"
+              [disabled]="state === 'disabled'"
+            />
+          </div>
+        </app-doc-attrs>
+      </ng-template>
+    </app-doc-matrix>
+  </app-doc-section>
+</app-doc-page>

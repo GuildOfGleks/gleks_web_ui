@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
 
-import { AvatarComponent, gogAvatarInitials } from './avatar.component';
+import { GogAvatarComponent, gogAvatarInitials } from './avatar.component';
 
 describe('gogAvatarInitials', () => {
   it('takes the first letter of the first and the last word', () => {
@@ -20,8 +20,8 @@ describe('gogAvatarInitials', () => {
   });
 });
 
-describe('AvatarComponent', () => {
-  let fixture: ComponentFixture<AvatarComponent>;
+describe('GogAvatarComponent', () => {
+  let fixture: ComponentFixture<GogAvatarComponent>;
   let host: HTMLElement;
 
   const set = async (inputs: Record<string, unknown>) => {
@@ -33,8 +33,8 @@ describe('AvatarComponent', () => {
   const image = () => host.querySelector<HTMLImageElement>('.gog-avatar__image');
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [AvatarComponent] }).compileComponents();
-    fixture = TestBed.createComponent(AvatarComponent);
+    await TestBed.configureTestingModule({ imports: [GogAvatarComponent] }).compileComponents();
+    fixture = TestBed.createComponent(GogAvatarComponent);
     host = fixture.nativeElement;
     await fixture.whenStable();
   });
@@ -80,7 +80,7 @@ describe('AvatarComponent', () => {
     // so it is `complete` with no natural width and no event is coming. jsdom loads nothing and
     // reports `complete: false`, so that state is stubbed.
     const complete = vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
-    const early = TestBed.createComponent(AvatarComponent);
+    const early = TestBed.createComponent(GogAvatarComponent);
     early.componentRef.setInput('name', 'Ada Lovelace');
     early.componentRef.setInput('src', '/missing.jpg');
     await early.whenStable();

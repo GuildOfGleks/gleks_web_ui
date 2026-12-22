@@ -1,0 +1,33 @@
+.image-viewer-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--gog-space-12);
+  max-width: 60rem;
+  margin-block: var(--gog-space-12);
+}
+
+.image-viewer-page__photo {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--gog-radius);
+  }
+}
+
+.image-viewer-page__row {
+  display: flex;
+  gap: var(--gog-space-8);
+}
+
+.image-viewer-page__note {
+  max-width: 60rem;
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+}

@@ -18,11 +18,11 @@ import {
   nextGogControlId,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
-import { CollapsibleComponent } from '@guildofgleks/ui/collapsible';
+import { GogCollapsibleComponent } from '@guildofgleks/ui/collapsible';
 import { GogCollapsibleContentDirective } from '@guildofgleks/ui/collapsible';
 import { GogCollapsibleTriggerDirective } from '@guildofgleks/ui/collapsible';
-import { IconComponent } from '@guildofgleks/ui/icon';
-import { SkeletonComponent } from '@guildofgleks/ui/skeleton';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
 
 /** Accessible name for the collapse toggle of a panel that has no heading to borrow one from. */
 const DEFAULT_TOGGLE_LABEL = 'Toggle section';
@@ -83,11 +83,11 @@ export class GogPanelFooterDirective {}
 @Component({
   selector: 'gog-panel',
   imports: [
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,
-    IconComponent,
-    SkeletonComponent,
+    GogIconComponent,
+    GogSkeletonComponent,
   ],
   templateUrl: './panel.component.html',
   styleUrl: './panel.component.scss',
@@ -100,7 +100,7 @@ export class GogPanelFooterDirective {}
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
   },
 })
-export class PanelComponent {
+export class GogPanelComponent {
   readonly variant = input<GogSurfaceVariant>('elevated');
   readonly size = input<GogSize>('lg');
   /** Adds the collapse toggle to the header row. The body animates open and closed. */
@@ -150,3 +150,8 @@ export class PanelComponent {
     }
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPanelComponent`. Removed in 22.0.0. */
+export const PanelComponent = GogPanelComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogPanelComponent`. Removed in 22.0.0. */
+export type PanelComponent = GogPanelComponent;

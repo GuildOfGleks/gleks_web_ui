@@ -35,7 +35,7 @@ import { GogDividerVariant, GogOrientation, nextGogControlId } from '@guildofgle
     '[attr.aria-labelledby]': 'labelId',
   },
 })
-export class DividerComponent {
+export class GogDividerComponent {
   readonly orientation = input<GogOrientation>('horizontal');
   readonly variant = input<GogDividerVariant>('solid');
   /**
@@ -57,3 +57,8 @@ export class DividerComponent {
       .join(' '),
   );
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDividerComponent`. Removed in 22.0.0. */
+export const DividerComponent = GogDividerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDividerComponent`. Removed in 22.0.0. */
+export type DividerComponent = GogDividerComponent;

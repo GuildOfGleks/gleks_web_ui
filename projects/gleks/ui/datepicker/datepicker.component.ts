@@ -6,8 +6,10 @@ import {
   DestroyRef,
   DoCheck,
   ElementRef,
+  Injector,
   PLATFORM_ID,
   TemplateRef,
+  afterNextRender,
   computed,
   effect,
   inject,
@@ -22,8 +24,9 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 
 import { NgTemplateOutlet } from '@angular/common';
 
-import { CalendarComponent, type GogDatepickerValue } from './calendar/calendar.component';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogCalendarComponent, type GogDatepickerValue } from './calendar/calendar.component';
+import { floorTo, formatWithout, type GogDatePrecision } from './calendar/date-precision';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -61,7 +64,7 @@ const DEFAULT_DATE_FORMAT = 'dd.MM.yyyy';
 const DEFAULT_TIME_FORMAT = 'HH:mm';
 const DEFAULT_CLEAR_DATE_LABEL = 'Clear date';
 const DEFAULT_OPEN_CALENDAR_LABEL = 'Open calendar';
-/** Rough panel height fed into the up/down placement math before it is on screen. */
+/** Rough panel height for the up/down decision until the panel is on screen and can be measured. */
 const ESTIMATED_PANEL_HEIGHT = 330;
 
 export type { GogDateRange, GogDatepickerValue };
@@ -86,7 +89,7 @@ export type { GogDateRange, GogDatepickerValue };
  */
 @Component({
   selector: 'gog-datepicker',
-  imports: [CalendarComponent, IconComponent, NgTemplateOutlet],
+  imports: [GogCalendarComponent, GogIconComponent, NgTemplateOutlet],
   templateUrl: './datepicker.component.html',
   styleUrl: './datepicker.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -94,18 +97,25 @@ export type { GogDateRange, GogDatepickerValue };
     '[class.gog-host--auto-width]': '!fullWidth()',
   },
 })
-export class DatepickerComponent implements ControlValueAccessor, DoCheck {
+export class GogDatepickerComponent implements ControlValueAccessor, DoCheck {
   private static nextUid = 0;
-  protected readonly uid = ++DatepickerComponent.nextUid;
+  protected readonly uid = ++GogDatepickerComponent.nextUid;
 
   readonly inputId = input('');
   readonly label = input('');
   readonly ariaLabel = input('');
   readonly placeholder = input('');
   readonly selectionMode = input<GogDateSelectionMode>('single');
+  /**
+   * What is picked: a day, a whole month or a whole year. The value is still a `Date`, the first day
+   * of it, and the field shows and reads `MM.yyyy` or `yyyy` unless `format` says otherwise.
+   */
+  readonly precision = input<GogDatePrecision>('day');
   readonly min = input<Date | null>(null);
   readonly max = input<Date | null>(null);
   readonly disabledDates = input<((date: Date) => boolean) | null>(null);
+  /** Days to wash with the range colour. It changes nothing about picking them. */
+  readonly highlightedDates = input<((date: Date) => boolean) | null>(null);
   readonly defaultMonth = input<Date | null>(null);
   readonly numberOfMonths = input(1);
   readonly showTime = input(false, { transform: booleanAttribute });
@@ -136,7 +146,7 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
   readonly secondsLabel = input<string | undefined>(undefined);
   /**
    * Display and parse pattern (`dd.MM.yyyy`, `yyyy-MM-dd`, …). Left unset it is derived from
-   * `showTime`, so switching the time section on does not also require restating the format.
+   * `precision` and `showTime`, so neither requires restating the format.
    */
   readonly format = input<string | null>(null);
   /** Unset, falls back to `GOG_CONFIG.datepicker.locale`, then to `'en-US'`. */
@@ -196,7 +206,12 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly globalConfig = inject(GOG_CONFIG);
-  private readonly overlay = new GogDropdownOverlay(inject(ApplicationRef), this.document);
+  private readonly injector = inject(Injector);
+  private readonly overlay = new GogDropdownOverlay(
+    inject(ApplicationRef),
+    this.document,
+    this.globalConfig.theme?.attribute,
+  );
 
   protected readonly panelTemplate = viewChild<TemplateRef<unknown>>('panelTpl');
 
@@ -265,10 +280,14 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
   protected readonly resolvedTimeZone = computed(() =>
     gogResolveTimeZone(this.timeZone() ?? this.globalConfig.datepicker?.timeZone),
   );
-  /** Derived from `showTime` so turning the clock on doesn't also require a new format. */
+  /** Derived, so that a clock or a month to pick doesn't also require a new format. */
   protected readonly resolvedFormat = computed(() => {
-    const explicit = this.format() ?? this.globalConfig.datepicker?.format;
-    if (explicit) return explicit;
+    const own = this.format();
+    if (own) return own;
+    const configured = this.globalConfig.datepicker?.format;
+    const precision = this.precision();
+    if (precision !== 'day') return formatWithout(configured || DEFAULT_DATE_FORMAT, precision);
+    if (configured) return configured;
     return this.showTime() ? `${DEFAULT_DATE_FORMAT} ${DEFAULT_TIME_FORMAT}` : DEFAULT_DATE_FORMAT;
   });
 
@@ -399,6 +418,15 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
       const template = this.panelTemplate();
       if (template) this.overlay.attach(template, this.elRef.nativeElement);
     }
+
+    // Placed again at its real height, before the first paint: a time row, two months or a density
+    // of its own move it far from the estimate.
+    afterNextRender(
+      () => {
+        if (this.isOpen()) this.updatePlacement();
+      },
+      { injector: this.injector },
+    );
   }
 
   protected close(): void {
@@ -414,7 +442,7 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
     this.isEditing.set(false);
     this.commit(next);
     this.gogDateSelect.emit(next);
-    if (!this.showTime()) {
+    if (!this.showTime() || this.precision() !== 'day') {
       this.close();
       this.focusTrigger();
     }
@@ -438,7 +466,9 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
       return;
     }
 
-    const parsed = parseDate(raw, this.resolvedFormat());
+    const typed = parseDate(raw, this.resolvedFormat());
+    const precision = this.precision();
+    const parsed = typed && precision !== 'day' ? floorTo(typed, precision) : typed;
     // An unparseable draft leaves the value alone rather than clearing it: the user is
     // mid-way through typing a date almost every keystroke, and wiping the value each time
     // would fire a stream of nulls at an attached form.
@@ -572,7 +602,7 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
     const placement = resolveDropdownPlacement(
       this.resolvedDirection(),
       { top: rect.top, bottom: rect.bottom, left: rect.left, width: rect.width },
-      ESTIMATED_PANEL_HEIGHT,
+      this.document.getElementById(this.panelId())?.offsetHeight || ESTIMATED_PANEL_HEIGHT,
       window.innerHeight,
     );
 
@@ -580,3 +610,8 @@ export class DatepickerComponent implements ControlValueAccessor, DoCheck {
     this.directionState.set(placement.direction);
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDatepickerComponent`. Removed in 22.0.0. */
+export const DatepickerComponent = GogDatepickerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogDatepickerComponent`. Removed in 22.0.0. */
+export type DatepickerComponent = GogDatepickerComponent;

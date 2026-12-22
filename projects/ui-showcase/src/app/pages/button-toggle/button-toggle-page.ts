@@ -2,13 +2,13 @@ import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
-  ButtonToggleGroupComponent,
+  GogButtonToggleGroupComponent,
   GogButtonToggleOptionDirective,
   type GogButtonToggleAppearance,
   type GogIconName,
   type GogOrientation,
   type GogSize,
-  IconComponent,
+  GogIconComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -54,9 +54,9 @@ interface OptionAttrRow extends OptionRead {
   imports: [
     JsonPipe,
     ReactiveFormsModule,
-    ButtonToggleGroupComponent,
+    GogButtonToggleGroupComponent,
     GogButtonToggleOptionDirective,
-    IconComponent,
+    GogIconComponent,
     DocAttrs,
     DocCell,
     DocMatrix,

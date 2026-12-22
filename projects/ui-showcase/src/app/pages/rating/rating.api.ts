@@ -1,14 +1,15 @@
-import { RatingComponent } from '@guildofgleks/ui';
+import { GogRatingComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const RATING_API: readonly DocApi[] = [
   {
-    type: RatingComponent,
+    type: GogRatingComponent,
     inputs: [
       { name: 'value', type: 'number | null (model)', default: 'null (not rated)' },
       { name: 'max', type: 'number', default: '5' },
       { name: 'readonly', type: 'boolean', default: 'false' },
+      { name: 'allowHalf', type: 'boolean', default: 'false' },
       { name: 'clearable', type: 'boolean', default: 'false' },
       { name: 'label', type: 'string', default: "''" },
       { name: 'ariaLabel', type: 'string', default: "''" },

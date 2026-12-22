@@ -20,18 +20,18 @@ import {
   viewChild,
 } from '@angular/core';
 
-import { ButtonComponent } from '@guildofgleks/ui/button';
-import { ButtonToggleGroupComponent } from '@guildofgleks/ui/button-toggle';
+import { GogButtonComponent } from '@guildofgleks/ui/button';
+import { GogButtonToggleGroupComponent } from '@guildofgleks/ui/button-toggle';
 import {
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuContentDirective,
   GogContextMenuTriggerDirective,
 } from '@guildofgleks/ui/context-menu';
-import { IconComponent } from '@guildofgleks/ui/icon';
+import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogMenuItemDirective } from '@guildofgleks/ui/menu';
-import { PopoverComponent } from '@guildofgleks/ui/popover';
-import { ProgressbarComponent } from '@guildofgleks/ui/progressbar';
-import { ScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogPopoverComponent } from '@guildofgleks/ui/popover';
+import { GogProgressbarComponent } from '@guildofgleks/ui/progressbar';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import {
   configurableBooleanAttribute,
   GOG_CONFIG,
@@ -300,17 +300,17 @@ type FocusKind = 'day' | 'header' | 'allday' | 'slot' | 'event' | 'more';
 @Component({
   selector: 'gog-scheduler',
   imports: [
-    ButtonComponent,
-    ButtonToggleGroupComponent,
-    ContextMenuComponent,
+    GogButtonComponent,
+    GogButtonToggleGroupComponent,
+    GogContextMenuComponent,
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
     GogMenuItemDirective,
-    IconComponent,
+    GogIconComponent,
     NgTemplateOutlet,
-    PopoverComponent,
-    ProgressbarComponent,
-    ScrollComponent,
+    GogPopoverComponent,
+    GogProgressbarComponent,
+    GogScrollComponent,
   ],
   templateUrl: './scheduler.component.html',
   styleUrl: './scheduler.component.scss',
@@ -335,9 +335,9 @@ type FocusKind = 'day' | 'header' | 'allday' | 'slot' | 'event' | 'more';
     '(pointercancel)': 'cancelDrag()',
   },
 })
-export class SchedulerComponent<T = unknown> {
+export class GogSchedulerComponent<T = unknown> {
   private static nextUid = 0;
-  protected readonly uid = ++SchedulerComponent.nextUid;
+  protected readonly uid = ++GogSchedulerComponent.nextUid;
   protected readonly titleId = `gog-scheduler-${this.uid}-title`;
 
   /** The consumer's events, read through the five accessors below. */
@@ -423,8 +423,8 @@ export class SchedulerComponent<T = unknown> {
   readonly gogEventChange = output<GogSchedulerEventChange<T>>();
 
   protected readonly eventTemplate = contentChild(GogSchedulerEventDirective);
-  private readonly hourScroll = viewChild(ScrollComponent);
-  private readonly morePopover = viewChild.required(PopoverComponent);
+  private readonly hourScroll = viewChild(GogScrollComponent);
+  private readonly morePopover = viewChild.required(GogPopoverComponent);
 
   private readonly globalConfig = inject(GOG_CONFIG);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -991,7 +991,13 @@ export class SchedulerComponent<T = unknown> {
     });
   }
 
-  protected onSlotClick(day: Date, minute: number): void {
+  protected onGridClick(event: Event): void {
+    const target = (event.target as Element).closest<HTMLElement>('[data-kind]');
+    if (target?.dataset['kind'] !== 'slot') return;
+    this.onSlotClick(new Date(Number(target.dataset['day'])), Number(target.dataset['minute']));
+  }
+
+  private onSlotClick(day: Date, minute: number): void {
     if (this.pending()) {
       this.applyPending(day, minute);
       return;
@@ -1622,3 +1628,8 @@ function formatDayRange(format: Intl.DateTimeFormat, start: Date, end: Date): st
   const last = end.getTime() > start.getTime() ? new Date(end.getTime() - 1) : start;
   return isAfterDay(last, start) ? format.formatRange(start, last) : format.format(start);
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSchedulerComponent`. Removed in 22.0.0. */
+export const SchedulerComponent = GogSchedulerComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogSchedulerComponent`. Removed in 22.0.0. */
+export type SchedulerComponent<T = unknown> = GogSchedulerComponent<T>;

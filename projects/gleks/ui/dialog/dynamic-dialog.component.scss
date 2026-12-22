@@ -1,5 +1,5 @@
 /* Every value resolves to a `--gog-dialog-*` token declared in styles/theme.css.
-   `--gog-dialog-offset-x/-y` are the exception: dialog.component.html sets them
+   `--gog-dialog-offset-x/-y` are the exception: dynamic-dialog.component.html sets them
    per-instance while a dialog is being dragged. */
 :host {
   display: contents;
@@ -45,6 +45,25 @@
   transform: translate3d(var(--gog-dialog-offset-x, 0px), var(--gog-dialog-offset-y, 0px), 0);
 }
 
+/* Fills the window less `--gog-dialog-maximized-inset`, which an app sets to keep its own top bar in
+   view. A drag is kept, and applies again when the dialog is put back. */
+.gog-dialog__backdrop--maximized {
+  padding: var(--gog-dialog-maximized-inset);
+}
+
+.gog-dialog__panel--maximized {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-height: none;
+  border-radius: var(--gog-dialog-maximized-radius);
+  transform: none;
+}
+
+.gog-dialog__panel--maximized .gog-dialog__body {
+  max-height: none;
+}
+
 .gog-dialog__header {
   display: flex;
   align-items: center;
@@ -70,7 +89,13 @@
   line-height: var(--gog-dialog-title-line-height);
 }
 
-.gog-dialog__close {
+.gog-dialog__maximize {
+  /* Beside the close button, with a title or without one. */
+  margin-inline-start: auto;
+}
+
+.gog-dialog__close,
+.gog-dialog__maximize {
   justify-content: center;
   width: var(--gog-dialog-close-size);
   height: var(--gog-dialog-close-size);
@@ -84,17 +109,20 @@
   line-height: var(--gog-dialog-close-line-height);
 }
 
-.gog-dialog__close gog-icon {
+.gog-dialog__close gog-icon,
+.gog-dialog__maximize gog-icon {
   font-size: var(--gog-dialog-close-font-size);
 }
 
-.gog-dialog__close:hover {
+.gog-dialog__close:hover,
+.gog-dialog__maximize:hover {
   color: var(--gog-dialog-close-hover-color);
   border-color: var(--gog-dialog-close-hover-border);
   background: var(--gog-dialog-close-hover-bg);
 }
 
-.gog-dialog__close:focus-visible {
+.gog-dialog__close:focus-visible,
+.gog-dialog__maximize:focus-visible {
   outline: var(--gog-dialog-close-focus-ring-width) solid var(--gog-dialog-close-focus-ring);
   outline-offset: var(--gog-dialog-close-focus-ring-offset);
 }
@@ -120,6 +148,118 @@
   min-height: 0;
 }
 
+/* ── A drawer: the panel at an edge ─────────────────────────────────────────── */
+
+/* `flex-start` and `flex-end` follow the text direction, and so do `start` and `end`. */
+.gog-dialog__backdrop[data-side] {
+  padding: 0;
+  align-items: stretch;
+}
+
+.gog-dialog__backdrop[data-side='start'] {
+  justify-content: flex-start;
+}
+
+.gog-dialog__backdrop[data-side='end'] {
+  justify-content: flex-end;
+}
+
+.gog-dialog__backdrop[data-side='top'] {
+  align-items: flex-start;
+}
+
+.gog-dialog__backdrop[data-side='bottom'] {
+  align-items: flex-end;
+}
+
+.gog-dialog__backdrop[data-side] .gog-dialog__panel {
+  width: var(--gog-drawer-width);
+  min-width: 0;
+  max-width: calc(100vw - var(--gog-drawer-gap));
+  max-height: none;
+  border-width: 0;
+  border-radius: 0;
+  transform: none;
+  animation: gog-drawer-in var(--gog-drawer-enter-duration) var(--gog-easing);
+}
+
+.gog-dialog__backdrop:is([data-side='top'], [data-side='bottom']) .gog-dialog__panel {
+  width: 100%;
+  max-width: none;
+  height: var(--gog-drawer-height);
+  max-height: calc(100dvh - var(--gog-drawer-gap));
+}
+
+/* Where it slides from, and the one edge that has a border. */
+.gog-dialog__backdrop[data-side='start'] .gog-dialog__panel {
+  --away: translateX(-100%);
+
+  border-inline-end-width: var(--gog-dialog-border-width);
+}
+
+.gog-dialog__backdrop[data-side='end'] .gog-dialog__panel {
+  --away: translateX(100%);
+
+  border-inline-start-width: var(--gog-dialog-border-width);
+}
+
+:host-context([dir='rtl']) .gog-dialog__backdrop[data-side='start'] .gog-dialog__panel {
+  --away: translateX(100%);
+}
+
+:host-context([dir='rtl']) .gog-dialog__backdrop[data-side='end'] .gog-dialog__panel {
+  --away: translateX(-100%);
+}
+
+.gog-dialog__backdrop[data-side='top'] .gog-dialog__panel {
+  --away: translateY(-100%);
+
+  border-block-end-width: var(--gog-dialog-border-width);
+}
+
+.gog-dialog__backdrop[data-side='bottom'] .gog-dialog__panel {
+  --away: translateY(100%);
+
+  border-block-start-width: var(--gog-dialog-border-width);
+}
+
+.gog-dialog__backdrop[data-side] .gog-dialog__body {
+  max-height: none;
+}
+
+/* Closed already, and only still seen: the page under it takes the pointer. Angular removes the
+   element when the backdrop's own animation ends, so the panel's is as long. */
+.gog-dialog__backdrop--leaving,
+.gog-dialog__backdrop--leaving .gog-dialog__panel {
+  pointer-events: none;
+}
+
+.gog-dialog__backdrop--leaving {
+  animation: gog-fade-out var(--gog-drawer-exit-duration) var(--gog-easing) forwards;
+}
+
+.gog-dialog__backdrop--leaving[data-side] .gog-dialog__panel {
+  animation: gog-drawer-out var(--gog-drawer-exit-duration) var(--gog-easing) forwards;
+}
+
+@keyframes gog-drawer-in {
+  from {
+    transform: var(--away);
+  }
+}
+
+@keyframes gog-drawer-out {
+  to {
+    transform: var(--away);
+  }
+}
+
+@keyframes gog-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes gog-fade-in {
   from {
     opacity: 0;
@@ -142,8 +282,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gog-dialog__backdrop,
+  .gog-dialog__backdrop--leaving,
   .gog-dialog__panel,
-  .gog-dialog__close {
+  .gog-dialog__backdrop[data-side] .gog-dialog__panel,
+  .gog-dialog__backdrop--leaving[data-side] .gog-dialog__panel,
+  .gog-dialog__close,
+  .gog-dialog__maximize {
     animation: none;
     transition: none;
   }

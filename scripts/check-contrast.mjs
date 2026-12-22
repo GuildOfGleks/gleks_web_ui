@@ -641,6 +641,13 @@ const WASH_PAIRS = [
     ['--gog-background-color'],
     4.5,
   ],
+  [
+    'input group text',
+    '--gog-input-group-text-color',
+    '--gog-input-group-text-bg',
+    ['--gog-surface-color'],
+    4.5,
+  ],
   // An empty state's title and description, on the page or the surface it usually sits in; its
   // icon is decorative but the largest mark in the block, so it is held to 3:1.
   [
@@ -837,10 +844,91 @@ const WASH_PAIRS = [
     4.5,
   ],
   [
+    'nav menu item hover',
+    '--gog-nav-menu-item-color',
+    '--gog-nav-menu-item-hover-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'nav menu item press',
+    '--gog-nav-menu-item-color',
+    '--gog-nav-menu-item-press-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'nav menu item current',
+    '--gog-nav-menu-item-color',
+    '--gog-nav-menu-item-current-bg',
+    ['--gog-background-color', '--gog-surface-color'],
+    4.5,
+  ],
+  [
+    'tree row hover',
+    '--gog-tree-color',
+    '--gog-tree-row-hover-bg',
+    ['--gog-background-color', '--gog-surface-color', '--gog-multiselect-panel-bg'],
+    4.5,
+  ],
+  [
+    'tree row press',
+    '--gog-tree-color',
+    '--gog-tree-row-press-bg',
+    ['--gog-background-color', '--gog-surface-color', '--gog-multiselect-panel-bg'],
+    4.5,
+  ],
+  [
+    'tree row selected',
+    '--gog-tree-color',
+    '--gog-tree-row-selected-bg',
+    ['--gog-background-color', '--gog-surface-color', '--gog-multiselect-panel-bg'],
+    4.5,
+  ],
+  [
+    'picklist option hover',
+    '--gog-picklist-color',
+    '--gog-picklist-option-hover-bg',
+    ['--gog-picklist-bg'],
+    4.5,
+  ],
+  [
+    'picklist option press',
+    '--gog-picklist-color',
+    '--gog-picklist-option-press-bg',
+    ['--gog-picklist-bg'],
+    4.5,
+  ],
+  [
+    'picklist option marked',
+    '--gog-picklist-color',
+    '--gog-picklist-option-marked-bg',
+    ['--gog-picklist-bg'],
+    4.5,
+  ],
+  [
     'autocomplete option hover',
     '--gog-autocomplete-option-hover-color',
     '--gog-autocomplete-option-hover-bg',
     ['--gog-autocomplete-panel-bg'],
+    4.5,
+  ],
+  // A striped row's text, and its muted row number. On the flat stripe too, which is the header's
+  // ground: a browser without `color-mix()` draws that one,
+  // with the row number in the text colour, since muted is 4.16:1 on it in `one-light`.
+  ['table stripe', '--gog-table-text-color', '--gog-table-stripe-bg', ['--gog-table-surface'], 4.5],
+  [
+    'table stripe number',
+    '--gog-table-muted-color',
+    '--gog-table-stripe-bg',
+    ['--gog-table-surface'],
+    4.5,
+  ],
+  [
+    'table flat stripe',
+    '--gog-table-text-color',
+    '--gog-hover-color',
+    ['--gog-table-surface'],
     4.5,
   ],
   [
@@ -1158,6 +1246,9 @@ function collectVariantPairs(uiSrcDir, files) {
  * healthy count over a quarter of the data.
  */
 const CONTROL_BOUNDARIES = [
+  '.gog-carousel__arrow',
+  '.gog-image-viewer__',
+  '.gog-video-player__button',
   // Text-entry and dropdown controls: the border is the affordance.
   '.gog-input__field',
   '.gog-select__control',
@@ -1165,6 +1256,7 @@ const CONTROL_BOUNDARIES = [
   '.gog-ms',
   '.gog-ms__filter-input',
   '.gog-autocomplete__control',
+  '.gog-picklist__box',
   '.gog-datepicker__control',
   '.gog-calendar__time-input',
   '.gog-calendar__meridiem',
@@ -1213,6 +1305,10 @@ const BOUNDARIES_NOT_IDENTIFYING = [
 ];
 
 const BOUNDARY_GROUNDS = new Map([
+  // The viewer is dark in every theme.
+  ['.gog-image-viewer__', ['--gog-image-viewer-bg']],
+  // So is the player's bar, a shade over the video; white on it is 5.7:1 over a white picture.
+  ['.gog-video-player__button', ['--gog-video-player-screen-bg']],
   ['.gog-select__filter-input', ['--gog-select-panel-bg']],
   ['.gog-ms__filter-input', ['--gog-multiselect-panel-bg']],
   ['.gog-calendar__time-input', ['--gog-calendar-bg']],
@@ -1396,6 +1492,24 @@ function assertEveryGatedBlockWasRead(pairs) {
   );
 }
 
+/**
+ * The element a selector paints, without its states: `.gog-chip__frame` for
+ * `:host(.x) .gog-chip__frame:hover`, and `:host` for `:host(.x):hover`. A state rule takes the
+ * colour it does not set from the rest rule of the same element.
+ */
+function paintedElement(selector) {
+  let bare = selector.split(/,(?![^(]*\))/)[0];
+  for (let before = ''; before !== bare;) {
+    before = bare;
+    bare = bare.replace(/\([^()]*\)/g, '');
+  }
+  const last = bare
+    .trim()
+    .split(/[\s>+~]+/)
+    .at(-1);
+  return last.startsWith(':host') ? ':host' : last.split(':')[0];
+}
+
 function collectStatePairs(uiSrcDir, files) {
   const rest = new Map();
   const states = [];
@@ -1425,7 +1539,11 @@ function collectStatePairs(uiSrcDir, files) {
     for (const rule of readRules(css)) {
       const selector = rule.selector.replace(/\[_ng(?:content|host)[^\]]*\]/g, '');
       const isState = /:hover|:active|:focus|--selected|--active|--current|:checked/.test(selector);
-      const base = selector.split(/[:,]/)[0].trim();
+      // Keyed by the file too: every component has a `:host`, and one's colours say nothing about
+      // another's. Until 2026-12-16 they shared a key, and the first file read supplied them all.
+      const base = `${file} ${paintedElement(selector)}`;
+      // A modifier's rule is not the rest one: a completed step's fill is not under the current step.
+      if (!isState && isModifierSelector(selector)) continue;
       if (!isState) {
         const seen = rest.get(base) ?? {};
         rest.set(base, { colour: seen.colour ?? rule.colour, bg: seen.bg ?? rule.bg });

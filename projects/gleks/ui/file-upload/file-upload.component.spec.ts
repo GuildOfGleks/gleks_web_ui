@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import {
-  FileUploadComponent,
+  GogFileUploadComponent,
   type GogFileRejection,
   gogFileMatchesAccept,
 } from './file-upload.component';
@@ -28,7 +28,7 @@ describe('gogFileMatchesAccept', () => {
 });
 
 @Component({
-  imports: [FileUploadComponent, ReactiveFormsModule],
+  imports: [GogFileUploadComponent, ReactiveFormsModule],
   template: `
     <gog-file-upload
       label="Attachments"
@@ -84,7 +84,7 @@ async function render(providers: unknown[] = []) {
   return { fixture, root, input, zone, names, live, pick, drop, settle };
 }
 
-describe('FileUploadComponent', () => {
+describe('GogFileUploadComponent', () => {
   it('is a real file input, named by its label and described by its hint', async () => {
     const { root, input } = await render();
     const label = root.querySelector('label')!;

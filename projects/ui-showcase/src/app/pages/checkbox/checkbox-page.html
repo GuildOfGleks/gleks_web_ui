@@ -156,6 +156,19 @@
       <code>checked: {{ bound() }} · {{ count('bound') }} checkedChange</code>
     </div>
 
+    <h3>Group mode: [value] and one array control</h3>
+    <p class="checkbox-page__note">
+      Each checkbox carries its own <code>value</code>; all three share one
+      <code>FormControl&lt;string[]&gt;</code>. Press two in turn — both land in the array, because
+      each press builds on the control's live value rather than on what that checkbox last saw.
+    </p>
+    <div class="checkbox-page__demo">
+      @for (topic of topics; track topic.id) {
+        <gog-checkbox [label]="topic.name" [value]="topic.id" [formControl]="topicIds" />
+      }
+      <code>value: {{ topicIds.value | json }}</code>
+    </div>
+
     <h3>formControl, and the error a checkbox does not draw</h3>
     <p class="checkbox-page__note">
       <code>Validators.requiredTrue</code> is what "you must tick this" is written as. Note what is

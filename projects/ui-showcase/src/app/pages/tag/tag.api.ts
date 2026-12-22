@@ -1,10 +1,10 @@
-import { GogTagIconDirective, TagComponent } from '@guildofgleks/ui';
+import { GogTagIconDirective, GogTagComponent } from '@guildofgleks/ui';
 
 import type { DocApi } from '../../doc/doc-api';
 
 export const TAG_API: readonly DocApi[] = [
   {
-    type: TagComponent,
+    type: GogTagComponent,
     inputs: [
       { name: 'variant', type: 'GogTagVariant', default: "'info'" },
       { name: 'size', type: 'GogSize', default: "'md'" },

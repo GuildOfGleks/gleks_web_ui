@@ -27,6 +27,13 @@
  *   :root[data-theme='mine'], [data-theme='mine'] { --gog-accent-color: #ff4edb; }
  *
  * Both selectors, so the theme works at the root and on any subtree.
+ *
+ * ── Two attributes ───────────────────────────────────────────────────────────────
+ * Every palette here and in the presets is declared for `data-gog-theme` as well, listed first in
+ * each selector group: an app whose own themes already use `data-theme` sets
+ * `GOG_CONFIG.theme.attribute: 'data-gog-theme'` and the two sit on `<html>` side by side. A theme
+ * added to the library declares both pairs; a check that reads `[data-theme='x'] {` keeps finding
+ * the last line of the group.
  */
 
 :root {
@@ -122,10 +129,10 @@
   --gog-control-checkbox-label-size-lg: 1.0625rem;
   --gog-control-checkbox-label-size-slg: 1.1875rem;
   --gog-control-checkbox-icon-size-xsm: 10px;
-  --gog-control-checkbox-icon-size-sm: 12px;
-  --gog-control-checkbox-icon-size-md: 14px;
-  --gog-control-checkbox-icon-size-lg: 18px;
-  --gog-control-checkbox-icon-size-slg: 22px;
+  --gog-control-checkbox-icon-size-sm: 14px;
+  --gog-control-checkbox-icon-size-md: 16px;
+  --gog-control-checkbox-icon-size-lg: 22px;
+  --gog-control-checkbox-icon-size-slg: 26px;
 
   /* ── Field sizing ───────────────────────────────────────────────────────────────
      One scale for every text field — input, textarea, select, multiselect, autocomplete and
@@ -180,7 +187,6 @@
 
   /* ── Toast stack ──────────────────────────────────────────────────────────── */
   --gog-toast-min-width: 280px;
-  --gog-toast-z-index: 9999;
   --gog-toast-enter-distance: 110%;
 
   /* ── Overlay stacking ─────────────────────────────────────────────────────────
@@ -219,6 +225,8 @@
   --gog-spinner-overlay-bg: rgba(247, 243, 235, 0.85);
 }
 
+:root[data-gog-theme='light'],
+[data-gog-theme='light'],
 :root[data-theme='light'],
 [data-theme='light'] {
   color-scheme: light;
@@ -261,6 +269,8 @@
   --gog-elevation-highlight-alpha: 0;
 }
 
+:root[data-gog-theme='dark'],
+[data-gog-theme='dark'],
 :root[data-theme='dark'],
 [data-theme='dark'] {
   color-scheme: dark;
@@ -311,6 +321,7 @@
  * Re-declared on every theme scope so each one re-derives from its own palette and
  * metrics. Everything here reads another token; nothing here is a bare literal.
  */
+[data-gog-theme],
 :root,
 [data-theme] {
   /* ── Derived foundation tokens ─────────────────────────────────────────────── */
@@ -384,8 +395,13 @@
   --gog-toast-base-z: calc(var(--gog-z-base) + 100);
   --gog-dropdown-z: calc(var(--gog-z-base) + 300);
   --gog-tooltip-z: calc(var(--gog-z-base) + 400);
+  /* Where DialogService starts its stack: each dialog opens one above the last, and hands its own
+     value +10 / +20 to the dropdowns and tooltips inside it. */
+  --gog-dialog-z: calc(var(--gog-z-base) + 1000);
   /* Above everything, including a dialog it may be covering. */
   --gog-spinner-overlay-z: calc(var(--gog-z-base) + 8000);
+  /* The toast stack, above even the spinner overlay: a message about the work it is blocking. */
+  --gog-toast-z-index: calc(var(--gog-z-base) + 9999);
 
   /* ── Spacing & geometry ─────────────────────────────────────────────────────── */
   --gog-space-4: calc(4px * var(--gog-density));
@@ -1330,6 +1346,9 @@
   --gog-dialog-radius: var(--gog-radius);
   --gog-dialog-min-width: 320px;
   --gog-dialog-max-height: 90vh;
+  /* What a maximized dialog leaves around it, as `padding` takes it: `4rem 0 0` keeps a top bar. */
+  --gog-dialog-maximized-inset: 0px;
+  --gog-dialog-maximized-radius: 0px;
   --gog-dialog-header-padding: var(--gog-space-16) var(--gog-space-20) var(--gog-space-16);
   --gog-dialog-header-gap: var(--gog-space-12);
   --gog-dialog-header-border-color: var(--gog-border-color);
@@ -1338,6 +1357,10 @@
   --gog-dialog-title-line-height: var(--gog-line-height-snug);
   --gog-dialog-body-padding: var(--gog-space-20);
   --gog-dialog-body-max-height: calc(var(--gog-dialog-max-height) - 60px);
+  /* The row of buttons under the content, `gogDialogFooter`. A drawer's is the same. */
+  --gog-dialog-footer-padding: var(--gog-space-12) var(--gog-space-20);
+  --gog-dialog-footer-gap: var(--gog-space-8);
+  --gog-dialog-footer-border-color: var(--gog-border-color);
   --gog-dialog-close-size: 2rem;
   --gog-dialog-close-font-size: var(--gog-text-sm);
   --gog-dialog-close-line-height: var(--gog-line-height-none);
@@ -1349,6 +1372,16 @@
   --gog-dialog-close-focus-ring-width: var(--gog-focus-ring-width);
   --gog-dialog-close-focus-ring-offset: var(--gog-focus-ring-offset);
 
+  /* ── Drawer ────────────────────────────────────────────────────────────────── */
+  /* A dialog at an edge: the rest of its look is --gog-dialog-*. */
+  /* Its width at the start or the end, and its height at the top or the bottom. */
+  --gog-drawer-width: 24rem;
+  --gog-drawer-height: auto;
+  /* What stays in sight of the page on a narrow window, to be pressed to close it. */
+  --gog-drawer-gap: var(--gog-space-48);
+  --gog-drawer-enter-duration: var(--gog-duration-slow);
+  --gog-drawer-exit-duration: var(--gog-duration-base);
+
   /* Confirmation dialog */
   --gog-confirmation-dialog-gap: var(--gog-space-12);
   --gog-confirmation-dialog-min-width: 320px;
@@ -1359,8 +1392,18 @@
   /* The description wraps, so its cap is a measure in `ch`. No viewport clamp: the dialog panel
      around it is already capped to the viewport, so a second clamp could never apply. */
   --gog-confirmation-dialog-max-width: 51ch;
+  /* Beside an element (`ConfirmService`'s `anchor`), where a question is a short line or two. */
+  --gog-confirmation-dialog-anchored-max-width: 36ch;
   --gog-confirmation-dialog-color: var(--gog-text-color);
   --gog-confirmation-dialog-description-color: var(--gog-muted-text-color);
+  /* The icon of a `ConfirmService` question, by its severity. */
+  --gog-confirmation-dialog-icon-font-size: var(--gog-text-xl);
+  --gog-confirmation-dialog-icon-line-height: var(--gog-line-height-none);
+  --gog-confirmation-dialog-accent-color: var(--gog-accent-color);
+  --gog-confirmation-dialog-success-color: var(--gog-success-color);
+  --gog-confirmation-dialog-danger-color: var(--gog-danger-color);
+  --gog-confirmation-dialog-warning-color: var(--gog-warning-color);
+  --gog-confirmation-dialog-info-color: var(--gog-info-color);
   --gog-confirmation-dialog-actions-gap: var(--gog-space-sm);
   --gog-confirmation-dialog-actions-offset: var(--gog-space-sm);
 
@@ -1407,6 +1450,10 @@
   --gog-autocomplete-clear-hover-color: var(--gog-autocomplete-label-color);
   --gog-autocomplete-clear-icon-ratio: var(--gog-control-clear-icon-ratio);
   --gog-autocomplete-spinner-size: 0.875rem;
+  /* The button of `showDropdownButton`, drawn as the chevron of gog-select. */
+  --gog-autocomplete-chevron-color: var(--gog-accent-color);
+  --gog-autocomplete-chevron-hover-color: var(--gog-autocomplete-text-color);
+  --gog-autocomplete-chevron-icon-ratio: 0.875;
   /* Panel */
   --gog-autocomplete-panel-bg: var(--gog-surface-color);
   --gog-autocomplete-panel-shadow: var(--gog-panel-shadow);
@@ -1442,12 +1489,17 @@
   --gog-autocomplete-empty-color: var(--gog-autocomplete-placeholder-color);
   --gog-autocomplete-empty-font-size: var(--gog-text-sm);
   --gog-autocomplete-empty-line-height: var(--gog-line-height-normal);
+  /* What `gogAutocompleteFooter` puts under the options, in line with them. */
+  --gog-autocomplete-footer-padding: var(--gog-space-8) var(--gog-space-16);
+  --gog-autocomplete-footer-color: var(--gog-autocomplete-placeholder-color);
+  --gog-autocomplete-footer-font-size: var(--gog-text-sm);
+  --gog-autocomplete-footer-line-height: var(--gog-line-height-normal);
   --gog-autocomplete-float-label-reserve: var(--gog-field-float-label-reserve);
   --gog-autocomplete-float-label-in-top: var(--gog-field-float-label-in-top);
   --gog-autocomplete-float-label-over-gap: var(--gog-field-float-label-over-gap);
   --gog-autocomplete-float-label-over-reserve: var(--gog-field-float-label-over-reserve);
 
-  /* ── Badge (the `gogBadge` directive; its classes live in utilities.css) ───── */
+  /* ── Badge (`gog-badge`, and the `gogBadge` directive, whose classes live in utilities.css) ───── */
   --gog-badge-font-family: var(--gog-font-body);
   --gog-badge-font-size: var(--gog-text-xs);
   --gog-badge-font-weight: var(--gog-font-weight-semibold);
@@ -1477,6 +1529,25 @@
   --gog-badge-warning-color: var(--gog-warning-text-color);
   --gog-badge-info-bg: var(--gog-info-color);
   --gog-badge-info-color: var(--gog-info-text-color);
+  /* The muted text and its surface, swapped: a pair every theme keeps readable. */
+  --gog-badge-neutral-bg: var(--gog-muted-text-color);
+  --gog-badge-neutral-color: var(--gog-surface-color);
+  /* gog-badge's sizes. The directive has one, above, which is `sm` here. */
+  --gog-badge-xsm-size: 1rem;
+  --gog-badge-xsm-font-size: var(--gog-text-2xs);
+  --gog-badge-xsm-padding-inline: var(--gog-space-4);
+  --gog-badge-sm-size: 1.25rem;
+  --gog-badge-sm-font-size: var(--gog-text-xs);
+  --gog-badge-sm-padding-inline: var(--gog-space-4);
+  --gog-badge-md-size: 1.5rem;
+  --gog-badge-md-font-size: var(--gog-text-sm);
+  --gog-badge-md-padding-inline: var(--gog-space-8);
+  --gog-badge-lg-size: 1.75rem;
+  --gog-badge-lg-font-size: var(--gog-text-md);
+  --gog-badge-lg-padding-inline: var(--gog-space-8);
+  --gog-badge-slg-size: 2rem;
+  --gog-badge-slg-font-size: var(--gog-text-lg);
+  --gog-badge-slg-padding-inline: var(--gog-space-8);
 
   /* ── Datepicker (the field; the grid inside it is themed by --gog-calendar-*) ───
      `-bg`, `-color`, `-font-size`, `-padding-x` and `-padding-y` are intentionally NOT declared
@@ -1554,6 +1625,12 @@
 
   /* ── Icon ──────────────────────────────────────────────────────────────────── */
   --gog-icon-fallback-size: 1em;
+
+  /* ── Input group ───────────────────────────────────────────────────────────── */
+  --gog-input-group-radius: var(--gog-radius);
+  --gog-input-group-text-border-color: var(--gog-accent-dim);
+  --gog-input-group-text-bg: var(--gog-hover-color);
+  --gog-input-group-text-color: var(--gog-text-color);
 
   /* ── Input field ───────────────────────────────────────────────────────────── */
   --gog-input-font-family: var(--gog-font-body);
@@ -1710,7 +1787,7 @@
   --gog-multiselect-overflow-font-size: var(--gog-text-sm);
   /* Sits on the value's baseline, so it takes the field text leading. */
   --gog-multiselect-overflow-line-height: var(--gog-field-line-height);
-  --gog-multiselect-overflow-gap: var(--gog-space-8);
+  --gog-multiselect-overflow-gap: var(--gog-space-4);
   --gog-multiselect-min-width: 120px;
   --gog-multiselect-panel-max-width: 420px;
   --gog-multiselect-actions-inset: var(--gog-control-icon-offset);
@@ -1768,6 +1845,254 @@
   --gog-menu-item-disabled-color: var(--gog-muted-text-color);
   --gog-menu-item-line-height: var(--gog-line-height-normal);
   --gog-menu-item-icon-size: 1em;
+  /* The line of the arrow on an item that opens a menu. */
+  --gog-menu-arrow-width: 1.5px;
+  /* The menu bar's row; its items read --gog-menu-item-*, and folded it reads the menu's panel. */
+  --gog-menubar-gap: var(--gog-space-4);
+  --gog-menubar-item-radius: var(--gog-radius);
+
+  /* ── Navigation menu ───────────────────────────────────────────────────────── */
+  --gog-nav-menu-font-family: var(--gog-font-body);
+  --gog-nav-menu-gap: var(--gog-space-4);
+  /* How far a group's entries stand in from its heading. */
+  --gog-nav-menu-indent: var(--gog-space-24);
+  --gog-nav-menu-transition-duration: var(--gog-duration-base);
+  --gog-nav-menu-focus-ring: var(--gog-accent-color);
+  --gog-nav-menu-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-nav-menu-item-color: var(--gog-text-color);
+  --gog-nav-menu-item-font-size: var(--gog-text-sm);
+  --gog-nav-menu-item-line-height: var(--gog-line-height-normal);
+  --gog-nav-menu-item-padding-y: var(--gog-space-8);
+  --gog-nav-menu-item-padding-x: var(--gog-space-16);
+  --gog-nav-menu-item-gap: var(--gog-space-8);
+  --gog-nav-menu-item-radius: var(--gog-radius);
+  --gog-nav-menu-item-hover-bg: var(--gog-hover-color);
+  --gog-nav-menu-item-press-bg: var(--gog-border-color);
+  /* The current page: a tint, a weight and a bar on the leading edge. */
+  --gog-nav-menu-item-current-bg: var(--gog-accent-pale);
+  --gog-nav-menu-item-current-font-weight: var(--gog-font-weight-semibold);
+  --gog-nav-menu-bar-color: var(--gog-accent-color);
+  --gog-nav-menu-bar-width: var(--gog-space-4);
+
+  /* ── Split button ─────────────────────────────────────────────────────────────────────────────────────── */
+  --gog-split-button-radius: var(--gog-radius);
+  /* Between two filled buttons (which read --gog-button-*); outlined ones share a line instead. */
+  --gog-split-button-divider-width: var(--gog-control-border-width);
+  --gog-split-button-toggle-padding: var(--gog-space-8);
+
+  /* ── Splitter ──────────────────────────────────────────────────────────────── */
+  /* The room between two panes, all of it to be grabbed. */
+  --gog-splitter-handle-size: 24px;
+  --gog-splitter-line-width: var(--gog-border-width);
+  --gog-splitter-line-color: var(--gog-border-color);
+  --gog-splitter-grip-width: var(--gog-space-4);
+  --gog-splitter-grip-length: var(--gog-space-32);
+  --gog-splitter-grip-color: var(--gog-control-boundary-color);
+  --gog-splitter-active-color: var(--gog-accent-color);
+  --gog-splitter-focus-ring: var(--gog-accent-color);
+  --gog-splitter-focus-ring-width: var(--gog-focus-ring-width);
+
+  /* ── Carousel ──────────────────────────────────────────────────────────────── */
+  --gog-carousel-color: var(--gog-text-color);
+  --gog-carousel-font-family: var(--gog-font-body);
+  --gog-carousel-gap: var(--gog-space-8);
+  --gog-carousel-slide-gap: var(--gog-space-16);
+  --gog-carousel-slide-hover-opacity: 0.92;
+  --gog-carousel-slide-press-opacity: 0.84;
+  --gog-carousel-image-aspect-ratio: 16 / 9;
+  --gog-carousel-image-fit: cover;
+  --gog-carousel-image-radius: var(--gog-panel-radius);
+  --gog-carousel-image-bg: var(--gog-border-color);
+  --gog-carousel-caption-gap: var(--gog-space-8);
+  --gog-carousel-caption-color: var(--gog-muted-text-color);
+  --gog-carousel-caption-font-size: var(--gog-text-sm);
+  --gog-carousel-caption-line-height: var(--gog-line-height-normal);
+  /* Opaque, because what it stands on is any photo at all. */
+  --gog-carousel-arrow-bg: var(--gog-surface-color);
+  --gog-carousel-arrow-hover-bg: var(--gog-hover-color);
+  --gog-carousel-arrow-press-bg: var(--gog-border-color);
+  --gog-carousel-arrow-color: var(--gog-text-color);
+  --gog-carousel-arrow-border-color: var(--gog-control-boundary-color);
+  --gog-carousel-arrow-border-width: var(--gog-border-width);
+  --gog-carousel-arrow-radius: 50%;
+  --gog-carousel-arrow-size: 40px;
+  --gog-carousel-arrow-font-size: var(--gog-text-lg);
+  --gog-carousel-arrow-line-height: var(--gog-line-height-none);
+  --gog-carousel-arrow-inset: var(--gog-space-12);
+  /* Until the pointer or the focus is on the slides. 1 keeps them in sight. */
+  --gog-carousel-arrow-idle-opacity: 0;
+  --gog-carousel-arrow-disabled-opacity: var(--gog-disabled-opacity);
+  --gog-carousel-toggle-size: 32px;
+  --gog-carousel-toggle-font-size: var(--gog-text-md);
+  --gog-carousel-toggle-line-height: var(--gog-line-height-none);
+  --gog-carousel-dot-target-size: 24px;
+  --gog-carousel-dot-size: 8px;
+  --gog-carousel-dot-active-size: 16px;
+  --gog-carousel-dot-radius: 999px;
+  --gog-carousel-dot-color: var(--gog-control-boundary-color);
+  --gog-carousel-dot-hover-color: var(--gog-text-color);
+  --gog-carousel-dot-active-color: var(--gog-accent-color);
+  --gog-carousel-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-carousel-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-carousel-focus-ring-color: var(--gog-accent-color);
+
+  /* ── Image viewer ──────────────────────────────────────────────────────────── */
+  /* Dark in every theme, so that the photo is the brightest thing on the screen. */
+  --gog-image-viewer-bg: #0b0b0c;
+  --gog-image-viewer-color: #ffffff;
+  --gog-image-viewer-font-family: var(--gog-font-body);
+  --gog-image-viewer-font-size: var(--gog-text-sm);
+  --gog-image-viewer-line-height: var(--gog-line-height-normal);
+  --gog-image-viewer-fade-duration: var(--gog-duration-base);
+  --gog-image-viewer-zoom-duration: var(--gog-duration-base);
+  --gog-image-viewer-bar-gap: var(--gog-space-8);
+  --gog-image-viewer-bar-padding: var(--gog-space-12);
+  --gog-image-viewer-button-size: 44px;
+  --gog-image-viewer-button-radius: 50%;
+  --gog-image-viewer-button-font-size: var(--gog-text-lg);
+  --gog-image-viewer-button-line-height: var(--gog-line-height-none);
+  --gog-image-viewer-button-bg: #1f1f22;
+  --gog-image-viewer-button-hover-bg: #3a3a3f;
+  --gog-image-viewer-button-press-bg: #505056;
+  --gog-image-viewer-arrow-inset: var(--gog-space-12);
+  --gog-image-viewer-disabled-opacity: var(--gog-disabled-opacity);
+  --gog-image-viewer-caption-padding: var(--gog-space-12);
+  --gog-image-viewer-caption-max-width: 72ch;
+  --gog-image-viewer-thumbnail-gap: var(--gog-space-8);
+  --gog-image-viewer-thumbnail-width: 72px;
+  --gog-image-viewer-thumbnail-height: 48px;
+  --gog-image-viewer-thumbnail-radius: var(--gog-radius);
+  --gog-image-viewer-thumbnail-border-width: var(--gog-control-border-width);
+  --gog-image-viewer-thumbnail-opacity: 0.6;
+  --gog-image-viewer-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-image-viewer-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-image-viewer-focus-ring-color: #ffffff;
+
+  /* ── Video player ──────────────────────────────────────────────────────────── */
+  --gog-video-player-bg: var(--gog-surface-color);
+  --gog-video-player-color: var(--gog-text-color);
+  --gog-video-player-font-family: var(--gog-font-body);
+  --gog-video-player-font-size: var(--gog-text-sm);
+  --gog-video-player-line-height: var(--gog-line-height-normal);
+  --gog-video-player-border-color: var(--gog-border-color);
+  --gog-video-player-border-width: var(--gog-panel-border-width);
+  --gog-video-player-border-style: var(--gog-panel-border-style);
+  --gog-video-player-radius: var(--gog-panel-radius);
+  --gog-video-player-aspect-ratio: 16 / 9;
+  /* Behind the picture, so the bars beside a narrower one are black as everywhere else. */
+  --gog-video-player-screen-bg: #000000;
+  --gog-video-player-screen-color: #ffffff;
+  --gog-video-player-start-size: 64px;
+  --gog-video-player-start-font-size: var(--gog-text-2xl);
+  --gog-video-player-start-line-height: var(--gog-line-height-none);
+  --gog-video-player-start-bg: var(--gog-accent-color);
+  --gog-video-player-start-color: var(--gog-accent-text-color);
+  /* The bar lies over the video, so it is white on a shade in every theme. */
+  --gog-video-player-bar-bg: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85),
+    rgba(0, 0, 0, 0.6) 65%,
+    transparent
+  );
+  --gog-video-player-bar-color: #ffffff;
+  --gog-video-player-bar-shade: var(--gog-space-24);
+  --gog-video-player-flash-bg: rgba(0, 0, 0, 0.75);
+  --gog-video-player-flash-padding: var(--gog-space-12) var(--gog-space-24);
+  --gog-video-player-flash-radius: 999px;
+  --gog-video-player-flash-font-size: var(--gog-text-lg);
+  --gog-video-player-flash-line-height: var(--gog-line-height-normal);
+  --gog-video-player-flash-duration: 700ms;
+  --gog-video-player-tip-padding: var(--gog-space-4) var(--gog-space-8);
+  --gog-video-player-tip-radius: var(--gog-radius);
+  --gog-video-player-bar-gap: var(--gog-space-8);
+  --gog-video-player-bar-padding: var(--gog-space-12);
+  --gog-video-player-fade-duration: var(--gog-duration-slow);
+  --gog-video-player-button-size: 32px;
+  --gog-video-player-button-radius: var(--gog-radius);
+  --gog-video-player-button-font-size: var(--gog-text-lg);
+  --gog-video-player-button-line-height: var(--gog-line-height-none);
+  --gog-video-player-button-hover-bg: rgba(255, 255, 255, 0.18);
+  --gog-video-player-button-press-bg: rgba(255, 255, 255, 0.32);
+  --gog-video-player-muted-color: var(--gog-muted-text-color);
+  --gog-video-player-captions-bar-height: 2px;
+  --gog-video-player-captions-bar-inset: var(--gog-space-8);
+  --gog-video-player-menu-min-width: 200px;
+  --gog-video-player-menu-max-height: 280px;
+  --gog-video-player-menu-radius: var(--gog-radius);
+  --gog-video-player-menu-shadow: var(--gog-panel-shadow);
+  --gog-video-player-item-padding: var(--gog-space-8) var(--gog-space-16);
+  --gog-video-player-item-hover-bg: var(--gog-hover-color);
+  --gog-video-player-item-press-bg: var(--gog-border-color);
+  --gog-video-player-item-focus-ring-color: var(--gog-accent-color);
+  --gog-video-player-volume-width: 80px;
+  --gog-video-player-volume-min-width: 40px;
+  --gog-video-player-range-size: 24px;
+  --gog-video-player-track-height: 4px;
+  --gog-video-player-track-color: rgba(255, 255, 255, 0.3);
+  --gog-video-player-track-loaded-color: rgba(255, 255, 255, 0.55);
+  --gog-video-player-track-played-color: var(--gog-accent-color);
+  --gog-video-player-thumb-size: 16px;
+  --gog-video-player-thumb-color: #ffffff;
+  --gog-video-player-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-video-player-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-video-player-focus-ring-color: #ffffff;
+
+  /* ── One-time code (`gog-otp`; its cells read --gog-input-*) ──────────────────── */
+  --gog-otp-gap: var(--gog-space-8);
+  /* A cell's width to its height; `cellShape="square"` is 1. */
+  --gog-otp-cell-ratio: 0.75;
+  --gog-otp-separator-color: var(--gog-muted-text-color);
+  --gog-otp-caret-width: 2px;
+
+  /* ── Picklist ──────────────────────────────────────────────────────────────── */
+  --gog-picklist-color: var(--gog-text-color);
+  --gog-picklist-bg: var(--gog-surface-color);
+  --gog-picklist-border-color: var(--gog-accent-dim);
+  --gog-picklist-border-width: var(--gog-control-border-width);
+  --gog-picklist-border-style: var(--gog-control-border-style);
+  --gog-picklist-radius: var(--gog-radius);
+  --gog-picklist-height: 260px;
+  /* Between the lists and the buttons, and between the parts of one column. */
+  --gog-picklist-gap: var(--gog-space-12);
+  --gog-picklist-column-gap: var(--gog-space-8);
+  --gog-picklist-title-font-size: var(--gog-text-sm);
+  --gog-picklist-title-line-height: var(--gog-line-height-normal);
+  --gog-picklist-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-picklist-count-color: var(--gog-muted-text-color);
+  --gog-picklist-option-hover-bg: var(--gog-hover-color);
+  --gog-picklist-option-press-bg: var(--gog-border-color);
+  /* A marked row: a tint, and a bar on its leading edge for whoever cannot tell the tint. */
+  --gog-picklist-option-marked-bg: var(--gog-accent-pale);
+  --gog-picklist-mark-color: var(--gog-accent-color);
+  --gog-picklist-mark-width: var(--gog-space-4);
+
+  /* ── Tree ──────────────────────────────────────────────────────────────────
+     Its boxes are drawn with --gog-checkbox-*. */
+  --gog-tree-color: var(--gog-text-color);
+  --gog-tree-font-family: var(--gog-font-body);
+  --gog-tree-line-height: var(--gog-line-height-normal);
+  /* How far each level stands in from the one above. */
+  --gog-tree-indent: var(--gog-space-24);
+  --gog-tree-row-padding-y: var(--gog-space-4);
+  --gog-tree-row-padding-x: var(--gog-space-8);
+  --gog-tree-row-gap: var(--gog-space-8);
+  --gog-tree-filter-gap: var(--gog-space-8);
+  --gog-tree-arrow-color: var(--gog-muted-text-color);
+  --gog-tree-row-hover-bg: var(--gog-hover-color);
+  --gog-tree-row-press-bg: var(--gog-border-color);
+  /* A selected row: a tint, and a bar on its leading edge for whoever cannot tell the tint. */
+  --gog-tree-row-selected-bg: var(--gog-accent-pale);
+  --gog-tree-selected-bar-color: var(--gog-accent-color);
+  --gog-tree-selected-bar-width: var(--gog-space-4);
+  /* The lines `guides` draws. */
+  --gog-tree-guide-color: var(--gog-control-boundary-color);
+  --gog-tree-guide-width: var(--gog-border-width);
+  --gog-tree-transition-duration: var(--gog-duration-base);
+
+  /* ── Tree select ───────────────────────────────────────────────────────────
+     Its field and its panel read --gog-multiselect-*, the tree inside --gog-tree-*. */
+  --gog-tree-select-panel-max-height: 320px;
+  --gog-tree-select-panel-padding: var(--gog-space-8);
 
   /* ── Paginator ─────────────────────────────────────────────────────────────── */
   --gog-paginator-gap: var(--gog-space-4);
@@ -2240,6 +2565,17 @@
   --gog-table-row-border-width: var(--gog-border-width);
   /* Sized to its checkbox; never grows with content. */
   --gog-table-select-col-width: 44px;
+  /* The column of buttons that open a `gogRowDetail`, and the detail itself. */
+  --gog-table-expand-col-width: 44px;
+  --gog-table-expand-button-size: 24px;
+  --gog-table-expand-button-radius: calc(var(--gog-radius) / 4);
+  /* Nested rows: the step of one level, and the arrow's distance from the text. */
+  --gog-table-tree-indent: var(--gog-space-24);
+  --gog-table-tree-gap: var(--gog-space-8);
+  --gog-table-group-bg: var(--gog-table-header-bg);
+  --gog-table-detail-bg: var(--gog-table-surface);
+  --gog-table-detail-padding-v: var(--gog-space-8);
+  --gog-table-detail-padding-h: var(--gog-space-16);
   --gog-table-surface: var(--gog-surface-color);
   /* The header's own ground, so a sticky header stays distinct from the rows scrolling beneath it. */
   --gog-table-header-bg: var(--gog-hover-color);
@@ -2247,6 +2583,8 @@
   --gog-table-accent-color: var(--gog-accent-color);
   --gog-table-accent-bright: var(--gog-accent-bright);
   --gog-table-hover-bg: var(--gog-accent-pale);
+  /* Every second row of a `striped` table. Lighter once mixed, in the `@supports` block below. */
+  --gog-table-stripe-bg: var(--gog-hover-color);
   /* Only an `interactiveRows` row presses; a plain row is not a control. */
   --gog-table-row-press-bg: var(--gog-border-color);
   /* Selected rows keep this tint through hover, so hover never reads as deselecting. */
@@ -2257,6 +2595,14 @@
   --gog-table-header-letter-spacing: var(--gog-letter-spacing);
   --gog-table-header-text-transform: var(--gog-text-transform);
   --gog-table-num-col-width: 48px;
+  /* A 24px pointer target; the line drawn at its edge is all that shows. */
+  --gog-table-resize-handle-size: 24px;
+  --gog-table-resize-line-width: 2px;
+  --gog-table-drop-line-width: 4px;
+  /* The header that follows the pointer while its column is dragged. */
+  --gog-table-drag-shadow: var(--gog-elevation-4);
+  --gog-table-filter-padding-v: var(--gog-space-4);
+  --gog-table-filter-padding-h: var(--gog-space-8);
   --gog-table-th-inner-gap: var(--gog-space-8);
   --gog-table-sort-icon-size: 0.9em;
   --gog-table-sort-icon-width: 1.1em;
@@ -2411,6 +2757,9 @@
   --gog-toast-content-gap: var(--gog-space-12);
   --gog-toast-main-gap: var(--gog-space-sm);
   --gog-toast-actions-gap: var(--gog-space-8);
+  --gog-toast-title-font-size: var(--gog-text-sm);
+  --gog-toast-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-toast-title-line-height: var(--gog-line-height-normal);
   --gog-toast-message-font-size: var(--gog-text-sm);
   --gog-toast-message-line-height: var(--gog-line-height-relaxed);
   --gog-toast-icon-size: 1rem;
@@ -2528,8 +2877,11 @@
  * `color-mix()` needs Chrome 111, Firefox 113, Safari 16.2. Angular's own browser baseline includes
  * Firefox 112, so these fallbacks matter for a supported browser; without them it would render
  * flat but fully legible.
+ *
+ * @legacy(chrome<111 firefox<113 safari<16.2) Move each value below over its flat twin above, and drop the block.
  */
 @supports (color: color-mix(in srgb, red 50%, blue)) {
+  [data-gog-theme],
   :root,
   [data-theme] {
     --gog-accordion-hover-bg: color-mix(in srgb, var(--gog-accent-dim) 10%, transparent);
@@ -2544,6 +2896,8 @@
       var(--gog-accent-color) 80%,
       var(--gog-text-color)
     );
+    /* Half the header's ground, so a stripe never reads as another header. */
+    --gog-table-stripe-bg: color-mix(in srgb, var(--gog-hover-color) 50%, var(--gog-table-surface));
     /* Every other pressable surface presses to 20% of the ingredient its hover mixes at 10-12%: a
        clear step past hover without becoming a fill. Above 20% one theme's muted text drops below AA
        on the tab, accordion and button-toggle presses. */

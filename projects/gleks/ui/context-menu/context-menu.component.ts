@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 
 import { GOG_FOCUSABLE } from '@guildofgleks/ui/shared';
-import { MenuComponent } from '@guildofgleks/ui/menu';
+import { GogMenuComponent } from '@guildofgleks/ui/menu';
 
 /** What a `gogContextMenuContent` template is handed: the data the menu was opened with. */
 export interface GogContextMenuContext<T> {
@@ -79,12 +79,12 @@ export class GogContextMenuContentDirective<T = unknown> {
  */
 @Component({
   selector: 'gog-context-menu',
-  imports: [MenuComponent, NgTemplateOutlet],
+  imports: [GogMenuComponent, NgTemplateOutlet],
   templateUrl: './context-menu.component.html',
   styleUrl: './context-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ContextMenuComponent<T = unknown> {
+export class GogContextMenuComponent<T = unknown> {
   /** Accessible name of the menu, announced when it opens. */
   readonly ariaLabel = input('');
   /** Fires when the menu opens, with the data it was opened with. */
@@ -93,7 +93,7 @@ export class ContextMenuComponent<T = unknown> {
   readonly gogClosed = output<void>();
 
   protected readonly content = contentChild(GogContextMenuContentDirective);
-  private readonly menu = viewChild.required(MenuComponent);
+  private readonly menu = viewChild.required(GogMenuComponent);
 
   private readonly dataState = signal<T | null>(null);
   /** The data the menu was last opened with. */
@@ -113,6 +113,21 @@ export class ContextMenuComponent<T = unknown> {
     this.dataState.set(data);
     this.menu().openAt(point, focusableFor(source));
     this.gogOpened.emit(data);
+  }
+
+  /**
+   * Opens where an event happened, in place of the browser's own menu, for a handler that has more
+   * to do: `(contextmenu)="select(row); menu.open($event, row)"`. `[gogContextMenu]` is the
+   * shorter way, and answers the keyboard and a long press as well.
+   */
+  open(event: MouseEvent, data: T | null = null): void {
+    event.preventDefault();
+    const source = htmlElementOf(event.target) ?? htmlElementOf(event.currentTarget);
+    if (!source) return;
+    // A press of Enter on a button is a click with no position of its own.
+    if (event.clientX === 0 && event.clientY === 0 && event.button !== 2) {
+      this.openFor(source, data);
+    } else this.openAt({ x: event.clientX, y: event.clientY }, source, data);
   }
 
   /** Opens under `element`, at its inline-start edge — the keyboard's way in. */
@@ -140,6 +155,16 @@ const LONG_PRESS_SLOP = 10;
 function focusableFor(source: HTMLElement): HTMLElement {
   return source.closest<HTMLElement>(GOG_FOCUSABLE) ?? source;
 }
+
+/** An icon's own shapes are SVG, and neither a resolver nor the focus return can use one. */
+function htmlElementOf(target: EventTarget | null): HTMLElement | null {
+  let element = target instanceof Element ? target : null;
+  while (element && !(element instanceof HTMLElement)) element = element.parentElement;
+  return element;
+}
+
+/** Long presses a region has taken, so that one around it does not open a second menu. */
+const takenPresses = new WeakSet<Event>();
 
 /**
  * Makes an element open a `gog-context-menu` on right-click, and on the ContextMenu key or
@@ -173,7 +198,7 @@ function focusableFor(source: HTMLElement): HTMLElement {
   },
 })
 export class GogContextMenuTriggerDirective<T = unknown> {
-  readonly menu = input.required<ContextMenuComponent<T>>({ alias: 'gogContextMenu' });
+  readonly menu = input.required<GogContextMenuComponent<T>>({ alias: 'gogContextMenu' });
   readonly data = input<T | null>(null, { alias: 'gogContextMenuData' });
   readonly resolve = input<((target: HTMLElement) => T | null | undefined) | null>(null, {
     alias: 'gogContextMenuResolve',
@@ -220,13 +245,11 @@ export class GogContextMenuTriggerDirective<T = unknown> {
     this.pressOpened = false;
     this.swallowClick = false;
     if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
-    if (!event.isPrimary || this.disabled()) return;
-    this.press = {
-      pointerId: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      target: this.targetOf(event),
-    };
+    if (!event.isPrimary || takenPresses.has(event)) return;
+    const target = this.targetOf(event);
+    if (this.dataFor(target) === undefined) return;
+    takenPresses.add(event);
+    this.press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, target };
     this.pressTimer = setTimeout(() => this.longPress(), LONG_PRESS_MS);
   }
 
@@ -280,6 +303,8 @@ export class GogContextMenuTriggerDirective<T = unknown> {
       event.preventDefault();
       return;
     }
+    // A region inside this one has opened its own menu.
+    if (event.defaultPrevented) return;
     const target = this.targetOf(event);
     const data = this.dataFor(target);
     if (data === undefined) return;
@@ -300,7 +325,7 @@ export class GogContextMenuTriggerDirective<T = unknown> {
 
   protected onKeydown(event: KeyboardEvent): void {
     const isMenuKey = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
-    if (!isMenuKey) return;
+    if (!isMenuKey || event.defaultPrevented) return;
     const target = this.targetOf(event);
     const data = this.dataFor(target);
     if (data === undefined) return;
@@ -318,7 +343,12 @@ export class GogContextMenuTriggerDirective<T = unknown> {
   }
 
   private targetOf(event: Event): HTMLElement {
-    const target = event.target;
-    return target instanceof HTMLElement && this.host.contains(target) ? target : this.host;
+    const target = htmlElementOf(event.target);
+    return target && this.host.contains(target) ? target : this.host;
   }
 }
+
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogContextMenuComponent`. Removed in 22.0.0. */
+export const ContextMenuComponent = GogContextMenuComponent;
+/** @deprecated since 21.21.0 (2026-12-14) — use `GogContextMenuComponent`. Removed in 22.0.0. */
+export type ContextMenuComponent<T = unknown> = GogContextMenuComponent<T>;

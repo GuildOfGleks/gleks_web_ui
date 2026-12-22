@@ -12,10 +12,11 @@
     [style.left.px]="placement()?.left"
     [style.--gog-popover-available-height]="availableHeight()"
     [style.z-index]="panelZIndex()"
-    role="dialog"
+    [attr.role]="panelRole()"
     tabindex="-1"
     [attr.aria-label]="ariaLabel() || null"
     [attr.aria-labelledby]="ariaLabelledby() || null"
+    [attr.aria-describedby]="panelDescribedBy()"
     (keydown)="onPanelKeydown($event)"
     (focusout)="onPanelFocusOut($event)"
   >
