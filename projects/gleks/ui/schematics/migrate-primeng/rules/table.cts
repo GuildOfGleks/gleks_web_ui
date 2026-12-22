@@ -14,9 +14,12 @@ interface Pair {
   kind: 'pair';
   head: El | null;
   body: El;
+  /** Its cell in the second header row, which holds what filters the column. */
+  filter?: El;
 }
 interface PairGroup {
   kind: 'group';
+  key: string;
   open: string;
   close: string;
   loop?: string;
@@ -68,8 +71,11 @@ function plan(el: El): Plan | string {
   const header = el.slot('header');
   const heads = header ? rowsOf(header) : [];
   if (typeof heads === 'string') return `its header ${heads}`;
-  if (heads.length > 1)
-    return 'it has a second header row: gogColumnFilter in a column is one for fields';
+  // A row with nothing in it only made the header taller.
+  while (heads.length > 1 && !template.significant(heads[heads.length - 1].node.children).length) {
+    heads.pop();
+  }
+  if (heads.length > 2) return `its header is ${heads.length} rows`;
 
   const columns = attrs.get('columns');
   const loopOver = columns ? is.expression(columns) : null;
@@ -79,8 +85,26 @@ function plan(el: El): Plan | string {
   if (heads.length && !headCells) return 'its header row holds something besides cells';
   const pairs = pairUp(headCells, bodyCells);
   if (!pairs) return 'its header and body do not line up, cell for cell';
+  const tall = (cell: El): boolean =>
+    heads.length === 2 && String(is.literal(cell.attrs.get('rowspan'))) === '2';
+  if (heads[1]) {
+    const filters = cells(heads[1], header?.variable(), loopOver);
+    if (!filters || !addFilters(pairs, filters, tall)) {
+      return 'its second header row does not line up with the first';
+    }
+    if (allPairs(pairs).some((pair) => pair.filter && shows(pair.filter) && drawn(pair.body))) {
+      return 'its second header row has something over a column the table draws itself';
+    }
+    // Nothing here does that, so the fields would be there and find nothing.
+    const source = template.raw(heads[1].node);
+    const own = attrs
+      .refs()
+      .find(({ name }) => new RegExp(`\\b${name}[?!]?\\.filter\\(`).test(source));
+    if (own)
+      return `${own.name}.filter() looks in one field, which is the app's to do in [value] here`;
+  }
 
-  const all = [row, ...row.descendants(), ...(heads[0]?.descendants() ?? [])];
+  const all = [row, ...row.descendants(), ...heads.flatMap((head) => head.descendants())];
   for (const cell of all) {
     if (EDITING.some((name) => cell.attrs.has(name)) || cell.tag === 'p-celleditor') {
       return 'it is edited in place: a cell template shows a field instead';
@@ -88,7 +112,8 @@ function plan(el: El): Plan | string {
     if (cell.node.name !== 'td' && cell.node.name !== 'th') continue;
     for (const name of ['colspan', 'rowspan', 'attr.colspan', 'attr.rowspan']) {
       const span = cell.attrs.get(name);
-      if (span && String(is.literal(span)) !== '1') return 'a cell spans several';
+      if (!span || (name === 'rowspan' && tall(cell))) continue;
+      if (String(is.literal(span)) !== '1') return 'a cell spans several';
     }
   }
   const selector = /^p-table(checkbox|radiobutton)$/;
@@ -145,6 +170,12 @@ function plan(el: El): Plan | string {
     variables: { ...variables, expanded },
   };
 
+  function shows(cell: El): boolean {
+    return template.significant(cell.node.children).length > 0;
+  }
+  function drawn(cell: El): boolean {
+    return isToggler(cell, body?.variable('expanded')) || isSelector(cell);
+  }
   function mentions(cell: El, name: string): boolean {
     return cell.attrs.list.some((a) => a.kind !== 'static' && is.reads(a.value ?? '', name));
   }
@@ -242,9 +273,39 @@ function pairUp(heads: Cell[] | null, bodies: Cell[]): (Pair | PairGroup)[] | nu
     if (head && (head.kind !== 'group' || head.key !== body.key)) return null;
     const pairs = pairUp(head ? head.cells : null, body.cells);
     if (!pairs) return null;
-    out.push({ kind: 'group', open: body.open, close: body.close, loop: body.loop, pairs });
+    const { open, close, key, loop } = body;
+    out.push({ kind: 'group', open, close, key, loop, pairs });
   }
   return out;
+}
+
+const allPairs = (list: (Pair | PairGroup)[]): Pair[] =>
+  list.flatMap((pair) => (pair.kind === 'pair' ? [pair] : allPairs(pair.pairs)));
+
+/** Gives each column its cell of the second header row; `false` when the two rows differ. */
+function addFilters(
+  pairs: (Pair | PairGroup)[],
+  filters: Cell[],
+  tall: (cell: El) => boolean,
+): boolean {
+  const rest = [...filters];
+  for (const pair of pairs) {
+    // A title two rows high has no cell under it.
+    if (pair.kind === 'pair' && pair.head && tall(pair.head)) continue;
+    const cell = rest.shift();
+    if (!cell) return false;
+    if (pair.kind === 'pair') {
+      if (cell.kind !== 'cell') return false;
+      pair.filter = cell.el;
+    } else if (
+      cell.kind !== 'group' ||
+      cell.key !== pair.key ||
+      !addFilters(pair.pairs, cell.cells, tall)
+    ) {
+      return false;
+    }
+  }
+  return !rest.length;
 }
 
 /** The one cell of a slot that is a message across the table, or the slot itself when it has no row. */
@@ -325,7 +386,7 @@ class Columns {
   }
 
   private column(
-    { head, body }: Pair,
+    { head, body, filter }: Pair,
     loop: string | undefined,
     block: string | undefined,
   ): string {
@@ -399,6 +460,8 @@ class Columns {
         'scope',
         'role',
         'id',
+        'rowspan',
+        'attr.rowspan',
       ]) {
         head.attrs.take(name);
       }
@@ -442,6 +505,16 @@ class Columns {
         table.use('table', 'GogColumnHeaderDirective');
         slots.push(`<ng-template gogColumnHeader>${headInner}</ng-template>`);
       }
+    }
+    if (filter && template.significant(filter.node.children).length) {
+      template.applyDirectives(filter);
+      for (const name of ['class', 'style', 'scope']) {
+        if (filter.attrs.take(name) && name !== 'scope') template.report.look('th class');
+      }
+      const inner = filter.inner().trim();
+      const kept = filter.attrs.list.length ? `<div${filter.attrs}>${inner}</div>` : inner;
+      table.use('table', 'GogColumnFilterDirective');
+      slots.push(`<ng-template gogColumnFilter>${kept}</ng-template>`);
     }
     if (!bare || body.attrs.list.length) {
       const inner = body.inner();
@@ -793,6 +866,9 @@ export function table(el: El): string | null {
     value?.kind === 'input' ? ` ${write({ ...value, name })}` : '';
 
   const columns = new Columns(el, found, attrs.has('resizable')).write(found.pairs);
+  if (allPairs(found.pairs).some(({ filter }) => filter)) {
+    el.check('a field that filters a column needs a name of its own: label or ariaLabel');
+  }
   const slots: string[] = [];
   if (empty) {
     const cell = singleCell(empty);

@@ -557,6 +557,55 @@ test('a pick list', async () => {
   assert.match(ts, /imports: \[GogPicklistComponent, GogPicklistOptionDirective\]/);
 });
 
+const headers = (first: string, second: string, body: string): string =>
+  `<p-table #t [value]="rows"><ng-template #header><tr>${first}</tr><tr>${second}</tr></ng-template>` +
+  `<ng-template #body let-row let-columns="columns"><tr>${body}</tr></ng-template></p-table>`;
+
+test('a second header row is the filters of the columns', async () => {
+  const { html, ts } = await migrate(
+    headers(
+      '<th rowspan="2"><b>+</b></th><th>A</th><th>B</th>@for (c of cols; track c) {<th>{{ c.t }}</th>}',
+      '<th class="px-0" style="text-align: center"><input pInputText type="search" formControlName="a" /></th><th></th>@for (c of cols; track c) {<th><i (click)="f(c)">x</i></th>}',
+      '<td><i>x</i></td><td>{{ row.a }}</td><td>{{ row.b }}</td>@for (c of cols; track c) {<td>{{ row[c.k] }}</td>}',
+    ),
+    { prime: ['TableModule from table', 'InputText from inputtext'] },
+  );
+  assert.doesNotMatch(html, /p-table|TODO|rowspan/);
+  assert.match(
+    flat(html),
+    /field="a" header="A"> ?<ng-template gogColumnFilter><gog-inputfield [^>]*formControlName="a"[^>]*\/?>/,
+  );
+  assert.match(html, /<gog-column field="b" header="B" \/>/);
+  assert.match(html, /<ng-template gogColumnFilter><i \(click\)="f\(c\)">x<\/i><\/ng-template>/);
+  assert.equal(html.match(/gogColumnFilter>/g)?.length, 2);
+  assert.match(ts, /GogColumnFilterDirective/);
+});
+
+test('an empty second header row goes', async () => {
+  const { html } = await migrate(headers('<th>A</th>', '', '<td>{{ row.a }}</td>'));
+  assert.match(html, /<gog-column field="a" header="A" \/>/);
+  assert.doesNotMatch(html, /gogColumnFilter/);
+});
+
+test('a second header row that is not one cell a column', async () => {
+  const { html } = await migrate(
+    headers('<th>A</th><th>B</th>', '<th>x</th>', '<td>{{ row.a }}</td><td>{{ row.b }}</td>'),
+  );
+  assert.match(html, /second header row does not line up/);
+});
+
+test('a table that filters one field through itself stays', async () => {
+  const { html } = await migrate(
+    headers(
+      '<th>A</th>',
+      `<th><input (input)="t.filter($event.target.value, 'a', 'contains')" [value]="t.filterService['a']?.value" /></th>`,
+      '<td>{{ row.a }}</td>',
+    ),
+  );
+  assert.match(html, /TODO\(gog-migrate\): t\.filter\(\) looks in one field/);
+  assert.match(html, /<p-table #t/);
+});
+
 test('a cell whose text does something keeps its template', async () => {
   const { html } = await migrate(
     table('<th>A</th>', '<tr><td><span (click)="copy(row.a)">{{ row.a }}</span></td></tr>'),

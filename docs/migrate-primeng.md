@@ -41,7 +41,7 @@ Inputs that only changed the appearance (`pt`, `panelStyleClass`) are dropped an
 - **The parsers come from the app.** `@angular/compiler` and `typescript` are resolved from the
   workspace, so a template is read by the compiler that will build it.
 - **A table is converted whole or not at all.** The header and body are paired cell for cell. A
-  second header row, a spanning cell, editing in place or a cell that reads `expanded` leaves the
+  spanning cell, editing in place or a cell that reads `expanded` leaves the
   whole table alone, with the reason. Half a table would be worse than none.
 - **Nothing that did something is dropped in silence.** A handler with no counterpart is quoted in
   its `TODO`.
@@ -59,6 +59,9 @@ Inputs that only changed the appearance (`pt`, `panelStyleClass`) are dropped an
 - **A severity is changed in the class, not in the template**: a table of old names to new ones in every tag would
   stay forever. Only where the member is read by those tags alone and every string it gives is written in it;
   otherwise it is a `TODO`, as before. A test that expects `'warn'` fails, and the report says so.
+- **A second header row becomes `gogColumnFilter`**, cell for cell; an empty one goes. A row that does not line up with
+  the titles still leaves the table to a person, and so does one that calls `table.filter(value, field)`: here that is
+  the app's to do, and the fields would find nothing.
 - **Items inside a context menu's item are drawn one level down**, each in a `gog-menu` of its own.
 - **A pick list is converted with a `TODO` always.** An app often keeps the chosen rows as copies, which are not the
   options by identity: `dataKey` is on `gog-picklist` for that, and the `TODO` names it. `options` has to hold both lists, and only the app knows where

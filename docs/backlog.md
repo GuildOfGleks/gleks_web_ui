@@ -1153,7 +1153,10 @@ because the library has no counterpart. Additive, and none is decided.
   comes once per drag. `migrate-primeng` converts `(onColResize)` to it since 2026-12-22.
 - ~~**`maximizable` on `gog-dialog`** (11), with an output for the change.~~ Built 2026-12-22 into 21.21.0, on
   `DialogService` as well, with an inset for the app's own top bar: two of that app's dialogs keep it in view.
-- **A second title row in `gog-table`** (8).
+- ~~**A second title row in `gog-table`** (8).~~ Not a gap, seen 2026-12-22: in seven of the eight the second row is
+  filters, which `gogColumnFilter` has been since 21.21.0, and in one it is empty. `migrate-primeng` moves it there.
+  What three of the seven do ask for is **a filter by one column inside the table**, PrimeNG's
+  `table.filter(value, field, mode)`: the table filters by one text over many fields, and the rest is the app's.
 - **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
 - ~~**`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
   `p-contextmenu` (12) and `p-picklist` (14).~~ Done 2026-12-22 and run over that app: 50 of the 62 tags, all
