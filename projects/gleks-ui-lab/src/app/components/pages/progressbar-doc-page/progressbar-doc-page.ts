@@ -12,6 +12,7 @@ import { ProgressbarEdgeExample } from '../../../examples/progressbar/progressba
 import { ProgressbarNamingExample } from '../../../examples/progressbar/progressbar-naming/example';
 import { ProgressbarOverviewExample } from '../../../examples/progressbar/progressbar-overview/example';
 import { ProgressbarShowValueExample } from '../../../examples/progressbar/progressbar-show-value/example';
+import { ProgressbarAnimationExample } from '../../../examples/progressbar/progressbar-animation/example';
 import { ProgressbarSizesExample } from '../../../examples/progressbar/progressbar-sizes/example';
 import { ProgressbarVariantsExample } from '../../../examples/progressbar/progressbar-variants/example';
 
@@ -49,6 +50,14 @@ const API_INPUTS: readonly ApiRow[] = [
     type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
     default: "'md'",
     description: 'Bar thickness.',
+  },
+  {
+    name: 'animation',
+    type: "'none' | 'stripes' | 'shimmer'",
+    default: "'none'",
+    description:
+      'Motion on a fill that reports a value. Ignored in indeterminate mode. A screen reader hears nothing of it.',
+    since: '21.20.0',
   },
   {
     name: 'showValue',
@@ -91,6 +100,7 @@ export class ProgressbarDocPage {
     sizes: ProgressbarSizesExample,
     variants: ProgressbarVariantsExample,
     showValue: ProgressbarShowValueExample,
+    animation: ProgressbarAnimationExample,
     clamp: ProgressbarClampExample,
     edge: ProgressbarEdgeExample,
     naming: ProgressbarNamingExample,

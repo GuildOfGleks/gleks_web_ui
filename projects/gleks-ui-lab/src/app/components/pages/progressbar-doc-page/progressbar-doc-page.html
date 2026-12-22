@@ -69,6 +69,27 @@
     </article>
 
     <article class="demo-card">
+      <h3 class="demo-card__title">
+        A bar that looks busy — <code>animation</code> <app-since version="21.20.0" />
+      </h3>
+      <p class="demo-card__meta">
+        For a value that holds still between updates: <code>stripes</code> travel towards the end
+        the fill grows to, and <code>shimmer</code> sweeps a highlight across it. Both are ignored
+        in <code>indeterminate</code> mode, which already moves.
+      </p>
+      <p class="demo-card__meta">
+        Under <code>prefers-reduced-motion</code> the stripes stay but stop, and the shimmer goes.
+        Set it back to <code>none</code> when the work is done: a full bar that still moves reads as
+        unfinished.
+      </p>
+      <app-demo
+        [component]="examples.animation"
+        [source]="sources.progressbarAnimation"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
       <h3 class="demo-card__title">A value that moves, and one that overshoots</h3>
       <p class="demo-card__meta">
         <code>value</code> and <code>buffer</code> are percentages, clamped to 0–100 rather than

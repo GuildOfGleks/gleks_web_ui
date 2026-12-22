@@ -1,0 +1,19 @@
+<div>
+  <p>animation="stripes"</p>
+  <gog-progressbar [value]="62" size="lg" animation="stripes" ariaLabel="Uploading" />
+</div>
+<div>
+  <p>animation="shimmer"</p>
+  <gog-progressbar [value]="62" size="lg" animation="shimmer" ariaLabel="Uploading" />
+</div>
+<div>
+  <p>With a buffer</p>
+  <gog-progressbar
+    mode="buffer"
+    [value]="42"
+    [buffer]="70"
+    size="lg"
+    animation="stripes"
+    ariaLabel="Uploading"
+  />
+</div>

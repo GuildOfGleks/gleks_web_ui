@@ -3,6 +3,10 @@
 import type { ExampleSource } from '../../components/shared/example-source';
 
 export const PROGRESSBAR_EXAMPLES = {
+  progressbarAnimation: {
+    html: '<div>\n  <p>animation="stripes"</p>\n  <gog-progressbar [value]="62" size="lg" animation="stripes" ariaLabel="Uploading" />\n</div>\n<div>\n  <p>animation="shimmer"</p>\n  <gog-progressbar [value]="62" size="lg" animation="shimmer" ariaLabel="Uploading" />\n</div>\n<div>\n  <p>With a buffer</p>\n  <gog-progressbar\n    mode="buffer"\n    [value]="42"\n    [buffer]="70"\n    size="lg"\n    animation="stripes"\n    ariaLabel="Uploading"\n  />\n</div>',
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { ProgressbarComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [ProgressbarComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ProgressbarAnimationExample {}",
+  },
   progressbarClamp: {
     html: '<gog-progressbar [value]="value()" showValue ariaLabel="Uploading" />\n<div>\n  <gog-button variant="outline" size="sm" (gogClick)="value.set(value() - 25)">−25</gog-button>\n  <gog-button variant="outline" size="sm" (gogClick)="value.set(value() + 25)">+25</gog-button>\n</div>\n<p>value: {{ value() }}</p>\n\n<!-- Clamped to 0–100 rather than trusted; NaN reads as 0. -->\n@for (fixed of fixedValues; track $index) {\n  <p>[value]="{{ fixed }}"</p>\n  <gog-progressbar [value]="fixed" showValue ariaLabel="Uploading" />\n}',
     ts: "import { ChangeDetectionStrategy, Component, signal } from '@angular/core';\nimport { ButtonComponent, ProgressbarComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [ButtonComponent, ProgressbarComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ProgressbarClampExample {\n  protected readonly value = signal(20);\n  protected readonly fixedValues = [-20, 140, Number.NaN];\n}",
