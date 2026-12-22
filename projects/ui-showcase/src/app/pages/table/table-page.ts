@@ -122,16 +122,11 @@ export class TablePage {
   protected readonly plannedStyle = (row: DemoRow): Record<string, string> =>
     row.status === 'Planned' ? { 'font-style': 'italic', opacity: '0.75' } : {};
 
-  protected readonly nameFilter = signal('');
-  protected readonly ownerFilter = signal<string | null>(null);
-  protected readonly ownerOptions = [...new Set(TALL_ROWS.map((row) => row.owner))];
-  protected readonly filteredRows = computed(() => {
-    const name = this.nameFilter().toLowerCase();
-    const owner = this.ownerFilter();
-    return TALL_ROWS.filter(
-      (row) => row.component.toLowerCase().includes(name) && (!owner || row.owner === owner),
-    );
-  });
+  protected readonly columnFiltersShown = signal(true);
+  protected readonly columnFilters = signal<Readonly<Record<string, unknown>>>({});
+  protected readonly ownerOptions = [...new Set(TALL_ROWS.map((row) => row.owner))].map(
+    (owner) => ({ id: owner, name: owner }),
+  );
 
   protected readonly lastSort = signal('none yet');
   protected readonly startSort = signal<GogTableSortEvent | null>({

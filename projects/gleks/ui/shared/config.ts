@@ -506,6 +506,8 @@ export interface GogGlobalConfig {
     tableRowLevel?: (level: number) => string;
     /** `gog-table`'s column resize handle; the column's own header follows it. */
     resizeColumn?: string;
+    /** `gog-table`'s field under a column's title, for a screen reader; the column's header follows. */
+    filterColumn?: string;
     /**
      * The placeholder of the search box inside `gog-select`, `gog-multiselect`, `gog-tree-select`,
      * `gog-tree` and `gog-picklist`. Default `'Search...'`; an instance's `filterPlaceholder` wins.

@@ -98,45 +98,45 @@
       <gog-column field="owner" header="Owner" />
     </gog-table>
 
-    <h3>gogColumnFilter</h3>
+    <h3>showColumnFilters</h3>
     <p class="table-page__note">
-      A template in a column puts a control under its title, in a second header row that pins with
-      <code>stickyHeader</code> and stays usable while <code>loading</code>. The table only places
-      it; filtering <code>value</code> is the app's. Give each control its own name, and a dropdown
-      <code>appendToBody</code>, or the table's scroll region clips its panel.
+      One switch shows a field under every title, each filtering by its own column; off, there is no
+      row and no filtering. <code>filterMatch</code> says how a column matches, or takes its field
+      away with <code>null</code>, and a <code>gogColumnFilter</code> template puts another control
+      there. Give that control a name, and a dropdown <code>appendToBody</code>, or the table's
+      scroll region clips its panel.
     </p>
+    <gog-checkbox label="showColumnFilters" [(checked)]="columnFiltersShown" />
     <gog-table
       id="filter-demo"
-      [value]="filteredRows()"
+      [value]="tallRows"
       size="sm"
       maxHeight="16rem"
       [stickyHeader]="true"
+      [showTotal]="true"
+      [showColumnFilters]="columnFiltersShown()"
+      [(columnFilters)]="columnFilters"
     >
-      <gog-column field="component" header="Component" [sortable]="true">
-        <ng-template gogColumnFilter>
-          <gog-inputfield
-            size="sm"
-            ariaLabel="Filter by component"
-            placeholder="Contains…"
-            [(value)]="nameFilter"
-          />
-        </ng-template>
-      </gog-column>
-      <gog-column field="owner" header="Owner" [sortable]="true">
-        <ng-template gogColumnFilter>
+      <gog-column field="component" header="Component" [sortable]="true" />
+      <gog-column field="owner" header="Owner" [sortable]="true" filterMatch="equals">
+        <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
           <gog-select
-            size="sm"
+            [size]="size"
             ariaLabel="Filter by owner"
             placeholder="Any"
             [options]="ownerOptions"
             [clearable]="true"
             [appendToBody]="true"
-            [(value)]="ownerFilter"
+            [value]="value"
+            (valueChange)="set($event)"
           />
         </ng-template>
       </gog-column>
-      <gog-column field="updated" header="Updated" />
+      <gog-column field="updated" header="Updated" filterMatch="startsWith" />
     </gog-table>
+    <p class="table-page__note">
+      columnFilters: <code>{{ columnFilters() | json }}</code>
+    </p>
 
     <h3>[showHeader]="false"</h3>
     <p class="table-page__note">

@@ -102,6 +102,9 @@ export const KIN: Readonly<Record<string, Kin>> = {
     generics: '<any>',
     members: {
       filterGlobal: ({ on, args }) => (args?.length ? `${on}filter.set(${args[0]})` : null),
+      // Its third argument, how to match, is the column's `filterMatch`: the table's rule reads it.
+      filter: ({ on, args }) =>
+        args && args.length > 1 ? `${on}setColumnFilter(${args[1]}, ${args[0]})` : null,
       clear: called('reset'),
       scrollTo: ({ on, args }) =>
         args?.length && /\btop:\s*0\b/.test(args[0]) && !/\bleft:/.test(args[0])

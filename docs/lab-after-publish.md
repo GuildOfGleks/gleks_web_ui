@@ -157,7 +157,7 @@ delete the section too.
   tag (CHANGELOG 21.21.0, _Changed_).
 - **`gog-table` column and row inputs** (CHANGELOG 21.21.0, _Added_; `docs/table-columns.md`): the
   Table page's API tables gain `striped`, `showHeader`, `rowClass`, `rowStyle`, the column's `align`
-  and `cellClass`, and `gogColumnFilter`, with live examples (the showcase's Content section has all
+  and `cellClass`, with live examples (the showcase's Content section has all
   of them) and the global-class rule beside `rowClass`. Token reference: three new table tokens.
 - **Resizable columns** (CHANGELOG 21.21.0, _Added_): `resizable`, `resizeMode`, `[(columnWidths)]`
   on the Table page with a live example that saves the widths; `labels.resizeColumn` on the Global
@@ -174,6 +174,9 @@ delete the section too.
   there is no tree table.
 - **Searching the rows** (CHANGELOG 21.21.0, _Added_): `filter`, `filterFields` and the column's
   `filterable` on the Table page with a live example.
+- **Column filters** (CHANGELOG 21.21.0, _Added_): `showColumnFilters`, `[(columnFilters)]`, `filterMatch`,
+  `setColumnFilter()` and `gogColumnFilter` on the Table page with the showcase's example;
+  `labels.filterColumn` on the Global Config page.
 - **`rowOf`** (CHANGELOG 21.21.0, _Added_): on the Table page, with a context menu as the example, and
   a link to it from the Context Menu page.
 - **`gog-tree-select`** (CHANGELOG 21.21.0, _Added_): a new page beside the multiselect's, and its two tokens.

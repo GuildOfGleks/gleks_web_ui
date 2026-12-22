@@ -25,6 +25,8 @@ export type {
   GogColumnAlign,
   GogColumnBodyContext,
   GogColumnCellClass,
+  GogColumnFilterContext,
+  GogColumnFilterMatch,
   GogColumnHeaderContext,
 } from './column';
 export { GogTableComponent, TableComponent } from './table.component';

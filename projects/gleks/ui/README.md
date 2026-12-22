@@ -532,7 +532,7 @@ A few things worth knowing before you reach for a workaround:
   `selectionMode` + `[(selection)]`; set `dataKey` or a refetch drops it.
 
   Columns take `align` and `cellClass`, the table `striped`, `rowClass`, `rowStyle` and
-  `showHeader`, and a `gogColumnFilter` template puts a control under a column's title. **A class
+  `showHeader`, and `showColumnFilters` puts a filter field under every title. **A class
   you give a row or a cell has to be global**: those elements belong to the table, so your component's
   own stylesheet does not match them.
 

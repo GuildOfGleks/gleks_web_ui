@@ -72,7 +72,7 @@ becomes a permanent one in iteration 1.
 | `gog-table` `rowStyle`   | `(row: T, index: number) => Record<string, string>`       | `null`    | 29 bind a style on the row |
 | `gog-table` `striped`    | `boolean`                                                 | `false`   | 36                         |
 | `gog-table` `showHeader` | `boolean`                                                 | `true`    | 7                          |
-| `gogColumnFilter`        | template in a column; any one adds a second header row    |           | 8 have a second header row |
+| `gogColumnFilter`        | template in a column; since iteration 5, see there        |           | 8 have a second header row |
 | `table[gogTable]`        | directive, with `size`, `striped` and `showColumnBorders` |           | up to 18                   |
 
 ## Decisions (approved by the owner, 2026-12-16)
@@ -167,6 +167,20 @@ after iteration 1.
 - **It searches values, not templates**, as the template is not readable. The schematic has to turn
   `globalFilterFields` into `filterFields` for the fields that are not columns, and into
   `[filterable]="false"` for the columns it does not name.
+
+### Column filters (decided by the owner, 2026-12-22; done)
+
+`gogColumnFilter` first only placed a control and left the filtering to the app. The owner's decision:
+**one setting on the table, on or off; on, the filters are seen, and off, they are not.**
+
+- `showColumnFilters` draws a field for every column, so the common case is one word. The template became
+  the way to put another control there, with `value` and `set` in its context.
+- **Off, nothing is filtered by a column**, though the values are kept: rows that are gone with nothing on
+  the page to say why would look lost.
+- The values are one model by `field`, `columnFilters`, as `columnWidths` is: that is what an app saves, and
+  what it sends with a request under `lazy`.
+- It changes `gogColumnFilter`, which no release has had yet: a template without the setting shows nothing and
+  warns in dev mode.
 
 ## Iteration 6 — the row under a context menu (approved by the owner, 2026-12-16; done)
 

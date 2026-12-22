@@ -575,7 +575,8 @@ test('a second header row is the filters of the columns', async () => {
     flat(html),
     /field="a" header="A"> ?<ng-template gogColumnFilter><gog-inputfield [^>]*formControlName="a"[^>]*\/?>/,
   );
-  assert.match(html, /<gog-column field="b" header="B" \/>/);
+  assert.match(html, /<gog-table [^>]*showColumnFilters/);
+  assert.match(html, /<gog-column field="b" header="B" \[filterMatch\]="null" \/>/);
   assert.match(html, /<ng-template gogColumnFilter><i \(click\)="f\(c\)">x<\/i><\/ng-template>/);
   assert.equal(html.match(/gogColumnFilter>/g)?.length, 2);
   assert.match(ts, /GogColumnFilterDirective/);
@@ -594,16 +595,40 @@ test('a second header row that is not one cell a column', async () => {
   assert.match(html, /second header row does not line up/);
 });
 
-test('a table that filters one field through itself stays', async () => {
+test('a field that filters through the table is the one the table draws', async () => {
+  const { html, ts } = await migrate(
+    headers(
+      '<th>A</th><th>B</th><th>C</th>',
+      `<th><input class="x" (input)="t.filter($event.target.value, 'a', 'contains')" [value]="t.filters['a']?.value" /></th>` +
+        `<th><p-select [options]="o" [ngModel]="t.filterService['b']?.value" (ngModelChange)="t.filter($event, 'b', 'equals')" /></th>` +
+        `<th><input placeholder="?" (input)="uk ? t.filter($event.target.value, 'cUk', 'contains') : t.filter($event.target.value, 'c', 'gt')" /></th>`,
+      '<td>{{ row.a }}</td><td>{{ row.b }}</td><td>{{ row.c }}</td>',
+    ),
+    { prime: ['TableModule from table', 'Select from select'] },
+  );
+  assert.match(html, /<gog-column field="a" header="A" \/>/);
+  assert.match(html, /<gog-column field="b" header="B" filterMatch="equals">/);
+  assert.match(html, /\[ngModel\]="\$any\(t\.columnFilters\(\)\['b'\] \?\? null\)"/);
+  assert.match(html, /\(ngModelChange\)="t\.setColumnFilter\('b', \$event\)"/);
+  assert.match(
+    html,
+    /uk \? t\.setColumnFilter\('cUk', \$event\.target\.value\) : t\.setColumnFilter\('c'/,
+  );
+  assert.match(html, /TODO\(gog-migrate\): a field filtered with 'gt'/);
+  assert.match(ts, /GogColumnFilterDirective/);
+});
+
+test('a p-columnFilter in the second row', async () => {
   const { html } = await migrate(
     headers(
-      '<th>A</th>',
-      `<th><input (input)="t.filter($event.target.value, 'a', 'contains')" [value]="t.filterService['a']?.value" /></th>`,
-      '<td>{{ row.a }}</td>',
+      '<th>A</th><th>B</th>',
+      '<th><p-columnFilter type="text" field="a" /></th><th><p-columnFilter type="date" field="b" /></th>',
+      '<td>{{ row.a }}</td><td>{{ row.b }}</td>',
     ),
   );
-  assert.match(html, /TODO\(gog-migrate\): t\.filter\(\) looks in one field/);
-  assert.match(html, /<p-table #t/);
+  assert.match(html, /<gog-column field="a" header="A" filterMatch="startsWith" \/>/);
+  assert.doesNotMatch(html, /<p-columnFilter/);
+  assert.match(html, /TODO\(gog-migrate\): a p-columnFilter went/);
 });
 
 test('a cell whose text does something keeps its template', async () => {

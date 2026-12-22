@@ -119,8 +119,8 @@ import {
 } from '@guildofgleks/ui/dialog';
 import {
   GogColumn,
-  GogColumnBodyDirective,
   GogColumnFilterDirective,
+  GogColumnBodyDirective,
   GogRowDetailDirective,
   GogRowGroupDirective,
   GogTableEmptyDirective,
@@ -204,6 +204,7 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,
     GogColumn,
+    GogColumnFilterDirective,
     GogColumnBodyDirective,
     GogRowDetailDirective,
     GogRowGroupDirective,
@@ -215,7 +216,6 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogContextMenuComponent,
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
-    GogColumnFilterDirective,
     GogColumnHeaderDirective,
     GogDropdownChevronDirective,
     GogDropdownOptionDirective,
@@ -467,11 +467,16 @@ export class SpecimenPage {
   protected clearFilters(): void {
     this.search.set('');
     this.status.set(null);
-    this.orderFilter.set('');
-    this.customerFilter.set('');
+    this.columnFilters.set({});
   }
-  protected readonly orderFilter = signal('');
-  protected readonly customerFilter = signal('');
+  protected readonly orderStatuses = [...new Set(ORDERS.map((order) => order.status))].map(
+    (status) => ({ id: status, name: status }),
+  );
+  protected readonly orderTags = [...new Set(ORDERS.flatMap((order) => order.tags))].map((tag) => ({
+    id: tag,
+    name: tag,
+  }));
+  protected readonly columnFilters = signal<Readonly<Record<string, unknown>>>({});
   protected readonly tags = signal<(string | number)[]>(['priority']);
   protected readonly customer = signal<string | number | null>(null);
   protected readonly range = signal<Date | GogDateRange | null>(null);
@@ -493,12 +498,8 @@ export class SpecimenPage {
 
   protected readonly orders = computed(() => {
     const query = this.search().trim().toLowerCase();
-    const orderQuery = this.orderFilter().trim().toLowerCase();
-    const customerQuery = this.customerFilter().trim().toLowerCase();
     return ORDERS.filter(
       (order) =>
-        order.id.toLowerCase().includes(orderQuery) &&
-        order.customer.toLowerCase().includes(customerQuery) &&
         (!query || `${order.id} ${order.customer}`.toLowerCase().includes(query)) &&
         (this.status() === null || order.status === this.status()),
     );

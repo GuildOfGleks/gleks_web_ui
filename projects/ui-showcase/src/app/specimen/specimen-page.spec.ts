@@ -90,5 +90,6 @@ describe('specimen page', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelectorAll('gog-panel')).toHaveLength(2);
     expect(host.querySelectorAll('gog-button').length).toBeGreaterThan(2);
-  });
+    // Every component at once takes 3 s, and a busy machine more than the default 5.
+  }, 20_000);
 });

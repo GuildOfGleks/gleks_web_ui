@@ -7,6 +7,7 @@ import {
   input,
   booleanAttribute,
 } from '@angular/core';
+import type { GogSize } from '@guildofgleks/ui/shared';
 
 /** Case-insensitive, numeric-aware (`"item2" < "item10"`) — the sensible default for text. */
 const defaultCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -88,32 +89,64 @@ export class GogColumnHeaderDirective {
   }
 }
 
+/** What a `gogColumnFilter` template is given: a header template's context, and the filter itself. */
+export interface GogColumnFilterContext extends GogColumnHeaderContext {
+  /** The column's filter, for the control to show. `any`, as only the control knows its type. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  value: any;
+  /** Filters the column by this; `null`, `''` and `[]` ask nothing. */
+  set: (value: unknown) => void;
+  /** The size of the fields the table draws, for the control to stand level with them. */
+  size: GogSize;
+}
+
 /**
- * A control that filters this column, in a second header row under the titles:
+ * A control of your own in a column's filter, in place of the text field:
  *
  * ```html
- * <gog-column field="client" header="Client">
- *   <ng-template gogColumnFilter>
- *     <gog-inputfield ariaLabel="Filter by client" [(value)]="client" size="sm" />
- *   </ng-template>
- * </gog-column>
+ * <gog-table [value]="orders()" showColumnFilters>
+ *   <gog-column field="client" header="Client" />
+ *   <gog-column field="status" header="Status" filterMatch="equals">
+ *     <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+ *       <gog-select
+ *         ariaLabel="Filter by status"
+ *         [size]="size"
+ *         [options]="statuses"
+ *         [value]="value"
+ *         (valueChange)="set($event)"
+ *         clearable
+ *         appendToBody
+ *       />
+ *     </ng-template>
+ *   </gog-column>
+ * </gog-table>
  * ```
  *
- * The table only places it: what it does to `value` is the app's. The row appears once any column
- * has one, stays usable while `loading`, and pins with `stickyHeader`.
+ * Seen only while the table's `showColumnFilters` is on.
  */
 @Directive({ selector: '[gogColumnFilter]' })
 export class GogColumnFilterDirective {
-  readonly templateRef = inject<TemplateRef<GogColumnHeaderContext>>(TemplateRef);
+  readonly templateRef = inject<TemplateRef<GogColumnFilterContext>>(TemplateRef);
 
   static ngTemplateContextGuard(
     _dir: GogColumnFilterDirective,
     // eslint-disable-next-line @typescript-eslint/no-unused-vars -- only used as a type guard
     ctx: unknown,
-  ): ctx is GogColumnHeaderContext {
+  ): ctx is GogColumnFilterContext {
     return true;
   }
 }
+
+/**
+ * How a column's own filter reads a cell. The words are for text, without regard to case; a filter that
+ * is no text (a number, a `Date`) is looked for as the same value, and a list as any one of its values.
+ * A function decides by itself, and is typed as a method for the reason `GogColumnCellClass` gives.
+ */
+export type GogColumnFilterMatch =
+  | 'contains'
+  | 'startsWith'
+  | 'equals'
+  | { bivarianceHack(value: unknown, filter: unknown, row: unknown): boolean }['bivarianceHack'];
 
 /** Where a column's header and cells align. Logical: `'end'` is the left edge in RTL. */
 export type GogColumnAlign = 'start' | 'center' | 'end';
@@ -246,8 +279,14 @@ export class GogColumn {
   readonly maxWidth = input<string>('');
   /** Whether the reader can drag this column's edge, in a table that is `resizable`. */
   readonly resizable = input(true, { transform: booleanAttribute });
-  /** Whether the table's `filter` looks in this column. Off for one of buttons, or of ids. */
+  /**
+   * Whether this column can be filtered: by the table's `filter`, and by a field of its own under
+   * `showColumnFilters`. Off for one of buttons, or of ids.
+   */
   readonly filterable = input(true, { transform: booleanAttribute });
+  /** How the column's own filter reads a cell. `null` gives the column no field, `filter` aside. */
+  readonly filterMatch: InputSignal<GogColumnFilterMatch | null> =
+    input<GogColumnFilterMatch | null>('contains');
   /** Aligns the column's header and cells. */
   readonly align = input<GogColumnAlign>('start');
   /**

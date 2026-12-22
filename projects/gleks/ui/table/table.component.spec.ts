@@ -1663,6 +1663,7 @@ interface Order {
       [selectionMode]="selectionMode()"
       [striped]="striped()"
       [showHeader]="showHeader()"
+      [showColumnFilters]="filters()"
       [rowClass]="rowClass"
       [rowStyle]="rowStyle"
       [loading]="loading()"
@@ -1694,7 +1695,7 @@ interface Order {
       @if (extra()) {
         <ng-container><gog-column field="extra" header="extra" align="center" /></ng-container>
       }
-      <gog-column field="last" header="last" />
+      <gog-column field="last" header="last" [filterMatch]="null" />
     </gog-table>
   `,
 })
@@ -1798,7 +1799,7 @@ describe('GogTableComponent — the shape of columns and rows', () => {
   });
 
   describe('gogColumnFilter', () => {
-    it('adds no row until a column has one', async () => {
+    it('has a row only with `showColumnFilters`', async () => {
       expect(all('thead tr').length).toBe(1);
       host.filters.set(true);
       await fixture.whenStable();

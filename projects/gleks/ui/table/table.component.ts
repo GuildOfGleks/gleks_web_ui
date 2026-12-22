@@ -25,6 +25,7 @@ import {
 import { NgTemplateOutlet, isPlatformBrowser } from '@angular/common';
 import { GogCheckboxComponent } from '@guildofgleks/ui/checkbox';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogInputfieldComponent } from '@guildofgleks/ui/inputfield';
 import { GogPaginatorComponent } from '@guildofgleks/ui/paginator';
 import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
@@ -48,7 +49,7 @@ import {
   resizeColumns,
 } from './column-resize';
 import { applyOrder, mergeOrder, moveToGap } from './column-order';
-import { filterRows, rowMatcher } from './row-filter';
+import { type ColumnCondition, columnMatcher, isBlankFilter, rowMatcher } from './row-filter';
 import { groupRows, runsOf } from './row-groups';
 import {
   type GogTreeCheck,
@@ -64,6 +65,7 @@ import {
   GogRowGroupDirective,
   GogTableEmptyDirective,
   type GogColumnBodyContext,
+  type GogColumnFilterContext,
   type GogColumnHeaderContext,
   defaultCompare,
 } from './column';
@@ -153,6 +155,7 @@ const DEFAULT_LABELS = {
   rowSelected: 'Selected',
   empty: 'No data',
   resizeColumn: 'Resize column',
+  filterColumn: 'Filter by',
   rowDetails: 'Row details',
   rowChildren: 'Nested rows',
   rowLevel: (level: number) => `Level ${level}`,
@@ -197,6 +200,7 @@ export interface GogTableRowClickEvent<T> {
     GogIconComponent,
     GogScrollComponent,
     GogCheckboxComponent,
+    GogInputfieldComponent,
   ],
   templateUrl: './table.component.html',
   styleUrl: './table.component.scss',
@@ -289,6 +293,19 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   readonly filter = model('');
   /** Fields that have no column and `filter` looks in as well, as dot-paths: `['client.phone']`. */
   readonly filterFields = input<readonly string[]>([]);
+  /**
+   * Shows a field under each column's title that filters by that column alone, together with `filter`
+   * and with each other. A column has none with `[filterable]="false"` or `[filterMatch]="null"`, and
+   * one of its own with `gogColumnFilter`. Off, nothing is filtered by a column either: rows gone with
+   * nothing to say why would look lost.
+   */
+  readonly showColumnFilters = input(false, { transform: booleanAttribute });
+  /**
+   * What the columns are filtered by, under `field`: `{ client: 'ada' }`. Two-way, to save it or to
+   * start with one; a field that has no column is looked in too. Under `lazy` the table filters
+   * nothing: send this with the request, and start again from page 1.
+   */
+  readonly columnFilters = model<Readonly<Record<string, unknown>>>({});
   /**
    * Puts the rows with one value of this field together, dot-paths included: `groupBy="team"`. The
    * data needs no order of its own. The groups come as the data first mentions them, and a sort
@@ -576,15 +593,48 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       .map((col) => col.field()),
     ...this.filterFields(),
   ]);
+  /** What the columns ask, for as long as their fields are in sight. */
+  private readonly conditions = computed<readonly ColumnCondition[]>(() => {
+    if (!this.showColumnFilters() || !this.showHeader()) return [];
+    const columns = new Map(this.columns().map((col) => [col.field(), col]));
+    return Object.entries(this.columnFilters()).flatMap(([field, value]) => {
+      const column = columns.get(field);
+      if (isBlankFilter(value) || column?.filterable() === false) return [];
+      return { field, value, match: column?.filterMatch() ?? 'contains' };
+    });
+  });
+  /** Everything the rows are filtered by, the same object until some of it changes. */
+  private readonly filterState = computed(
+    () => ({ text: this.appliedFilter(), conditions: this.conditions() }),
+    {
+      equal: (a, b) =>
+        a.text === b.text &&
+        a.conditions.length === b.conditions.length &&
+        a.conditions.every(
+          ({ field, value, match }, i) =>
+            field === b.conditions[i].field &&
+            value === b.conditions[i].value &&
+            match === b.conditions[i].match,
+        ),
+    },
+  );
+  /** Whether a row is wanted; `null` where every one is. */
+  private readonly wanted = computed<((row: T) => boolean) | null>(() => {
+    const { text, conditions } = this.filterState();
+    if (this.lazy() || (!text && !conditions.length)) return null;
+    const byText = rowMatcher<T>(text, this.searchedFields());
+    const byColumn = columnMatcher<T>(conditions);
+    return (row) => byText(row) && byColumn(row);
+  });
   private readonly filteredRows = computed<readonly T[]>(() => {
-    const text = this.appliedFilter();
-    if (!text) return this.value();
+    const wanted = this.wanted();
+    if (!wanted) return this.value();
     const found = this.found();
     if (found) {
       const roots = this.tree.items().roots;
       return roots.filter((item) => found.kept.has(item)).map((item) => item.node);
     }
-    return filterRows(this.value(), text, this.searchedFields());
+    return this.value().filter(wanted);
   });
 
   // ── Nested rows ──────────────────────────────────────────────────────────────
@@ -613,14 +663,13 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   protected readonly loadingBranches = this.tree.loading;
 
   private readonly found = computed(() => {
-    const text = this.appliedFilter();
-    if (!text || !this.isTree()) return null;
-    const matches = rowMatcher<T>(text, this.searchedFields());
-    return this.tree.search((item) => matches(item.node));
+    const wanted = this.wanted();
+    if (!wanted || !this.isTree()) return null;
+    return this.tree.search((item) => wanted(item.node));
   });
   /** What the reader opened and closed under a filter; gone with it, and never in `expandedKeys`. */
-  private readonly filterToggles = linkedSignal<string, ReadonlyMap<string, boolean>>({
-    source: this.appliedFilter,
+  private readonly filterToggles = linkedSignal<unknown, ReadonlyMap<string, boolean>>({
+    source: this.filterState,
     computation: () => new Map(),
   });
   private readonly openBranches = computed(() => new Set(this.expandedKeys().map(gogTreeKey)));
@@ -675,11 +724,12 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   }
 
   /**
-   * Back to how the table opened: no search text, the sort it was given, the first page. Says what
+   * Back to how the table opened: no search text, no column filters, the sort it was given, the first page. Says what
    * changed with the same outputs a reader's press has.
    */
   reset(): void {
     this.filter.set('');
+    if (Object.keys(this.columnFilters()).length) this.columnFilters.set({});
     const sort = this.sort() ?? UNSORTED;
     const { field, direction } = this.sortState();
     if (field !== sort.field || direction !== sort.direction) {
@@ -687,6 +737,15 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       this.gogSortChange.emit(sort);
     }
     this.currentPage.set(1);
+  }
+
+  /** Filters by one field, a column's or not; `null`, `''` and `[]` stop it. */
+  setColumnFilter(field: string, value: unknown): void {
+    const { [field]: before, ...rest } = this.columnFilters();
+    if (before === value) return;
+    this.columnFilters.set(
+      isBlankFilter(value) ? rest : { ...this.columnFilters(), [field]: value },
+    );
   }
 
   /** Scrolls the rows back to the first one, where `maxHeight` makes them scroll. */
@@ -780,14 +839,14 @@ export class GogTableComponent<T extends object, TKey = unknown> {
    * self-clamps against `totalPages` on its own, so this only has to handle the reset case.
    */
   readonly currentPage = linkedSignal<
-    { total: number; sortState: SortState; pageSize: number; filter: string },
+    { total: number; sortState: SortState; pageSize: number; filter: unknown },
     number
   >({
     source: () => ({
       total: this.totalPages(),
       sortState: this.sortState(),
       pageSize: this.pageSize(),
-      filter: this.appliedFilter(),
+      filter: this.filterState(),
     }),
     computation: (src, previous) => {
       if (!previous) return 1;
@@ -889,6 +948,11 @@ export class GogTableComponent<T extends object, TKey = unknown> {
         undefined,
         configured.resizeColumn,
         DEFAULT_LABELS.resizeColumn,
+      ),
+      filterColumn: resolveConfigured(
+        undefined,
+        configured.filterColumn,
+        DEFAULT_LABELS.filterColumn,
       ),
       rowDetails: resolveConfigured(undefined, configured.rowDetails, DEFAULT_LABELS.rowDetails),
       rowChildren: resolveConfigured(
@@ -1338,10 +1402,28 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     return getComputedStyle(element).direction === 'rtl';
   }
 
-  /** Some column has a `gogColumnFilter`, which is what adds the second header row. */
-  protected readonly hasFilterRow = computed(
-    () => this.showHeader() && this.orderedColumns().some((col) => !!col.filterTemplate()),
-  );
+  protected readonly hasFilterRow = computed(() => this.showHeader() && this.showColumnFilters());
+  /** A step under the rows' own size, so that the second header row stays lower than the first. */
+  protected readonly columnFilterSize = computed<GogSize>(() => {
+    const size = this.resolvedSize();
+    if (size === 'slg') return 'md';
+    return size === 'lg' || size === 'md' ? 'sm' : 'xsm';
+  });
+
+  protected filterText(col: GogColumn): string {
+    const value = this.columnFilters()[col.field()];
+    return value == null ? '' : String(value);
+  }
+
+  protected filterContext(col: GogColumn): GogColumnFilterContext {
+    const field = col.field();
+    return {
+      ...this.headerContext(col),
+      value: this.columnFilters()[field] ?? null,
+      set: (value) => this.setColumnFilter(field, value),
+      size: this.columnFilterSize(),
+    };
+  }
   private readonly headerRowCount = computed(
     () => (this.showHeader() ? 1 : 0) + (this.hasFilterRow() ? 1 : 0),
   );
@@ -1734,12 +1816,12 @@ export class GogTableComponent<T extends object, TKey = unknown> {
      * refetching from both events would fire two requests for one user action. Detected by the
      * sort having changed in the same computation, and skipped. A new filter's reset is the same.
      */
-    let previous: { page: number; sort: SortState; size: number; filter: string } | null = null;
+    let previous: { page: number; sort: SortState; size: number; filter: unknown } | null = null;
     effect(() => {
       const page = this.currentPage();
       const sort = this.sortState();
       const size = this.pageSize();
-      const filter = this.appliedFilter();
+      const filter = this.filterState();
       const causedByOther =
         previous &&
         (previous.sort !== sort || previous.size !== size || previous.filter !== filter);
@@ -1780,6 +1862,12 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       console.warn(
         '[gog-table] `filter` does nothing with `lazy`: the table holds one page, and the rest is on the server. Send the text with your request instead.',
       );
+    });
+
+    effect(() => {
+      if (!isDevMode() || this.showColumnFilters()) return;
+      if (!this.columns().some((col) => col.filterTemplate())) return;
+      console.warn('[gog-table] a `gogColumnFilter` shows only with `showColumnFilters` on.');
     });
 
     /*
@@ -1861,7 +1949,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
      */
     effect(() => {
       this.value();
-      this.appliedFilter();
+      this.filterState();
       this.sortState();
       this.currentPage();
       this.pageSize();

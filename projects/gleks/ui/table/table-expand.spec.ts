@@ -46,7 +46,7 @@ const orders = (): Order[] => [
       @if (detail()) {
         <ng-template gogRowDetail [gogRowDetailTypeOf]="rows()" let-order let-index="index">
           <p class="probe">{{ index }}: {{ order.lines.length }}</p>
-          <gog-table class="inner" [value]="order.lines">
+          <gog-table class="inner" [value]="order.lines" showColumnFilters>
             <gog-column field="name" header="Line">
               <ng-template gogColumnFilter>filter</ng-template>
             </gog-column>

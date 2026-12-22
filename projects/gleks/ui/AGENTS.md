@@ -465,6 +465,7 @@ provideGogConfig({
     tableRowChildren: 'Unterzeilen', // its arrow that shows a row's nested rows
     tableRowLevel: (level) => `Ebene ${level}`, // hidden words before a nested row's text
     resizeColumn: 'Spaltenbreite ändern:', // gog-table's resize handle; the column's header follows
+    filterColumn: 'Filtern nach', // its field under a column's title; the header follows
     today: 'Heute',
     thisMonth: 'Aktueller Monat',
     previousMonth: 'Vorheriger Monat',
@@ -3344,6 +3345,7 @@ Columns are declared as **projected `gog-column` children**, not an input array:
 | `align`                         | `GogColumnAlign`: `'start'\|'center'\|'end'`   | `'start'`            |
 | `cellClass`                     | `string \| (row, index) => string`             | `''`                 |
 | `comparator`                    | `((a: unknown, b: unknown) => number) \| null` | `null`               |
+| `filterable`, `filterMatch`     | see _Searching the rows_ and _Column filters_  | `true`, `'contains'` |
 
 **Columns can come from a loop or sit behind `@if`**, in an `<ng-container>` too, and reordering the
 loop's array reorders them. Keep `field` unique, an actions column included.
@@ -3355,20 +3357,10 @@ row and its index on the page. A typed callback (`(row: Order) => string`) is ac
 
 ```html
 <gog-table [value]="orders()" striped [rowStyle]="overdueStyle">
-  <gog-column field="client" header="Client">
-    <ng-template gogColumnFilter>
-      <gog-inputfield ariaLabel="Filter by client" size="sm" [(value)]="client" />
-    </ng-template>
-  </gog-column>
+  <gog-column field="client" header="Client" cellClass="fw-bold" />
   <gog-column field="total" header="Total" align="end" sortable />
 </gog-table>
 ```
-
-**`<ng-template gogColumnFilter>`** (`GogColumnFilterDirective`) puts a control under the column's
-title, in a second header row that exists once any column has one. Its context is the header
-template's. The table only places it: filter `value` yourself, or refetch. The row pins with
-`stickyHeader` and stays usable while `loading`. Give every control a name, and a dropdown
-`appendToBody`, or the table's scroll region clips its panel.
 
 **`[showHeader]="false"`** renders no `<thead>`: no titles, sorting, filters or select-all, and no
 column names for a screen reader.
@@ -3611,12 +3603,60 @@ field the reader types into is yours, wherever it stands.
 - **It searches the data, not the screen.** A `gogColumnBody` that draws a date or a status name is
   not read, so add the text to the row if it has to be found.
 - `filter` is a model since 21.21.0, so a page that holds the table can write `table.filter.set(text)`.
-  `table.reset()` clears the text, the sort and the page; `table.scrollToTop()` scrolls the rows back.
+  `table.reset()` clears the text, the column filters, the sort and the page; `table.scrollToTop()` scrolls the rows back.
 - A new text goes to page 1, without `gogPageChange`; `showTotal` counts what was found.
 - A selected or open row that is filtered out stays in `selection` and `expandedRows`.
 - Put a `gog-empty-state` in `gogTableEmpty`, so that finding nothing is announced.
 - It does nothing under `lazy`, with a dev-mode warning. For anything cleverer, filter `value`
   yourself in a `computed`.
+
+##### Column filters — `showColumnFilters`
+
+One switch. On, every column has a field under its title that filters by that column alone, together with
+the others and with `filter`. Off (the default), there is no such row and nothing is filtered by a column;
+what the fields held is kept for when they are back.
+
+```html
+<gog-table [value]="orders()" [showColumnFilters]="filtersOn()" [(columnFilters)]="filters">
+  <gog-column field="client" header="Client" />
+  <gog-column field="status" header="Status" filterMatch="equals">
+    <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+      <gog-select
+        ariaLabel="Filter by status"
+        [size]="size"
+        clearable
+        appendToBody
+        [options]="statuses"
+        [value]="value"
+        (valueChange)="set($event)"
+      />
+    </ng-template>
+  </gog-column>
+  <gog-column field="total" header="Total" [filterMatch]="null" />
+  <gog-column field="actions" [filterable]="false" />
+</gog-table>
+```
+
+| Input               | Type                             | Default                                                    |
+| ------------------- | -------------------------------- | ---------------------------------------------------------- |
+| `showColumnFilters` | `boolean`                        | `false`                                                    |
+| `columnFilters`     | `model<Record<string, unknown>>` | `{}` — the values by `field`; bind it to save or seed them |
+| `filterMatch`       | `GogColumnFilterMatch \| null`   | `'contains'`, on a `gog-column`; `null` gives it no field  |
+
+- `filterMatch` is `'contains'`, `'startsWith'`, `'equals'` (text, ignoring case) or
+  `(value, filter, row) => boolean`. A filter that is not text, a number or a `Date`, has to be the same
+  value; a list, as from `gog-multiselect`, matches any one of its values.
+- **`<ng-template gogColumnFilter>`** (`GogColumnFilterDirective`) puts another control in the column's place.
+  Its context has `value`, `set`, the `size` of the table's own fields, and the header template's. Give the control a name, and a dropdown
+  `appendToBody`, or the table's scroll region clips its panel.
+- `table.setColumnFilter('city', 'Lviv')` does the same from code, for a field with no column too; `null`,
+  `''` and `[]` stop it.
+- `[filterMatch]="null"` leaves the column to the table's `filter`; `[filterable]="false"` takes it from both.
+- It reads the data and not what a `gogColumnBody` draws, as `filter` does. The row pins with
+  `stickyHeader` and stays usable while `loading`. Each field is named by `labels.filterColumn` and the
+  column's header.
+- **Under `lazy` the table filters nothing**: send `columnFilters` with the request, from
+  `(columnFiltersChange)`, and ask for page 1, where the table already is, without a `gogPageChange`.
 
 ##### Server-driven tables — `lazy`
 

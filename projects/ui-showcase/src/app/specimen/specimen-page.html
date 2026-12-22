@@ -1115,37 +1115,58 @@
             [loading]="busy()"
             [size]="size()"
             [(selection)]="selected"
+            showColumnFilters
+            [(columnFilters)]="columnFilters"
           >
-            <gog-column field="id" header="Order" [sortable]="true">
-              <ng-template gogColumnFilter>
-                <gog-inputfield ariaLabel="Filter by order" size="xsm" [(value)]="orderFilter" />
-              </ng-template>
-            </gog-column>
+            <gog-column field="id" header="Order" [sortable]="true" />
             <gog-column field="customer" header="Customer" [sortable]="true">
-              <ng-template gogColumnFilter>
-                <gog-inputfield
-                  ariaLabel="Filter by customer"
-                  size="xsm"
-                  [(value)]="customerFilter"
-                />
-              </ng-template>
               <ng-template gogColumnHeader let-header>
                 <span class="specimen__inline"><gog-icon name="user" /> {{ header }}</span>
               </ng-template>
             </gog-column>
-            <gog-column field="total" header="Total" align="end" [sortable]="true">
+            <gog-column
+              field="total"
+              header="Total"
+              [filterMatch]="null"
+              align="end"
+              [sortable]="true"
+            >
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row
                 >€{{ row.total | number: '1.2-2' }}</ng-template
               >
             </gog-column>
-            <gog-column field="status" header="Status">
+            <gog-column field="status" header="Status" filterMatch="equals">
+              <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+                <gog-select
+                  ariaLabel="Filter by status"
+                  [size]="size"
+                  placeholder="Any"
+                  [options]="orderStatuses"
+                  [clearable]="true"
+                  [appendToBody]="true"
+                  [value]="value"
+                  (valueChange)="set($event)"
+                />
+              </ng-template>
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row>
                 <gog-tag [variant]="statusVariant[row.status]" [size]="size()">{{
                   row.status
                 }}</gog-tag>
               </ng-template>
             </gog-column>
-            <gog-column field="tags" header="Tags">
+            <gog-column field="tags" header="Tags" filterMatch="equals">
+              <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+                <gog-select
+                  ariaLabel="Filter by tags"
+                  [size]="size"
+                  placeholder="Any"
+                  [options]="orderTags"
+                  [clearable]="true"
+                  [appendToBody]="true"
+                  [value]="value"
+                  (valueChange)="set($event)"
+                />
+              </ng-template>
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row>
                 <span class="specimen__inline specimen__wrap">
                   @for (tag of row.tags; track tag) {
@@ -1154,7 +1175,7 @@
                 </span>
               </ng-template>
             </gog-column>
-            <gog-column field="actions" header="">
+            <gog-column field="actions" header="" [filterable]="false">
               <ng-template gogColumnBody [gogColumnBodyTypeOf]="orders()" let-row>
                 <button
                   type="button"

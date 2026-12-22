@@ -16,6 +16,7 @@ export const TABLE_SCOPE_CONFIG = {
     tableRowChildren: 'Unterzeilen',
     tableRowLevel: (level: number) => `Ebene ${level}`,
     resizeColumn: 'Spaltenbreite ändern:',
+    filterColumn: 'Filtern nach',
   },
 };
 

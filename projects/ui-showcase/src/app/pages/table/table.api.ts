@@ -71,6 +71,12 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'groupDisplay', type: 'GogTableGroupDisplay', default: "'heading'" },
       { name: 'filter', type: 'string (model)', default: "''" },
       { name: 'filterFields', type: 'readonly string[]', default: '[]' },
+      { name: 'showColumnFilters', type: 'boolean', default: 'false' },
+      {
+        name: 'columnFilters',
+        type: 'Readonly<Record<string, unknown>> (model)',
+        default: '{}',
+      },
       { name: 'expandedRows', type: 'T[] (model)', default: '[]' },
       { name: 'expandMode', type: 'GogTableExpandMode', default: "'multiple'" },
       {
@@ -106,6 +112,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'selectionChange', payload: 'T[]' },
       { name: 'expandedRowsChange', payload: 'T[]' },
       { name: 'columnWidthsChange', payload: 'GogColumnWidths' },
+      { name: 'columnFiltersChange', payload: 'Readonly<Record<string, unknown>>' },
       { name: 'columnOrderChange', payload: 'readonly string[]' },
       { name: 'gogSortChange', payload: 'GogTableSortEvent' },
       { name: 'gogPageChange', payload: 'number' },
@@ -123,6 +130,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'maxWidth', type: 'string', default: "''" },
       { name: 'resizable', type: 'boolean', default: 'true' },
       { name: 'filterable', type: 'boolean', default: 'true' },
+      { name: 'filterMatch', type: 'GogColumnFilterMatch | null', default: "'contains'" },
       { name: 'align', type: 'GogColumnAlign', default: "'start'" },
       { name: 'cellClass', type: 'string | GogColumnCellClass', default: "''" },
       {

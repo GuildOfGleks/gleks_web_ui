@@ -95,13 +95,6 @@ function plan(el: El): Plan | string {
     if (allPairs(pairs).some((pair) => pair.filter && shows(pair.filter) && drawn(pair.body))) {
       return 'its second header row has something over a column the table draws itself';
     }
-    // Nothing here does that, so the fields would be there and find nothing.
-    const source = template.raw(heads[1].node);
-    const own = attrs
-      .refs()
-      .find(({ name }) => new RegExp(`\\b${name}[?!]?\\.filter\\(`).test(source));
-    if (own)
-      return `${own.name}.filter() looks in one field, which is the app's to do in [value] here`;
   }
 
   const all = [row, ...row.descendants(), ...heads.flatMap((head) => head.descendants())];
@@ -355,6 +348,18 @@ const ALIGN: Readonly<Record<string, 'center' | 'end' | 'start'>> = {
   'text-left': 'start',
 };
 
+/** PrimeNG's words for how a filter matches, and the ones here. */
+const MODES: Readonly<Record<string, string>> = {
+  contains: 'contains',
+  startsWith: 'startsWith',
+  equals: 'equals',
+  in: 'equals',
+};
+/** What a `p-columnFilter` for text does unless told. */
+const modeOf = (mode: unknown): string => (typeof mode === 'string' ? mode : 'startsWith');
+/** Attributes of a filter field that it does not need once the table draws it. */
+const PLAIN = /^(type|class|style|value|pInputText|pSize|autocomplete)$/;
+
 class Columns {
   private readonly fields = new Set<string>();
   private count = 0;
@@ -442,7 +447,7 @@ class Columns {
         if (inside.tag === 'p-sorticon') inside.omit();
         else if (inside.tag === 'p-columnfilter') {
           inside.omit();
-          table.todo('a p-columnFilter went: put a field in <ng-template gogColumnFilter>');
+          table.todo('a p-columnFilter went: showColumnFilters gives each column a field');
         }
       }
       headText = head.text();
@@ -507,14 +512,22 @@ class Columns {
       }
     }
     if (filter && template.significant(filter.node.children).length) {
-      template.applyDirectives(filter);
-      for (const name of ['class', 'style', 'scope']) {
-        if (filter.attrs.take(name) && name !== 'scope') template.report.look('th class');
+      const match = this.ownFilter(filter, field);
+      if (match.mode) add('static', 'filterMatch', match.mode);
+      if (match.plain) {
+        template.report.look('filter field');
+      } else {
+        template.applyDirectives(filter);
+        for (const name of ['class', 'style', 'scope']) {
+          if (filter.attrs.take(name) && name !== 'scope') template.report.look('th class');
+        }
+        const inner = filter.inner().trim();
+        const kept = filter.attrs.list.length ? `<div${filter.attrs}>${inner}</div>` : inner;
+        table.use('table', 'GogColumnFilterDirective');
+        slots.push(`<ng-template gogColumnFilter>${kept}</ng-template>`);
       }
-      const inner = filter.inner().trim();
-      const kept = filter.attrs.list.length ? `<div${filter.attrs}>${inner}</div>` : inner;
-      table.use('table', 'GogColumnFilterDirective');
-      slots.push(`<ng-template gogColumnFilter>${kept}</ng-template>`);
+    } else if (allPairs(plan.pairs).some((pair) => pair.filter)) {
+      add('input', 'filterMatch', 'null');
     }
     if (!bare || body.attrs.list.length) {
       const inner = body.inner();
@@ -531,6 +544,70 @@ class Columns {
     return slots.length
       ? `${open}>${slots.map((slot) => `${BREAK}  ${slot}`).join('')}${BREAK}</gog-column>`
       : `${open} />`;
+  }
+
+  /**
+   * A field that filters through the table, `t.filter(value, 'name', 'contains')`. `plain` when it is
+   * what the table draws there by itself, and `mode` when the column has to say how it matches.
+   */
+  private ownFilter(cell: El, field: Attr): { plain: boolean; mode?: string } {
+    const { table } = this;
+    const { is } = table;
+    const inside = cell.descendants();
+    const own = field.kind === 'static' ? field.value : null;
+    const said = (mode: string, name: string): string | undefined => {
+      const now = MODES[mode];
+      if (!now)
+        table.todo(`a field filtered with '${mode}': give the column a filterMatch function`);
+      else if (now !== 'contains' && name === own) return now;
+      else if (now !== 'contains') {
+        table.todo(`"${name}" was filtered with '${mode}', and no column has it for its field`);
+      }
+      return undefined;
+    };
+
+    const column = inside.find((el) => el.tag === 'p-columnfilter');
+    if (column) {
+      const type = is.literal(column.attrs.get('type')) ?? 'text';
+      const name = String(is.literal(column.attrs.get('field')) ?? own);
+      if (inside.length === 1 && type === 'text' && name === own) {
+        return { plain: true, mode: said(modeOf(is.literal(column.attrs.get('matchMode'))), name) };
+      }
+      column.omit();
+      table.todo('a p-columnFilter went: put a control in <ng-template gogColumnFilter>');
+    }
+
+    let mode: string | undefined;
+    let plain = false;
+    for (const { name: ref } of table.attrs.refs()) {
+      const call = new RegExp(
+        `\\b${ref}[?!]?\\.filter\\([^;]*?,\\s*(['"])([\\w.]+)\\1\\s*,\\s*(['"])(\\w+)\\3\\s*\\)`,
+        'g',
+      );
+      const held = new RegExp(
+        `\\b${ref}[?!]?\\.filter(?:Service|s)(?:\\?\\.)?(\\[[^\\]]+\\])(?:\\?\\.|!?\\.)value\\b`,
+        'g',
+      );
+      for (const el of inside) {
+        for (const attr of el.attrs.list) {
+          const text = attr.value ?? '';
+          const calls = attr.kind === 'output' ? [...text.matchAll(call)] : [];
+          for (const [, , name, , how] of calls) mode = said(how, name) ?? mode;
+          plain ||=
+            inside.length === 1 &&
+            el.node.name === 'input' &&
+            calls.length === 1 &&
+            calls[0][0] === text.trim() &&
+            calls[0][2] === own &&
+            !!MODES[calls[0][4]] &&
+            el.attrs.list.every((a) => a === attr || PLAIN.test(a.name));
+          if (attr.kind !== 'input') continue;
+          const none = el.node.name === 'input' ? "''" : 'null';
+          attr.value = text.replace(held, `$any(${ref}.columnFilters()$1 ?? ${none})`);
+        }
+      }
+    }
+    return { plain: plain && !cell.template.hasText(cell.node.children), mode };
   }
 
   private firstPath(body: El, row: string): string | null {
@@ -867,6 +944,7 @@ export function table(el: El): string | null {
 
   const columns = new Columns(el, found, attrs.has('resizable')).write(found.pairs);
   if (allPairs(found.pairs).some(({ filter }) => filter)) {
+    attrs.set('showColumnFilters');
     el.check('a field that filters a column needs a name of its own: label or ariaLabel');
   }
   const slots: string[] = [];

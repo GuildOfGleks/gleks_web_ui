@@ -184,7 +184,15 @@
                 <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()">
                   @if (col.filterTemplate(); as filter) {
                     <ng-container
-                      *ngTemplateOutlet="filter.templateRef; context: headerContext(col)"
+                      *ngTemplateOutlet="filter.templateRef; context: filterContext(col)"
+                    />
+                  } @else if (col.filterable() && col.filterMatch()) {
+                    <gog-inputfield
+                      [size]="columnFilterSize()"
+                      [ariaLabel]="resolvedLabels().filterColumn + ' ' + headerName(col)"
+                      [clearable]="true"
+                      [value]="filterText(col)"
+                      (valueChange)="setColumnFilter(col.field(), $event)"
                     />
                   }
                 </td>

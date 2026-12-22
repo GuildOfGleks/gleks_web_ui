@@ -32,7 +32,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`migrate-primeng` converts context menus, radio buttons and pick lists.** A `p-contextmenu` draws the
   `MenuItem[]` it had, and the tables and elements that opened it open it still. Radio buttons that stand side by
   side, or in a loop, become one `gog-radio-group`. A `p-picklist` keeps a `TODO`: its two lists are one here.
-- **`migrate-primeng` converts a table with a second header row**: its cells go into `gogColumnFilter`.
+- **`migrate-primeng` converts a table with a second header row**: it becomes the table's column filters, and
+  `table.filter(value, field, mode)` becomes `setColumnFilter()` and the column's `filterMatch`.
 - **`migrate-primeng` changes a severity where the class works it out**: a `getSeverity()` that returned `'warn'` for
   a `p-tag` returns `'warning'`, when nothing else reads it.
 - **`maximizable` on `gog-dialog` and in `DialogConfig`**: a header button that makes the dialog fill the window and
@@ -72,8 +73,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `showHeader`.** `align` moves a column's header and cells together, `cellClass` and `rowClass` take
   a function of the row, and `showHeader` off leaves the rows alone. A class given to a row or a cell
   has to be a global one, since the table draws those elements; `rowStyle` needs none.
-- **`gogColumnFilter`** — a template in a `gog-column` that places a filter control under the column's
-  title, in a second header row that pins with `stickyHeader` and stays usable while `loading`.
+- **`showColumnFilters` on `gog-table`** — a filter field under every column's title, off by default.
+  `[(columnFilters)]` holds the values by `field`, a column's `filterMatch` says how it matches, or `null`
+  for no field, `setColumnFilter()` does it from code, and a `gogColumnFilter` template puts a control of
+  your own there. New label `GOG_CONFIG.labels.filterColumn`.
 - **Resizable columns in `gog-table`.** `resizable` puts a handle on each header's edge, for the
   pointer and for the arrow keys; a column opts out with `[resizable]="false"`. `resizeMode` is
   `'expand'` (the table grows) or `'fit'` (the next column pays), and `[(columnWidths)]` holds the

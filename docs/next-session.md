@@ -55,7 +55,7 @@ From a look at the showcase. Each is done when its line says so.
 1. **Phase 4** — the recipes only.
 2. **What a second PrimeNG app asked for** (`docs/backlog.md`, _Features_): done (2026-12-22):
    `maximizable` on `gog-dialog`, the second header row, which was filters, and the missing `migrate-primeng` rules,
-   run over a copy of a real app. A filter by one column inside `gog-table` is the owner's to decide.
+   run over a copy of a real app. Its last wish, a filter by one column, is `showColumnFilters` on `gog-table`.
 3. **Phase 5** — the PrimeNG → gog mapping page with the recipes, and which token replaces which `.p-*` override.
    `ng-update` migrations and the theme generator can wait for a later version; the owner has not decided.
 4. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point (the new
