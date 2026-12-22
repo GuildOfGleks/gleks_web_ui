@@ -60,30 +60,30 @@ is in `AGENTS.md`.
 
 ### Fields
 
-| PrimeNG                               | Here                                               | What to know                                                              |         |
-| ------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------- | ------- |
-| `pInputText`, `pTextarea`             | `gog-inputfield`, `gog-textarea`                   | a component and not a directive: a reference to it is not an `<input>`    | auto    |
-| `p-floatlabel`, `p-iftalabel`         | `label` with `floatLabel="over"`, `"in"` or `"on"` | no wrapper element                                                        | auto    |
-| `p-iconfield`, `p-inputicon`          | `iconStart`, `iconEnd`                             | for a button inside the field, `gogInputAddonEnd`                         | auto    |
-| `p-inputgroup`, `p-inputgroupaddon`   | `gog-input-group`                                  |                                                                           | auto    |
-| `p-inputnumber`                       | `gog-numberfield`                                  | fraction digits are one input, `fractionDigits`                           | auto    |
-| `p-inputmask`                         | `mask` on `gog-inputfield`, or `input[gogMask]`    | a digit is `0` and was `9`                                                | auto    |
-| `p-inputotp`                          | `gog-otp`                                          |                                                                           | auto    |
-| `p-password`                          | `gog-inputfield type="password"`                   | there is no strength meter                                                | auto    |
-| `p-select`, `p-dropdown`              | `gog-select`                                       | the default fields are `name` and `id`: strings and numbers need objects  | auto    |
-| `p-multiselect`                       | `gog-multiselect`                                  | a limit on how many is yours, in `(valueChange)`                          | auto    |
-| `p-autocomplete`                      | `gog-autocomplete`                                 | `suggestions` is `options`; with your own search, `[filterLocal]="false"` | auto    |
-| `p-listbox`                           | none                                               | `gog-select`, `gog-multiselect` or `gog-radio-group`, by what it was for  | by hand |
-| `p-datepicker`, `p-calendar`          | `gog-datepicker`; `gog-calendar` for `inline`      | `dateFormat` is `format`: `dd.mm.yy` becomes `dd.MM.yyyy`                 | auto    |
-| `p-checkbox`                          | `gog-checkbox`                                     | `[value]` with an array works as before                                   | auto    |
-| `p-toggleswitch`                      | `gog-toggle`                                       |                                                                           | auto    |
-| `p-radiobutton`                       | one `gog-radio-group` for all of them              | those that do not stand together stay                                     | auto    |
-| `p-rating`, `p-slider`                | `gog-rating`, `gog-slider`                         |                                                                           | auto    |
-| `p-picklist`                          | `gog-picklist`                                     | one list of `options` and a `value`, not two lists that rows move between | auto    |
-| `p-orderlist`                         | none                                               | `gog-picklist` with `reorder` orders its right list                       | by hand |
-| `p-treeselect`                        | `gog-tree-select`                                  | its value holds keys, not nodes                                           | by hand |
-| `p-fileupload`                        | `gog-file-upload`                                  | it holds the files; sending them is yours                                 | by hand |
-| `p-colorpicker`, `p-knob`, `p-editor` | none                                               | see [Recipes](#recipes)                                                   | by hand |
+| PrimeNG                               | Here                                               | What to know                                                                       |         |
+| ------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- | ------- |
+| `pInputText`, `pTextarea`             | `gog-inputfield`, `gog-textarea`                   | a component and not a directive: a reference to it is not an `<input>`             | auto    |
+| `p-floatlabel`, `p-iftalabel`         | `label` with `floatLabel="over"`, `"in"` or `"on"` | no wrapper element                                                                 | auto    |
+| `p-iconfield`, `p-inputicon`          | `iconStart`, `iconEnd`                             | for a button inside the field, `gogInputAddonEnd`                                  | auto    |
+| `p-inputgroup`, `p-inputgroupaddon`   | `gog-input-group`                                  |                                                                                    | auto    |
+| `p-inputnumber`                       | `gog-numberfield`                                  | fraction digits are one input, `fractionDigits`                                    | auto    |
+| `p-inputmask`                         | `mask` on `gog-inputfield`, or `input[gogMask]`    | a digit is `0` and was `9`                                                         | auto    |
+| `p-inputotp`                          | `gog-otp`                                          |                                                                                    | auto    |
+| `p-password`                          | `gog-inputfield type="password"`                   | there is no strength meter                                                         | auto    |
+| `p-select`, `p-dropdown`              | `gog-select`                                       | the default fields are `name` and `id`; plain strings and numbers work as they are | auto    |
+| `p-multiselect`                       | `gog-multiselect`                                  | a limit on how many is yours, in `(valueChange)`                                   | auto    |
+| `p-autocomplete`                      | `gog-autocomplete`                                 | `suggestions` is `options`; with your own search, `[filterLocal]="false"`          | auto    |
+| `p-listbox`                           | none                                               | `gog-select`, `gog-multiselect` or `gog-radio-group`, by what it was for           | by hand |
+| `p-datepicker`, `p-calendar`          | `gog-datepicker`; `gog-calendar` for `inline`      | `dateFormat` is `format`: `dd.mm.yy` becomes `dd.MM.yyyy`                          | auto    |
+| `p-checkbox`                          | `gog-checkbox`                                     | `[value]` with an array works as before                                            | auto    |
+| `p-toggleswitch`                      | `gog-toggle`                                       |                                                                                    | auto    |
+| `p-radiobutton`                       | one `gog-radio-group` for all of them              | those that do not stand together stay                                              | auto    |
+| `p-rating`, `p-slider`                | `gog-rating`, `gog-slider`                         |                                                                                    | auto    |
+| `p-picklist`                          | `gog-picklist`                                     | one list of `options` and a `value`, not two lists that rows move between          | auto    |
+| `p-orderlist`                         | none                                               | `gog-picklist` with `reorder` orders its right list                                | by hand |
+| `p-treeselect`                        | `gog-tree-select`                                  | its value holds keys, not nodes                                                    | by hand |
+| `p-fileupload`                        | `gog-file-upload`                                  | it holds the files; sending them is yours                                          | by hand |
+| `p-colorpicker`, `p-knob`, `p-editor` | none                                               | see [Recipes](#recipes)                                                            | by hand |
 
 ### Data
 

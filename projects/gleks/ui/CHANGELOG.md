@@ -21,6 +21,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`gogPaginate` on `gog-paginator`** — `{ page, pageSize, first }`, once per press, size change or
   `goTo(page)`, and never for a page the app bound itself. One place to load rows from, where `pageChange`
   and `pageSizeChange` made two. `totalRecords` also takes `undefined`, for a response not here yet.
+- **Plain strings and numbers as options**: `[options]="['Kyiv', 'Lviv']"` on `gog-select`, `gog-multiselect`,
+  `gog-autocomplete`, `gog-picklist`, `gog-button-toggle-group` and `gog-radio-group`, with no accessors. They
+  used to be drawn as rows with no text. `migrate-primeng` no longer asks a person to look at such lists.
 - **`gogDropdownValue` on `gog-select`** — a template for the chosen option in the closed field.
 - **Methods for code that holds a component.** `focus()` on `gog-inputfield`, `gog-textarea` and every
   dropdown; `openPanel()` and `closePanel()` on the dropdowns, with `resetFilter()` and `visibleOptions()`

@@ -32,6 +32,8 @@ import {
   type GogSize,
   nextGogControlId,
   readOption,
+  readOptionLabel,
+  readOptionValue,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
 import type { GogDropdownOption } from '@guildofgleks/ui/shared/dropdown';
@@ -267,12 +269,12 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
     const optionValue = this.optionValue();
     const dataKey = this.dataKey();
     return this.options().map((option, index): Row<TOption> => {
-      const value = optionValue === null ? option : readOption(option, optionValue);
+      const value = readOptionValue(option, optionValue);
       return {
         option,
         value,
         key: keyOf(value, dataKey),
-        label: String(readOption(option, this.optionLabel()) ?? ''),
+        label: String(readOptionLabel(option, this.optionLabel()) ?? ''),
         disabled: !!readOption(option, this.optionDisabled()),
         id: `${this.uid}-option-${index}`,
       };

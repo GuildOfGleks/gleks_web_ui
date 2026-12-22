@@ -28,6 +28,8 @@ import {
   handleRovingFocusKeydown,
   isSameOptionValue,
   readOption,
+  readOptionLabel,
+  readOptionValue,
   resolveConfigured,
   resolveRipple,
 } from '@guildofgleks/ui/shared';
@@ -227,7 +229,7 @@ export class GogButtonToggleGroupComponent<
   }
 
   protected labelOf(option: TOption): string {
-    return String(readOption(option, this.optionLabel()) ?? '');
+    return String(readOptionLabel(option, this.optionLabel()) ?? '');
   }
 
   protected iconOf(option: TOption): GogIconName | null {
@@ -236,8 +238,7 @@ export class GogButtonToggleGroupComponent<
   }
 
   protected valueOf(option: TOption): unknown {
-    const accessor = this.optionValue();
-    return accessor === null ? option : readOption(option, accessor);
+    return readOptionValue(option, this.optionValue());
   }
 
   protected isOptionDisabled(option: TOption): boolean {

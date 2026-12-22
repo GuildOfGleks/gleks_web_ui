@@ -20,6 +20,8 @@ import {
   isSameOptionValue,
   nextRovingFocusIndex,
   readOption,
+  readOptionLabel,
+  readOptionValue,
   resolveConfigured,
   resolveCssLengthPx,
   resolveLengthToken,
@@ -175,6 +177,10 @@ export abstract class GogDropdownBase<
   TValue,
   TOption = GogDropdownOption,
 > extends GogDropdownFieldBase<TValue> {
+  /**
+   * Your own objects, read by the accessors below, or plain strings and numbers: `['Kyiv', 'Lviv']`.
+   * A plain option is its own text and value, and a property path is not looked for in it.
+   */
   readonly options = input<readonly TOption[]>([]);
   /**
    * How to read an option's visible text — a property path (`'name'`, `'profile.title'`) or a
@@ -215,7 +221,7 @@ export abstract class GogDropdownBase<
 
   /** An option's visible text, via `optionLabel`. */
   protected labelOf(option: TOption): string {
-    return readOption(option, this.optionLabel());
+    return readOptionLabel(option, this.optionLabel());
   }
 
   /**
@@ -223,8 +229,7 @@ export abstract class GogDropdownBase<
    * itself when `optionValue` is `null`.
    */
   protected override valueOf(option: TOption): unknown {
-    const accessor = this.optionValue();
-    return accessor === null ? option : readOption(option, accessor);
+    return readOptionValue(option, this.optionValue());
   }
 
   /** Whether an option is disabled, via `optionDisabled`. Anything falsy counts as enabled. */

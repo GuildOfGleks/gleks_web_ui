@@ -22,6 +22,8 @@ import {
   GogSize,
   nextGogControlId,
   readOption,
+  readOptionLabel,
+  readOptionValue,
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
 
@@ -57,7 +59,7 @@ export class GogRadioGroupComponent implements ControlValueAccessor, DoCheck {
   /**
    * The choices: your own objects, read through `optionLabel` / `optionValue` / `optionDisabled`
    * like every other collection control. The defaults read `GogRadioOption`'s `label`, `id` and
-   * `disabled`, so `{ id, label }` options work with no accessor at all.
+   * `disabled`, so `{ id, label }` options work with no accessor at all, and so do plain strings and numbers.
    *
    * Not a generic component, unlike `gog-button-toggle-group`: making it one would change the type
    * `TestBed.createComponent(GogRadioGroupComponent)` returns in a consumer's own tests, which a minor
@@ -155,11 +157,11 @@ export class GogRadioGroupComponent implements ControlValueAccessor, DoCheck {
   }
 
   protected labelOf(option: unknown): string {
-    return String(readOption(option as never, this.optionLabel()) ?? '');
+    return String(readOptionLabel(option as never, this.optionLabel()) ?? '');
   }
 
   protected valueOf(option: unknown): string | number {
-    return readOption(option as never, this.optionValue());
+    return readOptionValue(option as never, this.optionValue());
   }
 
   /** The option's own `disabled`, apart from the group's. */

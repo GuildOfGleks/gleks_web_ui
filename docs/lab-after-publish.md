@@ -149,6 +149,8 @@ delete the section too.
 - **`gog-checkbox` group mode** (CHANGELOG 21.21.0, _Added_; `docs/checkbox-group.md`): the
   Checkbox page's API table gains `value`, and a live example of several checkboxes on one
   array control (the showcase's Behaviour section has the shape).
+- **Plain strings and numbers as options** (CHANGELOG 21.21.0, _Added_): a short example on the Select page, and a line
+  on the Multiselect, Autocomplete, Picklist, Button toggle and Radio group pages.
 - **A "Coming from PrimeNG" page** (CHANGELOG 21.21.0, _Added_): render `PRIMENG.md` out of the installed package, as
   the releases page does with `CHANGELOG.md`, and link it from the comparison page and the FAQ.
 - **`gog-accordion-panel` and `[(openId)]`** (CHANGELOG 21.21.0, _Added_; `docs/accordion-panels.md`):

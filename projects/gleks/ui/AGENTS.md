@@ -185,6 +185,9 @@ exist.
   ```html
   <gog-select [options]="members" [optionLabel]="nameOf" [optionValue]="null" [(value)]="member" />
   ```
+  **Plain strings and numbers are options too** (since 21.21.0, `gog-picklist` included): `[options]="['Kyiv', 'Lviv']"`
+  needs no accessors, and the value is the string. A property path is ignored for a plain option; a function is
+  called with it, `[optionLabel]="translate"`.
 - **Global defaults via `GOG_CONFIG` / `provideGogConfig(...)`** — see its own section below.
   Precedence is always: the instance's own input (if set) → `GOG_CONFIG` → the component's
   built-in default.
@@ -1222,7 +1225,7 @@ and multiselect unless noted otherwise):
 | Input                                                  | Type                                    | Default                                                      | Notes                                                                               |
 | ------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `label`, `ariaLabel`, `placeholder`                    | `string`                                | `''`, `''`, `'Select...'`                                    |                                                                                     |
-| `options`                                              | `readonly TOption[]`                    | `[]`                                                         | your own objects                                                                    |
+| `options`                                              | `readonly TOption[]`                    | `[]`                                                         | your own objects, or plain strings and numbers                                      |
 | `optionLabel`                                          | accessor                                | `'name'`                                                     | path or fn                                                                          |
 | `optionValue`                                          | accessor \| `null`                      | `'id'`                                                       | `null` = emit the option object                                                     |
 | `optionDisabled`                                       | accessor                                | `'disabled'`                                                 |                                                                                     |
@@ -1496,15 +1499,15 @@ Model: `checked: boolean`. CVA: yes.
 
 #### `gog-radio-group`
 
-| Input                                            | Type                                                                    | Default                           |
-| ------------------------------------------------ | ----------------------------------------------------------------------- | --------------------------------- |
-| `options`                                        | your objects (`GogRadioOption`'s `{ id, label, disabled? }` by default) | `[]`                              |
-| `optionLabel` / `optionValue` / `optionDisabled` | property path or function                                               | `'label'` / `'id'` / `'disabled'` |
-| `label`, `ariaLabel`, `name`                     | `string`                                                                | `''`                              |
-| `size`                                           | `GogSize \| undefined`                                                  | `'md'`                            |
-| `disabled`, `fullWidth`                          | `boolean`                                                               | `false`                           |
-| `orientation`                                    | `GogOrientation`                                                        | `'vertical'`                      |
-| `errorMessage`, `errorDisplay`                   |                                                                         | `''`, `'manual'`                  |
+| Input                                            | Type                                                                                                  | Default                           |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `options`                                        | your objects, or plain strings and numbers (`GogRadioOption`'s `{ id, label, disabled? }` by default) | `[]`                              |
+| `optionLabel` / `optionValue` / `optionDisabled` | property path or function                                                                             | `'label'` / `'id'` / `'disabled'` |
+| `label`, `ariaLabel`, `name`                     | `string`                                                                                              | `''`                              |
+| `size`                                           | `GogSize \| undefined`                                                                                | `'md'`                            |
+| `disabled`, `fullWidth`                          | `boolean`                                                                                             | `false`                           |
+| `orientation`                                    | `GogOrientation`                                                                                      | `'vertical'`                      |
+| `errorMessage`, `errorDisplay`                   |                                                                                                       | `''`, `'manual'`                  |
 
 Model: `value: string | number | null`. CVA: yes. `optionValue` must give a string or a number,
 since that is what `value` holds; there is no `[optionValue]="null"` here as there is on select.

@@ -29,6 +29,32 @@ export function readOption<TOption, TResult>(
     : (getByPath(option, accessor) as TResult);
 }
 
+/** A string, a number or a boolean: an option with no fields to read, so it is its own text and value. */
+function isPlainOption(option: unknown): boolean {
+  return typeof option === 'string' || typeof option === 'number' || typeof option === 'boolean';
+}
+
+/** An option's text. A property path means nothing to a plain option; a function still gets it. */
+export function readOptionLabel<TOption>(
+  option: TOption,
+  accessor: GogOptionAccessor<TOption, string>,
+): string {
+  return typeof accessor !== 'function' && isPlainOption(option)
+    ? String(option)
+    : readOption(option, accessor);
+}
+
+/** The value an option stands for: what the accessor reads, or the option itself for `null` or a plain one. */
+export function readOptionValue<TOption, TResult>(
+  option: TOption,
+  accessor: GogOptionAccessor<TOption, TResult> | null,
+): TOption | TResult {
+  if (accessor === null) return option;
+  return typeof accessor !== 'function' && isPlainOption(option)
+    ? option
+    : readOption(option, accessor);
+}
+
 /**
  * Whether two resolved option values refer to the same option.
  *

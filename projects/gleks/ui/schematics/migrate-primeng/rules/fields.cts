@@ -446,7 +446,7 @@ export const slider = guarded((el) => {
 
 // --- Lists ----------------------------------------------------------------------
 
-/** PrimeNG falls back to `label` and `value`, or to the option itself; here both are named. */
+/** PrimeNG falls back to `label` and `value`, or to the option itself, as a plain one is here too. */
 function accessors(el: El): void {
   const { attrs } = el;
   if (attrs.has('optionLabel')) {
@@ -455,9 +455,6 @@ function accessors(el: El): void {
   }
   attrs.set('optionLabel', 'label');
   if (!attrs.has('optionValue')) attrs.set('optionValue', 'value');
-  el.todo(
-    'options are read as { label, value }: for plain strings or numbers pass functions to optionLabel and optionValue',
-  );
 }
 
 const SLOT_CONTEXT = new Set(['index', 'selected', 'disabled', 'label']);

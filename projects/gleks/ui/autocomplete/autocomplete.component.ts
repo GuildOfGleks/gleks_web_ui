@@ -284,7 +284,7 @@ export class GogAutocompleteComponent<
     const listed = this.options().find((option) => this.sameValue(this.valueOf(option), value));
     // With `optionValue` null the value is an option itself, so it can be named when the list does
     // not hold it: one set before the first search, or one the next search did not return.
-    const own = this.optionValue() === null && typeof value === 'object' ? value : null;
+    const own = this.optionValue() === null ? value : null;
     return listed ?? (own as TOption | null);
   });
   protected readonly selectedLabel = computed(() => {
