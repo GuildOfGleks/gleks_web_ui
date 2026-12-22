@@ -52,6 +52,10 @@ const API_METHODS: readonly ApiRow[] = [
     description: 'Closes it, and says whether focus goes back to the trigger.',
   },
   { name: 'toggle(trigger: HTMLElement)', description: 'What the trigger directive calls.' },
+  {
+    name: 'isOpenFrom(trigger: HTMLElement)',
+    description: 'Whether trigger is the element the popover is open from.',
+  },
   { name: 'isOpen', description: 'A signal, true while the panel is rendered.' },
 ];
 

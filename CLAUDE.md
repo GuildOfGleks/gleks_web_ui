@@ -174,7 +174,9 @@ package in test environments only. It is not a precedent — ask before another.
 21.21.0's section, which cannot start until that version is on npm. Each pass since 21.15.0 re-measured this library's column on the
 comparison page (at 21.20.0: 179.5 KB gzipped for the whole library, 102.0 KB for button, select, dialog and
 table; **bundle outside the repository, or with `tsconfigRaw: '{}'`** — the root `tsconfig.json` paths
-point `@guildofgleks/ui` at `dist/`, and esbuild follows them) (Material and PrimeNG stay at their 2026-09-13 figures).
+point `@guildofgleks/ui` at `dist/`, and esbuild follows them) (Material 22.3.4 and
+PrimeNG 21.1.10 were measured the same day; by the owner's decision PrimeNG is compared on its
+**latest version for Angular 21**, not its latest major).
 The 21.13.0 pass covered: the three entry points in every page's code samples and in the lab's own
 imports; `virtualize` documented on the Select, Multiselect, Autocomplete and Table pages with live
 demos, and in the Global Config table; a new Alert page; the FAQ (which said nothing virtualizes,
