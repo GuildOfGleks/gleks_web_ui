@@ -60,6 +60,12 @@ const API_METHODS: readonly ApiRow[] = [
     name: 'close(restoreFocus = true)',
     description: 'Closes and, unless told otherwise, returns focus to the trigger.',
   },
+  {
+    name: "openAt({ x, y }, returnFocusTo: HTMLElement, focus?: 'first' | 'last')",
+    description:
+      'Opens at a point of the viewport instead of under a trigger, and closes when the page scrolls. For a right-click, gog-context-menu does this for you.',
+    since: '21.20.0',
+  },
   { name: 'toggle(trigger: HTMLElement)', description: 'What the trigger directive calls.' },
   {
     name: 'isOpenFrom(trigger: HTMLElement)',

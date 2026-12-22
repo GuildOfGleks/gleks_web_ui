@@ -18,10 +18,9 @@
       Import <code>TableComponent</code> and <code>GogColumn</code> from
       <code>@guildofgleks/ui/table</code>, then declare one <code>&lt;gog-column&gt;</code> per
       field as content — the columns live in your template, not a config array. The entry point
-      carries the column template directives and the table's event types too, and lets a table used
-      only behind a lazy route keep its own code out of the initial bundle; what it imports from the
-      root package (paginator, select, checkbox, scroll, spinner) loads wherever the root package
-      already does.
+      carries the column template directives and the table's event types too, and a table used only
+      behind a lazy route ships in that route's chunk, with the paginator, select, checkbox, scroll
+      area and spinner it draws.
     </p>
     <app-markdown [markdown]="importSnippet" />
 

@@ -15,9 +15,8 @@
       Import <code>DialogComponent</code> and mount <code>&lt;gog-dialog /&gt;</code> once, near the
       root of the app. Every <code>DialogService.open()</code> renders through that one outlet. Both
       come from <code>@guildofgleks/ui/dialog</code>, with the confirmation dialog and the dialog
-      tokens — a dialog opened only behind a lazy route keeps its own code out of the initial
-      bundle. What it imports from the root package (the button, icon and scroll area it renders)
-      loads wherever the root package already does.
+      tokens. A dialog opened only behind a lazy route ships in that route's chunk, with the button,
+      icon and scroll area it renders.
     </p>
     <app-markdown [markdown]="importSnippet" />
 
