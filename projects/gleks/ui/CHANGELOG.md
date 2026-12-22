@@ -49,6 +49,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   names they have here: before, they compiled and failed in front of a reader. Components declared in an
   `NgModule` get their imports there. The report names directives, `querySelector` strings and stylesheets
   that still look for PrimeNG's markup.
+- **`PRIMENG.md` in the package**: what each PrimeNG component and service is here, recipes for the ones without
+  a counterpart, and which token replaces which `.p-*` rule or `--p-*` variable.
 - **`ng g @guildofgleks/ui:migrate-primeng`** — rewrites PrimeNG components in an app's templates as
   this library's and swaps the imports: buttons, fields, tables, dialogs, tabs, tooltips, icons and more.
   What it cannot convert stays as it was, with a `TODO(gog-migrate)` comment and a line in

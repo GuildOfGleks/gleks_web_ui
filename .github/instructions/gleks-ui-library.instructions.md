@@ -353,7 +353,7 @@ honest the same way: make it fail on purpose once.
    `agent-workflow.instructions.md` for the rule and for the discipline of deleting entries
    once they are done. New API, a lab statement the change makes untrue, a moved path: all of
    it goes in that file, grouped under the release that unblocks it.
-10. **Update the documentation that ships inside the package.** Four files are published to npm
+10. **Update the documentation that ships inside the package.** Five files are published to npm
     alongside the code (`ng-package.json`'s `assets`), and a public API change is not done until
     they agree with it. They are not interchangeable — each answers a different question:
 
@@ -361,6 +361,7 @@ honest the same way: make it fail on purpose once.
 | -------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `README.md`    | the npm landing page — install, setup, theming, global config, the shape of the library | setup changes, a concept appears (a new config key, a new cross-cutting behaviour), the component inventory moves                                                                          |
 | `AGENTS.md`    | the per-component API reference an AI agent reads while building an app on the package  | **any** input, output, slot, type, service method or default changes — this is the file that goes stale first and silently                                                                 |
+| `PRIMENG.md`   | the map from PrimeNG: components, services, recipes, `.p-*` rules to tokens             | a component gains a counterpart, or `migrate-primeng` a rule; its tests fail on a tag or token the page gets wrong                                                                         |
 | `TOKENS.md`    | the generated token catalogue                                                           | never by hand — run `npm run generate:tokens` after editing `theme.css`                                                                                                                    |
 | `CHANGELOG.md` | the release history                                                                     | per step 11 below — it ships so the docs site can render the notes for the exact version a reader installed, which is why its headings and wording are consumer-facing, not internal notes |
 

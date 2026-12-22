@@ -88,7 +88,8 @@ utility classes, so without it components render unstyled:
 `imports` beside them. Options: `--path` (a folder), `--components` (rules, comma-separated), `--report`
 (default `gog-migration-report.md`), `--dry-run`. Both libraries can run in one app. Then work through
 every `TODO(gog-migrate)` in the templates and the report, and build: a template reference to a converted
-component (`table.filterGlobal()`) no longer compiles.
+component (`table.filterGlobal()`) no longer compiles. **`PRIMENG.md`, beside this file, maps every PrimeNG
+component, `.p-*` rule and `--p-*` variable** and has recipes for what has no counterpart.
 
 `MessageService`, `ConfirmationService` and `DialogService` move to `@guildofgleks/ui/primeng-compat` in
 a run over the whole app (no `--path`, and no `--components` or one with `service`). That entry point has

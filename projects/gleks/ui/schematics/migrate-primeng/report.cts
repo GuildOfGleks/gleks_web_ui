@@ -48,7 +48,8 @@ export class Report {
       `Converted ${this.total} elements in ${this.files.size} files. ` +
         `${this.of('todo').length} places need a person, ${this.of('left').length} were left as they were.`,
       '',
-      'Build the app next: what the types can catch, they will.',
+      'Build the app next: what the types can catch, they will. What each component is here, recipes for what has no',
+      'counterpart and tokens for `.p-*` rules are in `node_modules/@guildofgleks/ui/PRIMENG.md`.',
       '',
     ];
     if (this.needsOutlet) {
@@ -91,7 +92,7 @@ export class Report {
       out.push(
         '## Stylesheets that name PrimeNG',
         '',
-        'These rules find nothing in a converted component. Most looks are a `--gog-*` token now.',
+        'These rules find nothing in a converted component. PRIMENG.md says which token replaces which.',
         '',
       );
       for (const [file, names] of [...this.styles].sort(([a], [b]) => a.localeCompare(b))) {

@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { Tree } from '@angular-devkit/schematics';
 import { SchematicTestRunner } from '@angular-devkit/schematics/testing';
+
+import { BY_HAND } from './by-hand.cjs';
+import { ruleSet } from './rules/index.cjs';
+import { ServicePlan } from './services.cjs';
 
 const collectionPath = path.join(__dirname, '../collection.json');
 const HTML = '/src/app/a.html';
@@ -1119,4 +1124,25 @@ test("an autocomplete's search handler takes what the search passes", async () =
   assert.match(html, /\(gogSearch\)="find\(\{ query: \$event \}\)"/);
   assert.match(ts, /find\(event: \{ query: string \}\)/);
   assert.doesNotMatch(ts, /primeng/);
+});
+
+// Run from the workspace root, as `npm run test:schematics` does.
+const guide = readFileSync('projects/gleks/ui/PRIMENG.md', 'utf8');
+
+test('PRIMENG.md names every tag there is a rule or a reason for', () => {
+  const tags = new Set([...Object.keys(BY_HAND), ...ruleSet([], {} as ServicePlan).tags.keys()]);
+  // Parts of what the page names: `p-accordion` and its panels.
+  const parts = new Set(['p-accordionpanel']);
+  const missing = [...tags].filter((tag) => !parts.has(tag) && !guide.includes(`\`${tag}\``));
+  assert.deepEqual(missing, []);
+});
+
+test('PRIMENG.md names only tokens there are', () => {
+  const css = readFileSync('projects/gleks/ui/src/styles/theme.css', 'utf8');
+  const named = [...new Set(guide.match(/--gog-[a-z0-9-]+/g))];
+  assert.ok(named.length > 50);
+  assert.deepEqual(
+    named.filter((token) => !css.includes(`  ${token}:`)),
+    [],
+  );
 });

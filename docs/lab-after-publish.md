@@ -148,8 +148,9 @@ delete the section too.
   own dark-class toggle) where the Theming page talks about PrimeNG.
 - **`gog-checkbox` group mode** (CHANGELOG 21.21.0, _Added_; `docs/checkbox-group.md`): the
   Checkbox page's API table gains `value`, and a live example of several checkboxes on one
-  array control (the showcase's Behaviour section has the shape). The PrimeNG mapping, once it
-  exists, maps `p-checkbox [value]` straight to it.
+  array control (the showcase's Behaviour section has the shape).
+- **A "Coming from PrimeNG" page** (CHANGELOG 21.21.0, _Added_): render `PRIMENG.md` out of the installed package, as
+  the releases page does with `CHANGELOG.md`, and link it from the comparison page and the FAQ.
 - **`gog-accordion-panel` and `[(openId)]`** (CHANGELOG 21.21.0, _Added_; `docs/accordion-panels.md`):
   the Accordion page gains the panel's API table, the `openId` row and two live examples — sections
   with their own markup, and a stepwise form driven by `openId` (the showcase's Content and Behaviour

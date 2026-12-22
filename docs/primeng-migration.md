@@ -25,7 +25,7 @@ deprecated alias, and the alias goes in 22.0.0.
 | 1     | Consistency gaps in shipped components (no new component)   | done        |
 | 2     | Decisions the owner takes before phases 3–5 start           | decided     |
 | 3     | Missing capabilities in existing components                 | done        |
-| 4     | New components                                              | in progress |
+| 4     | New components                                              | done        |
 | 5     | Migration tooling (schematic, compat entry point, docs map) | in progress |
 
 ---
@@ -307,14 +307,15 @@ Shapes proposed for what is not done yet are in `docs/component-proposals.md`; n
   point triggers `check:install` and needs a `SMOKE` page.
 - **`ng-update` migrations** for the library's own future breaking changes
   (`"ng-update": { "migrations": … }`), so 22.0.0's alias removals arrive as a migration.
-- **A PrimeNG → gog mapping** in the docs (selector, inputs, outputs, templates, and what is
+- **A PrimeNG → gog mapping** — **done 2026-12-22**, as `PRIMENG.md` inside the package, with the recipes and the
+  styling table below; the schematic's tests hold it to the rules and to `theme.css`. The plan was (selector, inputs, outputs, templates, and what is
   ignored). Already-equivalent pairs: fieldset → `gog-panel` collapsible, message → `gog-alert`,
   selectbutton → `gog-button-toggle`, scrollpanel → `gog-scroll`, progressspinner → `gog-spinner`,
   toggleswitch → `gog-toggle`, inputmask → `gogMask`, overlaybadge → `gogBadge`, password →
   `gog-inputfield type="password"`, iconfield/inputicon → `iconStart`/`iconEnd`, inputgroup addon
   → `gogInputAddonStart`/`End`. The lab page for it goes into `docs/lab-after-publish.md`, not
   into the lab.
-- **Documented, stable styling hooks** — the surveyed app has 1840 `.p-*` selectors in 147 files.
+- **Documented, stable styling hooks** — **done 2026-12-22**, _Stylesheets_ in `PRIMENG.md`. The surveyed app has 1840 `.p-*` selectors in 147 files.
   The token contract is the answer for most of them; the doc says which token replaces which kind
   of override.
 - **A theme generator from a PrimeNG `definePreset(Aura, …)`** to `--gog-*` CSS, including a

@@ -17,7 +17,7 @@ This is not a style preference on either side — the two audiences are differen
 has one reader, who works in Russian. The repository is a published npm package read by consumers
 who never see this conversation, so **every byte committed stays English**: code, identifiers,
 comments, commit messages, `CHANGELOG.md`, the `docs/` plans, the `.github/instructions/` files,
-and the three documents that ship inside the package (`README.md`, `AGENTS.md`, `TOKENS.md`).
+and the documents that ship inside the package (`README.md`, `AGENTS.md`, `PRIMENG.md`, `TOKENS.md`).
 User-visible strings in `ui-showcase` are English too — it is the documentation the lab quotes.
 
 So: explain in Russian what you are about to do, then write it in English. A Russian comment in a
@@ -57,8 +57,8 @@ files you are about to touch:
 | `ui-showcase.instructions.md`      | anything under `projects/ui-showcase`                                                |
 | `gleks-ui-lab.instructions.md`     | anything under `projects/gleks-ui-lab` — page outline, examples, demo layout         |
 
-Three documents ship **inside the npm package** and count as part of the library, not as notes
-about it: `README.md`, `AGENTS.md` and `TOKENS.md` (generated). `CHANGELOG.md` stays in the repo.
+Four documents ship **inside the npm package** and count as part of the library, not as notes
+about it: `README.md`, `AGENTS.md`, `PRIMENG.md` and `TOKENS.md` (generated). `CHANGELOG.md` stays in the repo.
 `AGENTS.md` is the per-component API reference an agent reads while building an app on the
 package — it is the one that goes stale first and without any build failing, so **any change to
 an input, output, slot, type, service method or default edits it in the same change.** See

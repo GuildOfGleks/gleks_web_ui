@@ -24,11 +24,10 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-**Phase 5, the rest of the migration tooling.** The `migrate-primeng` schematic is built
-(`docs/migrate-primeng.md`). Its part 4 and `primeng-compat` are done (2026-12-18, `docs/primeng-compat.md`); next is a trial run on a second real app. Phase 4 has no component left to build: the tree in `gog-table`
-(`docs/table-tree.md`), `gog-nav-menu` (`docs/nav-menu.md`) and `gog-splitter` (`docs/splitter.md`) were done on
-2026-12-17, and the owner left `gog-listbox` out. What remains of it is the recipes in
-`docs/component-proposals.md`, which can go with phase 5's mapping page.
+**The plan of 21.21.0 is done; the release is the owner's to cut.** `npm run check:install` passed on 2026-12-22
+over everything on the branch. Run it again only if an entry point, an export, a stylesheet path or the schematics'
+packaging changes before that. Then `docs/lab-after-publish.md`, and the three components chosen in
+`docs/component-proposals.md`, `gog-drawer` first.
 
 ## Done on the branch
 
@@ -52,16 +51,14 @@ From a look at the showcase. Each is done when its line says so.
 
 ## What is left, in order
 
-1. **Phase 4** — the recipes only.
+1. **Phase 4** and its recipes: done.
 2. **What a second PrimeNG app asked for** (`docs/backlog.md`, _Features_): done (2026-12-22):
    `maximizable` on `gog-dialog`, the second header row, which was filters, and the missing `migrate-primeng` rules,
    run over a copy of a real app. Its last wish, a filter by one column, is `showColumnFilters` on `gog-table`.
-3. **Phase 5** — the PrimeNG → gog mapping page with the recipes, and which token replaces which `.p-*` override.
+3. **Phase 5** — the mapping page is done (2026-12-22, `PRIMENG.md`).
    `ng-update` migrations and the theme generator can wait for a later version; the owner has not decided.
-4. **Before the owner publishes** — `npm run check:install`, once, after the last new entry point (the new
-   schematic triggers it too). New in
-   21.21.0 so far: input-group, numberfield, otp, picklist, menubar, split-button, tree, tree-select, nav-menu, splitter, carousel, image-viewer, video-player, and the
-   internal `shared/tree`. The script's `SMOKE` table may want pages for them.
+4. **`npm run check:install`** — passed 2026-12-22: 15 new public entry points, no export removed, 112.91 kB initial
+   transfer. Every per-component entry point is on its generated `/subpaths` page.
 5. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
    The confirm popup, the menus, the tree and the tree select were run in Chrome 109 and 149.
 

@@ -130,6 +130,9 @@ move to `@guildofgleks/ui/primeng-compat`, which has PrimeNG's calls over this l
 whole app. Build the app afterwards: code that called a PrimeNG component through a template
 reference no longer compiles.
 
+`PRIMENG.md`, beside this file in the package, has the rest: what each PrimeNG component is here, recipes for
+the ones without a counterpart, and which token replaces which `.p-*` rule in your stylesheets.
+
 ## Right-to-left
 
 **RTL is supported.** Set `dir="rtl"` on `<html>` (or on any subtree) and every component
