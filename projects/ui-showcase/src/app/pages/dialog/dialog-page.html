@@ -138,6 +138,31 @@
       <p class="dialog-window-demo__text">A non-modal window: no dim, no focus trap.</p>
     </gog-dialog>
 
+    <h3>maximizable</h3>
+    <p class="dialog-page__note">
+      A button beside the close button makes the dialog fill the window and puts it back;
+      <code>[(maximized)]</code> follows it, and sets it. While it fills the window it cannot be
+      dragged. It is not reset on closing, so the dialog opens again the way it was left.
+      <code>--gog-dialog-maximized-inset</code> is the room it leaves for an app's own top bar.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="reportOpen.set(true)">
+        Open a maximizable gog-dialog
+      </button>
+      <code>maximized: {{ reportMaximized() }}</code>
+    </div>
+    <gog-dialog
+      [(open)]="reportOpen"
+      [(maximized)]="reportMaximized"
+      maximizable
+      title="Quarterly report"
+      width="28rem"
+    >
+      <p class="dialog-window-demo__text">
+        {{ reportMaximized() ? 'The whole window is yours.' : 'Drag me by the header.' }}
+      </p>
+    </gog-dialog>
+
     <h3>injector: what the content can inject</h3>
     <p class="dialog-page__note">
       This page provides a <code>PageScopeService</code> in its own <code>providers</code>, as a
@@ -198,8 +223,10 @@
       </table>
     </div>
     <p class="dialog-page__note">
-      The one <code>GOG_CONFIG</code> key is <code>labels.closeDialog</code>, read by the outlet —
-      which sits in the app root, so it is app-wide. Per dialog, <code>closeAriaLabel</code> wins.
+      The <code>GOG_CONFIG</code> keys are <code>labels.closeDialog</code>,
+      <code>labels.maximizeDialog</code> and <code>labels.restoreDialog</code>, read by the outlet —
+      which sits in the app root, so they are app-wide. Per dialog, <code>closeAriaLabel</code> wins
+      over the first.
     </p>
   </app-doc-section>
 

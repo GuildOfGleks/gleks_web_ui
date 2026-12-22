@@ -540,4 +540,35 @@ describe('GogDynamicDialogComponent', () => {
       expect(dialog.offsetY).toBe(0);
     });
   });
+
+  it('opens maximized without a button, and gives the content and the opener the state', async () => {
+    const handle = dialogService.open({
+      title: 'Report',
+      component: InjectingContentComponent,
+      data: { label: 'x' },
+      maximized: true,
+      width: '20rem',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const panel = root.querySelector('.gog-dialog__panel') as HTMLElement;
+    const header = root.querySelector('.gog-dialog__header') as HTMLElement;
+    expect(root.querySelector('.gog-dialog__maximize')).toBeNull();
+    expect(handle.maximized()).toBe(true);
+    expect(panel.classList).toContain('gog-dialog__panel--maximized');
+    expect(header.classList).not.toContain('gog-dialog__header--draggable');
+
+    const move = (type: string, at: number) =>
+      new MouseEvent(type, { bubbles: true, clientX: at, clientY: at });
+    header.dispatchEvent(move('pointerdown', 0));
+    document.dispatchEvent(move('pointermove', 50));
+    document.dispatchEvent(move('pointerup', 50));
+    expect(dialogService.dialogs()[0].offsetX).toBe(0);
+
+    handle.setMaximized(false);
+    fixture.detectChanges();
+    expect(panel.style.width).toBe('20rem');
+    expect(header.classList).toContain('gog-dialog__header--draggable');
+  });
 });

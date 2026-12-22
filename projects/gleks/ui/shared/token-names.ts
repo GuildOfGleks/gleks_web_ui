@@ -803,6 +803,8 @@ export type GogTokenName =
   | '--gog-dialog-header-gap'
   | '--gog-dialog-header-padding'
   | '--gog-dialog-max-height'
+  | '--gog-dialog-maximized-inset'
+  | '--gog-dialog-maximized-radius'
   | '--gog-dialog-min-width'
   | '--gog-dialog-offset-x'
   | '--gog-dialog-offset-y'
@@ -3228,6 +3230,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-dialog-header-gap',
       '--gog-dialog-header-padding',
       '--gog-dialog-max-height',
+      '--gog-dialog-maximized-inset',
+      '--gog-dialog-maximized-radius',
       '--gog-dialog-min-width',
       '--gog-dialog-radius',
       '--gog-dialog-title-font-size',

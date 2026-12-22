@@ -353,6 +353,9 @@ export interface GogGlobalConfig {
     hidePassword?: string;
     /** Close buttons on the two service-driven overlays. */
     closeDialog?: string;
+    /** The button of a `maximizable` dialog, before the press and after it. */
+    maximizeDialog?: string;
+    restoreDialog?: string;
     /** `ConfirmService`'s confirming button, where the call names none; the other one is `cancel`. */
     confirm?: string;
     closeToast?: string;

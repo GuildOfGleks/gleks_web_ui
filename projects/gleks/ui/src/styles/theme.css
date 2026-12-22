@@ -1346,6 +1346,9 @@
   --gog-dialog-radius: var(--gog-radius);
   --gog-dialog-min-width: 320px;
   --gog-dialog-max-height: 90vh;
+  /* What a maximized dialog leaves around it, as `padding` takes it: `4rem 0 0` keeps a top bar. */
+  --gog-dialog-maximized-inset: 0px;
+  --gog-dialog-maximized-radius: 0px;
   --gog-dialog-header-padding: var(--gog-space-16) var(--gog-space-20) var(--gog-space-16);
   --gog-dialog-header-gap: var(--gog-space-12);
   --gog-dialog-header-border-color: var(--gog-border-color);

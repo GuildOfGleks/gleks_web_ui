@@ -8,6 +8,7 @@ import type { DialogHandle } from '@guildofgleks/ui/dialog';
 export class DynamicDialogRef<_ComponentType = any> {
   private readonly closed = new Subject<any>();
   private readonly destroyed = new Subject<any>();
+  private readonly resized = new Subject<any>();
   private handle: DialogHandle<any> | null = null;
 
   /**
@@ -17,12 +18,20 @@ export class DynamicDialogRef<_ComponentType = any> {
   readonly onClose: Observable<any> = this.closed.asObservable();
   readonly onDestroy: Observable<any> = this.destroyed.asObservable();
 
+  /** `{ maximized }`, when the reader makes the dialog fill the window or puts it back. */
+  readonly onMaximize: Observable<any> = this.resized.asObservable();
+
   close(result?: any): void {
     this.handle?.close(result);
   }
 
   destroy(): void {
     this.close();
+  }
+
+  /** Tells `onMaximize`. As in PrimeNG, it does not change the dialog itself. */
+  maximize(value: any): void {
+    this.resized.next(value);
   }
 
   /** Called by `DialogService`. */
@@ -33,6 +42,7 @@ export class DynamicDialogRef<_ComponentType = any> {
       this.closed.complete();
       this.destroyed.next(null);
       this.destroyed.complete();
+      this.resized.complete();
     });
   }
 }

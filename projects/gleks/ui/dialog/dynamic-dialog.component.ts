@@ -16,6 +16,8 @@ import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 /** Built-in default, used when neither `DialogConfig` nor `GOG_CONFIG.labels` supplies one. */
 const DEFAULT_CLOSE_LABEL = 'Close dialog';
+const DEFAULT_MAXIMIZE_LABEL = 'Maximize dialog';
+const DEFAULT_RESTORE_LABEL = 'Restore dialog size';
 
 /**
  * The single outlet every dialog renders into — `DialogService.open(...)` and every
@@ -96,6 +98,8 @@ export class GogDynamicDialogComponent {
               provide: DIALOG_REF,
               useValue: {
                 close: (result?: unknown) => this.dialogService.close(dialog, result),
+                maximized: dialog.maximized.asReadonly(),
+                setMaximized: (maximized: boolean) => dialog.maximized.set(maximized),
               },
             },
           ],
@@ -112,6 +116,18 @@ export class GogDynamicDialogComponent {
       this.globalConfig.labels?.closeDialog,
       DEFAULT_CLOSE_LABEL,
     );
+  }
+
+  /** Names what a press does next, so the state needs no `aria-pressed` beside it. */
+  protected maximizeLabel(dialog: OpenDialog): string {
+    const labels = this.globalConfig.labels;
+    return dialog.maximized()
+      ? (labels?.restoreDialog ?? DEFAULT_RESTORE_LABEL)
+      : (labels?.maximizeDialog ?? DEFAULT_MAXIMIZE_LABEL);
+  }
+
+  protected hasHeader({ config }: OpenDialog): boolean {
+    return !!config.title || config.closable !== false || !!config.maximizable;
   }
 
   /** `ariaLabelledBy` when given, else the shown title's id, else nothing. */
@@ -182,7 +198,7 @@ export class GogDynamicDialogComponent {
   }
 
   protected startDrag(event: PointerEvent, dialog: OpenDialog): void {
-    if (dialog.config.draggable === false) return;
+    if (!this.isDraggable(dialog)) return;
     if (event.button !== 0) return;
     if ((event.target as HTMLElement | null)?.closest('button')) return;
 
@@ -216,10 +232,7 @@ export class GogDynamicDialogComponent {
   }
 
   protected isDraggable(dialog: OpenDialog): boolean {
-    return (
-      dialog.config.draggable !== false &&
-      (dialog.config.title !== undefined || dialog.config.closable !== false)
-    );
+    return dialog.config.draggable !== false && !dialog.maximized() && this.hasHeader(dialog);
   }
 
   private get dialogDocument(): Document {

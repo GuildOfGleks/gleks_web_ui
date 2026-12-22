@@ -85,6 +85,7 @@ const OUTERMOST = new Map([
   ['checkbox', 'the box is the control'],
   ['chip', 'sits in the consumer layout'],
   ['dialog', 'floats over the page, inside nothing'],
+  ['dialog-maximized', 'the same panel, filling the window'],
   ['input', 'the field box is the control'],
   ['input-group', 'the row of joined controls is the outermost box'],
   ['select', 'the field box is the control'],

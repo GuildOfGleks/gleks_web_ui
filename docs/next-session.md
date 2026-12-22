@@ -53,8 +53,8 @@ From a look at the showcase. Each is done when its line says so.
 ## What is left, in order
 
 1. **Phase 4** — the recipes only.
-2. **What a second PrimeNG app asked for** (`docs/backlog.md`, _Features_): `maximizable` on
-   `gog-dialog`, then a second title row in `gog-table`. The missing `migrate-primeng` rules are done (2026-12-22)
+2. **What a second PrimeNG app asked for** (`docs/backlog.md`, _Features_): a second title row in
+   `gog-table`. `maximizable` on `gog-dialog` is done (2026-12-22). The missing `migrate-primeng` rules are done (2026-12-22)
    and were run over a copy of a real app.
 3. **Phase 5** — the PrimeNG → gog mapping page with the recipes, and which token replaces which `.p-*` override.
    `ng-update` migrations and the theme generator can wait for a later version; the owner has not decided.

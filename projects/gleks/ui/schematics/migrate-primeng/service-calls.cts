@@ -23,7 +23,6 @@ const MISSING = new Set([
   'onDragEnd',
   'onResizeInit',
   'onResizeEnd',
-  'onMaximize',
   'messageObserver',
   'clearObserver',
   'requireConfirmation$',
@@ -118,7 +117,7 @@ function confirmation(object: typescript.ObjectLiteralExpression, target: CallTa
 
 function dialog(object: typescript.ObjectLiteralExpression, target: CallTarget): void {
   const found = members(target.ts, object);
-  for (const name of ['footer', 'templates', 'maximizable']) {
+  for (const name of ['footer', 'templates']) {
     const property = found.get(name);
     if (property && !/:\s*(false|undefined|null)$/.test(property.getText())) {
       target.say('todo', property, name, 'dialogs have no counterpart for it');

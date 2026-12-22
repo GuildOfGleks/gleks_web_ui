@@ -61,7 +61,18 @@ export function dialog(el: El): string | null {
       el.check('(openChange) tells of the reader closing it, not of the app setting it closed');
     } else el.todo(`(onHide) was "${statement}": do it in (openChange) when $event is false`);
   }
-  el.dropFeatures('onShow', 'onMaximize', 'onResizeInit', 'onResizeEnd', 'onDragEnd');
+  const maximize = attrs.takeEvent('onMaximize');
+  if (maximize) {
+    const statement = is.mapEvent(
+      maximize.value ?? '',
+      { maximized: '$event' },
+      '{ maximized: $event }',
+    );
+    if (statement === null) {
+      el.todo(`(onMaximize)="${maximize.value}": (maximizedChange) has the boolean alone`);
+    } else attrs.on('maximizedChange', statement);
+  }
+  el.dropFeatures('onShow', 'onResizeInit', 'onResizeEnd', 'onDragEnd');
 
   const header = el.takeSlot('header');
   const title = attrs.take('header');
@@ -103,7 +114,6 @@ export function dialog(el: El): string | null {
     'rtl',
     'showHeader',
   );
-  el.dropFeatures('maximizable');
 
   const content = el.takeSlot('content');
   const footer = el.takeSlot('footer');

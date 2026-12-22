@@ -27,6 +27,8 @@ export const DIALOG_API: readonly DocApi[] = [
       { name: 'closeOnEscape', type: 'boolean | undefined', default: 'undefined — as closable' },
       { name: 'closeOnBackdrop', type: 'boolean | undefined', default: 'undefined — as closable' },
       { name: 'draggable', type: 'boolean', default: 'true' },
+      { name: 'maximizable', type: 'boolean', default: 'false' },
+      { name: 'maximized', type: 'boolean (model)', default: 'false' },
       { name: 'role', type: "'dialog' | 'alertdialog'", default: "'dialog'" },
       { name: 'width', type: 'string | undefined', default: "undefined — 'auto'" },
       { name: 'maxWidth', type: 'string | undefined', default: "undefined — '90vw'" },
@@ -38,7 +40,10 @@ export const DIALOG_API: readonly DocApi[] = [
         default: "GOG_CONFIG.labels.closeDialog, then 'Close dialog'",
       },
     ],
-    outputs: [{ name: 'openChange', payload: 'boolean' }],
+    outputs: [
+      { name: 'openChange', payload: 'boolean' },
+      { name: 'maximizedChange', payload: 'boolean' },
+    ],
   },
   { type: GogConfirmationDialogComponent, inputs: [], outputs: [] },
 ];
@@ -58,6 +63,8 @@ export const DIALOG_CONFIG_ROWS: readonly {
   { name: 'closeOnEscape', type: 'boolean', default: 'as closable' },
   { name: 'closeOnBackdrop', type: 'boolean', default: 'as closable' },
   { name: 'draggable', type: 'boolean', default: 'true — needs a header to drag by' },
+  { name: 'maximizable', type: 'boolean', default: 'false' },
+  { name: 'maximized', type: 'boolean', default: 'false' },
   {
     name: 'ariaLabelledBy',
     type: 'string',

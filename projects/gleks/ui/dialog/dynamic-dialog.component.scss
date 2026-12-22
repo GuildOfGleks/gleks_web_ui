@@ -45,6 +45,25 @@
   transform: translate3d(var(--gog-dialog-offset-x, 0px), var(--gog-dialog-offset-y, 0px), 0);
 }
 
+/* Fills the window less `--gog-dialog-maximized-inset`, which an app sets to keep its own top bar in
+   view. A drag is kept, and applies again when the dialog is put back. */
+.gog-dialog__backdrop--maximized {
+  padding: var(--gog-dialog-maximized-inset);
+}
+
+.gog-dialog__panel--maximized {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  max-height: none;
+  border-radius: var(--gog-dialog-maximized-radius);
+  transform: none;
+}
+
+.gog-dialog__panel--maximized .gog-dialog__body {
+  max-height: none;
+}
+
 .gog-dialog__header {
   display: flex;
   align-items: center;
@@ -70,7 +89,13 @@
   line-height: var(--gog-dialog-title-line-height);
 }
 
-.gog-dialog__close {
+.gog-dialog__maximize {
+  /* Beside the close button, with a title or without one. */
+  margin-inline-start: auto;
+}
+
+.gog-dialog__close,
+.gog-dialog__maximize {
   justify-content: center;
   width: var(--gog-dialog-close-size);
   height: var(--gog-dialog-close-size);
@@ -84,17 +109,20 @@
   line-height: var(--gog-dialog-close-line-height);
 }
 
-.gog-dialog__close gog-icon {
+.gog-dialog__close gog-icon,
+.gog-dialog__maximize gog-icon {
   font-size: var(--gog-dialog-close-font-size);
 }
 
-.gog-dialog__close:hover {
+.gog-dialog__close:hover,
+.gog-dialog__maximize:hover {
   color: var(--gog-dialog-close-hover-color);
   border-color: var(--gog-dialog-close-hover-border);
   background: var(--gog-dialog-close-hover-bg);
 }
 
-.gog-dialog__close:focus-visible {
+.gog-dialog__close:focus-visible,
+.gog-dialog__maximize:focus-visible {
   outline: var(--gog-dialog-close-focus-ring-width) solid var(--gog-dialog-close-focus-ring);
   outline-offset: var(--gog-dialog-close-focus-ring-offset);
 }
@@ -143,7 +171,8 @@
 @media (prefers-reduced-motion: reduce) {
   .gog-dialog__backdrop,
   .gog-dialog__panel,
-  .gog-dialog__close {
+  .gog-dialog__close,
+  .gog-dialog__maximize {
     animation: none;
     transition: none;
   }

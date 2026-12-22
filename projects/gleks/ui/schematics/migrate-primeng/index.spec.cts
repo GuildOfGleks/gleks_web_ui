@@ -233,6 +233,15 @@ test('a mask has 0 for a digit', async () => {
   assert.match(html, /mask="\+38\\0 \(00\) 00"/);
 });
 
+test('a dialog that can fill the window', async () => {
+  const { html } = await migrate(
+    '<p-dialog header="A" [(visible)]="open" [maximizable]="true" maximizeIcon="pi pi-plus" (onMaximize)="big = $event.maximized; resized($event)" />',
+  );
+  assert.match(html, /<gog-dialog [^>]*\[maximizable\]="true"/);
+  assert.match(html, /\(maximizedChange\)="big = \$event; resized\({ maximized: \$event }\)"/);
+  assert.doesNotMatch(html, /TODO/);
+});
+
 test('a dialog builds its body only while it is open', async () => {
   const { html, report } = await migrate(
     '<p-dialog header="Edit" [(visible)]="open" [modal]="true" (onShow)="load()"><p>a</p></p-dialog>',

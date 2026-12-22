@@ -102,7 +102,7 @@ from `@guildofgleks/ui/dialog`. What differs from PrimeNG:
 - `confirm({ target })` always asks beside the target. Leave `target` out for a dialog.
 - `reject` gets `ConfirmEventType.REJECT` for a dismissal too. `acceptVisible` and `rejectVisible` do nothing.
 - `icon` is a `GogIconName`. HTML in `message` is shown as text.
-- `ref.onClose` emits a microtask after `close()`. `footer`, `templates`, `position` and `maximizable` do nothing
+- `ref.onClose` emits a microtask after `close()`. `footer`, `templates` and `position` do nothing
   and warn in dev mode.
 
 Import components where you use them — every one is standalone:
@@ -442,6 +442,8 @@ provideGogConfig({
     showPassword: 'Passwort anzeigen',
     hidePassword: 'Passwort verbergen',
     closeDialog: 'Schließen',
+    maximizeDialog: 'Dialog maximieren', // a maximizable dialog's button, before the press and after
+    restoreDialog: 'Dialog verkleinern',
     confirm: 'Bestätigen', // ConfirmService's confirming button; the other one is `cancel`
     closeToast: 'Schließen',
     closeAlert: 'Meldung schließen', // gog-alert's dismiss button
@@ -691,7 +693,7 @@ already shows its own heading, rather than repeating it as a `title` above it.
 and a press on the page reaches the page and leaves the dialog open — it closes by its own buttons,
 the close button or Escape. Before 21.15.0 its transparent backdrop still covered the viewport and
 closed the dialog on any press.
-`open<TResult, TData>()` returns `{ close(result?), afterClosed: Promise<TResult | undefined> }`. Also:
+`open<TResult, TData>()` returns `{ close(result?), afterClosed: Promise<TResult | undefined>, maximized: Signal<boolean>, setMaximized(value) }`; `DIALOG_REF` has all but `afterClosed`. `DialogConfig` takes `maximizable` and `maximized`, as `gog-dialog` does. Also:
 `closeAll(result?)`, `updatePosition(id, offsetX, offsetY)` (for `draggable` dialogs).
 
 **`open<TResult, TData>()` type-checks `data` against `TData` when you supply both type
@@ -4132,19 +4134,21 @@ A dialog **declared in the template that owns it**, opened and closed by `[(open
 outlet as `DialogService.open()`, so stacking, the focus trap, Escape, scroll lock and focus return
 are one implementation; the outlet must be in the app as for any dialog.
 
-| Input                              | Type                        | Default                                              |
-| ---------------------------------- | --------------------------- | ---------------------------------------------------- |
-| `open`                             | `boolean` (model)           | `false`                                              |
-| `title`, `ariaLabelledBy`          | `string \| undefined`       | unset — `ariaLabelledBy` wins; one of them is needed |
-| `modal`, `closable`, `draggable`   | `boolean`                   | `true`                                               |
-| `closeOnEscape`, `closeOnBackdrop` | `boolean \| undefined`      | unset — follows `closable`                           |
-| `height`                           | `string \| undefined`       | unset — as tall as the content                       |
-| `role`                             | `'dialog' \| 'alertdialog'` | `'dialog'`                                           |
-| `width`, `maxWidth`                | `string \| undefined`       | `'auto'`, `'90vw'`                                   |
-| `closeIconName`                    | `GogIconName \| undefined`  | `'close'`                                            |
-| `closeAriaLabel`                   | `string \| undefined`       | `GOG_CONFIG.labels.closeDialog`, then English        |
+| Input                              | Type                        | Default                                                 |
+| ---------------------------------- | --------------------------- | ------------------------------------------------------- |
+| `open`                             | `boolean` (model)           | `false`                                                 |
+| `title`, `ariaLabelledBy`          | `string \| undefined`       | unset — `ariaLabelledBy` wins; one of them is needed    |
+| `modal`, `closable`, `draggable`   | `boolean`                   | `true`                                                  |
+| `maximizable`                      | `boolean`                   | `false` — a header button that makes it fill the window |
+| `maximized`                        | `boolean` (model)           | `false` — whether it fills the window                   |
+| `closeOnEscape`, `closeOnBackdrop` | `boolean \| undefined`      | unset — follows `closable`                              |
+| `height`                           | `string \| undefined`       | unset — as tall as the content                          |
+| `role`                             | `'dialog' \| 'alertdialog'` | `'dialog'`                                              |
+| `width`, `maxWidth`                | `string \| undefined`       | `'auto'`, `'90vw'`                                      |
+| `closeIconName`                    | `GogIconName \| undefined`  | `'close'`                                               |
+| `closeAriaLabel`                   | `string \| undefined`       | `GOG_CONFIG.labels.closeDialog`, then English           |
 
-Output: `openChange` (via the model). Escape, the close button and a backdrop press set `open` to
+Outputs: `openChange` and `maximizedChange` (via the models). Escape, the close button and a backdrop press set `open` to
 `false`; setting it `false` yourself closes the dialog, and so does destroying the component.
 
 ```html
@@ -4158,7 +4162,11 @@ Output: `openChange` (via the model). Escape, the close button and a backdrop pr
   `DIALOG_REF` to inject: read your own signals, and close by setting `open`.
 - **The content is created with the declaring template**, like any `<ng-content>`, and only
   moved into the dialog while it is open — it is not lazy. Wrap a heavy body in `@if (open())`.
-- **The options are read when the dialog opens.** A `title` changed while it is open shows on the
+- **`maximized` is kept when the dialog closes**, so it opens again as it was left; set it `false` in
+  `(openChange)` for one that always opens small. `[maximized]="true"` without `maximizable` always
+  fills the window. `--gog-dialog-maximized-inset` is what it leaves around it: `4rem 0 0` keeps a top
+  bar in view.
+- **The options are read when the dialog opens**, all but `maximized`. A `title` changed while it is open shows on the
   next opening.
 - **`DialogService.open()` is still the path** for a dialog opened from code — a confirmation, a
   result to await, content reused across pages.

@@ -156,6 +156,8 @@ export class DialogPage {
   protected readonly windowName = signal('Atlas');
   protected readonly windowEvents = signal<readonly string[]>([]);
   protected readonly notesOpen = signal(false);
+  protected readonly reportOpen = signal(false);
+  protected readonly reportMaximized = signal(false);
 
   protected windowChanged(open: boolean): void {
     this.windowEvents.update((list) => [...list.slice(-3), `openChange(${open})`]);

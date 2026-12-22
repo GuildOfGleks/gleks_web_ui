@@ -2,6 +2,7 @@
   <div
     class="gog-dialog__backdrop"
     [class.gog-dialog__backdrop--modal]="dialog.config.modal !== false"
+    [class.gog-dialog__backdrop--maximized]="dialog.maximized()"
     [style.z-index]="panelZ(dialog)"
     (pointerdown)="onBackdropPointerDown($event, dialog)"
     (pointerup)="onBackdropPointerUp($event, dialog)"
@@ -10,14 +11,15 @@
     <div
       #panel
       class="gog-dialog__panel"
+      [class.gog-dialog__panel--maximized]="dialog.maximized()"
       [attr.data-dialog-id]="dialog.id"
       [style.--gog-dropdown-z]="panelZ(dialog) + 10"
       [style.--gog-tooltip-z]="panelZ(dialog) + 20"
       [style.--gog-dialog-offset-x]="dialog.offsetX + 'px'"
       [style.--gog-dialog-offset-y]="dialog.offsetY + 'px'"
-      [style.width]="dialog.config.width ?? 'auto'"
-      [style.height]="dialog.config.height ?? null"
-      [style.max-width]="dialog.config.maxWidth ?? '90vw'"
+      [style.width]="dialog.maximized() ? null : (dialog.config.width ?? 'auto')"
+      [style.height]="dialog.maximized() ? null : (dialog.config.height ?? null)"
+      [style.max-width]="dialog.maximized() ? null : (dialog.config.maxWidth ?? '90vw')"
       [attr.role]="dialog.config.role ?? 'dialog'"
       [attr.aria-modal]="dialog.config.modal === false ? null : 'true'"
       tabindex="-1"
@@ -25,7 +27,7 @@
       [attr.aria-describedby]="dialog.config.ariaDescribedBy ?? null"
       (keydown)="onPanelKeydown($event, dialog, panel)"
     >
-      @if (dialog.config.title || dialog.config.closable !== false) {
+      @if (hasHeader(dialog)) {
         <div
           class="gog-dialog__header"
           [class.gog-dialog__header--draggable]="isDraggable(dialog)"
@@ -35,6 +37,16 @@
             <h2 [id]="getTitleId(dialog)" class="gog-dialog__title">
               {{ dialog.config.title }}
             </h2>
+          }
+          @if (dialog.config.maximizable) {
+            <button
+              type="button"
+              class="gog-dialog__maximize gog-inline-center"
+              [attr.aria-label]="maximizeLabel(dialog)"
+              (click)="dialog.maximized.set(!dialog.maximized())"
+            >
+              <gog-icon [name]="dialog.maximized() ? 'minimize' : 'maximize'" />
+            </button>
           }
           @if (dialog.config.closable !== false) {
             <button

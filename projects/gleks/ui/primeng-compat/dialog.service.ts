@@ -1,4 +1,4 @@
-import { inject, Injectable, Injector, type Type } from '@angular/core';
+import { effect, inject, Injectable, Injector, type Type, untracked } from '@angular/core';
 
 import { DialogService as GogDialogService } from '@guildofgleks/ui/dialog';
 
@@ -25,7 +25,7 @@ export class DialogService {
     config: DynamicDialogConfig<DataType, InputValuesType>,
   ): DynamicDialogRef<T> | null {
     if (!config.duplicate && [...this.opened.values()].includes(componentType)) return null;
-    warnIgnored('DialogService', config, ['footer', 'templates', 'position', 'maximizable']);
+    warnIgnored('DialogService', config, ['footer', 'templates', 'position']);
 
     const ref = new DynamicDialogRef<T>();
     const { style } = config;
@@ -45,6 +45,7 @@ export class DialogService {
       closeOnEscape: closable && config.closeOnEscape !== false,
       closeOnBackdrop: closable && config.dismissableMask === true,
       draggable: config.draggable,
+      maximizable: header && config.maximizable === true,
       injector: this.injector,
       providers: [
         { provide: DynamicDialogConfig, useValue: config },
@@ -52,7 +53,19 @@ export class DialogService {
       ],
     });
     this.opened.set(ref, componentType);
-    void handle.afterClosed.then(() => this.opened.delete(ref));
+    let before = false;
+    const following = effect(
+      () => {
+        const maximized = handle.maximized();
+        if (maximized !== before) untracked(() => ref.maximize({ maximized }));
+        before = maximized;
+      },
+      { injector: this.injector },
+    );
+    void handle.afterClosed.then(() => {
+      following.destroy();
+      this.opened.delete(ref);
+    });
     ref.attach(handle);
     return ref;
   }

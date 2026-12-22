@@ -26,7 +26,13 @@ class ScopedReaderComponent {
   template: `
     <gog-dynamic-dialog />
     @if (present()) {
-      <gog-dialog [(open)]="open" title="Edit project" width="20rem">
+      <gog-dialog
+        [(open)]="open"
+        title="Edit project"
+        width="20rem"
+        maximizable
+        [(maximized)]="maximized"
+      >
         <p class="body">Name: {{ name() }}</p>
         <gog-test-scoped-reader />
         <button type="button" class="save" (click)="open.set(false)">Save</button>
@@ -38,6 +44,7 @@ class HostComponent {
   readonly open = signal(false);
   readonly name = signal('Atlas');
   readonly present = signal(true);
+  readonly maximized = signal(false);
 }
 
 describe('GogDialogComponent (declarative)', () => {
@@ -122,6 +129,33 @@ describe('GogDialogComponent (declarative)', () => {
     await settle();
     expect(host.open()).toBe(false);
     expect(root.querySelector('.gog-dialog__panel')).toBeNull();
+  });
+
+  it('fills the window by its button and by the app, and opens again as it was left', async () => {
+    const { host, root, settle } = await render(true);
+    await settle();
+    const panel = () => root.querySelector('.gog-dialog__panel') as HTMLElement;
+    const button = () => root.querySelector('.gog-dialog__maximize') as HTMLButtonElement;
+    expect(button().getAttribute('aria-label')).toBe('Maximize dialog');
+
+    button().click();
+    await settle();
+    expect(host.maximized()).toBe(true);
+    expect(panel().classList).toContain('gog-dialog__panel--maximized');
+    expect(panel().style.width).toBe('');
+    expect(button().getAttribute('aria-label')).toBe('Restore dialog size');
+
+    host.open.set(false);
+    await settle();
+    expect(host.maximized()).toBe(true);
+    host.open.set(true);
+    await settle();
+    expect(panel().classList).toContain('gog-dialog__panel--maximized');
+
+    host.maximized.set(false);
+    await settle();
+    expect(panel().classList).not.toContain('gog-dialog__panel--maximized');
+    expect(panel().style.width).toBe('20rem');
   });
 
   it('opens again after closing', async () => {

@@ -7,8 +7,10 @@ import {
   TemplateRef,
   inject,
   isDevMode,
+  type Signal,
   signal,
   Type,
+  type WritableSignal,
 } from '@angular/core';
 import { GogIconName, resolveNumberToken } from '@guildofgleks/ui/shared';
 
@@ -32,6 +34,10 @@ export interface DialogConfig<TData = unknown> {
    */
   closeOnBackdrop?: boolean;
   draggable?: boolean;
+  /** Whether the header has a button that makes the dialog fill the window, and puts it back. */
+  maximizable?: boolean;
+  /** Whether it opens filling the window. Needs no `maximizable`: without it, it stays that way. */
+  maximized?: boolean;
   closeIconName?: GogIconName;
   closeIconTemplate?: TemplateRef<unknown> | null;
   width?: string;
@@ -74,6 +80,9 @@ export interface DialogConfig<TData = unknown> {
 
 export interface DialogHandle<TResult = unknown> {
   close(result?: TResult): void;
+  /** Whether the dialog fills the window. */
+  readonly maximized: Signal<boolean>;
+  setMaximized(maximized: boolean): void;
   readonly afterClosed: Promise<TResult | undefined>;
 }
 
@@ -82,6 +91,8 @@ export interface OpenDialog {
   zIndex: number;
   offsetX: number;
   offsetY: number;
+  /** One signal for as long as the dialog is open: the entry around it is copied on every move. */
+  maximized: WritableSignal<boolean>;
   config: DialogConfig;
   resolve: (result: unknown) => void;
 }
@@ -146,6 +157,7 @@ export class DialogService {
       zIndex,
       offsetX: 0,
       offsetY: 0,
+      maximized: signal(config.maximized ?? false),
       config,
       resolve: (result) => resolveAfterClosed(result as TResult | undefined),
     };
@@ -164,6 +176,8 @@ export class DialogService {
 
     return {
       close: (result?: TResult) => this.close(dialog, result),
+      maximized: dialog.maximized.asReadonly(),
+      setMaximized: (maximized) => dialog.maximized.set(maximized),
       afterClosed,
     };
   }

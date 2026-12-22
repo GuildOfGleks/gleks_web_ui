@@ -23,6 +23,7 @@ export class DynamicDialogConfig<DataType = any, InputValuesType extends object 
   dismissableMask?: boolean;
   modal?: boolean;
   draggable?: boolean;
+  maximizable?: boolean;
   /** Opens even while this service has the same component open. */
   duplicate?: boolean;
 
@@ -30,7 +31,6 @@ export class DynamicDialogConfig<DataType = any, InputValuesType extends object 
   footer?: string;
   templates?: Record<string, Type<any> | undefined>;
   position?: string;
-  maximizable?: boolean;
   resizable?: boolean;
   breakpoints?: any;
   contentStyle?: Record<string, any> | null;

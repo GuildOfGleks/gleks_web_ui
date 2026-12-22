@@ -179,6 +179,19 @@ describe('primeng-compat', () => {
         expect(closed).toHaveBeenCalledWith(undefined);
       });
 
+      it('tells the content when it fills the window', async () => {
+        const ref = open({ maximizable: true });
+        const told: unknown[] = [];
+        ref.onMaximize.subscribe((value) => told.push(value));
+        await settle();
+        const button = () => root().querySelector<HTMLButtonElement>('.gog-dialog__maximize')!;
+        button().click();
+        await settle();
+        button().click();
+        await settle();
+        expect(told).toEqual([{ maximized: true }, { maximized: false }]);
+      });
+
       it('does not open a second one of the same', async () => {
         const { dialogs } = TestBed.createComponent(OpenerComponent).componentInstance;
         const first = dialogs.open(ContentComponent, { header: 'A' });

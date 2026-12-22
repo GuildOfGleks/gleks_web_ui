@@ -79,6 +79,13 @@ export class GogDialogComponent {
   readonly closeOnBackdrop = input<boolean | undefined>(undefined);
   /** Whether the header drags the dialog. */
   readonly draggable = input(true, { transform: booleanAttribute });
+  /** Whether the header has a button that makes the dialog fill the window, and puts it back. */
+  readonly maximizable = input(false, { transform: booleanAttribute });
+  /**
+   * Whether the dialog fills the window. Two-way, and followed while it is open; closing leaves it as
+   * it is, so the dialog opens again the way it was left.
+   */
+  readonly maximized = model(false);
   readonly role = input<'dialog' | 'alertdialog'>('dialog');
   readonly width = input<string | undefined>(undefined);
   readonly maxWidth = input<string | undefined>(undefined);
@@ -98,6 +105,10 @@ export class GogDialogComponent {
       if (!template) return;
       untracked(() => (open ? this.show(template) : this.hide()));
     });
+    effect(() => {
+      const maximized = this.maximized();
+      untracked(() => this.handle?.setMaximized(maximized));
+    });
     inject(DestroyRef).onDestroy(() => this.hide());
   }
 
@@ -114,6 +125,8 @@ export class GogDialogComponent {
       closeOnEscape: this.closeOnEscape(),
       closeOnBackdrop: this.closeOnBackdrop(),
       draggable: this.draggable(),
+      maximizable: this.maximizable(),
+      maximized: this.maximized(),
       role: this.role(),
       width: this.width(),
       maxWidth: this.maxWidth(),
@@ -122,7 +135,15 @@ export class GogDialogComponent {
       closeAriaLabel: this.closeAriaLabel(),
     });
     this.handle = handle;
+    const following = effect(
+      () => {
+        const maximized = handle.maximized();
+        untracked(() => this.maximized.set(maximized));
+      },
+      { injector: this.injector },
+    );
     void handle.afterClosed.then(() => {
+      following.destroy();
       // Closed by the dialog itself (Escape, close button, backdrop, closeAll): report it.
       if (this.handle !== handle) return;
       this.handle = null;

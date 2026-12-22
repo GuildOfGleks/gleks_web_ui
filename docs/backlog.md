@@ -1151,7 +1151,8 @@ because the library has no counterpart. Additive, and none is decided.
 
 - ~~The end of a column resize as an output of `gog-table`~~ (15): it was there, as `(columnWidthsChange)`, which
   comes once per drag. `migrate-primeng` converts `(onColResize)` to it since 2026-12-22.
-- **`maximizable` on `gog-dialog`** (11), with an output for the change. One app component resizes a PDF by it.
+- ~~**`maximizable` on `gog-dialog`** (11), with an output for the change.~~ Built 2026-12-22 into 21.21.0, on
+  `DialogService` as well, with an inset for the app's own top bar: two of that app's dialogs keep it in view.
 - **A second title row in `gog-table`** (8).
 - **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
 - ~~**`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),

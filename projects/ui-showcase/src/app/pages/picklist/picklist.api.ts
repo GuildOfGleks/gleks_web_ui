@@ -13,6 +13,7 @@ export const PICKLIST_API: readonly DocApi[] = [
         type: 'GogOptionAccessor<TOption, unknown> | null',
         default: "'id'",
       },
+      { name: 'dataKey', type: 'string', default: "''" },
       {
         name: 'optionDisabled',
         type: 'GogOptionAccessor<TOption, boolean>',
