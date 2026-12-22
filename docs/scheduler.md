@@ -53,7 +53,8 @@ full-page event calendar, it is `gog-scheduler`" (decided 2026-10-03, so a plan 
 
 ## What it does not do
 
-- No recurring events (the app expands them into `events`), no resource columns.
+- No recurring events: the server expands them, and the app passes the occurrences as `events`. Decided by the owner on
+  2026-12-22: the scheduler displays data and does not manage it.
 - **No drag on touch** (iteration 4): a long press opens the context menu, which is the touch
   path to editing — on iOS too, since `gog-context-menu` times the press itself (2026-11-07).
 
@@ -65,6 +66,7 @@ full-page event calendar, it is `gog-scheduler`" (decided 2026-10-03, so a plan 
 | 2   | Bars across the week, `monthEventLimit` and `moreEventsAction` in `GOG_CONFIG.scheduler`, "+N more" in a `gog-popover`, editing (`readonly`, context menu, move/resize/create/delete) | ✅ 2026-10-18 |
 | 3   | One bar per week row instead of a piece per day                                                                                                                                       | ✅ 2026-10-18 |
 | 4   | `loading`, the agenda view, drag-and-drop (asked for by the owner on 2026-11-07)                                                                                                      | ✅ 2026-11-07 |
+| 5   | Closed time and `canPlace`, `hiddenDays`, resources, the timeline and the year (asked for by the owner on 2026-12-22)                                                                 | ✅ 2026-12-22 |
 
 ## Iteration 1, as it finished
 
@@ -149,7 +151,7 @@ button whose name already says its weekday and date.
 ## Iteration 4 — loading, agenda, drag-and-drop (2026-11-07)
 
 The owner took three of the five items _What it does not do_ listed, for 21.20.0 while it is still
-open; recurrence and resource columns stay out, each wanting a plan of its own.
+open; recurrence and resource columns stayed out then (the columns came in iteration 5).
 
 **`loading`.** `api-design.instructions.md` asks a region for placeholders shaped like what is
 coming. For a scheduler that shape is the grid — the days and slots do not depend on the data —
@@ -187,3 +189,24 @@ is no `contextmenu` at all, so editing has no touch path there either way. Both 
 menu's problem, not the scheduler's, and were filed in `docs/backlog.md`. **Closed the same day:**
 `gog-context-menu` now times a touch or pen press itself, so a long press opens it on iOS as well,
 once per press on Android.
+
+## Iteration 5 — closed time, resources, timeline, year (2026-12-22)
+
+Six things other schedulers have were listed for the owner, who took all but recurrence: that is the server's, and the
+scheduler only displays.
+
+- **Closed time has one rule for a long event and one for a short.** All of a timed event must be open. An all-day one may
+  cross closed days and not start or end on one: the other rule would make a two-week leave impossible to draw.
+- **`workingHours` refuses, and is not only a tint.** An app that wants overtime leaves the hours out, or widens them.
+- **`blocked` is an object of the library's shape, not read through accessors.** It would have cost four more inputs, and it
+  is a setting beside the data more than the data itself.
+- **`canPlace` is a function, not an output**, because the answer is needed while the pointer is still down. It is
+  synchronous for the same reason.
+- **Resources change the day view and not the week.** Seven days of ten rooms is seventy columns. The timeline over several
+  days is the view for that question.
+- **Events of no resource have a lane of their own.** Leaving them out would lose bookings from sight. Whether the lane is
+  there is read from the events as given, not as dragged: it would otherwise go away under the event being taken out of it,
+  and the positions the drag is reading with it.
+- **The day view's header is inside the scroller only with resources.** Its columns can then be wider than the scheduler, so
+  the header has to move with them. Without resources nothing about the day or the week changed.
+- **The timeline and the year are not in the default `views`.** An app's toolbar does not grow by itself.

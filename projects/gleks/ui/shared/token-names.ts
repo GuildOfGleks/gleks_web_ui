@@ -1436,9 +1436,14 @@ export type GogTokenName =
   | '--gog-scheduler-agenda-date-width'
   | '--gog-scheduler-agenda-time-width'
   | '--gog-scheduler-bg'
+  | '--gog-scheduler-blocked-color'
+  | '--gog-scheduler-blocked-label-color'
+  | '--gog-scheduler-blocked-line-gap'
+  | '--gog-scheduler-blocked-line-width'
   | '--gog-scheduler-body-max-height'
   | '--gog-scheduler-cell-gap'
   | '--gog-scheduler-cell-padding'
+  | '--gog-scheduler-closed-bg'
   | '--gog-scheduler-color'
   | '--gog-scheduler-day-hover-bg'
   | '--gog-scheduler-day-number-font-size'
@@ -1482,10 +1487,19 @@ export type GogTokenName =
   | '--gog-scheduler-now-color'
   | '--gog-scheduler-now-width'
   | '--gog-scheduler-outside-color'
+  | '--gog-scheduler-refused-color'
   | '--gog-scheduler-resize-size'
+  | '--gog-scheduler-resource-column-min-width'
+  | '--gog-scheduler-resource-font-size'
+  | '--gog-scheduler-resource-font-weight'
+  | '--gog-scheduler-resource-line-height'
   | '--gog-scheduler-selection-bg'
   | '--gog-scheduler-slot-height'
   | '--gog-scheduler-slot-line-style'
+  | '--gog-scheduler-timeline-day-width'
+  | '--gog-scheduler-timeline-head-height'
+  | '--gog-scheduler-timeline-label-width'
+  | '--gog-scheduler-timeline-slot-width'
   | '--gog-scheduler-title-font-size'
   | '--gog-scheduler-title-font-weight'
   | '--gog-scheduler-title-line-height'
@@ -1500,6 +1514,12 @@ export type GogTokenName =
   | '--gog-scheduler-weekday-line-height'
   | '--gog-scheduler-weekday-padding-block'
   | '--gog-scheduler-weekday-text-transform'
+  | '--gog-scheduler-year-day-height'
+  | '--gog-scheduler-year-gap'
+  | '--gog-scheduler-year-mark-color'
+  | '--gog-scheduler-year-mark-height'
+  | '--gog-scheduler-year-mark-offset'
+  | '--gog-scheduler-year-month-min-width'
   | '--gog-scroll-corner-bg'
   | '--gog-scroll-fade-duration'
   | '--gog-scroll-focus-ring'
@@ -4060,9 +4080,14 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-scheduler-agenda-date-width',
       '--gog-scheduler-agenda-time-width',
       '--gog-scheduler-bg',
+      '--gog-scheduler-blocked-color',
+      '--gog-scheduler-blocked-label-color',
+      '--gog-scheduler-blocked-line-gap',
+      '--gog-scheduler-blocked-line-width',
       '--gog-scheduler-body-max-height',
       '--gog-scheduler-cell-gap',
       '--gog-scheduler-cell-padding',
+      '--gog-scheduler-closed-bg',
       '--gog-scheduler-color',
       '--gog-scheduler-day-hover-bg',
       '--gog-scheduler-day-number-font-size',
@@ -4106,10 +4131,19 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-scheduler-now-color',
       '--gog-scheduler-now-width',
       '--gog-scheduler-outside-color',
+      '--gog-scheduler-refused-color',
       '--gog-scheduler-resize-size',
+      '--gog-scheduler-resource-column-min-width',
+      '--gog-scheduler-resource-font-size',
+      '--gog-scheduler-resource-font-weight',
+      '--gog-scheduler-resource-line-height',
       '--gog-scheduler-selection-bg',
       '--gog-scheduler-slot-height',
       '--gog-scheduler-slot-line-style',
+      '--gog-scheduler-timeline-day-width',
+      '--gog-scheduler-timeline-head-height',
+      '--gog-scheduler-timeline-label-width',
+      '--gog-scheduler-timeline-slot-width',
       '--gog-scheduler-title-font-size',
       '--gog-scheduler-title-font-weight',
       '--gog-scheduler-title-line-height',
@@ -4124,6 +4158,12 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-scheduler-weekday-line-height',
       '--gog-scheduler-weekday-padding-block',
       '--gog-scheduler-weekday-text-transform',
+      '--gog-scheduler-year-day-height',
+      '--gog-scheduler-year-gap',
+      '--gog-scheduler-year-mark-color',
+      '--gog-scheduler-year-mark-height',
+      '--gog-scheduler-year-mark-offset',
+      '--gog-scheduler-year-month-min-width',
     ],
   },
   {

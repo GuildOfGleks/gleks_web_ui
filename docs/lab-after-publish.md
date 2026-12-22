@@ -21,6 +21,12 @@ delete the section too.
 
 ## 21.21.0
 
+- **`gog-scheduler`'s resources, closed time, timeline and year** (CHANGELOG 21.21.0, _Added_): the Scheduler page's API
+  table gains `resources`, `resourceValue`, `resourceLabel`, `eventResource`, `workingHours`, `blocked`, `canPlace`,
+  `timelineDays` and `hiddenDays`, and live examples of resources, closed time and the two views; its text no longer says
+  there are no resource columns. The Global Config page gets five labels (`timelineView`, `yearView`, `eventCount`,
+  `noResource`, `placeUnavailable`), and the token reference the new `--gog-scheduler-*` ones. **The page's own
+  `Record<GogSchedulerView, …>`, if it has one, will not compile until it names both views.**
 - **`gog-autocomplete` as a combo box** (CHANGELOG 21.21.0, _Added_): the Autocomplete page gets
   `showDropdownButton`, `gogAutocompleteFooter` and `dataKey`; the Select, Multiselect and Tree select pages
   `gogOpened` and `gogClosed`, the first two `dataKey` as well; the Global Config page

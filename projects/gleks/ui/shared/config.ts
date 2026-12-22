@@ -555,9 +555,18 @@ export interface GogGlobalConfig {
     weekView?: string;
     dayView?: string;
     agendaView?: string;
+    /** The two views `gog-scheduler` offers only when asked. Defaults: `'Timeline'`, `'Year'`. */
+    timelineView?: string;
+    yearView?: string;
     allDay?: string;
     moreEvents?: (count: number) => string;
     noEvents?: string;
+    /** Read out with a day of `gog-scheduler`'s year that has events. Default `'3 events'`. */
+    eventCount?: (count: number) => string;
+    /** `gog-scheduler`'s column or row for events of no resource. Default `'Unassigned'`. */
+    noResource?: string;
+    /** `gog-scheduler`, when the place chosen for an event will not do. Default `'Not available here'`. */
+    placeUnavailable?: string;
     /**
      * `gog-scheduler` when it is editable (`readonly` off): the context menu's name and items, the
      * status line while a new place is being chosen, and its cancel button. Defaults: `'Event

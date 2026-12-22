@@ -31,6 +31,8 @@ export interface GogSchedulerItem<T> {
   end: Date;
   allDay: boolean;
   variant: GogSeverity;
+  /** The `resourceValue`s it belongs to; empty when it names none. */
+  resources: readonly unknown[];
   /** The instants the consumer gave, which is what the scheduler hands back out. */
   sourceStart: Date;
   sourceEnd: Date;
@@ -57,11 +59,11 @@ export interface GogSchedulerTimedPiece<T> {
   continuesAfter: boolean;
 }
 
-const MINUTES_PER_DAY = 24 * 60;
+export const MINUTES_PER_DAY = 24 * 60;
 const MS_PER_DAY = MINUTES_PER_DAY * 60 * 1000;
 
 /** The first day an item touches. */
-export function firstDayOf(item: GogSchedulerItem<unknown>): Date {
+export function firstDayOf(item: { start: Date }): Date {
   return startOfDay(item.start);
 }
 
@@ -70,7 +72,7 @@ export function firstDayOf(item: GogSchedulerItem<unknown>): Date {
  * reach into the next day — an all-day event from the 3rd to the 5th is written either as
  * `end: <5th, 23:59>` or as `end: <6th, 00:00>`, and both mean the same three days.
  */
-export function lastDayOf(item: GogSchedulerItem<unknown>): Date {
+export function lastDayOf(item: { start: Date; end: Date }): Date {
   if (item.end.getTime() <= item.start.getTime()) return startOfDay(item.start);
   return startOfDay(new Date(item.end.getTime() - 1));
 }
@@ -120,7 +122,7 @@ export function dayPieces<T>(
 }
 
 /** Minutes since midnight of `day` at which `date` falls, clamped to that day. */
-function minuteOfDay(date: Date, day: Date): number {
+export function minuteOfDay(date: Date, day: Date): number {
   if (isBeforeDay(date, day)) return 0;
   if (isAfterDay(date, day)) return MINUTES_PER_DAY;
   return date.getHours() * 60 + date.getMinutes() + date.getSeconds() / 60;
@@ -132,6 +134,8 @@ function minuteOfDay(date: Date, day: Date): number {
  *
  * An item shorter than `minDuration` is laid out as if it were that long, because that is how tall
  * it is drawn — laid out at its real length, the next item in its lane would be drawn on top of it.
+ *
+ * `includeSpanning` adds the all-day and day-long ones, for the timeline, which has no row for them.
  */
 export function timedPieces<T>(
   items: readonly GogSchedulerItem<T>[],
@@ -139,10 +143,13 @@ export function timedPieces<T>(
   startMinute: number,
   endMinute: number,
   minDuration: number,
+  includeSpanning = false,
 ): GogSchedulerTimedPiece<T>[] {
   const pieces = items
-    .filter((item) => !isSpanning(item) && touchesDay(item, day))
+    .filter((item) => (includeSpanning || !isSpanning(item)) && touchesDay(item, day))
     .map((item) => {
+      // An all-day item takes the day whole, whatever hour its dates carry.
+      if (item.allDay) return { item, from: 0, to: MINUTES_PER_DAY };
       const from = minuteOfDay(item.start, day);
       const to = item.end.getTime() <= item.start.getTime() ? from : minuteOfDay(item.end, day);
       return { item, from, to };
@@ -205,22 +212,54 @@ export function weekdayOffset(date: Date, firstDayOfWeek: number): number {
 }
 
 /**
- * The days a view draws, as weeks: six for a month, one for a week or a day. The agenda is one
- * run of `agendaDays` days from the anchor itself — a list reads forward from the day it opens on,
- * not from the start of that day's week.
+ * The weekdays that are not drawn, from `hiddenDays`. All seven hidden would leave nothing to draw,
+ * so that hides none.
+ */
+export function readHiddenDays(days: readonly number[]): ReadonlySet<number> {
+  const hidden = new Set(days.filter((day) => Number.isInteger(day) && day >= 0 && day <= 6));
+  return hidden.size < 7 ? hidden : new Set();
+}
+
+const NOTHING_HIDDEN: ReadonlySet<number> = new Set();
+
+/** `date`, or the nearest day after it (or before, with `-1`) whose weekday is drawn. */
+export function nearestDrawnDay(
+  date: Date,
+  hidden: ReadonlySet<number>,
+  direction: 1 | -1 = 1,
+): Date {
+  let day = date;
+  while (hidden.has(day.getDay())) day = addDays(day, direction);
+  return day;
+}
+
+/**
+ * The days a view draws, as weeks: six for a month, one for a week or a day. The agenda and the
+ * timeline are one run of `runDays` days from the anchor itself — a list reads forward from the day it
+ * opens on, not from the start of that day's week. `hidden` weekdays are left out. The year has none:
+ * it is drawn by month.
  */
 export function visibleWeeks(
   view: GogSchedulerView,
   anchor: Date,
   firstDayOfWeek: number,
-  agendaDays = 7,
+  runDays = 7,
+  hidden: ReadonlySet<number> = NOTHING_HIDDEN,
 ): Date[][] {
   const day = startOfDay(anchor);
-  if (view === 'month') return buildMonthGrid(day.getFullYear(), day.getMonth(), firstDayOfWeek);
-  if (view === 'day') return [[day]];
-  if (view === 'agenda') return [Array.from({ length: agendaDays }, (_, i) => addDays(day, i))];
-  const first = addDays(day, -weekdayOffset(day, firstDayOfWeek));
-  return [Array.from({ length: 7 }, (_, i) => addDays(first, i))];
+  const drawn = (days: Date[]) => days.filter((date) => !hidden.has(date.getDay()));
+  if (view === 'year') return [];
+  if (view === 'month') {
+    return buildMonthGrid(day.getFullYear(), day.getMonth(), firstDayOfWeek).map(drawn);
+  }
+  if (view === 'week') {
+    const first = addDays(day, -weekdayOffset(day, firstDayOfWeek));
+    return [drawn(Array.from({ length: 7 }, (_, i) => addDays(first, i)))];
+  }
+  // From a day that is drawn, so there is always at least one.
+  const first = nearestDrawnDay(day, hidden);
+  if (view === 'day') return [[first]];
+  return [drawn(Array.from({ length: runDays }, (_, i) => addDays(first, i)))];
 }
 
 /** `[start, end)` of what a view draws, as wall dates at midnight. */
@@ -228,9 +267,14 @@ export function visibleRange(
   view: GogSchedulerView,
   anchor: Date,
   firstDayOfWeek: number,
-  agendaDays = 7,
+  runDays = 7,
+  hidden: ReadonlySet<number> = NOTHING_HIDDEN,
 ): { start: Date; end: Date } {
-  const weeks = visibleWeeks(view, anchor, firstDayOfWeek, agendaDays);
+  if (view === 'year') {
+    const year = anchor.getFullYear();
+    return { start: new Date(year, 0, 1), end: new Date(year + 1, 0, 1) };
+  }
+  const weeks = visibleWeeks(view, anchor, firstDayOfWeek, runDays, hidden);
   const last = weeks[weeks.length - 1];
   return { start: weeks[0][0], end: addDays(last[last.length - 1], 1) };
 }
@@ -240,11 +284,38 @@ export function shiftAnchor(
   view: GogSchedulerView,
   anchor: Date,
   step: number,
-  agendaDays = 7,
+  runDays = 7,
+  hidden: ReadonlySet<number> = NOTHING_HIDDEN,
 ): Date {
-  if (view === 'month') return addMonths(startOfDay(anchor), step);
-  const length = view === 'week' ? 7 : view === 'agenda' ? agendaDays : 1;
-  return addDays(startOfDay(anchor), step * length);
+  const day = startOfDay(anchor);
+  if (view === 'year') return addMonths(day, step * 12);
+  if (view === 'month') return addMonths(day, step);
+  if (view === 'week') return addDays(day, step * 7);
+  const length = view === 'day' ? 1 : runDays;
+  // From the day drawn, which is not the anchor when the anchor's weekday is hidden.
+  const from = nearestDrawnDay(day, hidden);
+  return nearestDrawnDay(addDays(from, step * length), hidden, step < 0 ? -1 : 1);
+}
+
+/** How many items touch each day of `[start, end)`, by the day's midnight. Days with none are absent. */
+export function countByDay(
+  items: readonly GogSchedulerItem<unknown>[],
+  start: Date,
+  end: Date,
+): Map<number, number> {
+  const counts = new Map<number, number>();
+  for (const item of items) {
+    const first = firstDayOf(item);
+    const last = lastDayOf(item);
+    for (
+      let day = isBeforeDay(first, start) ? start : first;
+      !isAfterDay(day, last) && isBeforeDay(day, end);
+      day = addDays(day, 1)
+    ) {
+      counts.set(day.getTime(), (counts.get(day.getTime()) ?? 0) + 1);
+    }
+  }
+  return counts;
 }
 
 /**

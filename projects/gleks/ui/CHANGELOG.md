@@ -9,6 +9,19 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Added
 
+- **`gog-scheduler` learned resources, closed time, a timeline and a year.** Nothing changes for one that sets none of
+  this.
+  - `resources` (with `resourceValue`, `resourceLabel` and the events' `eventResource`): rooms, people or machines as
+    columns of the day view and rows of the timeline. An event can be dragged from one to another; the outputs carry
+    `resource`, and `gogEventChange` `previousResource`.
+  - `workingHours` and `blocked`: closed time is shaded or hatched, and nothing can be pressed, created, moved or
+    extended into it. `canPlace` is the app's own say on anything else.
+  - `hiddenDays`: weekdays left out of every view, `[0, 6]` for a week with no weekend.
+  - Two views, in the toolbar when `views` lists them: `'timeline'`, one day by the hour or `timelineDays` of them by the
+    day, and `'year'`.
+  - Types `GogSchedulerPlace`, `GogSchedulerBlocked`, `GogSchedulerWorkingHours`; labels `timelineView`, `yearView`,
+    `eventCount`, `noResource`, `placeUnavailable`; new `--gog-scheduler-*` tokens. **`GogSchedulerView` has two more
+    members**, so a `Record<GogSchedulerView, …>` of your own, in `previousPeriod` for example, needs them too.
 - **`gog-autocomplete` works as a combo box.** `showDropdownButton` adds a chevron button that shows the
   whole list, also for the app through `GOG_CONFIG.autocomplete`, with `labels.showOptions` for its name.
   `gogAutocompleteFooter` is a template under the options that does not scroll with them: a count, a "load

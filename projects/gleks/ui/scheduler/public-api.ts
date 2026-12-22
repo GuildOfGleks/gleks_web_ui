@@ -13,9 +13,11 @@ export { GogSchedulerComponent, SchedulerComponent } from './scheduler.component
 export type {
   GogSchedulerEventChange,
   GogSchedulerEventClick,
+  GogSchedulerPlace,
   GogSchedulerRange,
   GogSchedulerSlot,
 } from './scheduler.component';
+export type { GogSchedulerBlocked, GogSchedulerWorkingHours } from './scheduler-closed';
 export { GogSchedulerEventDirective } from './scheduler-event.directive';
 export type { GogSchedulerEventContext } from './scheduler-event.directive';
 export type { GogSchedulerMoreAction, GogSchedulerView } from '@guildofgleks/ui/shared';

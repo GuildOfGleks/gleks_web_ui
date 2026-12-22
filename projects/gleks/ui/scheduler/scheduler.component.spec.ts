@@ -7,6 +7,7 @@ import {
   GogSchedulerComponent,
   type GogSchedulerEventChange,
   type GogSchedulerEventClick,
+  type GogSchedulerPlace,
   type GogSchedulerRange,
   type GogSchedulerSlot,
 } from './scheduler.component';
@@ -98,6 +99,324 @@ describe('GogSchedulerComponent', () => {
     fixture = TestBed.createComponent(GogSchedulerComponent<Booking>);
     component = fixture.componentInstance;
     await set({ locale: 'en-US', firstDayOfWeek: 1, date: at(17) });
+  });
+
+  /** The slot or day button of a place, by its day, minute and resource position. */
+  function place(day: number, minute: number | null, resource: number | null = null): HTMLElement {
+    const at_ = at(day).getTime();
+    return host().querySelector<HTMLElement>(
+      (minute === null ? `[data-kind="day"]` : `[data-kind="slot"][data-minute="${minute}"]`) +
+        `[data-day="${at_}"]` +
+        (resource === null ? '' : `[data-resource="${resource}"]`),
+    )!;
+  }
+
+  function menuItem(name: string): HTMLButtonElement {
+    return Array.from(document.querySelectorAll<HTMLButtonElement>('[gogMenuItem]')).find((item) =>
+      item.textContent?.includes(name),
+    )!;
+  }
+
+  async function rightClick(element: Element): Promise<void> {
+    element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  /** A mouse drag from one element to another, over what jsdom cannot lay out. */
+  async function drag(from: Element, to: Element, letGo = true): Promise<void> {
+    const pointer = (type: string, x: number) =>
+      Object.assign(new MouseEvent(type, { bubbles: true, button: 0, clientX: x, clientY: x }), {
+        pointerId: 1,
+        pointerType: 'mouse',
+      });
+    let under = from;
+    document.elementsFromPoint = () => [under];
+    from.dispatchEvent(pointer('pointerdown', 0));
+    under = to;
+    from.dispatchEvent(pointer('pointermove', 50));
+    if (letGo) from.dispatchEvent(pointer('pointerup', 50));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  describe('closed time', () => {
+    const workingHours = [{ days: [1, 2, 3, 4, 5], start: '08:00', end: '17:00' }];
+
+    it('marks closed slots and days, and does not answer a press on one', async () => {
+      const pressed: GogSchedulerSlot[] = [];
+      component.gogSlotClick.subscribe((slot) => pressed.push(slot));
+      await set({ view: 'week', workingHours });
+      const early = place(17, 7 * 60);
+      expect(early.getAttribute('aria-disabled')).toBe('true');
+      expect(early.classList).toContain('gog-scheduler__slot--closed');
+      early.click();
+      expect(pressed).toEqual([]);
+      place(17, 8 * 60).click();
+      expect(pressed.length).toBe(1);
+
+      await set({ view: 'month' });
+      expect(dayButton(20).getAttribute('aria-disabled')).toBe('true');
+      expect(dayButton(17).hasAttribute('aria-disabled')).toBe(false);
+      dayButton(20).click();
+      expect(pressed.length).toBe(1);
+    });
+
+    it('draws a blocked interval and names its slots with the reason', async () => {
+      await set({
+        view: 'day',
+        blocked: [{ start: at(17, 10), end: at(17, 12), label: 'Maintenance' }],
+      });
+      expect(all('.gog-scheduler__block').map((b) => b.textContent?.trim())).toEqual([
+        'Maintenance',
+      ]);
+      expect(place(17, 10 * 60).getAttribute('aria-label')).toContain('Maintenance');
+      expect(place(17, 12 * 60).getAttribute('aria-label')).not.toContain('Maintenance');
+    });
+
+    it('offers no new event on a closed slot', async () => {
+      await set({ view: 'week', readonly: false, workingHours });
+      await rightClick(place(17, 6 * 60));
+      expect(menuItem('New event').disabled).toBe(true);
+    });
+
+    it('keeps a move waiting when the place is closed, and says so', async () => {
+      const changes: GogSchedulerEventChange<Booking>[] = [];
+      component.gogEventChange.subscribe((change) => changes.push(change));
+      await set({
+        view: 'week',
+        readonly: false,
+        workingHours,
+        events: [{ title: 'Standup', start: at(17, 9), end: at(17, 10) }],
+      });
+      await rightClick(all('.gog-scheduler__event')[0]);
+      menuItem('Move').click();
+      await fixture.whenStable();
+      place(17, 16 * 60 + 30).click();
+      fixture.detectChanges();
+      expect(changes).toEqual([]);
+      expect(host().querySelector('[role="status"]')!.textContent).toContain('Not available here');
+      place(17, 16 * 60).click();
+      expect(changes.map((change) => change.start)).toEqual([at(17, 16)]);
+    });
+  });
+
+  describe('canPlace', () => {
+    it('is asked with the event and the place, and a refused drop emits nothing', async () => {
+      const asked: unknown[] = [];
+      const changes: unknown[] = [];
+      component.gogEventChange.subscribe((change) => changes.push(change));
+      const booking = { title: 'Standup', start: at(17, 9), end: at(17, 10) };
+      await set({
+        view: 'week',
+        readonly: false,
+        events: [booking],
+        canPlace: (to: GogSchedulerPlace<Booking>) => {
+          asked.push(to);
+          return to.start.getHours() !== 11;
+        },
+      });
+      const event = () => all('.gog-scheduler__event')[0];
+      await drag(event(), place(17, 11 * 60), false);
+      expect(host().classList).toContain('gog-scheduler--refused');
+      event().dispatchEvent(
+        Object.assign(new MouseEvent('pointerup', { bubbles: true }), { pointerId: 1 }),
+      );
+      expect(asked).toEqual([
+        { change: 'move', event: booking, start: at(17, 11), end: at(17, 12), allDay: false },
+      ]);
+      expect(changes).toEqual([]);
+    });
+  });
+
+  describe('hiddenDays', () => {
+    it('leaves them out of the month, and the arrows step over them', async () => {
+      await set({ hiddenDays: [0, 6] });
+      expect(all('.gog-scheduler__weekday').length).toBe(5);
+      expect(all('.gog-scheduler__day').length).toBe(30);
+      await press(dayButton(17), 'End');
+      expect(dayButton(19).tabIndex).toBe(0);
+      await press(dayButton(19), 'ArrowRight');
+      expect(dayButton(22).tabIndex).toBe(0);
+    });
+
+    it('draws a bar across the gap', async () => {
+      await set({
+        hiddenDays: [3],
+        events: [{ title: 'Trip', start: at(16), end: at(19), allDay: true }],
+      });
+      expect(eventsOn(16)[0].style.gridColumn).toBe('2 / span 2');
+      expect(eventsOn(16)[0]).toBe(eventsOn(18)[0]);
+    });
+  });
+
+  describe('resources', () => {
+    const rooms = [
+      { id: 'a', name: 'Atrium' },
+      { id: 'l', name: 'Loft' },
+    ];
+    const booking = (title: string, resource?: unknown) => ({
+      title,
+      start: at(17, 9),
+      end: at(17, 10),
+      resource,
+    });
+
+    it('gives each a column of the day, and an event in several is in each', async () => {
+      await set({
+        view: 'day',
+        resources: rooms,
+        events: [booking('Standup', 'a'), booking('All hands', ['a', 'l'])],
+      });
+      const columns = all('.gog-scheduler__column');
+      expect(columns.map((c) => c.getAttribute('aria-label'))).toEqual([
+        'Atrium, Wednesday, June 17',
+        'Loft, Wednesday, June 17',
+      ]);
+      expect(columns.map((c) => c.querySelectorAll('.gog-scheduler__event').length)).toEqual([
+        2, 1,
+      ]);
+    });
+
+    it('keeps events of no known resource in a column of their own', async () => {
+      await set({
+        view: 'day',
+        resources: rooms,
+        events: [booking('Lost', 'x'), booking('None')],
+      });
+      const columns = all('.gog-scheduler__column');
+      expect(columns.length).toBe(3);
+      expect(columns[2].getAttribute('aria-label')).toContain('Unassigned');
+      expect(columns[2].querySelectorAll('.gog-scheduler__event').length).toBe(2);
+    });
+
+    it('leaves the week as it was', async () => {
+      await set({ view: 'week', resources: rooms, events: [booking('Standup', 'a')] });
+      expect(all('.gog-scheduler__column').length).toBe(7);
+      expect(place(17, 540).hasAttribute('data-resource')).toBe(false);
+    });
+
+    it('says which resource a press, a new event and a move are for', async () => {
+      const pressed: GogSchedulerSlot[] = [];
+      const changes: GogSchedulerEventChange<Booking>[] = [];
+      component.gogSlotClick.subscribe((slot) => pressed.push(slot));
+      component.gogEventChange.subscribe((change) => changes.push(change));
+      await set({
+        view: 'day',
+        readonly: false,
+        resources: rooms,
+        events: [booking('Standup', 'a')],
+      });
+      place(17, 600, 1).click();
+      expect(pressed[0].resource).toBe(rooms[1]);
+
+      await drag(all('.gog-scheduler__event')[0], place(17, 540, 1));
+      expect(changes[0]).toMatchObject({
+        change: 'move',
+        start: at(17, 9),
+        resource: rooms[1],
+        previousResource: rooms[0],
+      });
+    });
+
+    it('closes only the resource a blocked interval is about', async () => {
+      await set({
+        view: 'day',
+        resources: rooms,
+        blocked: [{ start: at(17, 9), end: at(17, 10), resource: 'l' }],
+      });
+      expect(place(17, 540, 0).hasAttribute('aria-disabled')).toBe(false);
+      expect(place(17, 540, 1).getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('moves between the columns with the arrows', async () => {
+      await set({ view: 'day', resources: rooms });
+      place(17, 480, 0).focus();
+      await press(place(17, 480, 0), 'ArrowRight');
+      expect(place(17, 480, 1).tabIndex).toBe(0);
+      await press(place(17, 480, 1), 'ArrowRight');
+      expect(place(17, 480, 1).tabIndex).toBe(0);
+      expect(all('[data-kind="slot"][tabindex="0"]').length).toBe(1);
+    });
+  });
+
+  describe('timeline', () => {
+    const rooms = [
+      { id: 'a', name: 'Atrium' },
+      { id: 'l', name: 'Loft' },
+    ];
+
+    it('is offered only when asked for', async () => {
+      const names = () => all('.gog-scheduler__views button').map((b) => b.textContent?.trim());
+      expect(names()).toEqual(['Month', 'Week', 'Day', 'Agenda']);
+      await set({ views: ['month', 'timeline', 'year'] });
+      expect(names()).toEqual(['Month', 'Timeline', 'Year']);
+    });
+
+    it('draws one day by the hour, overlapping events one under another', async () => {
+      await set({
+        view: 'timeline',
+        resources: rooms,
+        dayStartHour: 8,
+        dayEndHour: 18,
+        events: [
+          { title: 'A', start: at(17, 9), end: at(17, 11), resource: 'a' },
+          { title: 'B', start: at(17, 10), end: at(17, 12), resource: 'a' },
+        ],
+      });
+      expect(all('.gog-scheduler__timeline-row').length).toBe(2);
+      const [a, b] = all('.gog-scheduler__event');
+      expect(a.style.width).toBe('20%');
+      expect(a.style.insetInlineStart || a.getAttribute('style')).toContain('10%');
+      expect(a.style.top).not.toBe(b.style.top);
+    });
+
+    it('draws several by the day, and one row without resources', async () => {
+      await set({
+        view: 'timeline',
+        timelineDays: 7,
+        events: [{ title: 'Trip', start: at(18), end: at(20), allDay: true }],
+      });
+      expect(all('.gog-scheduler__timeline-row').length).toBe(1);
+      expect(all('[data-kind="day"]').length).toBe(7);
+      expect(all('.gog-scheduler__event')[0].style.gridColumn).toBe('2 / span 2');
+      toolbarButton('Next days').click();
+      await fixture.whenStable();
+      expect(component.date()).toEqual(at(24));
+    });
+
+    it('moves along the hours and between the rows with the arrows', async () => {
+      await set({ view: 'timeline', resources: rooms });
+      await press(place(17, 480, 0), 'ArrowRight');
+      expect(place(17, 510, 0).tabIndex).toBe(0);
+      await press(place(17, 510, 0), 'ArrowDown');
+      expect(place(17, 510, 1).tabIndex).toBe(0);
+    });
+  });
+
+  describe('year', () => {
+    it('draws twelve months, marks the days with events and opens one', async () => {
+      const ranges: GogSchedulerRange[] = [];
+      component.gogRangeChange.subscribe((range) => ranges.push(range));
+      await set({
+        view: 'year',
+        events: [{ title: 'Trip', start: at(18), end: at(20), allDay: true }],
+      });
+      expect(title()).toBe('2026');
+      expect(all('.gog-scheduler__year-month').length).toBe(12);
+      expect(all('.gog-scheduler__year-day').length).toBe(365);
+      expect(all('.gog-scheduler__year-day--busy').length).toBe(2);
+      expect(place(18, null).getAttribute('aria-label')).toBe('Thursday, June 18, 1 event');
+      expect(ranges.at(-1)).toMatchObject({
+        start: new Date(2026, 0, 1),
+        end: new Date(2027, 0, 1),
+      });
+
+      place(18, null).click();
+      await fixture.whenStable();
+      expect(component.view()).toBe('day');
+      expect(component.date()).toEqual(at(18));
+    });
   });
 
   describe('month', () => {

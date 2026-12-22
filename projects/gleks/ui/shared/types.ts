@@ -127,10 +127,11 @@ export type GogSeverity = 'accent' | 'success' | 'danger' | 'warning' | 'info';
 
 /**
  * Which period `gog-scheduler` draws: a six-week month grid, a week or a single day as columns of
- * hours, or the agenda — the days ahead that have events, as a list. Lives here rather than beside
- * the component because `GOG_CONFIG.labels` names it.
+ * hours, the agenda — the days ahead that have events, as a list — a timeline, whose rows are the
+ * resources and whose columns are hours or days, or a year of small months. Lives here rather than
+ * beside the component because `GOG_CONFIG.labels` names it.
  */
-export type GogSchedulerView = 'month' | 'week' | 'day' | 'agenda';
+export type GogSchedulerView = 'month' | 'week' | 'day' | 'agenda' | 'timeline' | 'year';
 
 /**
  * What `gog-scheduler`'s "+N more" opens: `'popover'` lists the day's events beside the cell,

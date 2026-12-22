@@ -1136,8 +1136,8 @@ primitive at all: its rows genuinely vary in height, so it needed a second one.
 8. ~~**If the library ever gets a full-page event calendar, it is `gog-scheduler`.**~~ **Built
    2026-10-18 for 21.20.0** (`docs/scheduler.md`), under that name: month, week and day views, no
    drag-and-drop, in its own entry point `@guildofgleks/ui/scheduler`. What it left for later — a
-   bar spanning several days instead of a piece per day, drag/resize, recurrence, resources, a
-   `loading` state — is in that file's _What it does not do_, not here, until someone asks.
+   bar spanning several days instead of a piece per day, drag/resize, resources, a `loading` state —
+   has since been built (`docs/scheduler.md`, iterations 2 to 5); recurrence is the server's.
 
 9. ~~Media: a photo carousel, an image viewer and a video player.~~ **Built into 21.21.0** (2026-12-18):
    `docs/media.md`, which lists what was left out.

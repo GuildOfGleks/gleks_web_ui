@@ -547,15 +547,35 @@ provideGogConfig({
     picklistPosition: (item, position, count) => `${item}, ${position} von ${count}`,
     // gog-scheduler's toolbar; `today` above is its Today button too
     previousPeriod: (view) =>
-      ({ month: 'Vorheriger Monat', week: 'Vorherige Woche', day: 'Vorheriger Tag' })[view],
+      ({
+        month: 'Vorheriger Monat',
+        week: 'Vorherige Woche',
+        day: 'Vorheriger Tag',
+        agenda: 'Vorherige Tage',
+        timeline: 'Vorherige Tage',
+        year: 'Vorheriges Jahr',
+      })[view],
     nextPeriod: (view) =>
-      ({ month: 'Nächster Monat', week: 'Nächste Woche', day: 'Nächster Tag' })[view],
+      ({
+        month: 'Nächster Monat',
+        week: 'Nächste Woche',
+        day: 'Nächster Tag',
+        agenda: 'Nächste Tage',
+        timeline: 'Nächste Tage',
+        year: 'Nächstes Jahr',
+      })[view],
     schedulerViews: 'Ansicht',
     monthView: 'Monat',
     weekView: 'Woche',
     dayView: 'Tag',
+    agendaView: 'Agenda',
+    timelineView: 'Zeitachse', // these two views only when `views` lists them
+    yearView: 'Jahr',
     allDay: 'Ganztägig',
     moreEvents: (count) => `+${count} weitere`,
+    eventCount: (count) => (count === 1 ? '1 Termin' : `${count} Termine`), // a day of the year
+    noResource: 'Nicht zugeordnet',
+    placeUnavailable: 'Hier nicht verfügbar',
     eventActions: 'Termin', // the editable scheduler's context menu
     newEvent: 'Neuer Termin',
     moveEvent: 'Verschieben',
@@ -2529,53 +2549,64 @@ description the host had whenever the tooltip was closed.
 <button gogTooltip="Save changes">💾</button> <gog-chip [gogTooltip]="hintTemplate">Beta</gog-chip>
 ```
 
-#### `gog-scheduler<T>`
+#### `gog-scheduler<T, R>`
 
 **Import from `@guildofgleks/ui/scheduler`** (since 21.20.0) — `GogSchedulerComponent`,
 `GogSchedulerEventDirective` and the types below (`GogSchedulerEventChange`,
-`GogSchedulerMoreAction` among them). The root does not export it, so a route that
+`GogSchedulerPlace`, `GogSchedulerBlocked`, `GogSchedulerWorkingHours`, `GogSchedulerMoreAction`
+among them). The root does not export it, so a route that
 loads it lazily keeps it out of the initial bundle.
 
-A month, week or day of the app's own events, or an agenda of the days ahead. **It draws events;
+A month, week or day of the app's own events, an agenda of the days ahead, and, when `views` lists
+them, a timeline and a year (since 21.21.0). **It draws events;
 it does not own them**: `events` is your array, read through accessors as `gog-select` reads
 options, and every press goes back out as an output — the app decides what pressing an empty slot
 means (open a form, create a booking). Editable, events move and stretch by drag-and-drop (mouse
-and pen) and through a context menu (keyboard, and touch on Android); no recurring events or
-resource columns.
+and pen) and through a context menu (keyboard, and touch on Android). **Recurring events are the
+server's to expand**: pass each occurrence in the period as an event of its own.
 
-| Input              | Type                                                                  | Default           | Notes                                                                   |
-| ------------------ | --------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------------- |
-| `events`           | `readonly T[]`                                                        | `[]`              |                                                                         |
-| `eventStart`       | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>` | `'start'`         | a `Date`, ISO string or timestamp; unreadable → the event is skipped    |
-| `eventEnd`         | same                                                                  | `'end'`           | exclusive; missing → one `slotDuration` (timed) or its start day        |
-| `eventTitle`       | `GogOptionAccessor<T, string \| null \| undefined>`                   | `'title'`         |                                                                         |
-| `eventAllDay`      | `GogOptionAccessor<T, boolean \| null \| undefined>`                  | `'allDay'`        | only `true` counts                                                      |
-| `eventVariant`     | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`              | `'variant'`       | the event's leading edge colour; anything else is `'accent'`            |
-| `view`             | `GogSchedulerView` (`'month'\|'week'\|'day'\|'agenda'`), **model**    | `'month'`         | `[(view)]`                                                              |
-| `views`            | `readonly GogSchedulerView[]`                                         | all four          | the toolbar's switch; one or none hides it                              |
-| `agendaDays`       | `number`                                                              | `7`               | days the agenda lists, from the anchor day; stepping moves by as many   |
-| `date`             | `Date \| null`, **model**                                             | `null` (today)    | any instant inside the period; navigation writes it                     |
-| `dayStartHour`     | `number`                                                              | `0`               | first hour the week/day grid draws                                      |
-| `dayEndHour`       | `number`                                                              | `24`              | last (exclusive)                                                        |
-| `slotDuration`     | `number` (minutes)                                                    | `30`              | one row of the hour grid, and the length of a pressed slot              |
-| `scrollToHour`     | `number`                                                              | `8`               | where the hour grid opens scrolled to                                   |
-| `monthEventLimit`  | `number \| undefined`                                                 | `3`               | rows a month cell draws, "+N more" included; via `GOG_CONFIG.scheduler` |
-| `moreEventsAction` | `GogSchedulerMoreAction` (`'popover'\|'day'`)                         | `'popover'`       | what "+N more" opens; via `GOG_CONFIG.scheduler`                        |
-| `readonly`         | `boolean \| undefined`                                                | `true`            | off adds dragging and the editing menu; via `GOG_CONFIG.scheduler`      |
-| `loading`          | `boolean`                                                             | `false`           | events being fetched: grid inert and dim, a bar on the toolbar, busy    |
-| `locale`           | `string \| undefined`                                                 | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                      |
-| `firstDayOfWeek`   | `number \| undefined`                                                 | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                              |
-| `timeZone`         | `string \| undefined`                                                 | the browser's own | via `GOG_CONFIG.datepicker.timeZone`; see the datepicker's time zones   |
-| `ariaLabel`        | `string`                                                              | `''`              | names the region; unset, its title ("October 2026") does                |
+| Input              | Type                                                                                   | Default           | Notes                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `events`           | `readonly T[]`                                                                         | `[]`              |                                                                                        |
+| `eventStart`       | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>`                  | `'start'`         | a `Date`, ISO string or timestamp; unreadable → the event is skipped                   |
+| `eventEnd`         | same                                                                                   | `'end'`           | exclusive; missing → one `slotDuration` (timed) or its start day                       |
+| `eventTitle`       | `GogOptionAccessor<T, string \| null \| undefined>`                                    | `'title'`         |                                                                                        |
+| `eventAllDay`      | `GogOptionAccessor<T, boolean \| null \| undefined>`                                   | `'allDay'`        | only `true` counts                                                                     |
+| `eventVariant`     | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`                               | `'variant'`       | the event's leading edge colour; anything else is `'accent'`                           |
+| `eventResource`    | `GogOptionAccessor<T, unknown>`                                                        | `'resource'`      | the `resourceValue` it is booked on, or an array of them                               |
+| `resources`        | `readonly R[]`                                                                         | `[]`              | your rooms, people, machines: columns of the day view, rows of the timeline            |
+| `resourceValue`    | `GogOptionAccessor<R, unknown>`                                                        | `'id'`            | what `eventResource` is compared with, by `===`                                        |
+| `resourceLabel`    | `GogOptionAccessor<R, string \| null \| undefined>`                                    | `'name'`          |                                                                                        |
+| `workingHours`     | `readonly GogSchedulerWorkingHours[]`                                                  | `[]` (all open)   | `{ days: [1, 2], start: '08:00', end: '17:00' }`; a day in none is closed              |
+| `blocked`          | `readonly GogSchedulerBlocked[]`                                                       | `[]`              | `{ start, end, label?, resource? }`: closed whatever the hours                         |
+| `canPlace`         | `((place: GogSchedulerPlace<T, R>) => boolean) \| null`                                | `null`            | `false` refuses a create, move or new end; called as the pointer moves                 |
+| `view`             | `GogSchedulerView` (`'month'\|'week'\|'day'\|'agenda'\|'timeline'\|'year'`), **model** | `'month'`         | `[(view)]`                                                                             |
+| `views`            | `readonly GogSchedulerView[]`                                                          | the first four    | the toolbar's switch; one or none hides it. `'timeline'` and `'year'` only when listed |
+| `timelineDays`     | `number`                                                                               | `1`               | 1 is drawn by the slot, more a column per day; stepping moves by as many               |
+| `hiddenDays`       | `readonly number[]`                                                                    | `[]`              | weekdays left out of every view: `[0, 6]` for no weekend, 0 = Sunday                   |
+| `agendaDays`       | `number`                                                                               | `7`               | days the agenda lists, from the anchor day; stepping moves by as many                  |
+| `date`             | `Date \| null`, **model**                                                              | `null` (today)    | any instant inside the period; navigation writes it                                    |
+| `dayStartHour`     | `number`                                                                               | `0`               | first hour the week/day grid draws                                                     |
+| `dayEndHour`       | `number`                                                                               | `24`              | last (exclusive)                                                                       |
+| `slotDuration`     | `number` (minutes)                                                                     | `30`              | one row of the hour grid, and the length of a pressed slot                             |
+| `scrollToHour`     | `number`                                                                               | `8`               | where the hour grid opens scrolled to                                                  |
+| `monthEventLimit`  | `number \| undefined`                                                                  | `3`               | rows a month cell draws, "+N more" included; via `GOG_CONFIG.scheduler`                |
+| `moreEventsAction` | `GogSchedulerMoreAction` (`'popover'\|'day'`)                                          | `'popover'`       | what "+N more" opens; via `GOG_CONFIG.scheduler`                                       |
+| `readonly`         | `boolean \| undefined`                                                                 | `true`            | off adds dragging and the editing menu; via `GOG_CONFIG.scheduler`                     |
+| `loading`          | `boolean`                                                                              | `false`           | events being fetched: grid inert and dim, a bar on the toolbar, busy                   |
+| `locale`           | `string \| undefined`                                                                  | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                                     |
+| `firstDayOfWeek`   | `number \| undefined`                                                                  | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                             |
+| `timeZone`         | `string \| undefined`                                                                  | the browser's own | via `GOG_CONFIG.datepicker.timeZone`; see the datepicker's time zones                  |
+| `ariaLabel`        | `string`                                                                               | `''`              | names the region; unset, its title ("October 2026") does                               |
 
-| Output           | Payload                                                       | When                                                                |
-| ---------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `gogEventClick`  | `GogSchedulerEventClick<T>` — `{ event, start, end, allDay }` | an event was pressed; `start`/`end` are the instants it was read as |
-| `gogSlotClick`   | `GogSchedulerSlot` — `{ start, end, allDay }`                 | an empty slot of the hour grid, a month cell or an all-day cell     |
-| `gogRangeChange` | `GogSchedulerRange` — `{ start, end, view }`                  | the drawn period changed, **and once on first render** — load here  |
-| `gogEventCreate` | `GogSchedulerSlot`                                            | editable: "New event" chosen, or empty slots/days dragged across    |
-| `gogEventDelete` | `GogSchedulerEventClick<T>`                                   | editable: "Delete" chosen on an event                               |
-| `gogEventChange` | `GogSchedulerEventChange<T>`                                  | editable: an event dragged or its end dragged, or a menu move/end   |
+| Output           | Payload                                                       | When                                                                              |
+| ---------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `gogEventClick`  | `GogSchedulerEventClick<T>` — `{ event, start, end, allDay }` | an event was pressed; `start`/`end` are the instants it was read as               |
+| `gogSlotClick`   | `GogSchedulerSlot<R>` — `{ start, end, allDay, resource? }`   | an empty slot of the hour grid, a month cell or an all-day cell; not a closed one |
+| `gogRangeChange` | `GogSchedulerRange` — `{ start, end, view }`                  | the drawn period changed, **and once on first render** — load here                |
+| `gogEventCreate` | `GogSchedulerSlot<R>`                                         | editable: "New event" chosen, or empty slots/days dragged across                  |
+| `gogEventDelete` | `GogSchedulerEventClick<T>`                                   | editable: "Delete" chosen on an event                                             |
+| `gogEventChange` | `GogSchedulerEventChange<T, R>`                               | editable: an event dragged or its end dragged, or a menu move/end                 |
 
 ```html
 <gog-scheduler
@@ -2629,6 +2660,50 @@ stays drawn (it is the shape of what is coming), goes `inert` and dims, and an i
 flow, so nothing moves. The toolbar stays live — stepping on is what starts the next load. The
 host carries `aria-busy="true"`.
 
+**Closed time.** What is outside `workingHours`, and each `blocked` interval, is drawn as closed (a
+blocked one hatched, with its `label`), is `aria-disabled`, and takes nothing: no `gogSlotClick`, no
+"New event", no drop. All of a timed event has to be in open time. An all-day event, or one a day long
+or more, may run across closed days but not start or end on one, so a two-week leave is possible.
+`canPlace` is asked about what is left and gets `{ change: 'create' | 'move' | 'resize', event, start,
+end, allDay, resource? }`, `event` being `null` for a new one; it is called on every step of a drag, so
+answer from data at hand, never with a request. A refused drag is outlined and does nothing when let
+go; a refused place chosen from the menu says `labels.placeUnavailable` and waits for another. **This
+is what the reader is offered, not a check**: the server still validates what it is sent. A break is
+two entries of `workingHours` for the same days.
+
+**Resources.** With `resources`, the day view draws a column for each and the timeline a row; the
+month, week, agenda and year draw all the events together. An event in several is in each. Events of no
+resource listed get a column or row named `labels.noResource`, last, for as long as there are any, so
+none is lost from sight. There, `gogSlotClick`, `gogEventCreate` and `gogEventChange` carry `resource` —
+**your own object**, or `null` for that last one — and a change `previousResource` as well; in the other
+views the field is absent, which means "not changed". With an event in several resources, replace
+`previousResource` by `resource` in its list. A `blocked` with a `resource` closes only that one, and is
+not drawn in the views that do not show resources, though a move of an event booked on it still minds
+it. Columns keep `--gog-scheduler-resource-column-min-width` and scroll sideways past it.
+
+```html
+<gog-scheduler
+  view="day"
+  [views]="['day', 'timeline', 'month']"
+  [resources]="rooms()"
+  eventResource="roomId"
+  [events]="bookings()"
+  [workingHours]="[{ days: [1, 2, 3, 4, 5], start: '08:00', end: '17:00' }]"
+  [blocked]="closures()"
+  [readonly]="false"
+  (gogEventChange)="move($event)"
+/>
+```
+
+**Timeline** (`view: 'timeline'`). Time runs across. `timelineDays` 1 draws the anchor day by the slot,
+overlapping events one under another; more draws a column per day, with bars, from the anchor day on.
+Without `resources` it is one row. The header and the names stay in place while the rest scrolls inside
+`--gog-scheduler-body-max-height`. ←/→ move along the hours or the days, ↑/↓ between the rows.
+
+**Year** (`view: 'year'`). Twelve small months; a day with events is underlined and named with
+`labels.eventCount(count)`. A press opens the day, a month's name the month. `gogRangeChange` gives the
+whole year: load it, or only its counts as all-day events.
+
 **Dragging** (`readonly` off; mouse and pen). Drag an event to move it: it keeps its length, and
 the minute — or, outside the hour grid, the day — it was grabbed by stays under the pointer. Drag
 its end edge (the bottom of an event in the hour grid, the end of a bar) to change where it ends.
@@ -2646,7 +2721,7 @@ Change end then wait for the place, shown in a status line: the next slot or day
 or arrows and Enter — is where it goes (events let the pointer through meanwhile), and Escape
 cancels. A move keeps the length (and, dropped on a day, the time of day); a new end must come
 after the start. `gogEventChange` carries `{ event, change: 'move' | 'resize', start, end, allDay,
-previousStart, previousEnd }`. **The scheduler never changes `events`** — apply the change to your
+previousStart, previousEnd, resource?, previousResource? }`. **The scheduler never changes `events`** — apply the change to your
 array (or don't), and it redraws:
 
 ```ts
@@ -2660,7 +2735,8 @@ change(e: GogSchedulerEventChange<Booking>) {
 **Keyboard.** The focused day carries the tab stops — its cell (month), or its header, all-day cell
 and one slot (week/day), plus its events. ←/→ move a day; ↑/↓ a week in the month and a slot in
 the hour grid; Home/End to the ends of the week (or of the day's slots); PageUp/PageDown change
-the period; moving past what is drawn moves the view. Enter/Space press. Every slot and event is a
+the period; moving past what is drawn moves the view. In a day of resources ←/→ go from column to
+column, and PageUp/PageDown change the day. Enter/Space press. Every slot and event is a
 button named in full ("Design review, Monday, October 12, 10:00 – 11:30 AM"); the title is a
 polite live region, so stepping announces the new period.
 
@@ -2669,13 +2745,14 @@ polite live region, so stepping announces the new period.
 rule as `gog-datepicker`.
 
 Labels (`GOG_CONFIG.labels`): `today`, `previousPeriod(view)`, `nextPeriod(view)`, `schedulerViews`,
-`monthView`, `weekView`, `dayView`, `agendaView`, `allDay`, `moreEvents(count)`, `noEvents`,
-`loadingEvents`, and for editing `eventActions`, `newEvent`, `moveEvent`, `resizeEvent`,
-`deleteEvent`, `movingEvent(title)`, `resizingEvent(title)`, `cancel`. Tokens: `--gog-scheduler-*` —
+`monthView`, `weekView`, `dayView`, `agendaView`, `timelineView`, `yearView`, `allDay`,
+`moreEvents(count)`, `eventCount(count)`, `noEvents`, `noResource`, `loadingEvents`, and for editing `eventActions`, `newEvent`, `moveEvent`, `resizeEvent`,
+`deleteEvent`, `movingEvent(title)`, `resizingEvent(title)`, `placeUnavailable`, `cancel`. Tokens: `--gog-scheduler-*` —
 `-slot-height` (one row, default the 24px pointer target), `-body-max-height` (the
 hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-color`,
 `-agenda-date-width`, `-agenda-time-width`, `-loading-opacity`, `-resize-size` (the end handle),
-`-drag-shadow`, `-selection-bg` (the stretch dragged across to create).
+`-drag-shadow`, `-selection-bg` (the stretch dragged across to create), `-closed-bg`, `-blocked-*`,
+`-refused-color`, `-resource-*`, `-timeline-*`, `-year-*`.
 
 #### `gog-tree`
 

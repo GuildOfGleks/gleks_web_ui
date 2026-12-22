@@ -77,6 +77,8 @@
 .gog-scheduler__slot,
 .gog-scheduler__column-day,
 .gog-scheduler__agenda-date,
+.gog-scheduler__year-heading,
+.gog-scheduler__year-day,
 .gog-scheduler__more,
 .gog-scheduler__event {
   margin: 0;
@@ -91,6 +93,8 @@ button.gog-scheduler__column-day,
 .gog-scheduler__day,
 .gog-scheduler__all-day-slot,
 .gog-scheduler__slot,
+.gog-scheduler__year-heading,
+.gog-scheduler__year-day,
 .gog-scheduler__more,
 .gog-scheduler__event {
   cursor: pointer;
@@ -101,6 +105,8 @@ button.gog-scheduler__column-day:hover,
 .gog-scheduler__day:hover,
 .gog-scheduler__all-day-slot:hover,
 .gog-scheduler__slot:hover,
+.gog-scheduler__year-heading:hover,
+.gog-scheduler__year-day:hover,
 .gog-scheduler__more:hover {
   background-color: var(--gog-scheduler-day-hover-bg);
 }
@@ -110,6 +116,8 @@ button.gog-scheduler__column-day:active,
 .gog-scheduler__day:active,
 .gog-scheduler__all-day-slot:active,
 .gog-scheduler__slot:active,
+.gog-scheduler__year-heading:active,
+.gog-scheduler__year-day:active,
 .gog-scheduler__more:active {
   background-color: var(--gog-scheduler-day-press-bg);
 }
@@ -119,19 +127,65 @@ button.gog-scheduler__column-day:focus-visible,
 .gog-scheduler__day:focus-visible,
 .gog-scheduler__all-day-slot:focus-visible,
 .gog-scheduler__slot:focus-visible,
+.gog-scheduler__year-heading:focus-visible,
+.gog-scheduler__year-day:focus-visible,
 .gog-scheduler__more:focus-visible,
 .gog-scheduler__event:focus-visible {
   outline: var(--gog-scheduler-focus-ring-width) solid var(--gog-scheduler-focus-ring-color);
   outline-offset: var(--gog-scheduler-focus-ring-offset);
 }
 
+/* ── Closed time ──────────────────────────────────────────────────────────── */
+
+/* Outside the working hours, or blocked. After hover and press, which a closed place has none of. */
+.gog-scheduler__day--closed,
+.gog-scheduler__day--closed:hover,
+.gog-scheduler__day--closed:active,
+.gog-scheduler__all-day-slot--closed,
+.gog-scheduler__all-day-slot--closed:hover,
+.gog-scheduler__all-day-slot--closed:active,
+.gog-scheduler__slot--closed,
+.gog-scheduler__slot--closed:hover,
+.gog-scheduler__slot--closed:active {
+  background-color: var(--gog-scheduler-closed-bg);
+  cursor: default;
+}
+
+/* A blocked interval: hatched over its slots, under the events, and named. */
+.gog-scheduler__block {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  padding: var(--gog-scheduler-event-padding-y) var(--gog-scheduler-event-padding-x);
+  /* Not `hidden`, which would make it the scroller its label stays in sight of. */
+  overflow: clip;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--gog-scheduler-blocked-color) 0 var(--gog-scheduler-blocked-line-width),
+    transparent var(--gog-scheduler-blocked-line-width) var(--gog-scheduler-blocked-line-gap)
+  );
+  font-size: var(--gog-scheduler-event-font-size);
+  line-height: var(--gog-scheduler-event-line-height);
+  pointer-events: none;
+}
+
+/* On a ground of its own: letters are not read across the lines. */
+.gog-scheduler__block-label:not(:empty) {
+  position: sticky;
+  inset-block-start: var(--gog-scheduler-event-padding-y);
+  inset-inline-start: var(--gog-scheduler-event-padding-x);
+  display: inline-block;
+  padding-inline: var(--gog-scheduler-event-padding-y);
+  background-color: var(--gog-scheduler-bg);
+  color: var(--gog-scheduler-blocked-label-color);
+}
+
 /* ── Month ────────────────────────────────────────────────────────────────── */
 
-/* The weekday row and every week share seven equal columns. */
+/* The weekday row and every week share equal columns, one per weekday drawn, bound inline. */
 .gog-scheduler__weekdays,
 .gog-scheduler__week {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .gog-scheduler__weekday {
@@ -459,6 +513,232 @@ button.gog-scheduler__column-day:focus-visible,
   pointer-events: none;
 }
 
+/* With resources, the columns keep a width, and the header and the hours stay in place around them. */
+.gog-scheduler__column--resource .gog-scheduler__slot {
+  scroll-margin-inline-start: var(--gog-scheduler-gutter-width);
+}
+
+.gog-scheduler__resource-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--gog-scheduler-resource-font-size);
+  font-weight: var(--gog-scheduler-resource-font-weight);
+  line-height: var(--gog-scheduler-resource-line-height);
+  overflow-wrap: anywhere;
+}
+
+.gog-scheduler__pinned-top {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 3;
+  background-color: var(--gog-scheduler-bg);
+}
+
+.gog-scheduler__pinned-top .gog-scheduler__gutter,
+.gog-scheduler__pinned-top + .gog-scheduler__grid .gog-scheduler__gutter,
+.gog-scheduler__timeline-label {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+  background-color: var(--gog-scheduler-bg);
+}
+
+/* As tall as its row, so that nothing scrolls past in sight above or below the words. */
+.gog-scheduler__pinned-top .gog-scheduler__all-day-label {
+  display: grid;
+  align-content: center;
+  align-self: stretch;
+}
+
+/* ── Timeline ─────────────────────────────────────────────────────────────── */
+
+/* A row per resource, and time across. A grid of its own lines: the labels stay in place sideways. */
+.gog-scheduler__timeline {
+  border-block-start: var(--gog-scheduler-line-width) solid var(--gog-scheduler-line-color);
+}
+
+.gog-scheduler__timeline-head,
+.gog-scheduler__timeline-row {
+  display: flex;
+  border-block-end: var(--gog-scheduler-line-width) solid var(--gog-scheduler-line-color);
+}
+
+.gog-scheduler__timeline-label {
+  display: flex;
+  flex: 0 0 var(--gog-scheduler-timeline-label-width);
+  align-items: center;
+  box-sizing: border-box;
+  padding: var(--gog-scheduler-event-padding-y) var(--gog-scheduler-event-padding-x);
+  border-inline-end: var(--gog-scheduler-line-width) solid var(--gog-scheduler-line-color);
+}
+
+.gog-scheduler__timeline-hours,
+.gog-scheduler__timeline-days,
+.gog-scheduler__track {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.gog-scheduler__timeline-hours {
+  height: var(--gog-scheduler-timeline-head-height);
+}
+
+.gog-scheduler__timeline-hour {
+  position: absolute;
+  inset-block-start: 50%;
+  padding-inline-start: var(--gog-scheduler-cell-padding);
+  color: var(--gog-scheduler-hour-label-color);
+  font-size: var(--gog-scheduler-hour-label-font-size);
+  line-height: var(--gog-scheduler-hour-label-line-height);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+
+.gog-scheduler__timeline-days {
+  display: flex;
+}
+
+.gog-scheduler__timeline-days .gog-scheduler__column-head:first-child,
+.gog-scheduler__track .gog-scheduler__all-day-slot:first-child,
+.gog-scheduler__track .gog-scheduler__slot:first-child {
+  border-inline-start: 0;
+}
+
+.gog-scheduler__track {
+  display: grid;
+  row-gap: var(--gog-scheduler-event-gap);
+}
+
+.gog-scheduler__track .gog-scheduler__slot {
+  height: auto;
+  border-block-start: 0;
+  border-inline-start: var(--gog-scheduler-line-width) var(--gog-scheduler-slot-line-style)
+    var(--gog-scheduler-line-color);
+}
+
+.gog-scheduler__track .gog-scheduler__slot--hour {
+  border-inline-start-style: solid;
+}
+
+.gog-scheduler__track .gog-scheduler__slot,
+.gog-scheduler__track .gog-scheduler__all-day-slot,
+.gog-scheduler__track .gog-scheduler__event {
+  scroll-margin-inline-start: var(--gog-scheduler-timeline-label-width);
+}
+
+/* One line: a time with no room beside the title wraps below it, out of sight, rather than be cut. */
+.gog-scheduler__event-line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--gog-scheduler-event-gap);
+  min-width: 0;
+  height: calc(1em * var(--gog-scheduler-event-line-height));
+  overflow: hidden;
+}
+
+.gog-scheduler__event-line .gog-scheduler__event-title {
+  max-width: 100%;
+}
+
+.gog-scheduler__track .gog-scheduler__block {
+  inset-block: 0;
+  inset-inline-end: auto;
+}
+
+/* Past the names, which stay in place over that side. */
+.gog-scheduler__track .gog-scheduler__block-label:not(:empty) {
+  inset-inline-start: calc(
+    var(--gog-scheduler-timeline-label-width) + var(--gog-scheduler-event-padding-x)
+  );
+}
+
+/* In a timeline of hours an event is as wide as it is long, and overlapping ones are stacked. */
+.gog-scheduler__event--hours {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.gog-scheduler__now--timeline {
+  inset-block: 0;
+  inset-inline-end: auto;
+  width: 0;
+  height: auto;
+  border-block-start: 0;
+  border-inline-start: var(--gog-scheduler-now-width) solid var(--gog-scheduler-now-color);
+}
+
+/* ── Year ─────────────────────────────────────────────────────────────────── */
+
+.gog-scheduler__year {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--gog-scheduler-year-month-min-width), 100%), 1fr)
+  );
+  gap: var(--gog-scheduler-year-gap);
+  padding-block-end: var(--gog-scheduler-toolbar-padding-block);
+}
+
+.gog-scheduler__year-heading {
+  min-height: var(--gog-scheduler-event-min-height);
+  margin-block-end: var(--gog-scheduler-cell-padding);
+  padding: var(--gog-scheduler-event-padding-y) var(--gog-scheduler-event-padding-x);
+  border-radius: var(--gog-scheduler-event-radius);
+  font-size: var(--gog-scheduler-resource-font-size);
+  font-weight: var(--gog-scheduler-resource-font-weight);
+  line-height: var(--gog-scheduler-resource-line-height);
+}
+
+.gog-scheduler__year-days {
+  display: grid;
+}
+
+.gog-scheduler__year-weekday {
+  padding-block: var(--gog-scheduler-cell-padding);
+  color: var(--gog-scheduler-weekday-color);
+  font-size: var(--gog-scheduler-weekday-font-size);
+  line-height: var(--gog-scheduler-weekday-line-height);
+  text-align: center;
+}
+
+.gog-scheduler__year-day {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--gog-scheduler-year-day-height);
+  padding: 0;
+  border-radius: var(--gog-scheduler-event-radius);
+  font-size: var(--gog-scheduler-event-font-size);
+  line-height: var(--gog-scheduler-day-number-line-height);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.gog-scheduler__year-day--closed {
+  background-color: var(--gog-scheduler-closed-bg);
+}
+
+.gog-scheduler__year-day--today {
+  background-color: var(--gog-scheduler-today-bg);
+  color: var(--gog-scheduler-today-color);
+  font-weight: var(--gog-scheduler-today-font-weight);
+}
+
+/* A day with events: a line under its number, in the number's own colour over today's ground. */
+.gog-scheduler__year-day--busy::after {
+  position: absolute;
+  inset-inline: 25%;
+  inset-block-end: var(--gog-scheduler-year-mark-offset);
+  height: var(--gog-scheduler-year-mark-height);
+  background-color: var(--gog-scheduler-year-mark-color);
+  content: '';
+}
+
+.gog-scheduler__year-day--today::after {
+  background-color: currentColor;
+}
+
 /* ── Dragging ─────────────────────────────────────────────────────────────── */
 
 /* The end handle: the bottom edge of an event in the hour grid, the end edge of a bar. */
@@ -495,11 +775,27 @@ button.gog-scheduler__column-day:focus-visible,
   cursor: inherit;
 }
 
+/* Over a place it may not go to: closed, or refused by `canPlace`. Letting go there does nothing. */
+:host(.gog-scheduler--dragging.gog-scheduler--refused) {
+  cursor: not-allowed;
+}
+
+:host(.gog-scheduler--refused) .gog-scheduler__event--dragged {
+  outline: var(--gog-scheduler-focus-ring-width) dashed var(--gog-scheduler-refused-color);
+  outline-offset: calc(var(--gog-scheduler-focus-ring-width) * -1);
+}
+
 /* The stretch dragged across to create an event. */
 .gog-scheduler__slot--selected,
 .gog-scheduler__all-day-slot--selected,
 .gog-scheduler__day--selected {
   background-color: var(--gog-scheduler-selection-bg);
+}
+
+:host(.gog-scheduler--refused) .gog-scheduler__slot--selected,
+:host(.gog-scheduler--refused) .gog-scheduler__all-day-slot--selected,
+:host(.gog-scheduler--refused) .gog-scheduler__day--selected {
+  background-color: var(--gog-scheduler-closed-bg);
 }
 
 /* ── Agenda ───────────────────────────────────────────────────────────────── */
@@ -585,6 +881,12 @@ button.gog-scheduler__column-day:focus-visible,
 :host(.gog-scheduler--picking) .gog-scheduler__all-day-slot,
 :host(.gog-scheduler--picking) .gog-scheduler__slot {
   cursor: crosshair;
+}
+
+:host(.gog-scheduler--picking) .gog-scheduler__day--closed,
+:host(.gog-scheduler--picking) .gog-scheduler__all-day-slot--closed,
+:host(.gog-scheduler--picking) .gog-scheduler__slot--closed {
+  cursor: not-allowed;
 }
 
 .gog-scheduler__more-list {

@@ -70,6 +70,23 @@
     </p>
     <gog-scheduler view="agenda" [views]="[]" [events]="bookings" [agendaDays]="14" />
 
+    <h3>view="year"</h3>
+    <p class="scheduler-page__note">
+      Twelve small months. A day with events has a line under its number and says how many there
+      are; a press opens the day, and a month's name opens the month.
+      <code>gogRangeChange</code> asks for the whole year. <code>'year'</code> and
+      <code>'timeline'</code> are in the toolbar only when <code>views</code> lists them.
+    </p>
+    <gog-scheduler view="year" [views]="['month', 'year']" [events]="bookings" />
+
+    <h3>[hiddenDays]="[0, 6]"</h3>
+    <p class="scheduler-page__note">
+      Weekdays left out of every view, 0 for Sunday: here, a week with no weekend. Stepping by the
+      day and the arrows pass over them. An event on those days alone is not drawn, and one that
+      runs across them is one bar still.
+    </p>
+    <gog-scheduler view="month" [events]="bookings" [hiddenDays]="[0, 6]" />
+
     <h3>[loading] — every period "fetched" for 900ms</h3>
     <p class="scheduler-page__note">
       Step the period or switch the view: this page loads the events on
@@ -151,6 +168,93 @@
         <li>{{ line }}</li>
       }
     </ul>
+  </app-doc-section>
+
+  <app-doc-section
+    id="closed"
+    title="Closed time"
+    lead="What the reader is not offered: time outside workingHours, a blocked interval, and whatever canPlace refuses. The data is the server's, and so is the last word; this only keeps a hand from going where it would be sent back."
+  >
+    <h3>[workingHours], [blocked] and [canPlace]</h3>
+    <p class="scheduler-page__note">
+      Open from 08:00 to 18:00, closed for lunch today, and tomorrow is a holiday. A closed slot is
+      shaded, a blocked one is hatched and named, and neither answers a press or offers "New event".
+      Drag an event over them: it is outlined, the pointer says no, and letting go does nothing.
+      <code>canPlace</code> is this page's own rule on top: the Release stays where it is, and
+      nothing starts before 09:00.
+    </p>
+    <gog-scheduler
+      view="week"
+      [readonly]="false"
+      [events]="editable()"
+      [workingHours]="workingHours"
+      [blocked]="blocked"
+      [canPlace]="canPlace"
+      (gogEventCreate)="create($event)"
+      (gogEventDelete)="remove($event)"
+      (gogEventChange)="change($event)"
+    />
+  </app-doc-section>
+
+  <app-doc-section
+    id="resources"
+    title="Resources"
+    lead="What the events are booked on: rooms, people, machines. They are the app's own objects, read through resourceValue and resourceLabel, and each event names its own through eventResource."
+  >
+    <h3>[resources], view="day" and view="timeline"</h3>
+    <p class="scheduler-page__note">
+      The day has a column per room, and the timeline a row. Drag a booking from one to another:
+      <code>gogEventChange</code> carries <code>resource</code> and <code>previousResource</code>.
+      "All hands" takes two rooms and is in both. "Interview" has none, so it has a column of its
+      own, last, that is there only while such an event is. The Booth is closed for cleaning, and
+      only the Booth. The month and the week draw all the bookings together.
+    </p>
+    <gog-scheduler
+      view="day"
+      [views]="['day', 'timeline', 'week']"
+      [readonly]="false"
+      [resources]="rooms"
+      eventResource="room"
+      [events]="roomBookings()"
+      [blocked]="roomBlocked"
+      [dayStartHour]="8"
+      [dayEndHour]="18"
+      (gogEventCreate)="createInRoom($event)"
+      (gogEventChange)="changeRoom($event)"
+    />
+    <ul class="scheduler-page__log" aria-label="Rooms log">
+      @for (line of roomLog(); track $index) {
+        <li>{{ line }}</li>
+      }
+    </ul>
+
+    <h3>view="timeline"</h3>
+    <p class="scheduler-page__note">
+      One day, a column per slot. Overlapping bookings of a room go one under another, and the rows
+      are as tall as that takes. The names and the hours stay in place while the rest scrolls.
+    </p>
+    <gog-scheduler
+      view="timeline"
+      [views]="[]"
+      [resources]="rooms"
+      eventResource="room"
+      [events]="roomBookings()"
+      [blocked]="roomBlocked"
+    />
+
+    <h3>view="timeline", [timelineDays]="14"</h3>
+    <p class="scheduler-page__note">
+      More than one day, a column per day: who is where these two weeks. A press on a day's heading
+      opens it.
+    </p>
+    <gog-scheduler
+      view="timeline"
+      [views]="[]"
+      [timelineDays]="14"
+      [resources]="rooms"
+      eventResource="room"
+      [events]="roomBookings()"
+    />
   </app-doc-section>
 
   <app-doc-section

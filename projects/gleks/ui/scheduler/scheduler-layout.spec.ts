@@ -1,11 +1,13 @@
 import {
   type GogSchedulerItem,
+  countByDay,
   dayPieces,
   fitRows,
   weekBars,
   weekRows,
   isSpanning,
   lastDayOf,
+  readHiddenDays,
   shiftAnchor,
   timedPieces,
   visibleRange,
@@ -26,6 +28,7 @@ function item(start: Date, end: Date, allDay = false, title = ''): GogSchedulerI
     end,
     allDay,
     variant: 'accent',
+    resources: [],
     sourceStart: start,
     sourceEnd: end,
   };
@@ -241,6 +244,7 @@ describe('weekBars', () => {
     end,
     allDay,
     variant: 'accent',
+    resources: [],
     sourceStart: start,
     sourceEnd: end,
   });
@@ -273,6 +277,49 @@ describe('weekBars', () => {
       7,
       true,
       true,
+    ]);
+  });
+
+  describe('hidden weekdays', () => {
+    const weekend = readHiddenDays([0, 6]);
+
+    it('leaves them out of the month and the week', () => {
+      expect(visibleWeeks('week', at(17), 1, 7, weekend)[0]).toEqual(
+        [15, 16, 17, 18, 19].map((d) => at(d)),
+      );
+      expect(visibleWeeks('month', at(17), 1, 7, weekend).every((week) => week.length === 5)).toBe(
+        true,
+      );
+    });
+
+    it('opens a day view on the next day drawn, and steps over the weekend both ways', () => {
+      expect(visibleWeeks('day', at(20), 1, 7, weekend)).toEqual([[at(22)]]);
+      expect(shiftAnchor('day', at(19), 1, 7, weekend)).toEqual(at(22));
+      expect(shiftAnchor('day', at(22), -1, 7, weekend)).toEqual(at(19));
+    });
+
+    it('always leaves a run at least one day', () => {
+      expect(visibleWeeks('agenda', at(20), 1, 2, weekend)[0]).toEqual([at(22), at(23)]);
+    });
+
+    it('hides nothing when told to hide every day', () => {
+      expect(readHiddenDays([0, 1, 2, 3, 4, 5, 6]).size).toBe(0);
+    });
+  });
+
+  it('draws a year from its first day to its last, and steps by one', () => {
+    expect(visibleRange('year', at(17), 1)).toEqual({
+      start: new Date(2026, 0, 1),
+      end: new Date(2027, 0, 1),
+    });
+    expect(shiftAnchor('year', at(17), 1)).toEqual(new Date(2027, 5, 17));
+  });
+
+  it('counts the events of each day, inside the range only', () => {
+    const counts = countByDay([item(at(1), at(4), true), item(at(3, 9), at(3, 10))], at(2), at(30));
+    expect([...counts]).toEqual([
+      [at(2).getTime(), 1],
+      [at(3).getTime(), 2],
     ]);
   });
 });

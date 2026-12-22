@@ -2317,6 +2317,26 @@
   --gog-scheduler-resize-size: var(--gog-space-8);
   --gog-scheduler-drag-shadow: var(--gog-elevation-3);
   --gog-scheduler-selection-bg: var(--gog-accent-dim);
+  --gog-scheduler-closed-bg: var(--gog-hover-color);
+  --gog-scheduler-blocked-color: var(--gog-border-color);
+  --gog-scheduler-blocked-label-color: var(--gog-text-color);
+  --gog-scheduler-blocked-line-width: var(--gog-border-width);
+  --gog-scheduler-blocked-line-gap: var(--gog-space-8);
+  --gog-scheduler-refused-color: var(--gog-danger-color);
+  --gog-scheduler-resource-font-size: var(--gog-text-sm);
+  --gog-scheduler-resource-font-weight: var(--gog-font-weight-semibold);
+  --gog-scheduler-resource-line-height: var(--gog-line-height-snug);
+  --gog-scheduler-resource-column-min-width: calc(var(--gog-space-32) * 4);
+  --gog-scheduler-timeline-label-width: calc(var(--gog-space-32) * 4);
+  --gog-scheduler-timeline-head-height: var(--gog-space-32);
+  --gog-scheduler-timeline-slot-width: var(--gog-space-32);
+  --gog-scheduler-timeline-day-width: calc(var(--gog-space-32) * 3);
+  --gog-scheduler-year-month-min-width: calc(var(--gog-space-32) * 7);
+  --gog-scheduler-year-gap: var(--gog-space-24);
+  --gog-scheduler-year-day-height: var(--gog-space-32);
+  --gog-scheduler-year-mark-color: var(--gog-accent-color);
+  --gog-scheduler-year-mark-offset: var(--gog-space-4);
+  --gog-scheduler-year-mark-height: calc(var(--gog-control-border-width) * 2);
 
   /* ── Scroll ────────────────────────────────────────────────────────────────── */
   --gog-scroll-track-bg: transparent;
