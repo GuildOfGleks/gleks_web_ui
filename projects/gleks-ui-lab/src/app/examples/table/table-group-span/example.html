@@ -1,0 +1,13 @@
+<gog-table
+  ariaLabel="Orders by city"
+  [value]="orders"
+  size="sm"
+  groupBy="city"
+  groupDisplay="span"
+  showColumnBorders
+  [showRowNumbers]="false"
+>
+  <gog-column field="city" header="City" sortable />
+  <gog-column field="client" header="Client" sortable />
+  <gog-column field="total" header="Total, €" align="end" />
+</gog-table>

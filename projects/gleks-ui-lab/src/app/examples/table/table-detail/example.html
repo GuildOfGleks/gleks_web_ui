@@ -1,0 +1,29 @@
+<gog-table
+  ariaLabel="Orders with details"
+  dataKey="id"
+  [value]="orders"
+  size="sm"
+  [showRowNumbers]="false"
+  [rowExpandable]="isPaid"
+  [(expandedRows)]="open"
+>
+  <gog-column field="client" header="Client" sortable />
+  <gog-column field="status" header="Status" />
+  <ng-template gogRowDetail [gogRowDetailTypeOf]="orders" let-order>
+    <table gogTable size="xsm">
+      <tbody>
+        <tr>
+          <th scope="row">City</th>
+          <td>{{ order.city }}</td>
+        </tr>
+        <tr>
+          <th scope="row">Total</th>
+          <td>{{ order.total }} €</td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-template>
+</gog-table>
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="open.set([])">Close all</gog-button>
+</div>

@@ -1,0 +1,10 @@
+<gog-button variant="outline" (gogClick)="open.set(true)">Open the report</gog-button>
+<gog-dialog
+  [(open)]="open"
+  [(maximized)]="maximized"
+  maximizable
+  title="Quarterly report"
+  width="28rem"
+>
+  <p>{{ maximized() ? 'The whole window is yours.' : 'Drag me by the header.' }}</p>
+</gog-dialog>

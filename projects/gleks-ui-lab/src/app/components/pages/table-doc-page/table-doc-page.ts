@@ -23,13 +23,27 @@ import { TableStatesExample } from '../../../examples/table/table-states/example
 import { TableStickyExample } from '../../../examples/table/table-sticky/example';
 import { TableVirtualizeExample } from '../../../examples/table/table-virtualize/example';
 import { TableWidthExample } from '../../../examples/table/table-width/example';
+import { TableRowsExample } from '../../../examples/table/table-rows/example';
+import { TableHeaderlessExample } from '../../../examples/table/table-headerless/example';
+import { TableFilterExample } from '../../../examples/table/table-filter/example';
+import { TableColumnFiltersExample } from '../../../examples/table/table-column-filters/example';
+import { TableResizableExample } from '../../../examples/table/table-resizable/example';
+import { TableReorderableExample } from '../../../examples/table/table-reorderable/example';
+import { TableDetailExample } from '../../../examples/table/table-detail/example';
+import { TableGroupsExample } from '../../../examples/table/table-groups/example';
+import { TableGroupSpanExample } from '../../../examples/table/table-group-span/example';
+import { TableTreeExample } from '../../../examples/table/table-tree/example';
+import { TableTreeLazyExample } from '../../../examples/table/table-tree-lazy/example';
+import { TableRowMenuExample } from '../../../examples/table/table-row-menu/example';
+import { TableNativeExample } from '../../../examples/table/table-native/example';
 
 const TABLE_INPUTS: readonly ApiRow[] = [
   {
     name: 'value',
-    type: 'readonly T[]',
+    type: 'readonly T[] | null | undefined',
     default: '[]',
-    description: 'The row data array. In lazy mode this is the current page, already sorted.',
+    description:
+      'The rows. null and undefined are no rows, since 21.21.0, so response()?.rows needs no fallback. In lazy mode this is the current page, already sorted.',
   },
   {
     name: 'fullWidth',
@@ -209,9 +223,180 @@ const TABLE_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg'",
+    type: 'GogSize | undefined',
     default: "'lg'",
-    description: 'Row density — cell padding and font size scale with it.',
+    description:
+      'Row density — cell padding and font size scale with it. Unset, GOG_CONFIG.table.size. The pagination under the table follows GOG_CONFIG.paginator.size.',
+  },
+  {
+    name: 'striped',
+    type: 'boolean',
+    default: 'false',
+    description: 'Shades every other row.',
+    since: '21.21.0',
+  },
+  {
+    name: 'showHeader',
+    type: 'boolean',
+    default: 'true',
+    description:
+      'false renders no header row: no titles, sorting, filters or select-all, and no column names for a screen reader.',
+    since: '21.21.0',
+  },
+  {
+    name: 'rowClass',
+    type: '((row: T, index: number) => string) | null',
+    default: 'null',
+    description: "Classes for a row. They have to be global: the <tr> is the table's.",
+    since: '21.21.0',
+  },
+  {
+    name: 'rowStyle',
+    type: '((row: T, index: number) => Record<string, string>) | null',
+    default: 'null',
+    description: 'Inline styles for a row.',
+    since: '21.21.0',
+  },
+  {
+    name: 'resizable',
+    type: 'boolean',
+    default: 'false',
+    description: "Lets the reader drag a header's edge, or move it with the arrow keys.",
+    since: '21.21.0',
+  },
+  {
+    name: 'resizeMode',
+    type: "'expand' | 'fit'",
+    default: "'expand'",
+    description: "'expand' grows the table; 'fit' takes from the next column.",
+    since: '21.21.0',
+  },
+  {
+    name: 'columnWidths',
+    type: 'Record<string, number> (model)',
+    default: '{}',
+    description: 'px by field. Fires once per drag, ready to save.',
+    since: '21.21.0',
+  },
+  {
+    name: 'reorderable',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Lets the reader drag a header to another place, or move it with Ctrl+Shift+Left/Right.',
+    since: '21.21.0',
+  },
+  {
+    name: 'columnOrder',
+    type: 'readonly string[] (model)',
+    default: '[]',
+    description: 'The fields in order; [] is the declared one. Works without reorderable too.',
+    since: '21.21.0',
+  },
+  {
+    name: 'expandedRows',
+    type: 'T[] (model)',
+    default: '[]',
+    description: 'The rows whose gogRowDetail is open.',
+    since: '21.21.0',
+  },
+  {
+    name: 'expandMode',
+    type: "'multiple' | 'single'",
+    default: "'multiple'",
+    description: "'single' keeps one detail open.",
+    since: '21.21.0',
+  },
+  {
+    name: 'rowExpandable',
+    type: '((row: T) => boolean) | undefined',
+    default: 'undefined',
+    description: 'A row it refuses gets no button.',
+    since: '21.21.0',
+  },
+  {
+    name: 'groupBy',
+    type: 'string',
+    default: "''",
+    description: 'A field, dot-paths included, whose equal values put rows together.',
+    since: '21.21.0',
+  },
+  {
+    name: 'groupDisplay',
+    type: "'heading' | 'span'",
+    default: "'heading'",
+    description: 'A heading row, or one cell beside the group.',
+    since: '21.21.0',
+  },
+  {
+    name: 'rowChildren',
+    type: 'GogOptionAccessor<T, readonly T[]> | null',
+    default: 'null',
+    description: 'The nested rows: a field, or a function of the row. Needs dataKey.',
+    since: '21.21.0',
+  },
+  {
+    name: 'treeColumn',
+    type: 'string',
+    default: 'the first column',
+    description: 'The field whose column holds the arrows.',
+    since: '21.21.0',
+  },
+  {
+    name: 'expandedKeys',
+    type: 'readonly TKey[] (model)',
+    default: '[]',
+    description: 'The dataKeys of the rows whose nested rows are open.',
+    since: '21.21.0',
+  },
+  {
+    name: 'loadChildren',
+    type: '((row: T) => Promise | Observable) | null',
+    default: 'null',
+    description: 'Fetches nested rows when their parent is first opened.',
+    since: '21.21.0',
+  },
+  {
+    name: 'rowLeaf',
+    type: 'GogOptionAccessor<T, boolean>',
+    default: "'leaf'",
+    description: 'With loadChildren: a row with no arrow.',
+    since: '21.21.0',
+  },
+  {
+    name: 'selectionCascade',
+    type: 'boolean',
+    default: 'false',
+    description: 'Ties a parent\'s checkbox to those under it. Needs selectionMode="multiple".',
+    since: '21.21.0',
+  },
+  {
+    name: 'filter',
+    type: 'string (model)',
+    default: "''",
+    description: 'Shows the rows with this text in one of their columns.',
+    since: '21.21.0',
+  },
+  {
+    name: 'filterFields',
+    type: 'readonly string[] | null | undefined',
+    default: '[]',
+    description: 'Fields with no column to search too.',
+    since: '21.21.0',
+  },
+  {
+    name: 'showColumnFilters',
+    type: 'boolean',
+    default: 'false',
+    description: 'A field under every title that filters by that column.',
+    since: '21.21.0',
+  },
+  {
+    name: 'columnFilters',
+    type: 'Record<string, unknown> (model)',
+    default: '{}',
+    description: "The columns' filters by field, to save or to seed.",
+    since: '21.21.0',
   },
 ];
 
@@ -250,6 +435,12 @@ const TABLE_OUTPUTS: readonly ApiRow[] = [
     description: "The selection model's change event, for when you don't want the banana-box.",
     since: '21.4.0',
   },
+  {
+    name: 'gogLoadError',
+    type: '{ row: T; error: unknown }',
+    description: '{ row, error }: loadChildren failed for that row. Opening it again tries again.',
+    since: '21.21.0',
+  },
 ];
 
 const TABLE_SLOTS: readonly ApiRow[] = [
@@ -259,6 +450,19 @@ const TABLE_SLOTS: readonly ApiRow[] = [
     description:
       'What the table shows when it has no rows, in place of emptyMessage. A gog-empty-state here is announced when a filter empties the table; the plain text cell is not. Import GogTableEmptyDirective from @guildofgleks/ui/table.',
     since: '21.19.0',
+  },
+  {
+    name: 'gogRowDetail',
+    type: '$implicit: T, index',
+    description:
+      'Opens under a row, across the table. Having it adds the column of buttons. Bind gogRowDetailTypeOf to the rows to type it.',
+    since: '21.21.0',
+  },
+  {
+    name: 'gogRowGroup',
+    type: '$implicit: the value, rows',
+    description: "A group's heading. Bind gogRowGroupTypeOf to the rows to type rows.",
+    since: '21.21.0',
   },
 ];
 
@@ -291,6 +495,42 @@ const COLUMN_INPUTS: readonly ApiRow[] = [
     description:
       'Custom sort comparator for this column. Defaults to a locale-aware string compare, </> otherwise.',
   },
+  {
+    name: 'align',
+    type: "'start' | 'center' | 'end'",
+    default: "'start'",
+    description: 'The header and the cells.',
+    since: '21.21.0',
+  },
+  {
+    name: 'cellClass',
+    type: 'string | ((row, index) => string)',
+    default: "''",
+    description: 'Classes for the cells. They have to be global.',
+    since: '21.21.0',
+  },
+  {
+    name: 'resizable',
+    type: 'boolean',
+    default: 'true',
+    description: 'false fixes this column in a resizable table.',
+    since: '21.21.0',
+  },
+  {
+    name: 'filterable',
+    type: 'boolean',
+    default: 'true',
+    description: 'false leaves the column out of filter and gives it no filter field.',
+    since: '21.21.0',
+  },
+  {
+    name: 'filterMatch',
+    type: 'GogColumnFilterMatch | null',
+    default: "'contains'",
+    description:
+      "'contains', 'startsWith', 'equals' or (value, filter, row) => boolean; null gives the column no field.",
+    since: '21.21.0',
+  },
 ];
 
 const COLUMN_SLOTS: readonly ApiRow[] = [
@@ -311,6 +551,65 @@ const COLUMN_SLOTS: readonly ApiRow[] = [
     type: "$implicit (the column's own header text), field",
     description:
       'Custom header markup for this column. The header text is handed in so a custom header can decorate it rather than restate it. In a sortable column it renders inside the sort button and names it, so keep links, buttons and form controls out of it.',
+  },
+  {
+    name: 'gogColumnFilter',
+    type: "value, set, size, and the header template's own",
+    description: "Another control in place of the column's filter field.",
+    since: '21.21.0',
+  },
+];
+
+const TABLE_METHODS: readonly ApiRow[] = [
+  {
+    name: 'rowOf(element)',
+    description: 'The row an element belongs to, or null. Made for gogContextMenuResolve.',
+    since: '21.21.0',
+  },
+  {
+    name: 'setColumnFilter(field, value)',
+    description: "Filters by a field from code, with no column needed. null, '' and [] stop it.",
+    since: '21.21.0',
+  },
+  {
+    name: 'reset()',
+    description: 'Clears filter, the column filters, the sort and the page.',
+    since: '21.21.0',
+  },
+  { name: 'scrollToTop()', description: 'Scrolls the rows back to the first.', since: '21.21.0' },
+  {
+    name: 'expandAll() / collapseAll()',
+    description: 'Nested rows: opens every row that is already known, or closes all.',
+    since: '21.21.0',
+  },
+  {
+    name: 'reloadChildren(key?)',
+    description: 'Asks loadChildren again, for one row or for all.',
+    since: '21.21.0',
+  },
+];
+
+const NATIVE_TABLE_INPUTS: readonly ApiRow[] = [
+  {
+    name: 'size',
+    type: 'GogSize | undefined',
+    default: "'lg'",
+    description: 'Unset, GOG_CONFIG.table.size.',
+    since: '21.21.0',
+  },
+  {
+    name: 'striped',
+    type: 'boolean',
+    default: 'false',
+    description: 'Shades every other row.',
+    since: '21.21.0',
+  },
+  {
+    name: 'showColumnBorders',
+    type: 'boolean',
+    default: 'false',
+    description: 'Lines between columns.',
+    since: '21.21.0',
   },
 ];
 
@@ -334,6 +633,8 @@ export class TableDocPage {
   protected readonly tableSlots = TABLE_SLOTS;
   protected readonly columnInputs = COLUMN_INPUTS;
   protected readonly columnSlots = COLUMN_SLOTS;
+  protected readonly tableMethods = TABLE_METHODS;
+  protected readonly nativeTableInputs = NATIVE_TABLE_INPUTS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'table')?.tokens ?? [];
 
@@ -355,6 +656,19 @@ export class TableDocPage {
     pageSize: TablePageSizeExample,
     lazy: TableLazyExample,
     virtualize: TableVirtualizeExample,
+    rows: TableRowsExample,
+    headerless: TableHeaderlessExample,
+    filter: TableFilterExample,
+    columnFilters: TableColumnFiltersExample,
+    resizable: TableResizableExample,
+    reorderable: TableReorderableExample,
+    detail: TableDetailExample,
+    groups: TableGroupsExample,
+    groupSpan: TableGroupSpanExample,
+    tree: TableTreeExample,
+    treeLazy: TableTreeLazyExample,
+    rowMenu: TableRowMenuExample,
+    native: TableNativeExample,
   };
 
   protected readonly importSnippet =

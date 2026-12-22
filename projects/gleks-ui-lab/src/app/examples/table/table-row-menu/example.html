@@ -1,0 +1,21 @@
+<gog-table
+  #table
+  ariaLabel="Orders with a menu"
+  [value]="orders"
+  size="sm"
+  interactiveRows
+  [gogContextMenu]="menu"
+  [gogContextMenuResolve]="table.rowOf"
+>
+  <gog-column field="client" header="Client" />
+  <gog-column field="status" header="Status" />
+</gog-table>
+<gog-context-menu #menu ariaLabel="Order actions">
+  <ng-template gogContextMenuContent let-order [gogContextMenuContentTypeOf]="orders">
+    <button gogMenuItem type="button" (click)="picked.set('open ' + order?.client)">
+      Open {{ order?.client }}
+    </button>
+    <button gogMenuItem type="button" (click)="picked.set('copy ' + order?.client)">Copy</button>
+  </ng-template>
+</gog-context-menu>
+<p>picked: {{ picked() }}</p>

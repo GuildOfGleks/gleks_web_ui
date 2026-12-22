@@ -3,9 +3,9 @@
     <p class="scheduler-doc__eyebrow">gog-scheduler</p>
     <h1 class="scheduler-doc__title font-heading">Scheduler <app-since version="21.20.0" /></h1>
     <p class="scheduler-doc__lead">
-      A month, a week or a day of your own events, or an agenda of the days ahead. It draws the
-      events and reports every press; what a press means, and what happens to the data, stays with
-      the app.
+      A month, a week or a day of your own events, an agenda of the days ahead, a timeline or a
+      year. It draws the events and reports every press; what a press means, and what happens to the
+      data, stays with the app.
     </p>
   </header>
   <section class="doc-section">
@@ -78,6 +78,17 @@
         layout="wide"
       />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A year, and hidden days <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>'year'</code> and <code>'timeline'</code> are in the toolbar only when
+        <code>views</code> lists them. A day with events is underlined and says how many; a press
+        opens it, and a month's name opens the month. <code>[hiddenDays]="[0, 6]"</code> leaves the
+        weekend out of every view, 0 being Sunday.
+      </p>
+      <app-demo [component]="examples.year" [source]="sources.schedulerYear" layout="wide" />
+    </article>
   </section>
   <section class="doc-section">
     <h2 id="loading" class="doc-section__title font-heading">Loading events</h2>
@@ -120,6 +131,73 @@
       compete for one gesture.
     </p>
   </section>
+  <section class="doc-section">
+    <h2 id="closed-time" class="doc-section__title font-heading">
+      Closed time <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      Time outside <code>workingHours</code> is shaded, a <code>blocked</code> interval is hatched
+      and named, and neither takes a press, a new event or a drop. <code>canPlace</code> is your own
+      rule for what is left. It runs on every step of a drag, so answer from data at hand.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Working hours, a holiday and a rule of your own <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        Drag Standup over lunch, or over Thursday: it is outlined and goes nowhere. Release may not
+        be moved at all, by <code>canPlace</code>.
+      </p>
+      <app-demo [component]="examples.closed" [source]="sources.schedulerClosed" layout="wide" />
+    </article>
+    <p class="doc-section__intro">
+      This keeps a hand from going wrong and checks nothing: the server still validates what it is
+      sent. An all-day event may run across closed days, but not start or end on one.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="resources" class="doc-section__title font-heading">
+      Resources <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      Rooms, people, machines: what the events are booked on. <code>resources</code> are your own
+      objects, read through <code>resourceValue</code> and <code>resourceLabel</code>, and each
+      event names its own through <code>eventResource</code>, one or several. The day view draws a
+      column for each, the timeline a row; the other views draw all the events together.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A day of rooms <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Drag a booking to another room: <code>gogEventChange</code> carries
+        <code>resource</code> and <code>previousResource</code>, your own objects. "All hands" takes
+        two rooms and is in both. "Interview" has none, so it stands in a last column that is there
+        only while such an event is.
+      </p>
+      <app-demo
+        [component]="examples.resources"
+        [source]="sources.schedulerResources"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">The timeline <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Time runs across, and overlapping events of a room go one under another.
+        <code>timelineDays</code> is 1 by default, drawn by the slot; more gives a column per day,
+        and a day's heading opens it.
+      </p>
+      <app-demo
+        [component]="examples.timeline"
+        [source]="sources.schedulerTimeline"
+        layout="wide"
+      />
+    </article>
+  </section>
+
   <section class="doc-section">
     <h2 id="time-zone" class="doc-section__title font-heading">Time zones</h2>
     <p class="doc-section__intro">

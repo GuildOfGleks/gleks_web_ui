@@ -1,0 +1,21 @@
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="table.expandAll()">Open all</gog-button>
+  <gog-button size="sm" variant="outline" (gogClick)="table.collapseAll()">Close all</gog-button>
+</div>
+<gog-table
+  #table
+  ariaLabel="Departments"
+  dataKey="id"
+  rowChildren="children"
+  size="sm"
+  selectionMode="multiple"
+  selectionCascade
+  [value]="departments"
+  [(expandedKeys)]="open"
+  [(selection)]="selected"
+>
+  <gog-column field="name" header="Department" sortable />
+  <gog-column field="head" header="Head" />
+  <gog-column field="people" header="People" align="end" width="120px" sortable />
+</gog-table>
+<p>expandedKeys: {{ open() | json }} · selected: {{ selected().length }}</p>

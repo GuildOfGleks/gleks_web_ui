@@ -1,0 +1,7 @@
+@for (row of rows(); track row) {
+  <gog-button variant="outline" severity="danger" (gogClick)="remove($event, row)">
+    Delete {{ row }}
+  </gog-button>
+} @empty {
+  <span>Nothing left.</span>
+}

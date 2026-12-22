@@ -1,0 +1,12 @@
+<gog-scheduler
+  view="week"
+  timeZone="UTC"
+  [date]="date"
+  [readonly]="false"
+  [events]="bookings()"
+  [workingHours]="workingHours"
+  [blocked]="blocked"
+  [canPlace]="canPlace"
+  (gogEventChange)="change($event)"
+  (gogEventCreate)="create($event)"
+/>

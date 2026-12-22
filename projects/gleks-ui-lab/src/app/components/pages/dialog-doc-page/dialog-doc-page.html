@@ -3,9 +3,10 @@
     <p class="dialog-doc__eyebrow">gog-dialog</p>
     <h1 class="dialog-doc__title font-heading">Dialog</h1>
     <p class="dialog-doc__lead">
-      A service-driven modal outlet — mount <code>&lt;gog-dynamic-dialog /&gt;</code> once and open
-      any component as its body through <code>DialogService</code>. Supports stacking, dragging, a
-      built-in focus trap, and a ready-made confirmation dialog.
+      Three ways to one dialog: <code>&lt;gog-dialog [(open)]&gt;</code> in the template that owns
+      it, <code>ConfirmService</code> for a yes-or-no question, and <code>DialogService</code> for
+      any component opened from code. Stacking, dragging, the focus trap and the scroll lock are the
+      same in all three.
     </p>
   </header>
 
@@ -13,24 +14,120 @@
     <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
     <p class="doc-section__intro">
       Import <code>GogDynamicDialogComponent</code> and mount
-      <code>&lt;gog-dynamic-dialog /&gt;</code> once, near the root of the app. Every
-      <code>DialogService.open()</code> renders through that one outlet. Both come from
-      <code>@guildofgleks/ui/dialog</code>, with the confirmation dialog and the dialog tokens. A
-      dialog opened only behind a lazy route ships in that route's chunk, with the button, icon and
-      scroll area it renders.
+      <code>&lt;gog-dynamic-dialog /&gt;</code> once, near the root of the app. Every dialog of the
+      app renders through that one outlet, whichever way it was opened. Everything here comes from
+      <code>@guildofgleks/ui/dialog</code>. A dialog opened only behind a lazy route ships in that
+      route's chunk, with the button, icon and scroll area it renders.
     </p>
     <app-markdown [markdown]="importSnippet" />
+  </section>
 
+  <section class="doc-section">
+    <h2 id="declarative" class="doc-section__title font-heading">
+      In the template — <code>gog-dialog</code> <app-since version="21.21.0" />
+    </h2>
     <p class="doc-section__intro">
-      Basic usage — the library's <code>GogConfirmationDialogComponent</code> for a confirm/cancel
-      prompt. It shows the question as its own heading, so the dialog is named by that heading:
-      <code>ariaLabelledBy</code> on the config and <code>titleId</code> in its data
-      <app-since version="21.15.0" /> are the same id. <code>afterClosed</code> resolves with
+      Put the content between the tags and bind <code>[(open)]</code>. The bindings and the injector
+      are your template's, so there is no data to pass in: read your own signals, and close by
+      setting <code>open</code>. Escape, the close button and a press on the backdrop set it to
+      <code>false</code>.
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.window" [source]="sources.dialogWindow" layout="row" />
+    </div>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A footer that stays in sight <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>gogDialogFooter</code> on an element of your own holds the buttons while the content
+        scrolls. It is a direct child of the dialog, or alone in its own <code>&#64;if</code>.
+      </p>
+      <app-demo [component]="examples.footer" [source]="sources.dialogFooter" layout="row" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Filling the window <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>maximizable</code> puts a button beside the close button that makes the dialog fill
+        the window and puts it back; <code>[(maximized)]</code> follows it. A dialog is opened again
+        the way it was left. <code>--gog-dialog-maximized-inset</code> is the room it leaves for a
+        bar of your own.
+      </p>
+      <app-demo
+        [component]="examples.maximizable"
+        [source]="sources.dialogMaximizable"
+        layout="row"
+      />
+    </article>
+    <p class="doc-section__intro">
+      The content is created with your template and only moved into the dialog while it is open.
+      Wrap a heavy body in <code>&#64;if (open())</code>. For a panel at the window's edge, see
+      <a routerLink="/components/drawer">gog-drawer</a>.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="confirm" class="doc-section__title font-heading">
+      A question — <code>ConfirmService</code> <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      <code>ask()</code> resolves to <code>true</code> once confirmed and to <code>false</code> for
+      anything else: Cancel, the close button, Escape, a press outside. With
+      <code>severity: 'danger'</code> the focus starts on Cancel.
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.confirm" [source]="sources.dialogConfirm" layout="row" />
+    </div>
+    <p class="doc-section__intro">
+      <code>action</code> may return a promise or an observable; return the observable and do not
+      subscribe to it. If it fails, the dialog stays open for another try and the error goes to
+      Angular's <code>ErrorHandler</code>, so show your own message inside <code>action</code> and
+      rethrow.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Beside the button that asked <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Pass the click event, or an element, as <code>anchor</code>, and a small question opens
+        there as a popover, with no dialog over the page. Pass the event from its own handler,
+        before any <code>await</code>. From a menu item, which is gone once pressed, pass the menu's
+        button.
+      </p>
+      <app-demo
+        [component]="examples.confirmAnchor"
+        [source]="sources.dialogConfirmAnchor"
+        layout="row"
+      />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="service" class="doc-section__title font-heading">
+      Any component, from code — <code>DialogService</code>
+    </h2>
+    <p class="doc-section__intro">
+      <code>open()</code> takes a component and returns a handle. Here it is the library's
+      <code>GogConfirmationDialogComponent</code> for a confirm/cancel prompt; for a plain question
+      the service above is shorter. It shows the question as its own heading, so the dialog is named
+      by that heading: <code>ariaLabelledBy</code> on the config and <code>titleId</code> in its
+      data <app-since version="21.15.0" /> are the same id. <code>afterClosed</code> resolves with
       <code>true</code>, <code>false</code>, or <code>undefined</code> when dismissed.
     </p>
     <div class="demo-card">
       <app-demo [component]="examples.overview" [source]="sources.dialogOverview" layout="row" />
     </div>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A service of a lazy route <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        The content of a dialog is created under the outlet at the app's root, so it does not see a
+        service that a lazy route or a component provides. Pass the opener's <code>injector</code>,
+        and it does. <code>providers</code> adds tokens of your own beside
+        <code>DIALOG_DATA</code> and <code>DIALOG_REF</code>.
+      </p>
+      <p class="demo-card__meta">A <code>gog-dialog</code> in the template needs none of this.</p>
+      <app-demo [component]="examples.injector" [source]="sources.dialogInjector" layout="row" />
+    </article>
   </section>
 
   <section class="doc-section">
@@ -141,6 +238,18 @@
 
   <section class="doc-section">
     <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-dialog — Inputs</h3>
+    <app-api-table [rows]="windowInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-dialog — Slots</h3>
+    <app-api-table [rows]="windowSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">ConfirmService.ask(options)</h3>
+    <app-api-table [rows]="confirmOptions" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">ConfirmService — Methods</h3>
+    <app-api-table [rows]="confirmMethods" kind="methods" />
 
     <h3 class="doc-section__subtitle">DialogConfig</h3>
     <app-api-table [rows]="configOptions" kind="inputs" />

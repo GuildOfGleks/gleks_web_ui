@@ -1,0 +1,12 @@
+<gog-table
+  ariaLabel="Orders"
+  [value]="orders"
+  size="sm"
+  striped
+  [showRowNumbers]="false"
+  [rowStyle]="overdue"
+>
+  <gog-column field="client" header="Client" />
+  <gog-column field="status" header="Status" align="center" />
+  <gog-column field="total" header="Total, €" align="end" sortable />
+</gog-table>

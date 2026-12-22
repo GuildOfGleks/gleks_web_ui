@@ -1,0 +1,18 @@
+<gog-table
+  ariaLabel="Folders"
+  dataKey="path"
+  rowLeaf="file"
+  size="sm"
+  [showRowNumbers]="false"
+  [value]="folders"
+  [loadChildren]="fetch"
+  (gogLoadError)="failed.set($event.row.name)"
+>
+  <gog-column field="name" header="Name">
+    <ng-template gogColumnBody [gogColumnBodyTypeOf]="folders" let-folder>
+      <gog-icon [name]="folder.file ? 'file' : 'folder'" /> {{ folder.name }}
+    </ng-template>
+  </gog-column>
+  <gog-column field="size" header="Size" align="end" width="120px" />
+</gog-table>
+<p>gogLoadError: {{ failed() }}</p>

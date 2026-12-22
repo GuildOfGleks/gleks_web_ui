@@ -1,0 +1,16 @@
+<gog-table
+  ariaLabel="Orders with resizable columns"
+  [value]="orders"
+  size="sm"
+  resizable
+  [(columnWidths)]="widths"
+>
+  <gog-column field="client" header="Client" minWidth="120px" />
+  <gog-column field="city" header="City" />
+  <gog-column field="status" header="Status" [resizable]="false" />
+  <gog-column field="total" header="Total, €" align="end" />
+</gog-table>
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="widths.set({})">Reset the widths</gog-button>
+</div>
+<p>columnWidths: {{ widths() | json }}</p>

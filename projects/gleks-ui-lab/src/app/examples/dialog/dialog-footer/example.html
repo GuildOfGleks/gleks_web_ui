@@ -1,0 +1,10 @@
+<gog-button variant="outline" (gogClick)="open.set(true)">Read the terms</gog-button>
+<gog-dialog [(open)]="open" title="Terms" width="24rem">
+  @for (term of terms; track term) {
+    <p>{{ term }}</p>
+  }
+  <div gogDialogFooter>
+    <gog-button variant="ghost" (gogClick)="open.set(false)">Decline</gog-button>
+    <gog-button (gogClick)="open.set(false)">Accept</gog-button>
+  </div>
+</gog-dialog>

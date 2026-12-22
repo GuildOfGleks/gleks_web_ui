@@ -1,0 +1,19 @@
+<gog-inputfield
+  ariaLabel="Search orders"
+  placeholder="Search, by city too"
+  clearable
+  [(value)]="search"
+/>
+<gog-table
+  ariaLabel="Orders"
+  [value]="orders"
+  size="sm"
+  showTotal
+  [filter]="search()"
+  [filterFields]="['city']"
+  emptyMessage="No such orders"
+>
+  <gog-column field="client" header="Client" sortable />
+  <gog-column field="status" header="Status" />
+  <gog-column field="total" header="Total, €" align="end" [filterable]="false" />
+</gog-table>

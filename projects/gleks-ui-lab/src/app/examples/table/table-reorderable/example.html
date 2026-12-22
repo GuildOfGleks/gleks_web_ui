@@ -1,0 +1,16 @@
+<gog-table
+  ariaLabel="Orders with reorderable columns"
+  [value]="orders"
+  size="sm"
+  reorderable
+  [(columnOrder)]="order"
+>
+  <gog-column field="client" header="Client" sortable />
+  <gog-column field="city" header="City" />
+  <gog-column field="status" header="Status" />
+  <gog-column field="total" header="Total, €" align="end" />
+</gog-table>
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="order.set([])">Reset the order</gog-button>
+</div>
+<p>columnOrder: {{ order() | json }}</p>

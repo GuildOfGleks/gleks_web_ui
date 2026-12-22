@@ -1,0 +1,14 @@
+<gog-scheduler
+  view="day"
+  timeZone="UTC"
+  eventResource="room"
+  [views]="['day', 'timeline', 'month']"
+  [date]="date"
+  [dayStartHour]="8"
+  [dayEndHour]="18"
+  [readonly]="false"
+  [resources]="rooms"
+  [events]="bookings()"
+  (gogEventChange)="change($event)"
+/>
+<p>{{ last() }}</p>

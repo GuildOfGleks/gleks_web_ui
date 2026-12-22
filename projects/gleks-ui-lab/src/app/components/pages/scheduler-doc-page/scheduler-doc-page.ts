@@ -15,6 +15,10 @@ import { SchedulerTemplateExample } from '../../../examples/scheduler/scheduler-
 import { SchedulerLoadingExample } from '../../../examples/scheduler/scheduler-loading/example';
 import { SchedulerEditingExample } from '../../../examples/scheduler/scheduler-editing/example';
 import { SchedulerTimeZoneExample } from '../../../examples/scheduler/scheduler-time-zone/example';
+import { SchedulerClosedExample } from '../../../examples/scheduler/scheduler-closed/example';
+import { SchedulerResourcesExample } from '../../../examples/scheduler/scheduler-resources/example';
+import { SchedulerTimelineExample } from '../../../examples/scheduler/scheduler-timeline/example';
+import { SchedulerYearExample } from '../../../examples/scheduler/scheduler-year/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -64,8 +68,9 @@ const API_INPUTS: readonly ApiRow[] = [
   {
     name: 'views',
     type: 'readonly GogSchedulerView[]',
-    default: 'all four',
-    description: "The toolbar's switch. One view, or none, hides it.",
+    default: 'the first four',
+    description:
+      "The toolbar's switch. One view, or none, hides it. 'timeline' and 'year' are there only when listed.",
   },
   {
     name: '[(date)]',
@@ -149,6 +154,70 @@ const API_INPUTS: readonly ApiRow[] = [
     default: "''",
     description: 'Names the region. Unset, its title does.',
   },
+  {
+    name: 'resources',
+    type: 'readonly R[]',
+    default: '[]',
+    description: 'Rooms, people, machines: columns of the day view, rows of the timeline.',
+    since: '21.21.0',
+  },
+  {
+    name: 'resourceValue',
+    type: 'GogOptionAccessor<R, unknown>',
+    default: "'id'",
+    description: 'What eventResource is compared with, by ===.',
+    since: '21.21.0',
+  },
+  {
+    name: 'resourceLabel',
+    type: 'GogOptionAccessor<R, string | null | undefined>',
+    default: "'name'",
+    description: "A resource's name.",
+    since: '21.21.0',
+  },
+  {
+    name: 'eventResource',
+    type: 'GogOptionAccessor<T, unknown>',
+    default: "'resource'",
+    description: 'The resourceValue an event is booked on, or an array of them.',
+    since: '21.21.0',
+  },
+  {
+    name: 'workingHours',
+    type: 'readonly GogSchedulerWorkingHours[]',
+    default: '[]',
+    description:
+      "{ days, start: '08:00', end: '17:00' }; empty is always open, and a day in none is closed.",
+    since: '21.21.0',
+  },
+  {
+    name: 'blocked',
+    type: 'readonly GogSchedulerBlocked[]',
+    default: '[]',
+    description: '{ start, end, label?, resource? }: closed whatever the hours.',
+    since: '21.21.0',
+  },
+  {
+    name: 'canPlace',
+    type: '((place: GogSchedulerPlace<T, R>) => boolean) | null',
+    default: 'null',
+    description: 'false refuses a new event, a move or a new end. Called on every step of a drag.',
+    since: '21.21.0',
+  },
+  {
+    name: 'timelineDays',
+    type: 'number',
+    default: '1',
+    description: '1 is drawn by the slot, more a column per day; stepping moves by as many.',
+    since: '21.21.0',
+  },
+  {
+    name: 'hiddenDays',
+    type: 'readonly number[]',
+    default: '[]',
+    description: 'Weekdays left out of every view, 0 for Sunday.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -164,7 +233,7 @@ const API_OUTPUTS: readonly ApiRow[] = [
   },
   {
     name: 'gogSlotClick',
-    type: 'GogSchedulerSlot — { start, end, allDay }',
+    type: 'GogSchedulerSlot<R> — { start, end, allDay, resource? }',
     description: 'An empty slot of the hour grid, a month cell or an all-day cell was pressed.',
   },
   {
@@ -179,7 +248,7 @@ const API_OUTPUTS: readonly ApiRow[] = [
   },
   {
     name: 'gogEventChange',
-    type: 'GogSchedulerEventChange<T> — { event, change, start, end, allDay, previousStart, previousEnd }',
+    type: 'GogSchedulerEventChange<T> — { event, change, start, end, allDay, previousStart, previousEnd, resource?, previousResource? }',
     description: "Editable: an event was moved (change: 'move') or its end was (change: 'resize').",
   },
 ];
@@ -224,6 +293,10 @@ export class SchedulerDocPage {
     loading: SchedulerLoadingExample,
     editing: SchedulerEditingExample,
     timeZone: SchedulerTimeZoneExample,
+    closed: SchedulerClosedExample,
+    resources: SchedulerResourcesExample,
+    timeline: SchedulerTimelineExample,
+    year: SchedulerYearExample,
   };
 
   protected readonly importSnippet = [

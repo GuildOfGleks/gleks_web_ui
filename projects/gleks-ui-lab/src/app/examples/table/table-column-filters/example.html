@@ -1,0 +1,27 @@
+<gog-checkbox label="showColumnFilters" [(checked)]="shown" />
+<gog-table
+  ariaLabel="Orders"
+  [value]="orders"
+  size="sm"
+  [showRowNumbers]="false"
+  [showColumnFilters]="shown()"
+  [(columnFilters)]="filters"
+>
+  <gog-column field="client" header="Client" />
+  <gog-column field="status" header="Status" filterMatch="equals">
+    <ng-template gogColumnFilter let-value="value" let-set="set" let-size="size">
+      <gog-select
+        ariaLabel="Filter by status"
+        placeholder="Any"
+        clearable
+        appendToBody
+        [size]="size"
+        [options]="statuses"
+        [value]="value"
+        (valueChange)="set($event)"
+      />
+    </ng-template>
+  </gog-column>
+  <gog-column field="total" header="Total, €" align="end" [filterMatch]="null" />
+</gog-table>
+<p>columnFilters: {{ filters() | json }}</p>

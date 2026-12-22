@@ -7,8 +7,9 @@
       headers, loading and empty states, and built-in row numbers. Since
       <app-since version="21.4.0" inline /> it also reports what the user did
       (<code>gogSortChange</code>, <code>gogPageChange</code>, <code>gogRowClick</code>), hands
-      sorting and paging to a server (<code>lazy</code>), and selects rows — so it is no longer a
-      display-only grid.
+      sorting and paging to a server (<code>lazy</code>), and selects rows.
+      <app-since version="21.21.0" inline /> added filters, columns the reader resizes and reorders,
+      row details, groups and nested rows.
     </p>
   </header>
 
@@ -42,7 +43,8 @@
       <h3 class="demo-card__title">Sizes</h3>
       <p class="demo-card__meta">
         <code>size</code> is row density, from <code>xsm</code> through <code>lg</code>; the default
-        is <code>lg</code>. Hover on a sortable header is live.
+        is <code>lg</code>, and <code>GOG_CONFIG.table.size</code> sets it app-wide
+        <app-since version="21.21.0" />. Hover on a sortable header is live.
       </p>
       <app-demo [component]="examples.sizes" [source]="sources.tableSizes" layout="wide" />
     </article>
@@ -154,6 +156,33 @@
         <a routerLink="/general/global-config">Global Configuration</a>.
       </p>
       <app-demo [component]="examples.config" [source]="sources.tableConfig" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Stripes, row styles and alignment <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        <code>striped</code> shades every other row. <code>rowStyle</code> and
+        <code>rowClass</code> take the row and its index on the page, and <code>align</code> and
+        <code>cellClass</code> belong to the column. The <code>&lt;tr&gt;</code> and
+        <code>&lt;td&gt;</code> are the table's, so a class from your component's own stylesheet
+        does not match them: use a global one, or <code>rowStyle</code>.
+      </p>
+      <app-demo [component]="examples.rows" [source]="sources.tableRows" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">No header <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>[showHeader]="false"</code>, for rows that explain themselves. A screen reader loses
+        the column names with it, and so do sorting and the filters.
+      </p>
+      <app-demo
+        [component]="examples.headerless"
+        [source]="sources.tableHeaderless"
+        layout="block"
+      />
     </article>
   </section>
 
@@ -366,13 +395,216 @@
     </p>
   </section>
   <section class="doc-section">
+    <h2 id="searching" class="doc-section__title font-heading">
+      Searching and filtering <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      <code>filter</code> shows only the rows with that text in one of their columns. The field the
+      reader types into is yours, wherever it stands.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">One search over every column <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        It searches the data, not what a <code>gogColumnBody</code> draws.
+        <code>filterFields</code> adds fields that have no column, here the city, and
+        <code>[filterable]="false"</code> leaves a column out. A new text goes to page 1 without a
+        <code>gogPageChange</code>, and <code>showTotal</code> counts what was found.
+      </p>
+      <app-demo [component]="examples.filter" [source]="sources.tableFilter" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A field under every title <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>showColumnFilters</code> is one switch for the whole row of fields.
+        <code>filterMatch</code> says how a column matches: <code>'contains'</code>,
+        <code>'startsWith'</code>, <code>'equals'</code> or a function of your own;
+        <code>null</code> gives the column no field.
+      </p>
+      <p class="demo-card__meta">
+        A <code>gogColumnFilter</code> template puts another control in the field's place. Give it a
+        name, and a dropdown <code>appendToBody</code>, or the table's scroll region clips its
+        panel.
+      </p>
+      <app-demo
+        [component]="examples.columnFilters"
+        [source]="sources.tableColumnFilters"
+        layout="wide"
+      />
+    </article>
+    <p class="doc-section__intro">
+      <code>filter</code> and <code>columnFilters</code> are models, so code that holds the table
+      can write them: <code>table.setColumnFilter('city', 'Lviv')</code> works for a field with no
+      column too, and <code>table.reset()</code> clears the text, the column filters, the sort and
+      the page. <strong>Under <code>lazy</code> the table filters nothing</strong>: send both with
+      your request, and ask for page 1.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="column-layout" class="doc-section__title font-heading">
+      Columns the reader arranges <app-since version="21.21.0" />
+    </h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Resizing <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Drag a header's edge, or Tab to it and press the arrow keys: Shift for a larger step, Home
+        for the narrowest, Escape to drop a drag. <code>(columnWidthsChange)</code> fires once per
+        drag, with every column, so save it as it comes.
+      </p>
+      <p class="demo-card__meta">
+        <code>resizeMode="expand"</code>, the default, grows the table and lets it scroll;
+        <code>"fit"</code> keeps its width and takes from the next column.
+      </p>
+      <app-demo [component]="examples.resizable" [source]="sources.tableResizable" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Reordering <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Drag a header, or press Ctrl + Shift + Left or Right on it. A drag does not sort, and Escape
+        drops it. A finger scrolls instead of dragging. A saved order survives the columns changing:
+        one it does not name appears where the template declares it.
+      </p>
+      <app-demo
+        [component]="examples.reorderable"
+        [source]="sources.tableReorderable"
+        layout="wide"
+      />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="row-detail" class="doc-section__title font-heading">
+      Row detail and row groups <app-since version="21.21.0" />
+    </h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A detail under a row <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        A <code>gogRowDetail</code> template is all it takes: the table adds the column of buttons
+        itself. The template is created when a row opens and destroyed when it closes, so what is in
+        it can load on demand.
+      </p>
+      <p class="demo-card__meta">
+        <code>[(expandedRows)]</code> holds the open rows, <code>expandMode="single"</code> keeps
+        one open, and a row that <code>rowExpandable</code> refuses gets no button. Set
+        <code>dataKey</code> if the rows are ever fetched again.
+      </p>
+      <app-demo [component]="examples.detail" [source]="sources.tableDetail" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Rows in groups <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>groupBy</code> puts the rows with one value of a field together, under a heading; the
+        data needs no order of its own. Sorting works inside each group, and sorting by the group's
+        own column orders the groups. <code>gogRowGroup</code> draws the heading.
+      </p>
+      <app-demo [component]="examples.groups" [source]="sources.tableGroups" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">One cell beside the group <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>groupDisplay="span"</code> needs a column for the field, which draws the cell. That
+        cell belongs to no row, so a press on it presses none.
+      </p>
+      <app-demo [component]="examples.groupSpan" [source]="sources.tableGroupSpan" layout="wide" />
+    </article>
+    <p class="doc-section__intro">
+      <code>virtualize</code> is off in a table with a row detail, groups or nested rows, and dev
+      mode says so.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="nested-rows" class="doc-section__title font-heading">
+      Nested rows — <code>rowChildren</code> <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      The rows are a tree: one with nested rows gets an arrow, and they open under it in the same
+      columns. It needs a <code>dataKey</code> unique in the whole tree. For a tree without columns
+      use <a routerLink="/components/tree">gog-tree</a>.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Departments, with a cascading selection <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        A sort orders each level by itself, and a filter keeps what it finds with its parents.
+        Pages, the total and the row numbers count the top level, so a page never cuts a branch.
+        <code>selectionCascade</code> ties a parent's checkbox to those under it;
+        <code>selection</code> then holds every checked row, parents included.
+      </p>
+      <app-demo [component]="examples.tree" [source]="sources.tableTree" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Rows fetched when their parent opens <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        <code>loadChildren</code> is asked of a row whose own nested rows are
+        <code>undefined</code>; <code>[]</code> says it has none, and <code>rowLeaf</code> takes the
+        arrow away. The table keeps the answer and never changes <code>value</code>. A failure
+        closes the row and emits <code>gogLoadError</code>; opening it again tries again.
+      </p>
+      <app-demo [component]="examples.treeLazy" [source]="sources.tableTreeLazy" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="row-menu" class="doc-section__title font-heading">
+      A context menu on the rows — <code>rowOf</code> <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      <code>table.rowOf</code> says which row an element belongs to. Hand it to
+      <a routerLink="/components/context-menu">gogContextMenuResolve</a> and the menu knows what was
+      pressed. Over the header or the paginator it is <code>null</code>, and the browser's own menu
+      stays.
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.rowMenu" [source]="sources.tableRowMenu" layout="wide" />
+    </div>
+    <p class="doc-section__intro">
+      Right-click a row, or focus it and press <kbd>Shift</kbd>+<kbd>F10</kbd>. From the keyboard
+      the menu needs focus in a row, which <code>interactiveRows</code> gives.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="own-table" class="doc-section__title font-heading">
+      A table you write yourself — <code>table[gogTable]</code> <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      For names and values, cells that span, or rows that differ: your own
+      <code>&lt;table&gt;</code> with the look of <code>gog-table</code> and none of its behaviour.
+      If the rows are alike, use <code>gog-table</code>. Write the <code>&lt;thead&gt;</code> and
+      <code>&lt;tbody&gt;</code> out, since rows directly under <code>&lt;table&gt;</code> are not
+      styled, and give every <code>&lt;th&gt;</code> a <code>scope</code>.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Names and values, and spanning cells <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        It takes <code>size</code>, <code>striped</code> and <code>showColumnBorders</code>.
+      </p>
+      <app-demo [component]="examples.native" [source]="sources.tableNative" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
     <h2 id="limits" class="doc-section__title font-heading">Where it stops</h2>
     <p class="doc-section__intro">
       Stated here so you find out now rather than halfway into a project.
-      <code>gog-table</code> has no <strong>column resizing or reordering</strong> by the reader — a
-      column's <code>width</code>, <code>minWidth</code> and <code>maxWidth</code> are yours to set,
-      not theirs to drag — no <strong>frozen columns</strong>, no
-      <strong>expandable rows</strong> and no <strong>row grouping</strong>.
+      <code>gog-table</code> has no <strong>frozen columns</strong>, and its
+      <strong>row groups do not collapse</strong>.
     </p>
     <p class="doc-section__intro">
       <code>stickyHeader</code> is not the missing feature in disguise: it pins the header while
@@ -437,6 +669,12 @@
 
     <h3 class="doc-section__subtitle">gog-column — Templates</h3>
     <app-api-table [rows]="columnSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">gog-table — Methods</h3>
+    <app-api-table [rows]="tableMethods" kind="methods" />
+
+    <h3 class="doc-section__subtitle">table[gogTable] — Inputs</h3>
+    <app-api-table [rows]="nativeTableInputs" kind="inputs" />
   </section>
 
   <app-global-config-note component="table" />

@@ -1422,6 +1422,30 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description:
           'The panel’s cap, in ch since 21.11.0 so raising the font size widens the panel with it. It resolves against .confirm-dialog’s own inherited size, not the description’s — a ch cap always reads the font of the element carrying max-width, never a descendant’s.',
       },
+      {
+        name: '--gog-dialog-z',
+        description: "The first dialog's z-index: --gog-z-base plus 1000.",
+      },
+      {
+        name: '--gog-dialog-maximized-inset / -maximized-radius',
+        description: 'What a maximized dialog leaves around it, 4rem 0 0 for a top bar.',
+      },
+      {
+        name: '--gog-dialog-footer-padding / -footer-gap / -footer-border-color',
+        description: 'The gogDialogFooter row.',
+      },
+      {
+        name: '--gog-confirmation-dialog-accent-color / -danger-color / -warning-color / -success-color / -info-color',
+        description: 'The icon of a question, by severity.',
+      },
+      {
+        name: '--gog-confirmation-dialog-icon-font-size / -icon-line-height',
+        description: "The icon's size.",
+      },
+      {
+        name: '--gog-confirmation-dialog-anchored-max-width',
+        description: 'A question asked beside its button, with anchor.',
+      },
     ],
   },
   {
@@ -1963,6 +1987,26 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         name: '--gog-scheduler-focus-ring-color / -focus-ring-width / -focus-ring-offset',
         description: 'The ring on a focused day, slot or event.',
       },
+      {
+        name: '--gog-scheduler-closed-bg / -blocked-color / -refused-color',
+        description: 'Closed time, the hatching of a blocked interval, and a drop that is refused.',
+      },
+      {
+        name: '--gog-scheduler-resource-column-min-width / -resource-font-size / -resource-font-weight',
+        description: 'The columns of a day of resources; past the width they scroll.',
+      },
+      {
+        name: '--gog-scheduler-timeline-slot-width / -timeline-day-width / -timeline-label-width / -timeline-head-height',
+        description: "The timeline's grid.",
+      },
+      {
+        name: '--gog-scheduler-year-month-min-width / -year-gap / -year-day-height',
+        description: 'The small months of a year, and how many stand in a row.',
+      },
+      {
+        name: '--gog-scheduler-year-mark-color / -year-mark-height / -year-mark-offset',
+        description: 'The line under a day with events.',
+      },
     ],
   },
   {
@@ -2162,6 +2206,32 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       {
         name: '--gog-table-{size}-padding-v / -th-font-size / -td-font-size',
         description: 'Row density, per size step (xsm/sm/md/lg/slg).',
+      },
+      { name: '--gog-table-stripe-bg', description: 'Every other row, with striped.' },
+      {
+        name: '--gog-table-resize-handle-size / -resize-line-width',
+        description: 'The edge of a header that resizes its column.',
+      },
+      {
+        name: '--gog-table-drop-line-width / -drag-shadow',
+        description: 'A header being dragged, and the line where it would land.',
+      },
+      {
+        name: '--gog-table-detail-bg / -detail-padding-h / -detail-padding-v',
+        description: 'An open gogRowDetail.',
+      },
+      {
+        name: '--gog-table-expand-button-size / -expand-button-radius / -expand-col-width',
+        description: 'The button that opens it, and its column.',
+      },
+      { name: '--gog-table-group-bg', description: "A group's heading." },
+      {
+        name: '--gog-table-tree-indent / -tree-gap',
+        description: 'How far a nested row is set in, and the room after its arrow.',
+      },
+      {
+        name: '--gog-table-filter-padding-h / -filter-padding-v',
+        description: 'The row of column filters.',
       },
     ],
   },

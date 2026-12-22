@@ -1,0 +1,7 @@
+<gog-table ariaLabel="Orders by status" [value]="orders" size="sm" groupBy="status">
+  <gog-column field="client" header="Client" sortable />
+  <gog-column field="total" header="Total, €" align="end" sortable />
+  <ng-template gogRowGroup [gogRowGroupTypeOf]="orders" let-status let-rows="rows">
+    {{ status }}: {{ rows.length }}
+  </ng-template>
+</gog-table>

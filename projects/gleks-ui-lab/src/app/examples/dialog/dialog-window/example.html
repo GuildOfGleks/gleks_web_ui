@@ -1,0 +1,8 @@
+<gog-button (gogClick)="open.set(true)">Rename the project</gog-button>
+<span>name: {{ name() }}</span>
+<gog-dialog [(open)]="open" title="Rename the project" width="24rem">
+  <gog-inputfield label="Name" [(value)]="name" />
+  <div gogDialogFooter>
+    <gog-button (gogClick)="open.set(false)">Done</gog-button>
+  </div>
+</gog-dialog>
