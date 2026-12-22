@@ -4,11 +4,14 @@ import { BY_HAND } from '../by-hand.cjs';
 import { ServicePlan } from '../services.cjs';
 import * as actions from './actions.cjs';
 import { dialog } from './dialog.cjs';
+import { contextMenu, contextMenuLinks } from './context-menu.cjs';
 import * as display from './display.cjs';
 import * as fields from './fields.cjs';
 import * as layout from './layout.cjs';
 import { paginator } from './paginator.cjs';
+import { picklist } from './picklist.cjs';
 import { popover, popoverTrigger } from './popover.cjs';
+import { radioButton, radioGroups } from './radio.cjs';
 import * as surfaces from './surfaces.cjs';
 import { table } from './table.cjs';
 
@@ -53,7 +56,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
     tags: { 'p-checkbox': fields.checkbox, 'p-toggleswitch': fields.toggle },
     prepare: [fields.pairLabel],
   },
-  radio: { tags: { 'p-radiobutton': fields.radioButton } },
+  radio: { tags: { 'p-radiobutton': radioButton }, prepare: [radioGroups] },
   rating: { tags: { 'p-rating': fields.rating } },
   slider: { tags: { 'p-slider': fields.slider } },
   field: {
@@ -80,6 +83,8 @@ const GROUPS: Readonly<Record<string, Group>> = {
   selectbutton: { tags: { 'p-selectbutton': fields.selectButton } },
   dialog: { tags: { 'p-dialog': dialog } },
   popover: { tags: { 'p-popover': popover }, directives: [popoverTrigger] },
+  contextmenu: { tags: { 'p-contextmenu': contextMenu }, prepare: [contextMenuLinks] },
+  picklist: { tags: { 'p-picklist': picklist } },
   splitter: { tags: { 'p-splitter': layout.splitter } },
   stepper: { tags: { 'p-stepper': layout.stepper } },
   breadcrumb: { tags: { 'p-breadcrumb': layout.breadcrumb } },

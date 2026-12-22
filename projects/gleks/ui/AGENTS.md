@@ -4057,7 +4057,8 @@ fileAt = (target: HTMLElement) =>
 | `gogContextMenuDisabled` | `boolean`                                                   | `false` | leaves the browser's own menu                                     |
 
 `gog-context-menu`: input `ariaLabel` (names the menu); outputs `gogOpened` (the data) and
-`gogClosed`; methods `openAt({ x, y }, source, data?)`, `openFor(element, data?)`, `close()`;
+`gogClosed`; methods `open(event, data?)` for a handler of your own, `openAt({ x, y }, source, data?)`,
+`openFor(element, data?)`, `close()`;
 signals `data` and `isOpen`. The items go in an `ng-template gogContextMenuContent` that receives the
 data as `let-x` (typed through `gogContextMenuContentTypeOf`), or straight between the tags when
 they do not depend on it. Focus goes to the first item and comes back to what was clicked; the menu

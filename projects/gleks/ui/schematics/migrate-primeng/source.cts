@@ -5,7 +5,8 @@ import type { EntryKind, Report } from './report.cjs';
 import { normalizeTag } from './element.cjs';
 import { serviceCalls } from './service-calls.cjs';
 import { serviceOf, type ServicePlan } from './services.cjs';
-import { Template, type RuleSet } from './template.cjs';
+import { restate } from './restate.cjs';
+import { Template, type Owner, type RuleSet } from './template.cjs';
 
 const PACKAGE = '@guildofgleks/ui';
 
@@ -62,6 +63,12 @@ const TAGS: Readonly<Record<string, readonly string[]>> = {
 const TABLE =
   /^(pSortableColumn|pResizableColumn|pReorderable|pRowToggler|pSelectableRow|pEditable|pContextMenuRow|pRowGroupHeader|pFrozenColumn|p(Init|Save|Cancel)EditableRow)/;
 
+/** What a template's rules read off the class it belongs to. */
+interface Reads {
+  signals: Set<string>;
+  owner: Owner;
+}
+
 /** A component that is not standalone, and what the module declaring it has to import. */
 export interface Waiting {
   name: string;
@@ -91,6 +98,8 @@ export class SourceFile {
       report: Report;
       /** Templates two components share are converted once. */
       done: Map<string, Template | null>;
+      /** Templates whose class has been changed to match. */
+      shared: Set<Template>;
       plan: ServicePlan;
       waiting: Waiting[];
     },
@@ -188,13 +197,31 @@ export class SourceFile {
 
     const inline = property('template');
     const url = property('templateUrl');
-    const signals = this.signals(node);
+    const reads: Reads = {
+      signals: this.signals(node),
+      owner: {
+        text: node.getText(),
+        restate: (name, as, map) => restate(ts, node, name, as, map),
+      },
+    };
     this.root = this.context.plan.roots.has(node.name?.text ?? '');
     let template: Template | null = null;
-    if (inline && ts.isStringLiteralLike(inline)) template = this.inline(inline, signals);
-    else if (url && ts.isStringLiteralLike(url)) template = this.external(url.text, signals);
+    if (inline && ts.isStringLiteralLike(inline)) template = this.inline(inline, reads);
+    else if (url && ts.isStringLiteralLike(url)) template = this.external(url.text, reads);
     if (!template) return;
     this.components.push({ node, template });
+    if (!this.context.shared.has(template)) {
+      this.context.shared.add(template);
+      for (const { edits } of template.restated.values()) this.edits.push(...edits);
+    } else {
+      for (const name of template.restated.keys()) {
+        this.say(
+          node,
+          name,
+          'its template asks this for "warning" now, not "warn": change it here too',
+        );
+      }
+    }
 
     const imports = property('imports');
     const standalone = property('standalone')?.kind !== ts.SyntaxKind.FalseKeyword;
@@ -310,7 +337,7 @@ export class SourceFile {
     this.context.report.files.add(this.path);
   }
 
-  private inline(node: typescript.StringLiteralLike, signals: Set<string>): Template | null {
+  private inline(node: typescript.StringLiteralLike, reads: Reads): Template | null {
     const raw = this.text.slice(node.getStart() + 1, node.end - 1);
     const crlf = raw.includes('\r\n');
     const line = this.file.getLineAndCharacterOfPosition(node.getStart()).line + 1;
@@ -318,7 +345,7 @@ export class SourceFile {
       this.say(node, 'template', 'an inline template with escapes in it was not read');
       return null;
     }
-    const template = this.convert(unix(raw), this.path, line, signals);
+    const template = this.convert(unix(raw), this.path, line, reads);
     const quote = this.text[node.getStart()];
     if (template?.converted) {
       const { output } = template;
@@ -338,13 +365,13 @@ export class SourceFile {
     return template;
   }
 
-  private external(url: string, signals: Set<string>): Template | null {
+  private external(url: string, reads: Reads): Template | null {
     const path = join(this.path, url);
     const { files, done, report } = this.context;
     const known = done.get(path);
     if (known !== undefined) return known;
     const source = files.read(path);
-    const template = source === null ? null : this.convert(unix(source), path, 1, signals);
+    const template = source === null ? null : this.convert(unix(source), path, 1, reads);
     done.set(path, template);
     if (template?.converted) {
       files.write(path, source?.includes('\r\n') ? dos(template.output) : template.output);
@@ -353,14 +380,9 @@ export class SourceFile {
     return template;
   }
 
-  private convert(
-    source: string,
-    file: string,
-    line: number,
-    signals: Set<string>,
-  ): Template | null {
+  private convert(source: string, file: string, line: number, reads: Reads): Template | null {
     const { parsers, rules, report } = this.context;
-    const template = new Template(source, { file, line, parsers, rules, report, signals });
+    const template = new Template(source, { file, line, parsers, rules, report, ...reads });
     if (template.convert() === null) return null;
     if (this.root) this.outlets(template);
     return template;

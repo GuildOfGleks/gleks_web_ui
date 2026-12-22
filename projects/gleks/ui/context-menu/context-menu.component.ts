@@ -115,6 +115,21 @@ export class GogContextMenuComponent<T = unknown> {
     this.gogOpened.emit(data);
   }
 
+  /**
+   * Opens where an event happened, in place of the browser's own menu, for a handler that has more
+   * to do: `(contextmenu)="select(row); menu.open($event, row)"`. `[gogContextMenu]` is the
+   * shorter way, and answers the keyboard and a long press as well.
+   */
+  open(event: MouseEvent, data: T | null = null): void {
+    event.preventDefault();
+    const source = htmlElementOf(event.target) ?? htmlElementOf(event.currentTarget);
+    if (!source) return;
+    // A press of Enter on a button is a click with no position of its own.
+    if (event.clientX === 0 && event.clientY === 0 && event.button !== 2) {
+      this.openFor(source, data);
+    } else this.openAt({ x: event.clientX, y: event.clientY }, source, data);
+  }
+
   /** Opens under `element`, at its inline-start edge — the keyboard's way in. */
   openFor(element: HTMLElement, data: T | null = null): void {
     const rect = element.getBoundingClientRect();
@@ -139,6 +154,13 @@ const LONG_PRESS_SLOP = 10;
 /** The element focus should go back to: `source` if it takes focus, else its nearest ancestor that does. */
 function focusableFor(source: HTMLElement): HTMLElement {
   return source.closest<HTMLElement>(GOG_FOCUSABLE) ?? source;
+}
+
+/** An icon's own shapes are SVG, and neither a resolver nor the focus return can use one. */
+function htmlElementOf(target: EventTarget | null): HTMLElement | null {
+  let element = target instanceof Element ? target : null;
+  while (element && !(element instanceof HTMLElement)) element = element.parentElement;
+  return element;
 }
 
 /** Long presses a region has taken, so that one around it does not open a second menu. */
@@ -321,9 +343,7 @@ export class GogContextMenuTriggerDirective<T = unknown> {
   }
 
   private targetOf(event: Event): HTMLElement {
-    let target = event.target instanceof Element ? event.target : null;
-    // An icon's own shapes are SVG, and neither a resolver nor the focus return can use one.
-    while (target && !(target instanceof HTMLElement)) target = target.parentElement;
+    const target = htmlElementOf(event.target);
     return target && this.host.contains(target) ? target : this.host;
   }
 }

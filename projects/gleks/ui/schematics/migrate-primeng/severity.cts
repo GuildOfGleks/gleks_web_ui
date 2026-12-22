@@ -32,7 +32,14 @@ export function severity(
     attrs.set(to, map(String(value)));
     return;
   }
-  const { text, complete } = el.is.mapStrings(el.is.expression(attr), map);
+  const whole = el.is.expression(attr);
+  const { text, complete } = el.is.mapStrings(whole, map, (leaf) => {
+    const found = el.template.restate(el, options.from ?? 'severity', leaf, map);
+    if (!found) return null;
+    // Nothing at all was the default colour, and an input here takes `undefined` at its word.
+    const safe = found.mayBeEmpty ? `${leaf} ?? '${options.absent ?? neutral}'` : leaf;
+    return safe === leaf || leaf === whole ? safe : `(${safe})`;
+  });
   attrs.bind(to, text);
   if (!complete) {
     el.todo(

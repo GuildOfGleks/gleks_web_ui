@@ -11,7 +11,7 @@ Target: 21.21.0. Phase 5 of `docs/primeng-migration.md`. The code is in
 | 4   | Messages, confirmations and `DialogService`                           | done 2026-12-18, `docs/primeng-compat.md` |
 | 5   | Popover, paginator, what a class holds, module imports, leftovers     | done 2026-12-18                           |
 | 6   | Splitter, stepper, breadcrumb with an item template, toggle button    | done 2026-12-21                           |
-| 6b  | Context menu, radio, pick list, chart                                 | by hand; a rule where one is worth it     |
+| 6b  | Context menu, radio, pick list, a severity from the class             | done 2026-12-22                           |
 | 7   | The converted app looked at in a browser                              | one app done; the second one, login page  |
 
 ## What it does
@@ -51,6 +51,16 @@ Inputs that only changed the appearance (`pt`, `panelStyleClass`) are dropped an
   here, so the directive would have nothing to sit on.
 - **Icons map by name.** A glyph with no counterpart, and any other icon font, stays an `<i>`.
 
+- **A context menu draws its `MenuItem[]` in an `@for`.** The array is often built in code, so there is nothing to
+  write out as markup. A menu that a `p-tree` or a table left as PrimeNG opens stays with it. `$event` of
+  `(gogOpened)` goes through `$any()`: the menu cannot know the type of the rows.
+- **Radio buttons become a group only where they stand side by side**, each with its text, or alone in a loop
+  whose list has a field for the value and one for the text. Anything between them would be lost.
+- **A severity is changed in the class, not in the template**: a table of old names to new ones in every tag would
+  stay forever. Only where the member is read by those tags alone and every string it gives is written in it;
+  otherwise it is a `TODO`, as before. A test that expects `'warn'` fails, and the report says so.
+- **A pick list is converted with a `TODO` always.** `options` has to hold both lists, and only the app knows where
+  they are filled.
 - **A stepper's panels are hidden, not taken out.** PrimeNG 21 kept every panel in the page, and what was
   typed in it. They read the step off the `gog-stepper` beside them, so the class needs no new field.
 - **A breadcrumb with no item template stays.** PrimeNG drew a `routerLink` for each item, and the rule cannot

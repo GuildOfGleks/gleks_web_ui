@@ -35,6 +35,10 @@ interface File {
     </ul>
     <div id="static" [gogContextMenu]="menu" [gogContextMenuData]="files[1]">Static</div>
 
+    <button type="button" id="own" (click)="menu.open($event, files[0])">
+      <svg><path d="M0 0" /></svg>
+    </button>
+
     <gog-context-menu #menu ariaLabel="File actions">
       <ng-template gogContextMenuContent let-file [gogContextMenuContentTypeOf]="files">
         <button gogMenuItem type="button" (click)="renamed.push(file!.name)">
@@ -138,6 +142,26 @@ describe('GogContextMenuComponent', () => {
     rightClick(document.getElementById('static')!);
     await settle();
     expect(items()[0].textContent?.trim()).toBe('Rename b.txt');
+  });
+
+  it('opens from a handler with its event, at the pointer or under what was pressed', async () => {
+    const own = document.getElementById('own')!;
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 90 });
+    own.querySelector('path')!.dispatchEvent(event);
+    await settle();
+    expect(event.defaultPrevented).toBe(true);
+    expect(menu()?.style.left).toBe('90px');
+    expect(items()[0].textContent?.trim()).toBe('Rename a.txt');
+
+    fixture.componentInstance.files[0].name = 'c.txt';
+    items()[0].click();
+    await settle();
+    expect(document.activeElement).toBe(own);
+
+    own.getBoundingClientRect = () => ({ left: 30, right: 60, bottom: 20, top: 0 }) as DOMRect;
+    own.click();
+    await settle();
+    expect(menu()?.style.left).toBe('30px');
   });
 
   it('does nothing while disabled', async () => {

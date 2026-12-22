@@ -2,11 +2,9 @@
 export const BY_HAND: Readonly<Record<string, string>> = {
   'p-menu': 'gog-menu with [gogMenuTrigger], its items written as markup',
   'p-tieredmenu': 'gog-menu with [gogMenuTrigger], its items written as markup',
-  'p-contextmenu': 'gog-context-menu, its items written as markup',
   'p-menubar': 'gog-menubar, its items written as markup',
   'p-panelmenu': 'gog-nav-menu, its items written as markup',
   'p-splitbutton': 'gog-split-button with a gog-menu',
-  'p-picklist': 'gog-picklist: [options] is both lists together and [(value)] the chosen ones',
   'p-fileupload': 'gog-file-upload: it holds the files, and the app sends them',
   'p-tree': 'gog-tree: its selection holds keys, not nodes',
   'p-treeselect': 'gog-tree-select: its value holds keys, not nodes',

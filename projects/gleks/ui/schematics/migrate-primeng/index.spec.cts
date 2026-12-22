@@ -299,6 +299,235 @@ test('the end of a column resize', async () => {
   assert.doesNotMatch(read, /<gog-table[^>]*columnWidthsChange/);
 });
 
+// --- Severity from the class ------------------------------------------------------------
+
+const TAG = '<p-tag [value]="s" [severity]="look(s)" />';
+
+test('a severity the class works out is changed where the class says it', async () => {
+  const { html, ts, report } = await migrate(TAG, {
+    prime: ['Tag from tag'],
+    body: `
+  look(s: string): 'success' | 'warn' | 'secondary' | 'info' | undefined {
+    switch (s) {
+      case 'a': return 'success';
+      case 'b':
+      case 'c': return s ? "warn" : 'secondary';
+    }
+    return undefined;
+  }
+`,
+  });
+  assert.match(html, /\[variant\]="look\(s\) \?\? 'info'"/);
+  assert.doesNotMatch(html, /TODO/);
+  assert.match(ts, /look\(s: string\): 'success' \| 'warning' \| 'info' \| undefined {/);
+  assert.match(ts, /return s \? "warning" : 'info';/);
+  assert.match(report, /look in the class gives/);
+});
+
+test('a severity that is never empty needs no other', async () => {
+  const { html, ts } = await migrate(TAG, {
+    body: " look = (s: string) => { switch (s) { case 'a': return 'warn'; default: return 'danger'; } }; ",
+  });
+  assert.match(html, /\[variant\]="look\(s\)"/);
+  assert.match(ts, /return 'warning'; default: return 'danger'/);
+});
+
+test('a severity looked up in an object', async () => {
+  const own = await migrate('<p-tag [severity]="on ? looks[s] : \'warn\'" />', {
+    body: " readonly looks: Record<'warn' | 'b', string> = { warn: 'warn', b: 'secondary' }; ",
+  });
+  assert.match(own.html, /\[variant\]="on \? \(looks\[s\] \?\? 'info'\) : 'warning'"/);
+  assert.match(own.ts, /Record<'warn' \| 'b', string> = { warn: 'warning', b: 'info' }/);
+
+  const inside = await migrate(TAG, {
+    body: " look(s: string) { const map: Record<string, string> = { a: 'warn' }; return map[s] || 'secondary'; } ",
+  });
+  assert.match(inside.ts, /{ a: 'warning' }; return map\[s\] \|\| 'info'/);
+  assert.match(inside.html, /\[variant\]="look\(s\)"/);
+});
+
+for (const [why, template, body] of [
+  ['the class reads it too', TAG, " look(s: string) { return 'warn'; } x = this.look('a'); "],
+  [
+    'so does something else in the template',
+    `${TAG}<b [title]="look(s)"></b>`,
+    " look(s: string) { return 'warn'; } ",
+  ],
+  ['it calls something', TAG, ' look(s: string) { return other(s); } '],
+  ['its type is a name', TAG, " look(s: string): Look { return 'warn'; } "],
+  ['it is not in this class', TAG, ''],
+]) {
+  test(`a severity from the class is left to a person: ${why}`, async () => {
+    const { html, ts } = await migrate(template, { body });
+    assert.match(html, /TODO\(gog-migrate\): \[variant\] takes/);
+    assert.doesNotMatch(ts, /'warning'/);
+  });
+}
+
+test('two classes on one template: the second is said', async () => {
+  const tree = Tree.empty();
+  tree.create('/a.html', TAG);
+  const body = "{ look(s: string) { return 'warn'; } }";
+  const of = (name: string): string =>
+    `import { Component } from '@angular/core';\n@Component({ templateUrl: './a.html' })\nexport class ${name} ${body}\n`;
+  tree.create('/a.ts', of('A'));
+  tree.create('/b.ts', of('B'));
+  const out = await run(tree);
+  assert.match(out.readText('/a.ts'), /'warning'/);
+  assert.match(out.readText('/b.ts'), /'warn'/);
+  assert.match(out.readText(REPORT), /change it here too\n {2}- \/b\.ts/);
+});
+
+// --- Radio buttons ----------------------------------------------------------------------
+
+test('radio buttons side by side are one group', async () => {
+  const { html, ts } = await migrate(
+    `<div class="flex gap-2">
+  <div class="flex"><p-radiobutton name="k" value="a" [(ngModel)]="kind" inputId="ka" (onClick)="pick($event.value)" /><label for="ka" class="ml-2">It's A</label></div>
+  <div class="flex"><p-radiobutton name="k" [value]="2" [(ngModel)]="kind" inputId="kb" [disabled]="busy" (onClick)="pick($event.value)" /><label for="kb">{{ 'b' | translate }}</label></div>
+</div>`,
+    { prime: ['RadioButton from radiobutton'] },
+  );
+  assert.equal(
+    flat(html),
+    `<div class="flex gap-2"><gog-radio-group name="k" [(ngModel)]="kind" [options]="[{ id: 'a', label: 'It\\'s A' }, { id: 2, label: ('b' | translate), disabled: busy }]" (ngModelChange)="pick($event)" orientation="horizontal" /></div>`.replace(
+      /\[options\]="([^"]*)"/,
+      '[options]="$1"',
+    ),
+  );
+  assert.match(ts, /imports: \[GogRadioGroupComponent\]/);
+  assert.doesNotMatch(ts, /primeng/);
+});
+
+test('radio buttons beside their labels, all disabled', async () => {
+  const { html } = await migrate(
+    '<p-radiobutton value="a" formControlName="k" inputId="a" [disabled]="off" /><label for="a">A</label> <p-radiobutton value="b" formControlName="k" inputId="b" [disabled]="off" /><label for="b">B</label>',
+  );
+  assert.equal(
+    flat(html),
+    `<gog-radio-group formControlName="k" [disabled]="off" [options]="[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]" orientation="horizontal" />`,
+  );
+});
+
+test('radio buttons in a loop take its list', async () => {
+  const radio =
+    '<p-radiobutton [inputId]="o.key" name="k" [value]="o.key" [(ngModel)]="kind" [disabled]="o.locked" /><label [for]="o.key">{{ o.name }}</label>';
+  const expected =
+    '<gog-radio-group name="k" [(ngModel)]="kind" [options]="kinds()" optionLabel="name" optionValue="key" optionDisabled="locked" />';
+  for (const template of [
+    `@for (o of kinds(); track o.key) { <div>${radio}</div> }`,
+    `<div *ngFor="let o of kinds(); trackBy: by">${radio}</div>`,
+    `<ng-container *ngFor="let o of kinds()"><div>${radio}</div></ng-container>`,
+  ]) {
+    assert.equal(flat((await migrate(template)).html), expected);
+  }
+});
+
+for (const [why, template] of [
+  [
+    'do not stand side by side',
+    '<div><p-radiobutton value="a" [(ngModel)]="k" /> A</div><hr><div><p-radiobutton value="b" [(ngModel)]="k" /> B</div>',
+  ],
+  ['no label beside', '<p-radiobutton value="a" [(ngModel)]="k" /><i></i>'],
+  [
+    'more than text',
+    '<p-radiobutton value="a" [(ngModel)]="k" inputId="a" /><label for="a"><img src="x"></label>',
+  ],
+  [
+    'plain fields',
+    '@for (o of os; track o) {<div><p-radiobutton [value]="o" [(ngModel)]="k" /> {{ o }}</div>}',
+  ],
+  ['no ngModel', '<div><p-radiobutton value="a" /> A</div>'],
+  ['others are not', '<div><p-radiobutton value="a" [(ngModel)]="k" /> A</div>'],
+]) {
+  test(`radio buttons left to a person: ${why}`, async () => {
+    const { html } = await migrate(template);
+    assert.match(html, new RegExp(`TODO\\(gog-migrate\\): .*${why}`));
+    assert.equal(html.replace(/<!--.*?-->\s?/g, ''), template);
+  });
+}
+
+// --- Context menu -----------------------------------------------------------------------
+
+const ROWS =
+  '<ng-template #header><tr><th>A</th></tr></ng-template><ng-template #body let-row><tr [pContextMenuRow]="row"><td>{{ row.a }}</td></tr></ng-template>';
+
+test('a context menu of a table draws the model it had', async () => {
+  const { html, ts } = await migrate(
+    `<p-contextMenu #cm [model]="items" (onHide)="done()" appendTo="body" />
+<p-table [value]="rows" [contextMenu]="cm" [(contextMenuSelection)]="picked">${ROWS}</p-table>`,
+    {
+      prime: ['ContextMenu from contextmenu', 'TableModule from table'],
+      body: " picked = signal(null); items = [{ label: 'x' }, { separator: true }]; @ViewChild('cm') cm!: ContextMenu; f(e: MouseEvent) { this.cm.show(e); this.cm.hide(); } ",
+    },
+  );
+  assert.match(
+    flat(html),
+    /^<gog-context-menu #cm \(gogOpened\)="picked\.set\(\$any\(\$event\)\)" \(gogClosed\)="done\(\)"><ng-template gogContextMenuContent> @for \(item of items; track \$index\) { @if \(item\.separator\) { <gog-divider \/> } @else if \(item\.visible !== false\) { <button gogMenuItem/,
+  );
+  assert.match(
+    html,
+    /<gog-table #table [^>]*\[gogContextMenu\]="cm" \[showRowNumbers\]="false" \[gogContextMenuResolve\]="table\.rowOf"/,
+  );
+  assert.doesNotMatch(html, /TODO/);
+  assert.match(ts, /cm!: GogContextMenuComponent;/);
+  assert.match(ts, /this\.cm\.open\(e\); this\.cm\.close\(\);/);
+  assert.doesNotMatch(ts, /primeng/);
+});
+
+test('a context menu of an element, and one opened by a handler', async () => {
+  const { html } = await migrate(
+    '<img #photo><p-contextmenu [target]="photo" [model]="a" /><p-contextmenu #m [model]="b()" /><i (contextmenu)="m.show($event)"></i><u (contextmenu)="x = 1; m.show($event)"></u>',
+    { body: " a = [{ label: 'x', items: [] }]; " },
+  );
+  assert.match(html, /<img #photo \[gogContextMenu\]="contextMenu">/);
+  assert.match(html, /<gog-context-menu #contextMenu>/);
+  assert.match(html, /<i \[gogContextMenu\]="m">/);
+  assert.match(html, /<u \(contextmenu\)="x = 1; m\.open\(\$event\)">/);
+  assert.match(html, /TODO\(gog-migrate\): items inside an item/);
+  assert.match(html, /@if \(item\.visible !== false\) {/);
+});
+
+test('a context menu that something still PrimeNG opens stays', async () => {
+  for (const opener of [
+    '<p-tree [contextMenu]="cm" />',
+    `<p-table editMode="row" [value]="rows" [contextMenu]="cm">${ROWS}</p-table>`,
+  ]) {
+    const { html } = await migrate(`${opener}<p-contextmenu #cm [model]="items" />`);
+    assert.match(html, /stays PrimeNG opens it/);
+    assert.match(html, /<p-contextmenu #cm \[model\]="items" \/>/);
+    assert.match(html, /\[contextMenu\]="cm"/);
+  }
+});
+
+// --- Pick list --------------------------------------------------------------------------
+
+test('a pick list', async () => {
+  const { html, ts } = await migrate(
+    `<p-picklist [source]="free" [target]="taken()" sourceHeader="Free" dragdrop filterBy="user.name" [responsive]="true" [sourceStyle]="{ height: '20rem' }" (onMoveToTarget)="save()" (onMoveToSource)="save()" (onMoveAllToSource)="log($event.items)"><ng-template #targetheader>Taken</ng-template><ng-template let-u #item><b>{{ u.user.name }}</b></ng-template></p-picklist>`,
+    { prime: ['PickList from picklist'], body: ' taken = signal([]); ' },
+  );
+  for (const part of [
+    '[options]="free"',
+    '[optionValue]="null"',
+    '[(value)]="taken"',
+    'sourceLabel="Free"',
+    'targetLabel="Taken"',
+    'optionLabel="user.name"',
+    'height="20rem"',
+    ' filter ',
+    ' reorder ',
+    '(valueChange)="save()"',
+    '<ng-template gogPicklistOption [gogPicklistOptionTypeOf]="free" let-u><b>{{ u.user.name }}</b></ng-template>',
+    '"free" has to hold what "taken()" starts with',
+    'no counterpart for (onMoveAllToSource)="log($event.items)"',
+  ]) {
+    assert.ok(html.includes(part), `${part} in ${html}`);
+  }
+  assert.doesNotMatch(html, /the search looked in/);
+  assert.match(ts, /imports: \[GogPicklistComponent, GogPicklistOptionDirective\]/);
+});
+
 test('a cell whose text does something keeps its template', async () => {
   const { html } = await migrate(
     table('<th>A</th>', '<tr><td><span (click)="copy(row.a)">{{ row.a }}</span></td></tr>'),

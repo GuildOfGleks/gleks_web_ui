@@ -3,6 +3,7 @@ import type { Attr } from './attrs.cjs';
 import type { Ts } from './parsers.cjs';
 
 type Node = typescript.Node;
+export type MemberUse = 'call' | 'lookup' | 'read';
 export type Literal = string | number | boolean;
 
 /**
@@ -55,11 +56,13 @@ export class Expressions {
 
   /**
    * Rewrites the strings an expression can come out as — through `?:`, `??` and `||` — and says
-   * whether those were all it can come out as.
+   * whether those were all it can come out as. `other` is asked about anything that is not a
+   * string, and gives its replacement or `null`.
    */
   mapStrings(
     expression: string,
     map: (value: string) => string | null,
+    other: (text: string) => string | null = () => null,
   ): { text: string; complete: boolean } {
     const { ts } = this;
     const edits: Edit[] = [];
@@ -84,7 +87,9 @@ export class Expressions {
         node.kind !== ts.SyntaxKind.NullKeyword &&
         !(ts.isIdentifier(node) && node.text === 'undefined')
       ) {
-        complete = false;
+        const next = other(node.getText());
+        if (next === null) complete = false;
+        else edits.push({ start: node.getStart(), end: node.end, text: next });
       }
     };
     const node = this.single(expression);
@@ -196,6 +201,24 @@ export class Expressions {
       }
     });
     return found;
+  }
+
+  /** The member a whole expression is a call of, a lookup in, or a read of. */
+  memberOf(expression: string): { name: string; as: MemberUse } | null {
+    const { ts } = this;
+    let node = this.single(expression);
+    let as: MemberUse = 'read';
+    if (node && ts.isCallExpression(node)) {
+      as = 'call';
+      node = node.expression;
+    } else if (node && ts.isElementAccessExpression(node)) {
+      as = 'lookup';
+      node = node.expression;
+    }
+    if (node && ts.isPropertyAccessExpression(node)) {
+      node = node.expression.kind === ts.SyntaxKind.ThisKeyword ? node.name : null;
+    }
+    return node && ts.isIdentifier(node) ? { name: node.text, as } : null;
   }
 
   /** An object literal's properties as source text, or `null` when the expression is not one. */

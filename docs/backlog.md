@@ -1154,8 +1154,9 @@ because the library has no counterpart. Additive, and none is decided.
 - **`maximizable` on `gog-dialog`** (11), with an output for the change. One app component resizes a PDF by it.
 - **A second title row in `gog-table`** (8).
 - **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
-- **`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
-  `p-contextmenu` (12) and `p-picklist` (14). The components exist; the rules do not.
+- ~~**`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
+  `p-contextmenu` (12) and `p-picklist` (14).~~ Done 2026-12-22, and not yet run over that app: a `severity` read
+  off the data (`row.severity`) and radio buttons apart from each other are still left to a person.
 
 ## What is not here
 

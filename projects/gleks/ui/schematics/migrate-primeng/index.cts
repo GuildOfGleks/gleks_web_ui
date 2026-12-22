@@ -27,6 +27,7 @@ export function migratePrimeng(options: Schema): Rule {
     const parsers = await loadParsers(process.cwd());
     const report = new Report();
     const done = new Map<string, Template | null>();
+    const shared = new Set<Template>();
     const files: Files = {
       read: (path) => (tree.exists(path) ? tree.readText(path) : null),
       write: (path, content) => tree.overwrite(path, content),
@@ -50,13 +51,13 @@ export function migratePrimeng(options: Schema): Rule {
       // The root last: it gets the outlets the rest turned out to need.
       .sort((a, b) => Number(a.root) - Number(b.root));
     let waiting: Waiting[] = [];
-    const shared = { files, parsers, rules, report, done, plan, waiting };
-    for (const { path, text } of classes) new SourceFile(path, text, shared).migrate();
+    const shell = { files, parsers, rules, report, done, shared, plan, waiting };
+    for (const { path, text } of classes) new SourceFile(path, text, shell).migrate();
     for (const path of paths) {
       if (!waiting.length) break;
       const text = path.endsWith('.ts') ? tree.readText(path) : '';
       if (!text.includes('@NgModule')) continue;
-      const met = new SourceFile(path, text, shared).provide(waiting);
+      const met = new SourceFile(path, text, shell).provide(waiting);
       waiting = waiting.filter((component) => !met.includes(component));
     }
     for (const { unmet } of waiting) unmet();

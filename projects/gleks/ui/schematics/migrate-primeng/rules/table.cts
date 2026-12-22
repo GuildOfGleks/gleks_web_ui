@@ -593,9 +593,11 @@ function rowInputs(table: El, { row, variables }: Plan): void {
     else if (attr.name === 'pRowToggler') {
       table.check('a press anywhere on the row opened it: its button does now');
     } else if (attr.name === 'pContextMenuRow') {
-      table.todo(
-        'the row had a context menu: [gogContextMenu] with [gogContextMenuResolve]="table.rowOf"',
-      );
+      if (!attrs.has('gogContextMenu')) {
+        table.todo(
+          'the row had a context menu: [gogContextMenu] with [gogContextMenuResolve]="table.rowOf"',
+        );
+      }
     } else if (!/^(pSelectableRow|pReorderable|pContextMenu|data-|role|id)/.test(attr.name)) {
       table.todo(`the row had ${write(attr)}`);
     }
@@ -752,6 +754,9 @@ function tableInputs(el: El, { selects }: Plan): void {
   );
 }
 
+/** Whether the rule below takes this table. */
+export const isColumns = (el: El): boolean => typeof plan(el) !== 'string';
+
 /** `<p-table>` with `#header` and `#body` → `<gog-table>` with a `<gog-column>` for each cell. */
 export function table(el: El): string | null {
   const found = plan(el);
@@ -773,6 +778,9 @@ export function table(el: El): string | null {
 
   tableInputs(el, found);
   rowInputs(el, found);
+  if (attrs.has('gogContextMenu')) {
+    attrs.bind('gogContextMenuResolve', `${el.refName('table')}.rowOf`);
+  }
   if (!header) attrs.bind('showHeader', 'false');
   if (
     found.selects &&

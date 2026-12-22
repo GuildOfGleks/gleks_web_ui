@@ -1,6 +1,6 @@
 import type * as ng from '@angular/compiler';
 import { El } from './element.cjs';
-import { Expressions } from './expressions.cjs';
+import { Expressions, type MemberUse } from './expressions.cjs';
 import { KIN, applyEdits, memberEdits, type Edit, type Kin } from './members.cjs';
 import type { Parsers } from './parsers.cjs';
 import type { EntryKind, Report } from './report.cjs';
@@ -28,6 +28,21 @@ export interface TemplateContext {
   report: Report;
   /** Members of the component that hold a signal: `[(visible)]="editing"` reads as `editing()`. */
   signals: ReadonlySet<string>;
+  /** The component's class, for the few rules that read it. */
+  owner: Owner;
+}
+
+/** A member of the class whose strings a template now needs in other words. */
+export interface Restated {
+  edits: readonly Edit[];
+  /** It can come out as nothing. */
+  mayBeEmpty: boolean;
+}
+
+export interface Owner {
+  /** The source of the class. */
+  text: string;
+  restate(name: string, as: MemberUse, map: (value: string) => string): Restated | null;
 }
 
 const INLINE = new Set(['span', 'b', 'strong', 'em', 'small', 'bdi']);
@@ -58,6 +73,11 @@ export class Template {
   output = '';
   converted = false;
 
+  /** Members whose strings change with this template, by name. */
+  readonly restated = new Map<string, Restated>();
+
+  private readonly replaced = new Map<ng.Node, () => string>();
+  private readonly parents = new Map<ng.Node, ng.Node>();
   private readonly done: string[] = [];
   private roots: readonly ng.Node[] = [];
 
@@ -89,6 +109,7 @@ export class Template {
       return null;
     }
     this.roots = rootNodes;
+    this.adopt(rootNodes);
     for (const el of this.elementsIn(rootNodes)) {
       for (const prepare of this.context.rules.prepare) prepare(el);
     }
@@ -185,7 +206,81 @@ export class Template {
     return applyEdits(out, edits);
   }
 
+  /**
+   * Whether the strings `leaf` comes out as can be changed where the class writes them: it is a
+   * member of the class, and nothing in the template reads it but this attribute of this tag.
+   */
+  restate(
+    el: El,
+    attribute: string,
+    leaf: string,
+    map: (value: string) => string,
+  ): Restated | null {
+    const member = this.expressions.memberOf(leaf);
+    if (!member) return null;
+    const known = this.restated.get(member.name);
+    if (known) return known;
+    const count = (text: string): number =>
+      [
+        ...text.matchAll(
+          new RegExp(`(?<![\\w$])${member.name.replace(/\$/g, '\\$')}(?![\\w$])`, 'g'),
+        ),
+      ].length;
+    const ours = this.written.get(`${el.tag} ${attribute}`) ?? [];
+    if (count(this.source) !== ours.reduce((sum, value) => sum + count(value), 0)) return null;
+    const found = this.context.owner.restate(member.name, member.as, map);
+    if (!found) return null;
+    this.restated.set(member.name, found);
+    el.check(
+      `${member.name} in the class gives this library's names now ("warning", not "warn"): a test of it has to as well`,
+    );
+    return found;
+  }
+
   // --- Reading ----------------------------------------------------------------
+
+  /** What each `tag attribute` was bound to, before any rule took it. */
+  private readonly written = new Map<string, string[]>();
+
+  private adopt(nodes: readonly ng.Node[], parent?: ng.Node): void {
+    for (const node of nodes) {
+      if (parent) this.parents.set(node, parent);
+      if (this.isElement(node)) {
+        const el = this.el(node);
+        for (const { name, value } of el.attrs.list) {
+          const key = `${el.tag} ${name}`;
+          this.written.set(key, [...(this.written.get(key) ?? []), value ?? '']);
+        }
+      }
+      this.adopt(this.childrenOf(node), node);
+    }
+  }
+
+  /** The element or block a node is in, or `null` at the top. */
+  parentOf(node: ng.Node): ng.Node | null {
+    return this.parents.get(node) ?? null;
+  }
+
+  /** The nodes a node stands among, itself included. */
+  siblingsOf(node: ng.Node): readonly ng.Node[] {
+    const parent = this.parentOf(node);
+    return parent ? this.childrenOf(parent) : this.roots;
+  }
+
+  /** Every element of the template. */
+  all(): El[] {
+    return this.elementsIn(this.roots);
+  }
+
+  /** Whether this run has a rule for the tag. */
+  converts(tag: string): boolean {
+    return this.context.rules.tags.has(tag);
+  }
+
+  /** The source of the component's class. */
+  get classText(): string {
+    return this.context.owner.text;
+  }
 
   el(node: ng.Element): El {
     let el = this.wrappers.get(node);
@@ -285,6 +380,15 @@ export class Template {
     this.omitted.add(node);
   }
 
+  /** Writes `make()` where a node stood. The comments of `el` go in front of it. */
+  replace(node: ng.Node, el: El, make: () => string): void {
+    this.replaced.set(node, () => {
+      const text = make();
+      this.done.push(el.tag);
+      return this.comments(el, node) + text;
+    });
+  }
+
   isOmitted(node: ng.Node): boolean {
     return this.omitted.has(node);
   }
@@ -338,6 +442,8 @@ export class Template {
   }
 
   private render(node: ng.Node): string {
+    const made = this.replaced.get(node);
+    if (made) return made();
     if (this.isElement(node)) return this.renderElement(this.el(node));
     const children = this.childrenOf(node);
     return this.renderAll(children, this.startOf(node), node.sourceSpan.end.offset);
@@ -365,8 +471,8 @@ export class Template {
   }
 
   /** The `TODO` comments, in front of the element and at its indent. Running twice adds none. */
-  private comments(el: El): string {
-    const start = el.node.startSourceSpan.start.offset;
+  private comments(el: El, at: ng.Node = el.node): string {
+    const start = this.startOf(at);
     const before = this.source.slice(0, start);
     const indent = /(?:^|\n)([ \t]*)$/.exec(before)?.[1];
     return el.todos

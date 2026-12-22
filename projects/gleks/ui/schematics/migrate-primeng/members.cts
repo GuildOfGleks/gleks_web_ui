@@ -72,6 +72,16 @@ export const KIN: Readonly<Record<string, Kin>> = {
       overlayVisible: read('isOpen()'),
     },
   },
+  'gog-context-menu': {
+    component: 'GogContextMenuComponent',
+    entry: 'context-menu',
+    members: {
+      show: ({ on, args }) => (args?.length ? `${on}open(${args[0]})` : null),
+      toggle: ({ on, args }) => (args?.length ? `${on}open(${args[0]})` : null),
+      hide: called('close'),
+      visible: read('isOpen()'),
+    },
+  },
   'gog-paginator': {
     component: 'GogPaginatorComponent',
     entry: 'paginator',
@@ -141,6 +151,7 @@ export const KIN: Readonly<Record<string, Kin>> = {
 /** PrimeNG's component classes, by entry point and name: their tag there and here. */
 export const PRIME_TAGS: Readonly<Record<string, readonly [tag: string, now: string]>> = {
   'popover Popover': ['p-popover', 'gog-popover'],
+  'contextmenu ContextMenu': ['p-contextmenu', 'gog-context-menu'],
   'paginator Paginator': ['p-paginator', 'gog-paginator'],
   'table Table': ['p-table', 'gog-table'],
   'select Select': ['p-select', 'gog-select'],

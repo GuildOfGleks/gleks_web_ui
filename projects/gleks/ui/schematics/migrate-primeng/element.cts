@@ -181,6 +181,19 @@ export class El {
     if (attr?.kind === 'static' && /^-?[\d.]+$/.test(attr.value ?? '')) attr.kind = 'input';
   }
 
+  /** Its `#ref`, or one it is given for something else to read it by. */
+  refName(wanted: string): string {
+    const own = this.attrs.refs().find(({ value }) => value === null);
+    if (own) return own.name;
+    const taken = new Set(
+      this.template.all().flatMap((el) => el.attrs.refs().map(({ name }) => name)),
+    );
+    let name = wanted;
+    for (let i = 2; taken.has(name) || this.template.reads(name); i++) name = `${wanted}${i}`;
+    this.attrs.list.unshift({ kind: 'ref', name, value: null, space: ' ' });
+    return name;
+  }
+
   use(entry: string, ...names: string[]): void {
     for (const name of names) this.template.uses.set(name, entry);
   }

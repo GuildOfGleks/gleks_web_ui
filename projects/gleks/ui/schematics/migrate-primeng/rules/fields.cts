@@ -419,10 +419,6 @@ export const toggle = guarded((el) => {
   return el.emit('gog-toggle');
 });
 
-export function radioButton(el: El): null {
-  return el.stuck('radio buttons are one gog-radio-group with options here');
-}
-
 export function rating(el: El): string {
   const { attrs } = el;
   field(el);
@@ -467,7 +463,7 @@ function accessors(el: El): void {
 const SLOT_CONTEXT = new Set(['index', 'selected', 'disabled', 'label']);
 
 /** One of PrimeNG's templates as a slot here, its variables typed by the array they come from. */
-function slotAs(el: El, slot: El, directive: string, typed?: string): string {
+export function slotAs(el: El, slot: El, directive: string, typed?: string): string {
   const { attrs } = slot;
   attrs.take('pTemplate');
   for (const ref of attrs.refs()) attrs.remove(ref);
