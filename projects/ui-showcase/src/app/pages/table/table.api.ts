@@ -16,7 +16,7 @@ export const TABLE_API: readonly DocApi[] = [
   {
     type: GogTableComponent,
     inputs: [
-      { name: 'value', type: 'readonly T[]', default: '[]' },
+      { name: 'value', type: 'readonly T[] | null | undefined', default: '[]' },
       { name: 'fullWidth', type: 'boolean', default: 'true' },
       { name: 'pageSize', type: 'number (model)', default: '0' },
       {
@@ -70,7 +70,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'groupBy', type: 'string', default: "''" },
       { name: 'groupDisplay', type: 'GogTableGroupDisplay', default: "'heading'" },
       { name: 'filter', type: 'string (model)', default: "''" },
-      { name: 'filterFields', type: 'readonly string[]', default: '[]' },
+      { name: 'filterFields', type: 'readonly string[] | null | undefined', default: '[]' },
       { name: 'showColumnFilters', type: 'boolean', default: 'false' },
       {
         name: 'columnFilters',

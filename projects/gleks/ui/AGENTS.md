@@ -3218,17 +3218,17 @@ deprecated, until 21.13.0), which is what lets a route that loads them lazily ke
 the initial bundle. Their dependencies from the root — buttons, icons, scroll, and for the table
 the paginator and select — still land wherever the root does.
 
-| Input                         | Type                             | Default                                         |
-| ----------------------------- | -------------------------------- | ----------------------------------------------- |
-| `value`                       | `readonly T[]`                   | `[]`                                            |
-| `fullWidth`                   | `boolean`                        | `true`                                          |
-| `pageSize`                    | `model<number>`                  | `0` (no pagination) — two-way                   |
-| `showPageSizeSelect`          | `boolean \| undefined`           | `false`; forwarded to the paginator             |
-| `pageSizeOptions`             | `readonly number[] \| undefined` | `[10, 20, 30, 40, 50]`; forwarded               |
-| `showRowNumbers`, `showTotal` | `boolean`                        | `true`, `false`                                 |
-| `emptyPlaceholder`            | `string`                         | `'-'` — a cell whose value is null              |
-| `emptyMessage`                | `string \| undefined`            | `'No data'`; via `GOG_CONFIG.labels.tableEmpty` |
-| `ariaLabel`                   | `string \| undefined`            | names the table and its scroll region           |
+| Input                         | Type                                | Default                                                                           |
+| ----------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
+| `value`                       | `readonly T[] \| null \| undefined` | `[]` — `null` and `undefined` are no rows, so `response()?.rows` needs no `?? []` |
+| `fullWidth`                   | `boolean`                           | `true`                                                                            |
+| `pageSize`                    | `model<number>`                     | `0` (no pagination) — two-way                                                     |
+| `showPageSizeSelect`          | `boolean \| undefined`              | `false`; forwarded to the paginator                                               |
+| `pageSizeOptions`             | `readonly number[] \| undefined`    | `[10, 20, 30, 40, 50]`; forwarded                                                 |
+| `showRowNumbers`, `showTotal` | `boolean`                           | `true`, `false`                                                                   |
+| `emptyPlaceholder`            | `string`                            | `'-'` — a cell whose value is null                                                |
+| `emptyMessage`                | `string \| undefined`               | `'No data'`; via `GOG_CONFIG.labels.tableEmpty`                                   |
+| `ariaLabel`                   | `string \| undefined`               | names the table and its scroll region                                             |
 
 **`<ng-template gogTableEmpty>`** replaces `emptyMessage` when there are no rows. Put a
 `gog-empty-state` in it and a table emptied by a filter is announced, which the plain text cell is
@@ -3594,11 +3594,11 @@ them. Wrap it in `<gog-scroll axis="horizontal">` if it can be wider than its pl
 `[filter]="search()"` shows only the rows with that text in one of their columns, ignoring case. The
 field the reader types into is yours, wherever it stands.
 
-| Input          | Type                | Default                                               |
-| -------------- | ------------------- | ----------------------------------------------------- |
-| `filter`       | `string`            | `''`, every row                                       |
-| `filterFields` | `readonly string[]` | `[]` — fields with no column to search too, dot-paths |
-| `filterable`   | `boolean`           | `true`, on a `gog-column`; `false` leaves it out      |
+| Input          | Type                                     | Default                                               |
+| -------------- | ---------------------------------------- | ----------------------------------------------------- |
+| `filter`       | `string`                                 | `''`, every row                                       |
+| `filterFields` | `readonly string[] \| null \| undefined` | `[]` — fields with no column to search too, dot-paths |
+| `filterable`   | `boolean`                                | `true`, on a `gog-column`; `false` leaves it out      |
 
 ```html
 <gog-inputfield ariaLabel="Search orders" [(value)]="search" />

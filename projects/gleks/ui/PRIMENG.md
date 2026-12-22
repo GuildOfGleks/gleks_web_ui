@@ -103,6 +103,7 @@ What a table is made of:
 | `p-table`                                                 | `gog-table`                                                                                   |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `#header` and `#body`, cell for cell                      | one `gog-column` for both, with `gogColumnHeader` and `gogColumnBody` where needed            |
+| `[value]` before the data arrives                         | the same: `null` and `undefined` are no rows                                                  |
 | `pSortableColumn`, `p-sortIcon`                           | `sortable`                                                                                    |
 | `sortField`, `sortOrder`                                  | `[sort]="{ field: 'name', direction: 'desc' }"`                                               |
 | `(sortFunction)`                                          | the column's `comparator`                                                                     |

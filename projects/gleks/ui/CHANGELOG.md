@@ -301,6 +301,9 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **`gog-table` threw when its data was not there yet.** `value` and `filterFields` take `null` and `undefined` as
+  nothing, in strict templates too, so `[value]="response()?.rows"` needs no `?? []`. `selection`, `filter` and the
+  table's other two-way inputs no longer throw on them either.
 - **`minWidth` on a `gog-column` did not hold.** On a narrow screen the column went on shrinking, to a few letters a
   line in Firefox and Safari. The table keeps the minimums now and scrolls sideways instead. Columns with no `width`
   are equally wide, so the widest minimum among them holds for each.

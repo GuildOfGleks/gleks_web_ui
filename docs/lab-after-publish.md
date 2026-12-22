@@ -86,6 +86,8 @@ delete the section too.
   with their own markup, and a stepwise form driven by `openId` (the showcase's Content and Behaviour
   sections have both). Any lab CSS or test selecting a row as `div.gog-accordion__item` must drop the
   tag (CHANGELOG 21.21.0, _Changed_).
+- **`gog-table` takes `null` and `undefined`** in `value` and `filterFields` (CHANGELOG 21.21.0, _Fixed_): the
+  two types in the Table page's API table.
 - **`gog-table` column and row inputs** (CHANGELOG 21.21.0, _Added_; `docs/table-columns.md`): the
   Table page's API tables gain `striped`, `showHeader`, `rowClass`, `rowStyle`, the column's `align`
   and `cellClass`, with live examples (the showcase's Content section has all

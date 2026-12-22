@@ -1844,3 +1844,80 @@ describe('GogTableComponent — the shape of columns and rows', () => {
     expect(await read()).toEqual(['5', '1']);
   });
 });
+
+@Component({
+  standalone: true,
+  imports: [GogTableComponent, GogColumn],
+  template: `
+    <gog-table
+      [value]="rows()"
+      [filterFields]="nothing()"
+      [(filter)]="nothing"
+      [(selection)]="nothing"
+      [(expandedRows)]="nothing"
+      [(expandedKeys)]="nothing"
+      [(columnFilters)]="nothing"
+      [(columnWidths)]="nothing"
+      [(columnOrder)]="nothing"
+      selectionMode="multiple"
+      dataKey="id"
+      emptyMessage="No rows"
+      showColumnFilters
+      resizable
+      reorderable
+    >
+      <gog-column field="name" header="Name" sortable />
+    </gog-table>
+  `,
+})
+class NothingYetHostComponent {
+  readonly rows = signal<Row[] | null | undefined>(undefined);
+  // Untyped, as a saved state or a field nothing has filled is in an app without strict templates.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  readonly nothing = signal<any>(undefined);
+}
+
+describe('GogTableComponent before its data arrives', () => {
+  for (const nothing of [undefined, null]) {
+    it(`shows no rows for ${nothing}, and the rows once they come`, () => {
+      const fixture = TestBed.createComponent(NothingYetHostComponent);
+      const host = fixture.nativeElement as HTMLElement;
+      fixture.componentInstance.rows.set(nothing);
+      fixture.componentInstance.nothing.set(nothing);
+      fixture.detectChanges();
+      expect(host.textContent).toContain('No rows');
+
+      fixture.componentInstance.rows.set(DEFAULT_ROWS);
+      fixture.detectChanges();
+      expect(host.querySelectorAll('.gog-table__row').length).toBe(3);
+
+      fixture.componentInstance.rows.set(nothing);
+      fixture.detectChanges();
+      expect(host.querySelectorAll('.gog-table__row').length).toBe(0);
+    });
+  }
+
+  it('selects a row when no selection was given', () => {
+    const fixture = TestBed.createComponent(SelectionNotGivenHostComponent);
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+    host.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')!.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.selection()).toEqual([DEFAULT_ROWS[0]]);
+  });
+});
+
+@Component({
+  standalone: true,
+  imports: [GogTableComponent, GogColumn],
+  template: `
+    <gog-table [value]="rows" [(selection)]="selection" selectionMode="multiple" dataKey="id">
+      <gog-column field="name" header="Name" />
+    </gog-table>
+  `,
+})
+class SelectionNotGivenHostComponent {
+  readonly rows = DEFAULT_ROWS;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  readonly selection = signal<any>(undefined);
+}

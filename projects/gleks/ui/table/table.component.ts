@@ -226,7 +226,10 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   protected readonly sizeClass = computed(() =>
     this.resolvedSize() === 'lg' ? '' : `gog-table--${this.resolvedSize()}`,
   );
-  readonly value = input<readonly T[]>([]);
+  /** The rows. `null` and `undefined` are no rows, so data that is still on its way can be bound as it is. */
+  readonly value = input<readonly T[], readonly T[] | null | undefined>([], {
+    transform: (rows) => rows ?? [],
+  });
   /**
    * Full width of the container by default. Set to `false` to shrink the table to fit
    * its columns' content instead.
@@ -293,7 +296,9 @@ export class GogTableComponent<T extends object, TKey = unknown> {
    */
   readonly filter = model('');
   /** Fields that have no column and `filter` looks in as well, as dot-paths: `['client.phone']`. */
-  readonly filterFields = input<readonly string[]>([]);
+  readonly filterFields = input<readonly string[], readonly string[] | null | undefined>([], {
+    transform: (fields) => fields ?? [],
+  });
   /**
    * Shows a field under each column's title that filters by that column alone, together with `filter`
    * and with each other. A column has none with `[filterable]="false"` or `[filterMatch]="null"`, and
@@ -543,6 +548,16 @@ export class GogTableComponent<T extends object, TKey = unknown> {
    * then to `'lg'`.
    */
   readonly size = input<GogSize | undefined>(undefined);
+  // What the two-way inputs hold, for reading. A template can put `null` or `undefined` in them, whatever
+  // their types say: a field not filled yet, a saved state that was never saved.
+  private readonly givenFilter = computed(() => this.filter() ?? '');
+  private readonly givenColumnFilters = computed(() => this.columnFilters() ?? {});
+  private readonly givenSelection = computed(() => this.selection() ?? []);
+  private readonly givenExpandedRows = computed(() => this.expandedRows() ?? []);
+  private readonly givenExpandedKeys = computed(() => this.expandedKeys() ?? []);
+  private readonly givenColumnWidths = computed(() => this.columnWidths() ?? {});
+  private readonly givenColumnOrder = computed(() => this.columnOrder() ?? []);
+
   protected readonly resolvedSize = computed(() =>
     resolveConfigured(this.size(), this.globalConfig.table?.size, 'lg' as GogSize),
   );
@@ -567,7 +582,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   readonly columns = contentChildren(GogColumn);
   protected readonly orderedColumns = computed<readonly GogColumn[]>(() => {
     const columns = this.columns();
-    const order = this.columnOrder();
+    const order = this.givenColumnOrder();
     if (!order.length) return columns;
     const byField = new Map(columns.map((col) => [col.field(), col]));
     return applyOrder(order, [...byField.keys()]).map((field) => byField.get(field)!);
@@ -587,7 +602,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   });
 
   /** `filter` as it applies: trimmed, and nothing under `lazy`. */
-  private readonly appliedFilter = computed(() => (this.lazy() ? '' : this.filter().trim()));
+  private readonly appliedFilter = computed(() => (this.lazy() ? '' : this.givenFilter().trim()));
   private readonly searchedFields = computed(() => [
     ...this.columns()
       .filter((col) => col.filterable())
@@ -598,7 +613,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   private readonly conditions = computed<readonly ColumnCondition[]>(() => {
     if (!this.showColumnFilters() || !this.showHeader()) return [];
     const columns = new Map(this.columns().map((col) => [col.field(), col]));
-    return Object.entries(this.columnFilters()).flatMap(([field, value]) => {
+    return Object.entries(this.givenColumnFilters()).flatMap(([field, value]) => {
       const column = columns.get(field);
       if (isBlankFilter(value) || column?.filterable() === false) return [];
       return { field, value, match: column?.filterMatch() ?? 'contains' };
@@ -673,7 +688,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     source: this.filterState,
     computation: () => new Map(),
   });
-  private readonly openBranches = computed(() => new Set(this.expandedKeys().map(gogTreeKey)));
+  private readonly openBranches = computed(() => new Set(this.givenExpandedKeys().map(gogTreeKey)));
 
   /** The page with its open branches, or `null` for a table without nested rows. */
   protected readonly treeRows = computed<readonly TreeRow<T>[] | null>(() => {
@@ -720,7 +735,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       this.filterToggles.update((toggles) => new Map(toggles).set(key, !row.open));
       return;
     }
-    const others = this.expandedKeys().filter((other) => gogTreeKey(other) !== key);
+    const others = this.givenExpandedKeys().filter((other) => gogTreeKey(other) !== key);
     this.expandedKeys.set(row.open ? others : [...others, value as TKey]);
   }
 
@@ -730,7 +745,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
    */
   reset(): void {
     this.filter.set('');
-    if (Object.keys(this.columnFilters()).length) this.columnFilters.set({});
+    if (Object.keys(this.givenColumnFilters()).length) this.columnFilters.set({});
     const sort = this.sort() ?? UNSORTED;
     const { field, direction } = this.sortState();
     if (field !== sort.field || direction !== sort.direction) {
@@ -742,10 +757,10 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
   /** Filters by one field, a column's or not; `null`, `''` and `[]` stop it. */
   setColumnFilter(field: string, value: unknown): void {
-    const { [field]: before, ...rest } = this.columnFilters();
+    const { [field]: before, ...rest } = this.givenColumnFilters();
     if (before === value) return;
     this.columnFilters.set(
-      isBlankFilter(value) ? rest : { ...this.columnFilters(), [field]: value },
+      isBlankFilter(value) ? rest : { ...this.givenColumnFilters(), [field]: value },
     );
   }
 
@@ -1066,7 +1081,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   private readonly measuredWidths = signal<GogColumnWidths>({});
   /** What a `%` limit is a share of. Measured with the columns; the template must not read layout. */
   private readonly availableWidth = signal(0);
-  private readonly liveWidths = computed(() => this.resizing()?.widths ?? this.columnWidths());
+  private readonly liveWidths = computed(() => this.resizing()?.widths ?? this.givenColumnWidths());
 
   protected columnWidth(col: GogColumn): string | null {
     const width = this.liveWidths()[col.field()];
@@ -1169,7 +1184,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       direction: this.readsRightToLeft(handle) ? -1 : 1,
       index,
       columns,
-      widths: this.columnWidths(),
+      widths: this.givenColumnWidths(),
     });
   }
 
@@ -1180,7 +1195,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     this.resizing.set({
       ...drag,
       widths: {
-        ...this.columnWidths(),
+        ...this.givenColumnWidths(),
         ...resizeColumns(drag.columns, drag.index, delta, this.resizeMode()),
       },
     });
@@ -1217,7 +1232,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     if (delta === undefined || this.resizing()) return;
     event.preventDefault();
     this.columnWidths.set({
-      ...this.columnWidths(),
+      ...this.givenColumnWidths(),
       ...resizeColumns(this.measureColumns(), index, delta, this.resizeMode()),
     });
   }
@@ -1410,7 +1425,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const from = fields.indexOf(col.field());
     if (from < 0 || gap === from || gap === from + 1) return;
     const moved = moveToGap(fields, from, gap);
-    this.columnOrder.set(mergeOrder(moved, this.columnOrder()));
+    this.columnOrder.set(mergeOrder(moved, this.givenColumnOrder()));
     this.moveAnnouncement.set(
       `${this.headerName(col)}: ${moved.indexOf(col.field()) + 1} / ${moved.length}`,
     );
@@ -1429,7 +1444,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   });
 
   protected filterText(col: GogColumn): string {
-    const value = this.columnFilters()[col.field()];
+    const value = this.givenColumnFilters()[col.field()];
     return value == null ? '' : String(value);
   }
 
@@ -1437,7 +1452,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const field = col.field();
     return {
       ...this.headerContext(col),
-      value: this.columnFilters()[field] ?? null,
+      value: this.givenColumnFilters()[field] ?? null,
       set: (value) => this.setColumnFilter(field, value),
       size: this.columnFilterSize(),
     };
@@ -1676,7 +1691,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const checks = this.checks();
     if (checks) return checks.get(this.treeKey(row)) === 'on';
     const key = this.rowKey(row);
-    return this.selection().some((selected) => this.rowKey(selected) === key);
+    return this.givenSelection().some((selected) => this.rowKey(selected) === key);
   }
 
   /** Every row's checkbox under `selectionCascade`, or `null` without it. */
@@ -1686,7 +1701,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       : null,
   );
   private readonly selectedKeys = computed(
-    () => new Set(this.selection().map((row) => this.treeKey(row))),
+    () => new Set(this.givenSelection().map((row) => this.treeKey(row))),
   );
 
   protected isPartlySelected(row: T): boolean {
@@ -1699,12 +1714,12 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const targets = rows.flatMap((row) => byKey.get(this.treeKey(row)) ?? []);
     const checked = this.tree.flip(targets, this.selectedKeys(), this.found()?.kept);
     // Rows that are not here, on another page of a `lazy` table or not fetched yet, stay selected.
-    const elsewhere = this.selection().filter((row) => !byKey.has(this.treeKey(row)));
+    const elsewhere = this.givenSelection().filter((row) => !byKey.has(this.treeKey(row)));
     this.selection.set([...checked.map((item) => item.node), ...elsewhere]);
   }
 
   private readonly openDetails = computed(
-    () => new Set(this.expandedRows().map((row) => this.rowKey(row))),
+    () => new Set(this.givenExpandedRows().map((row) => this.rowKey(row))),
   );
 
   protected canExpand(row: T): boolean {
@@ -1719,7 +1734,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     // As with the checkbox, opening a row is not also a press on it.
     event.stopPropagation();
     const key = this.rowKey(row);
-    const others = this.expandedRows().filter((entry) => this.rowKey(entry) !== key);
+    const others = this.givenExpandedRows().filter((entry) => this.rowKey(entry) !== key);
     if (this.isExpanded(row)) this.expandedRows.set(others);
     else this.expandedRows.set(this.expandMode() === 'single' ? [row] : [...others, row]);
   }
@@ -1749,7 +1764,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     }
 
     const key = this.rowKey(row);
-    const without = this.selection().filter((entry) => this.rowKey(entry) !== key);
+    const without = this.givenSelection().filter((entry) => this.rowKey(entry) !== key);
     this.selection.set(selected ? [...without, row] : without);
   }
 
@@ -1766,7 +1781,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
     const rows = this.visibleRows();
     const pageKeys = new Set(rows.map((row) => this.rowKey(row)));
-    const offPage = this.selection().filter((entry) => !pageKeys.has(this.rowKey(entry)));
+    const offPage = this.givenSelection().filter((entry) => !pageKeys.has(this.rowKey(entry)));
 
     this.selection.set(selected ? [...offPage, ...rows] : offPage);
   }
@@ -1778,7 +1793,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       untracked(() => waiting.forEach((row) => this.tree.load(row.item)));
     });
     this.tree.onLoadError((item, error) => {
-      this.expandedKeys.set(this.expandedKeys().filter((key) => gogTreeKey(key) !== item.key));
+      this.expandedKeys.set(this.givenExpandedKeys().filter((key) => gogTreeKey(key) !== item.key));
       this.filterToggles.update((toggles) => new Map(toggles).set(item.key, false));
       this.gogLoadError.emit({ row: item.node, error });
     });
@@ -1876,7 +1891,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     });
 
     effect(() => {
-      if (!isDevMode() || !this.lazy() || !this.filter()) return;
+      if (!isDevMode() || !this.lazy() || !this.givenFilter()) return;
       console.warn(
         '[gog-table] `filter` does nothing with `lazy`: the table holds one page, and the rest is on the server. Send the text with your request instead.',
       );
@@ -1955,7 +1970,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     effect(() => {
       this.renderedRows();
       this.rowRange();
-      this.columnWidths();
+      this.givenColumnWidths();
       if (this.windowingActive()) this.scheduleRowMeasure();
     });
 
@@ -1971,7 +1986,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       this.sortState();
       this.currentPage();
       this.pageSize();
-      this.columnWidths();
+      this.givenColumnWidths();
       /*
        * `untracked` is load-bearing, and it took a live session to see why.
        *
