@@ -9,30 +9,30 @@ interface BundleBar {
   readonly emphasis: boolean;
 }
 
-// @guildofgleks/ui@21.19.0 re-measured 2026-10-05; Material (@angular/material@22.1.6 +cdk) and
-// primeng@22.1.1 as of the full pass on 2026-09-13.
+// All three measured 2026-12-22: @guildofgleks/ui@21.20.0, @angular/material@22.3.4 (+cdk), and
+// primeng@21.1.10, the latest for Angular 21 and the last line under MIT.
 // `percent` is each bar's share of the largest one (PrimeNG) — keep the three in
 // step when the numbers are refreshed, and keep them equal to the figures in
 // `public/docs/compare-full.md`, which is where the commands that produced them live.
 const BUNDLE_BARS: readonly BundleBar[] = [
   {
     label: 'Guild of Gleks UI',
-    detail: 'entire library — 38 components + 3 directives',
-    value: '148.3 KB',
-    percent: 45,
+    detail: 'Button + Select + Dialog + Table only',
+    value: '102.0 KB',
+    percent: 32,
     emphasis: true,
   },
   {
     label: 'Angular Material',
     detail: 'Button + Select + Dialog + Table only',
-    value: '153.6 KB',
-    percent: 46,
+    value: '152.7 KB',
+    percent: 47,
     emphasis: false,
   },
   {
     label: 'PrimeNG',
     detail: 'Button + Select + Dialog + Table only',
-    value: '332.7 KB',
+    value: '323.7 KB',
     percent: 100,
     emphasis: false,
   },
@@ -46,7 +46,7 @@ interface SpecRow {
 }
 
 const SPEC_ROWS: readonly SpecRow[] = [
-  { label: 'Components & directives', gleks: '38', material: '~35', primeng: '90+' },
+  { label: 'Components & directives', gleks: '45', material: '~35', primeng: '90+' },
   {
     label: 'Theming',
     gleks: 'Plain CSS variables',
@@ -59,7 +59,7 @@ const SPEC_ROWS: readonly SpecRow[] = [
     label: 'Setup',
     gleks: 'npm install, import, done',
     material: '+ @angular/cdk, theme mixins',
-    primeng: '+ 11 packages incl. CDK, a preset',
+    primeng: '+ 8 packages incl. CDK, a preset',
   },
 ];
 

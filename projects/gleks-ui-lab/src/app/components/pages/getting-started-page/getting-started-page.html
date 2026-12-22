@@ -100,6 +100,14 @@
     <h2 id="use-a-component" class="doc-section__title font-heading">Use a component</h2>
     <p class="doc-section__intro">Every component is standalone — import only what you use.</p>
     <app-markdown [markdown]="useSnippet" />
+    <p class="doc-section__intro">
+      Every component also has an entry point of its own <app-since version="21.20.0" />, named
+      after it: <code>&#64;guildofgleks/ui/button</code>, <code>/select</code>, <code>/toast</code>.
+      It is the same class either way, and your app splits by route whichever path you import from.
+      <strong>Four are only on their own path</strong>: <code>/table</code>,
+      <code>/datepicker</code> (with the calendar), <code>/dialog</code> and
+      <code>/scheduler</code>.
+    </p>
   </section>
 
   <section class="doc-section">

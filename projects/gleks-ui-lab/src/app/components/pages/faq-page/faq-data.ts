@@ -89,16 +89,17 @@ weight.
       `
 Just what you import. Every component is standalone and the package sets \`"sideEffects":
 false\`, so a production bundler tree-shakes out anything you don't reference — importing
-\`ButtonComponent\` alone doesn't pull in the other 37 components.
+\`ButtonComponent\` alone doesn't pull in the other 40 components.
 
-Tree-shaking is not code-splitting, though. The root package is **one module**: once anything in
-your initial bundle imports from it, every component you use from it lands there too — including
-one you only use behind a lazy route. The three heavy enough for that to matter are exported only
-from their own entry points: \`@guildofgleks/ui/table\`, \`/datepicker\` and \`/dialog\`. Behind a lazy
-route, their own code stays out of the initial bundle. **What they import from the root does not**:
-measured on a fresh app with all three behind one route, the initial bundle went from 101.2 kB to
-88.2 kB, and 27 kB of their root dependencies — paginator, select, checkbox, scroll, spinner, icon,
-button — stayed in it.
+**It also splits by route**, since 21.20.0. A component used only behind a lazy route ships in that
+route's chunk, whether you import it from the root or from its own entry point
+(\`@guildofgleks/ui/select\`). Before that the root was one module, and everything you used from it
+landed in the initial bundle. The table, the datepicker and calendar, the dialog and the scheduler
+are only on their own paths: \`/table\`, \`/datepicker\`, \`/dialog\` and \`/scheduler\`.
+
+Measured on a fresh app with one button on the first page and the table, datepicker, calendar and
+dialog behind a lazy route: 79.5 kB initial and 31.8 kB lazy, against 89.0 and 17.0 kB on 21.14.0.
+[The full comparison](/general/compare-full#code-splitting) says what is still eager.
 `,
     ),
     item(
@@ -274,14 +275,14 @@ own custom CSS can use to follow the same rule.
     item(
       'How much does it add to my bundle?',
       `
-The whole library — 38 components plus the \`gogBadge\`, \`gogTooltip\` and \`gogRipple\`
-directives — is **148.3 KB gzipped** of JavaScript, plus a 33.0 KB gzipped stylesheet that
+The whole library — 41 components plus the \`gogBadge\`, \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
+directives — is **179.5 KB gzipped** of JavaScript, plus a 34.3 KB gzipped stylesheet that
 carries every theming token. An app using a handful
 of components pays a fraction of the first number, since the rest is tree-shaken; the stylesheet
-is loaded whole either way. For context, four Angular Material components gzip to 153.6 KB and
-the same four from PrimeNG to 332.7 KB — measured on 21.19.0 (2026-10-05) against Material's and
-PrimeNG's figures from 2026-09-13, with the commands to re-measure
-all of it on the [full technical comparison](/general/compare-full).
+is loaded whole either way. For a like-for-like figure, button, select, dialog and table gzip to
+**102.0 KB** here, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
+Angular 21 — all measured on 2026-12-22, with the commands to re-measure them on the
+[full technical comparison](/general/compare-full).
 `,
     ),
     item(
@@ -401,7 +402,7 @@ component doc pages call these out explicitly wherever they apply.
       `
 **Nothing.** \`GOG_DEPRECATIONS\` — the manifest the package exports, generated from the
 library's own source with \`since\`, \`sinceDate\`, \`replacement\` and \`removedIn\` for whatever
-it lists — is empty in 21.16.0. From here on a deprecation is announced in a minor and removed no
+it lists — is empty in 21.20.0. From here on a deprecation is announced in a minor and removed no
 earlier than the next major.
 
 **21.16.0 removed the last scheduled one**: \`gog-autocomplete\`'s \`filter\`, \`filterPlaceholder\`,
