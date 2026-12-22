@@ -1,9 +1,7 @@
 # Where to start
 
-**Branch `master` (`primeng-migration` is merged into it), 21.21.0 open (planned), last session 2026-12-22.** The work is
-`docs/primeng-migration.md` — consumer feedback from an app review plus a PrimeNG migration
-checklist, turned into six phases. Its status table is the authority; this file says where to pick
-up and what is easy to miss.
+**Branch `master`, 21.21.0 released and in the lab, last session 2026-12-22.** No version is open.
+`docs/primeng-migration.md` is where the released work was planned; its status table is the authority.
 
 ## Before phase 5: the owner's feedback of 2026-12-17
 
@@ -24,10 +22,8 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-**21.21.0 is done; the release is the owner's to cut.** `gog-drawer` was the last thing in it (`docs/drawer.md`), and
-`npm run check:install` passed on 2026-12-22 on `6b44e2a8`, after the scheduler's resources and timeline. Run it again only if an entry point, an export, a stylesheet path
-or the schematics' packaging changes. Then `docs/lab-after-publish.md`, and `gog-timeline` and `gog-descriptions`
-(`docs/component-proposals.md`), each of which needs a plan first.
+The first defect in `docs/backlog.md`: five statements in the package's documents that 21.21.0 left out of date.
+Then `gog-timeline` and `gog-descriptions` (`docs/component-proposals.md`), each of which needs a plan first.
 
 ## Done on the branch
 

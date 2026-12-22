@@ -16,6 +16,16 @@ not worth carrying here.
 
 ## Defects — first
 
+- **Five statements in the package's own documents are out of date**, found on 2026-12-22 while the lab caught
+  up with 21.21.0. All are prose, and all ship in the package, so they need a library release:
+  - `AGENTS.md` and the CHANGELOG say 27 icons are in the core set and 109 in `/icons`. The published
+    package has 39 and 103 (142 in all).
+  - `AGENTS.md`, end of the `gog-table` section: "There is **no typed row-selection API**". There is one,
+    since 21.4.0.
+  - `AGENTS.md`, _Deprecations_: `GOG_DEPRECATIONS` has 47 entries, not 46, and a third kind, `'value'`.
+  - `README.md`'s opening still counts 36 components. The lab has a page for 56.
+  - `PRIMENG.md`, _Everywhere_: "there are `xsm`, `md` and `slg` too", though `slg` is deprecated.
+
 - **With no checkbox column, toggling a focused row may be silent to a screen reader.** 21.15.0
   made the state readable: a selected row's first cell starts with visually hidden "Selected"
   (`GOG_CONFIG.labels.tableRowSelected`), since `aria-selected` on a `<tr>` is supported only in a
@@ -784,6 +794,10 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
 ---
 
 ## Rough edges — small, and each has a reason it was left
+
+- **The lab's theme generator opens two dialogs for one press.** Its page has a `<gog-dynamic-dialog />` of its
+  own beside the one in the app's root, and both draw what `DialogService` opens. Seen on 2026-12-22, older
+  than 21.21.0. Removing the page's own is probably the whole fix.
 
 Carried over from `consumer-dx-plan.md`'s backlog, which was the project's second live list until
 2026-08-23. Not defects: each is a known wart with a stated reason for living with it, and the
