@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  CardComponent,
+  GogCardComponent,
   GogCardHeaderDirective,
   GogCardLinkDirective,
   GogCardMediaDirective,
@@ -98,7 +98,7 @@ const GROUPS: readonly CatalogueGroup[] = (
 @Component({
   selector: 'app-components-page',
   imports: [
-    CardComponent,
+    GogCardComponent,
     ComponentIllustrationComponent,
     GogCardHeaderDirective,
     GogCardLinkDirective,

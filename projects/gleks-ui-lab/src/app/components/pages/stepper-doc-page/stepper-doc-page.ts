@@ -120,11 +120,11 @@ export class StepperDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { StepperComponent, type GogStep } from '@guildofgleks/ui';",
+    "import { GogStepperComponent, type GogStep } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [StepperComponent],',
+    '  imports: [GogStepperComponent],',
     '})',
     '```',
   ].join('\n');

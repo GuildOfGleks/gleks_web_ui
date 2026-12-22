@@ -114,5 +114,5 @@ export class CheckboxDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { CheckboxComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [CheckboxComponent],\n})\n```";
+    "```typescript\nimport { GogCheckboxComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogCheckboxComponent],\n})\n```";
 }

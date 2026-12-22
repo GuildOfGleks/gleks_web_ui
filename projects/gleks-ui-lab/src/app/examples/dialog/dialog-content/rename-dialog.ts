@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ButtonComponent, InputfieldComponent, SelectComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogInputfieldComponent, GogSelectComponent } from '@guildofgleks/ui';
 import { DIALOG_DATA, DIALOG_REF, type DialogRef } from '@guildofgleks/ui/dialog';
 
 export interface RenameData {
@@ -14,7 +14,7 @@ export interface RenameResult {
 /** The dialog's body: reads DIALOG_DATA, and closes itself through DIALOG_REF. */
 @Component({
   selector: 'app-rename-dialog',
-  imports: [ButtonComponent, InputfieldComponent, SelectComponent],
+  imports: [GogButtonComponent, GogInputfieldComponent, GogSelectComponent],
   templateUrl: './rename-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

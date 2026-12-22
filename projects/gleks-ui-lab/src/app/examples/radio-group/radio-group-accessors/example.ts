@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RadioGroupComponent } from '@guildofgleks/ui';
+import { GogRadioGroupComponent } from '@guildofgleks/ui';
 
 interface Plan {
   code: string;
@@ -14,7 +14,7 @@ interface Address {
 
 @Component({
   selector: 'app-example',
-  imports: [RadioGroupComponent],
+  imports: [GogRadioGroupComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

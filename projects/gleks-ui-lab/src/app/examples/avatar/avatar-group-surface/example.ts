@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  AvatarComponent,
-  AvatarGroupComponent,
-  CardComponent,
+  GogAvatarComponent,
+  GogAvatarGroupComponent,
+  GogCardComponent,
   GogCardHeaderDirective,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AvatarComponent, AvatarGroupComponent, CardComponent, GogCardHeaderDirective],
+  imports: [GogAvatarComponent, GogAvatarGroupComponent, GogCardComponent, GogCardHeaderDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

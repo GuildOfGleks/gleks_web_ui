@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ButtonToggleGroupComponent, GogIconName } from '@guildofgleks/ui';
+import { GogButtonToggleGroupComponent, GogIconName } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonToggleGroupComponent],
+  imports: [GogButtonToggleGroupComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

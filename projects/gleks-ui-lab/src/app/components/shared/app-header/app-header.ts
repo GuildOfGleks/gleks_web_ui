@@ -13,9 +13,9 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   GogTooltipDirective,
-  IconComponent,
+  GogIconComponent,
   ThemeService,
 } from '@guildofgleks/ui';
 
@@ -37,7 +37,7 @@ import { THEME_OPTIONS } from '../theme-options';
  */
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, ButtonComponent, GogTooltipDirective, IconComponent],
+  imports: [RouterLink, GogButtonComponent, GogTooltipDirective, GogIconComponent],
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

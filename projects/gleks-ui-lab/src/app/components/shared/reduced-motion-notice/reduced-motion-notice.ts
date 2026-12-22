@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { AlertComponent } from '@guildofgleks/ui';
+import { GogAlertComponent } from '@guildofgleks/ui';
 
 const STORAGE_KEY = 'gog-lab-reduced-motion-notice';
 const QUERY = '(prefers-reduced-motion: reduce)';
@@ -25,7 +25,7 @@ const QUERY = '(prefers-reduced-motion: reduce)';
  */
 @Component({
   selector: 'app-reduced-motion-notice',
-  imports: [AlertComponent],
+  imports: [GogAlertComponent],
   templateUrl: './reduced-motion-notice.html',
   styleUrl: './reduced-motion-notice.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

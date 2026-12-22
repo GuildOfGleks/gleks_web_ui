@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { SliderComponent, type GogSliderRange } from '@guildofgleks/ui';
+import { GogSliderComponent, type GogSliderRange } from '@guildofgleks/ui';
 
 const EUROS = new Intl.NumberFormat('en-IE', {
   style: 'currency',
@@ -9,7 +9,7 @@ const EUROS = new Intl.NumberFormat('en-IE', {
 
 @Component({
   selector: 'app-example',
-  imports: [SliderComponent],
+  imports: [GogSliderComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

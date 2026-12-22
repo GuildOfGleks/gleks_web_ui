@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GogTagVariant, IconComponent, TagComponent } from '@guildofgleks/ui';
+import { GogTagVariant, GogIconComponent, GogTagComponent } from '@guildofgleks/ui';
 import {
   GogColumn,
   GogColumnBodyDirective,
   GogColumnHeaderDirective,
-  TableComponent,
+  GogTableComponent,
 } from '@guildofgleks/ui/table';
 
 interface Row {
@@ -29,9 +29,9 @@ const ROWS: Row[] = [
     GogColumn,
     GogColumnBodyDirective,
     GogColumnHeaderDirective,
-    IconComponent,
-    TableComponent,
-    TagComponent,
+    GogIconComponent,
+    GogTableComponent,
+    GogTagComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

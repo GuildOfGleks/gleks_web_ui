@@ -3,12 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter } from 'rxjs';
 import {
-  CollapsibleComponent,
-  DividerComponent,
+  GogCollapsibleComponent,
+  GogDividerComponent,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
-  IconComponent,
-  ScrollComponent,
+  GogIconComponent,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 import { NAV_SECTIONS } from '../nav-data';
 import type { NavGroup, NavItem } from '../../types/nav-item';
@@ -41,12 +41,12 @@ function toSidebarItem(item: NavItem): SidebarNavItem {
   imports: [
     RouterLink,
     RouterLinkActive,
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,
-    IconComponent,
-    ScrollComponent,
-    DividerComponent,
+    GogIconComponent,
+    GogScrollComponent,
+    GogDividerComponent,
   ],
   templateUrl: './sidebar-left.html',
   styleUrl: './sidebar-left.scss',

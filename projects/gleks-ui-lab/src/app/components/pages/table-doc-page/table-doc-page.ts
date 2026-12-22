@@ -358,5 +358,5 @@ export class TableDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { GogColumn, GogTableEmptyDirective, TableComponent } from '@guildofgleks/ui/table';\n\n@Component({\n  // ...\n  imports: [TableComponent, GogColumn, GogTableEmptyDirective],\n})\n```";
+    "```typescript\nimport { GogColumn, GogTableEmptyDirective, GogTableComponent } from '@guildofgleks/ui/table';\n\n@Component({\n  // ...\n  imports: [GogTableComponent, GogColumn, GogTableEmptyDirective],\n})\n```";
 }

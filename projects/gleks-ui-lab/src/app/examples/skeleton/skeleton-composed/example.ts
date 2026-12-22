@@ -7,15 +7,15 @@ import {
   signal,
 } from '@angular/core';
 import {
-  ButtonComponent,
-  CardComponent,
-  PanelComponent,
-  SkeletonComponent,
+  GogButtonComponent,
+  GogCardComponent,
+  GogPanelComponent,
+  GogSkeletonComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, CardComponent, PanelComponent, SkeletonComponent],
+  imports: [GogButtonComponent, GogCardComponent, GogPanelComponent, GogSkeletonComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

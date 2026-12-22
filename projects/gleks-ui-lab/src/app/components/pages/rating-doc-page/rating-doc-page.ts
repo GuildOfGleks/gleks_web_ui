@@ -108,11 +108,11 @@ export class RatingDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { RatingComponent } from '@guildofgleks/ui';",
+    "import { GogRatingComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [RatingComponent],',
+    '  imports: [GogRatingComponent],',
     '})',
     '```',
   ].join('\n');

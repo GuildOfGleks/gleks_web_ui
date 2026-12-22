@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, linkedSignal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import {
-  CollapsibleComponent,
+  GogCollapsibleComponent,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
-  TabComponent,
-  TabsComponent,
+  GogTabComponent,
+  GogTabsComponent,
 } from '@guildofgleks/ui';
 import { MarkdownComponent } from '../../shared/markdown/markdown';
 import { LIBRARY_NPM_URL, LIBRARY_VERSION } from '../../shared/library-version';
@@ -45,11 +45,11 @@ const RECENT_COUNT = 3;
   selector: 'app-releases-page',
   imports: [
     MarkdownComponent,
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogCollapsibleTriggerDirective,
     GogCollapsibleContentDirective,
-    TabsComponent,
-    TabComponent,
+    GogTabsComponent,
+    GogTabComponent,
   ],
   templateUrl: './releases-page.html',
   styleUrl: './releases-page.scss',

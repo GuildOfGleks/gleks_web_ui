@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { GogDropdownOptionDirective, SelectComponent } from '@guildofgleks/ui';
+import { GogDropdownOptionDirective, GogSelectComponent } from '@guildofgleks/ui';
 
 /** A DTO with no `id` or `name` — the shape a real API returns. */
 interface Member {
@@ -10,7 +10,7 @@ interface Member {
 
 @Component({
   selector: 'app-example',
-  imports: [GogDropdownOptionDirective, SelectComponent],
+  imports: [GogDropdownOptionDirective, GogSelectComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

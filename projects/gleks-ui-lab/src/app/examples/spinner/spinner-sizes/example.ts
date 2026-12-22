@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GogSize, SpinnerComponent } from '@guildofgleks/ui';
+import { GogSize, GogSpinnerComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [SpinnerComponent],
+  imports: [GogSpinnerComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

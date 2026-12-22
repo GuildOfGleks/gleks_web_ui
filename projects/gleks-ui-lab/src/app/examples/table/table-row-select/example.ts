@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui';
-import { GogColumn, GogColumnBodyDirective, TableComponent } from '@guildofgleks/ui/table';
+import { GogButtonComponent } from '@guildofgleks/ui';
+import { GogColumn, GogColumnBodyDirective, GogTableComponent } from '@guildofgleks/ui/table';
 
 interface Row {
   component: string;
@@ -20,7 +20,7 @@ const ROWS: Row[] = [
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, GogColumn, GogColumnBodyDirective, TableComponent],
+  imports: [GogButtonComponent, GogColumn, GogColumnBodyDirective, GogTableComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

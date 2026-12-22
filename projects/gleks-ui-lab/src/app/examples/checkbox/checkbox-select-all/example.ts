@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { CheckboxComponent } from '@guildofgleks/ui';
+import { GogCheckboxComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [CheckboxComponent],
+  imports: [GogCheckboxComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

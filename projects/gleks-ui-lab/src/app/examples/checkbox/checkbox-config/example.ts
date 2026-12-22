@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { CheckboxComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogCheckboxComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [CheckboxComponent],
+  imports: [GogCheckboxComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own checkboxes.
   providers: [provideGogConfig({ control: { size: 'lg' } })],
   templateUrl: './example.html',

@@ -197,5 +197,5 @@ export class SliderDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { SliderComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [SliderComponent],\n})\n```";
+    "```typescript\nimport { GogSliderComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogSliderComponent],\n})\n```";
 }

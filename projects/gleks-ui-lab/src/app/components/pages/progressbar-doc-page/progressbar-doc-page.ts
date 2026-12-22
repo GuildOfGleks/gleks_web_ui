@@ -107,5 +107,5 @@ export class ProgressbarDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { ProgressbarComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [ProgressbarComponent],\n})\n```";
+    "```typescript\nimport { GogProgressbarComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogProgressbarComponent],\n})\n```";
 }

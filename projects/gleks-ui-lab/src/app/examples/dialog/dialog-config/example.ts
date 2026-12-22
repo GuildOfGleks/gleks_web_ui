@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui';
+import { GogButtonComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   DialogService,
   type ConfirmDialogData,
   type DialogConfig,
@@ -14,7 +14,7 @@ interface Row {
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -34,7 +34,7 @@ export class DialogConfigExample {
   protected open(row: Row): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
       ...row.config,
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       data: {
         title: 'Archive this project?',
         description: `Opened with ${row.name}. Archived projects stay readable and can be restored.`,

@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   GogDropdownOption,
   GogPanelHeaderDirective,
-  PanelComponent,
-  SelectComponent,
+  GogPanelComponent,
+  GogSelectComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [GogPanelHeaderDirective, PanelComponent, SelectComponent],
+  imports: [GogPanelHeaderDirective, GogPanelComponent, GogSelectComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ButtonComponent, TabComponent, TabsComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogTabComponent, GogTabsComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, TabComponent, TabsComponent],
+  imports: [GogButtonComponent, GogTabComponent, GogTabsComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -12,7 +12,7 @@ import {
   input,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ScrollComponent } from '@guildofgleks/ui';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import { renderMarkdown } from './markdown-renderer';
 
 const COPIED_LABEL_DURATION_MS = 1500;
@@ -45,9 +45,9 @@ export class MarkdownComponent {
   // (see markdown-renderer.ts), so it's never compiled by Angular — a literal `<gog-scroll>`
   // tag inside that string would just sit there as an unknown, inert element. Getting the
   // real component (not a CSS lookalike) means mounting it by hand after each render: wrap
-  // every `<pre>` the browser just parsed in a dynamically created ScrollComponent, with the
+  // every `<pre>` the browser just parsed in a dynamically created GogScrollComponent, with the
   // `<pre>` itself passed through as its projected content.
-  private scrollRefs: ComponentRef<ScrollComponent>[] = [];
+  private scrollRefs: ComponentRef<GogScrollComponent>[] = [];
 
   constructor() {
     afterRenderEffect(() => {
@@ -69,7 +69,7 @@ export class MarkdownComponent {
       // re-parent it into the new component's projected content.
       const nextSibling = pre.nextSibling;
 
-      const ref = this.viewContainerRef.createComponent(ScrollComponent, {
+      const ref = this.viewContainerRef.createComponent(GogScrollComponent, {
         environmentInjector: this.environmentInjector,
         projectableNodes: [[pre]],
       });

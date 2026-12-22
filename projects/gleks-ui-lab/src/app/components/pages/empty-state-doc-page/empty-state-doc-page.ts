@@ -95,11 +95,11 @@ export class EmptyStateDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import {\n  EmptyStateComponent,\n  GogEmptyStateActionsDirective,\n  GogEmptyStateMediaDirective,\n} from '@guildofgleks/ui';",
+    "import {\n  GogEmptyStateComponent,\n  GogEmptyStateActionsDirective,\n  GogEmptyStateMediaDirective,\n} from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [EmptyStateComponent, GogEmptyStateActionsDirective, GogEmptyStateMediaDirective],',
+    '  imports: [GogEmptyStateComponent, GogEmptyStateActionsDirective, GogEmptyStateMediaDirective],',
     '})',
     '```',
   ].join('\n');

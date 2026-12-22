@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { EmptyStateComponent, GogEmptyStateMediaDirective, CardComponent } from '@guildofgleks/ui';
+import {
+  GogEmptyStateComponent,
+  GogEmptyStateMediaDirective,
+  GogCardComponent,
+} from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [CardComponent, EmptyStateComponent, GogEmptyStateMediaDirective],
+  imports: [GogCardComponent, GogEmptyStateComponent, GogEmptyStateMediaDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

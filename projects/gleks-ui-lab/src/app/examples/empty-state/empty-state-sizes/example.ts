@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { EmptyStateComponent, type GogSize } from '@guildofgleks/ui';
+import { GogEmptyStateComponent, type GogSize } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [EmptyStateComponent],
+  imports: [GogEmptyStateComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

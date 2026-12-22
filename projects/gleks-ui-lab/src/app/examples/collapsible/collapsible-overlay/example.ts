@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  CollapsibleComponent,
+  GogCollapsibleComponent,
   GogButtonDirective,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
-  SelectComponent,
+  GogSelectComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
   imports: [
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogButtonDirective,
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,
-    SelectComponent,
+    GogSelectComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

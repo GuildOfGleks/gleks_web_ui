@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { AutocompleteComponent } from '@guildofgleks/ui';
+import { GogAutocompleteComponent } from '@guildofgleks/ui';
 
 interface City {
   readonly id: number;
@@ -20,7 +20,7 @@ const CITIES: readonly City[] = [
 
 @Component({
   selector: 'app-example',
-  imports: [AutocompleteComponent],
+  imports: [GogAutocompleteComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -154,5 +154,5 @@ export class AccordionDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { AccordionComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [AccordionComponent],\n})\n```";
+    "```typescript\nimport { GogAccordionComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogAccordionComponent],\n})\n```";
 }

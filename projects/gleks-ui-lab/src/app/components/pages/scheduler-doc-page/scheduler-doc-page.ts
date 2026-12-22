@@ -228,11 +228,11 @@ export class SchedulerDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { SchedulerComponent } from '@guildofgleks/ui/scheduler';",
+    "import { GogSchedulerComponent } from '@guildofgleks/ui/scheduler';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [SchedulerComponent],',
+    '  imports: [GogSchedulerComponent],',
     '})',
     '```',
   ].join('\n');

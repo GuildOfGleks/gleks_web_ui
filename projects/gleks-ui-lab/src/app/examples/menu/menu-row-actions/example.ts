@@ -3,10 +3,10 @@ import {
   GogButtonDirective,
   GogMenuItemDirective,
   GogMenuTriggerDirective,
-  IconComponent,
-  MenuComponent,
+  GogIconComponent,
+  GogMenuComponent,
 } from '@guildofgleks/ui';
-import { GogColumn, GogColumnBodyDirective, TableComponent } from '@guildofgleks/ui/table';
+import { GogColumn, GogColumnBodyDirective, GogTableComponent } from '@guildofgleks/ui/table';
 
 interface DocumentRow {
   readonly id: number;
@@ -17,14 +17,14 @@ interface DocumentRow {
 @Component({
   selector: 'app-example',
   imports: [
-    TableComponent,
+    GogTableComponent,
     GogColumn,
     GogColumnBodyDirective,
     GogButtonDirective,
-    MenuComponent,
+    GogMenuComponent,
     GogMenuTriggerDirective,
     GogMenuItemDirective,
-    IconComponent,
+    GogIconComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

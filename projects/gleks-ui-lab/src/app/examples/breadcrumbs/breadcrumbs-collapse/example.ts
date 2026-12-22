@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { BreadcrumbsComponent, GogBreadcrumbDirective } from '@guildofgleks/ui';
+import { GogBreadcrumbsComponent, GogBreadcrumbDirective } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [BreadcrumbsComponent, GogBreadcrumbDirective, RouterLink],
+  imports: [GogBreadcrumbsComponent, GogBreadcrumbDirective, RouterLink],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

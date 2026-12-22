@@ -107,11 +107,11 @@ export class AlertDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { AlertComponent } from '@guildofgleks/ui';",
+    "import { GogAlertComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [AlertComponent],',
+    '  imports: [GogAlertComponent],',
     '})',
     '```',
   ].join('\n');

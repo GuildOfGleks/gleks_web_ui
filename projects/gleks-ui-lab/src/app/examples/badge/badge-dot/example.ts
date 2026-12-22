@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ButtonComponent, GogBadgeDirective, IconComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogBadgeDirective, GogIconComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, GogBadgeDirective, IconComponent],
+  imports: [GogButtonComponent, GogBadgeDirective, GogIconComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

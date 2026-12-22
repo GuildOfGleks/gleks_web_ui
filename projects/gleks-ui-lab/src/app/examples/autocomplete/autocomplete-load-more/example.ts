@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { AutocompleteComponent } from '@guildofgleks/ui';
+import { GogAutocompleteComponent } from '@guildofgleks/ui';
 
 const PAGE = 20;
 const ALL = Array.from({ length: 200 }, (_, i) => ({ id: i + 1, name: `Contact #${i + 1}` }));
 
 @Component({
   selector: 'app-example',
-  imports: [AutocompleteComponent],
+  imports: [GogAutocompleteComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

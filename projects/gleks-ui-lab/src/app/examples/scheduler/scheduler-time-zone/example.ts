@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SchedulerComponent } from '@guildofgleks/ui/scheduler';
+import { GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 @Component({
   selector: 'app-example',
-  imports: [SchedulerComponent],
+  imports: [GogSchedulerComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

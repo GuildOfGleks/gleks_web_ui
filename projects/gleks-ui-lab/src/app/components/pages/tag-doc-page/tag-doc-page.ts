@@ -86,5 +86,5 @@ export class TagDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { TagComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [TagComponent],\n})\n```";
+    "```typescript\nimport { GogTagComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogTagComponent],\n})\n```";
 }

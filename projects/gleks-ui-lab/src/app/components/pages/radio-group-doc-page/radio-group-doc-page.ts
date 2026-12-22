@@ -159,7 +159,7 @@ export class RadioGroupDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { RadioGroupComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [RadioGroupComponent],\n})\n```";
+    "```typescript\nimport { GogRadioGroupComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogRadioGroupComponent],\n})\n```";
 
   protected readonly optionInterface = [
     '```typescript',

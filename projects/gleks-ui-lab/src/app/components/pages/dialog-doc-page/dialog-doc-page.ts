@@ -34,7 +34,7 @@ const CONFIG_OPTIONS: readonly ApiRow[] = [
     type: 'string',
     default: 'undefined',
     description:
-      'Id of a heading inside the body component that names the dialog; wins over title. Use it when the content shows its own heading, rather than repeating it as a title above — ConfirmationDialogComponent renders its heading with data.titleId for exactly this.',
+      'Id of a heading inside the body component that names the dialog; wins over title. Use it when the content shows its own heading, rather than repeating it as a title above — GogConfirmationDialogComponent renders its heading with data.titleId for exactly this.',
     since: '21.15.0',
   },
   {

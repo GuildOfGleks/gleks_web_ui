@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CheckboxComponent } from '@guildofgleks/ui';
-import { GogColumn, TableComponent } from '@guildofgleks/ui/table';
+import { GogCheckboxComponent } from '@guildofgleks/ui';
+import { GogColumn, GogTableComponent } from '@guildofgleks/ui/table';
 
 /** Every seventh row wraps, so the rows genuinely differ in height. */
 const ROWS = Array.from({ length: 10_000 }, (_, i) => ({
@@ -14,7 +14,7 @@ const ROWS = Array.from({ length: 10_000 }, (_, i) => ({
 
 @Component({
   selector: 'app-example',
-  imports: [CheckboxComponent, GogColumn, TableComponent],
+  imports: [GogCheckboxComponent, GogColumn, GogTableComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

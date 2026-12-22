@@ -1,10 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { GogScrollMetrics, ScrollComponent } from '@guildofgleks/ui';
+import { GogScrollMetrics, GogScrollComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ScrollComponent, DecimalPipe],
+  imports: [GogScrollComponent, DecimalPipe],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

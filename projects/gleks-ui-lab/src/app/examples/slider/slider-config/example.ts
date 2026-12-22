@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { SliderComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogSliderComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ReactiveFormsModule, SliderComponent],
+  imports: [ReactiveFormsModule, GogSliderComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own sliders.
   providers: [provideGogConfig({ control: { errorDisplay: 'auto' } })],
   templateUrl: './example.html',

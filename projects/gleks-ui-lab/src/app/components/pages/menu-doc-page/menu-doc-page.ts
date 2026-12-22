@@ -127,14 +127,14 @@ export class MenuDocPage {
   protected readonly importSnippet = [
     '```typescript',
     'import {',
-    '  MenuComponent,',
+    '  GogMenuComponent,',
     '  GogMenuTriggerDirective,',
     '  GogMenuItemDirective,',
     "} from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [MenuComponent, GogMenuTriggerDirective, GogMenuItemDirective],',
+    '  imports: [GogMenuComponent, GogMenuTriggerDirective, GogMenuItemDirective],',
     '})',
     '```',
   ].join('\n');

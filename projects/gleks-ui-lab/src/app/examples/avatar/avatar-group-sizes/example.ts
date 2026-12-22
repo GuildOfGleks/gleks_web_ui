@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AvatarComponent, AvatarGroupComponent, type GogSize } from '@guildofgleks/ui';
+import { GogAvatarComponent, GogAvatarGroupComponent, type GogSize } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AvatarComponent, AvatarGroupComponent],
+  imports: [GogAvatarComponent, GogAvatarGroupComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

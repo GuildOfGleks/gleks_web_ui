@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui';
+import { GogButtonComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   DialogService,
   type ConfirmDialogData,
 } from '@guildofgleks/ui/dialog';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -18,7 +18,7 @@ export class DialogOverviewExample {
 
   protected confirm(): void {
     const handle = this.dialogs.open<boolean, ConfirmDialogData>({
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       // The confirmation shows its question as a heading: name the dialog by it, not a title.
       ariaLabelledBy: 'delete-workspace-title',
       data: {

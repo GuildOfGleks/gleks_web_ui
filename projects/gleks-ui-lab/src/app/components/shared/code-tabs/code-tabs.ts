@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ScrollComponent } from '@guildofgleks/ui';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import { highlightCode } from '../code-highlight';
 
 const COPIED_LABEL_DURATION_MS = 1500;
@@ -22,7 +22,7 @@ const LANGUAGE: Record<CodeTab, string> = {
  */
 @Component({
   selector: 'app-code-tabs',
-  imports: [ScrollComponent],
+  imports: [GogScrollComponent],
   templateUrl: './code-tabs.html',
   styleUrl: './code-tabs.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

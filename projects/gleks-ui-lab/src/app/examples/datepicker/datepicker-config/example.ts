@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { provideGogConfig } from '@guildofgleks/ui';
-import { DatepickerComponent } from '@guildofgleks/ui/datepicker';
+import { GogDatepickerComponent } from '@guildofgleks/ui/datepicker';
 
 @Component({
   selector: 'app-example',
-  imports: [DatepickerComponent],
+  imports: [GogDatepickerComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own fields. The week
   // starts on Sunday although de-DE would choose Monday: firstDayOfWeek overrides the locale.
   providers: [

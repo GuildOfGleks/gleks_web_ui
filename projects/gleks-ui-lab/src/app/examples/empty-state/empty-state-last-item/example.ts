@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  EmptyStateComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
-  ButtonComponent,
-  CardComponent,
+  GogButtonComponent,
+  GogCardComponent,
   GogCardHeaderDirective,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
   imports: [
-    ButtonComponent,
-    CardComponent,
-    EmptyStateComponent,
+    GogButtonComponent,
+    GogCardComponent,
+    GogEmptyStateComponent,
     GogCardHeaderDirective,
     GogEmptyStateActionsDirective,
   ],

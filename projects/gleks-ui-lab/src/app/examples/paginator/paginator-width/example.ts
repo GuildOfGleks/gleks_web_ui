@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { PaginatorComponent } from '@guildofgleks/ui';
+import { GogPaginatorComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [PaginatorComponent],
+  imports: [GogPaginatorComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

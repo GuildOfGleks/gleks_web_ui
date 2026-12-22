@@ -155,11 +155,11 @@ export class ScrollDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { ScrollComponent } from '@guildofgleks/ui';",
+    "import { GogScrollComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [ScrollComponent],',
+    '  imports: [GogScrollComponent],',
     '})',
     '```',
   ].join('\n');

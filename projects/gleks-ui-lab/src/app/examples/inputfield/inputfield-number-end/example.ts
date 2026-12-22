@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { InputfieldComponent, GogInputAddonEndDirective } from '@guildofgleks/ui';
+import { GogInputfieldComponent, GogInputAddonEndDirective } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [InputfieldComponent, GogInputAddonEndDirective],
+  imports: [GogInputfieldComponent, GogInputAddonEndDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

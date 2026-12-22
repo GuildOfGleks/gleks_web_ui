@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AlertComponent } from '@guildofgleks/ui';
+import { GogAlertComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AlertComponent],
+  imports: [GogAlertComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

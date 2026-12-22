@@ -136,11 +136,11 @@ export class FileUploadDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { FileUploadComponent } from '@guildofgleks/ui';",
+    "import { GogFileUploadComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [FileUploadComponent],',
+    '  imports: [GogFileUploadComponent],',
     '})',
     '```',
   ].join('\n');

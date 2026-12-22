@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CalendarComponent, GogDatepickerValue } from '@guildofgleks/ui/datepicker';
+import { GogCalendarComponent, GogDatepickerValue } from '@guildofgleks/ui/datepicker';
 
 /** Monday of the week `date` falls in. */
 function startOfWeek(date: Date): Date {
@@ -9,7 +9,7 @@ function startOfWeek(date: Date): Date {
 
 @Component({
   selector: 'app-example',
-  imports: [CalendarComponent],
+  imports: [GogCalendarComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

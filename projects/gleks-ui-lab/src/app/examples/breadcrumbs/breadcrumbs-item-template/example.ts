@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { BreadcrumbsComponent, GogBreadcrumbItemDirective, TagComponent } from '@guildofgleks/ui';
+import {
+  GogBreadcrumbsComponent,
+  GogBreadcrumbItemDirective,
+  GogTagComponent,
+} from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [BreadcrumbsComponent, GogBreadcrumbItemDirective, TagComponent],
+  imports: [GogBreadcrumbsComponent, GogBreadcrumbItemDirective, GogTagComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

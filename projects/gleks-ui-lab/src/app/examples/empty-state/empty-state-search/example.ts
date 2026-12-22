@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
-  EmptyStateComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
-  ButtonComponent,
-  CardComponent,
-  InputfieldComponent,
+  GogButtonComponent,
+  GogCardComponent,
+  GogInputfieldComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
   imports: [
-    ButtonComponent,
-    CardComponent,
-    EmptyStateComponent,
+    GogButtonComponent,
+    GogCardComponent,
+    GogEmptyStateComponent,
     GogEmptyStateActionsDirective,
-    InputfieldComponent,
+    GogInputfieldComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

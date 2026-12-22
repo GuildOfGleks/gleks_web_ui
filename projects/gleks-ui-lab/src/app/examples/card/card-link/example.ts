@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  ButtonComponent,
-  CardComponent,
+  GogButtonComponent,
+  GogCardComponent,
   GogCardFooterDirective,
   GogCardHeaderDirective,
   GogCardLinkDirective,
-  TagComponent,
+  GogTagComponent,
 } from '@guildofgleks/ui';
 
 interface Person {
@@ -18,13 +18,13 @@ interface Person {
 @Component({
   selector: 'app-example',
   imports: [
-    ButtonComponent,
-    CardComponent,
+    GogButtonComponent,
+    GogCardComponent,
     GogCardFooterDirective,
     GogCardHeaderDirective,
     GogCardLinkDirective,
     RouterLink,
-    TagComponent,
+    GogTagComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

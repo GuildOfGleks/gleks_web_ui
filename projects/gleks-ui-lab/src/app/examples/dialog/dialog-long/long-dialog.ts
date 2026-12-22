@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui';
+import { GogButtonComponent } from '@guildofgleks/ui';
 import { DIALOG_REF } from '@guildofgleks/ui/dialog';
 
 @Component({
   selector: 'app-long-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   templateUrl: './long-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

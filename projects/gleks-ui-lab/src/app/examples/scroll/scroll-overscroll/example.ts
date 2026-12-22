@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GogScrollOverscrollBehavior, ScrollComponent } from '@guildofgleks/ui';
+import { GogScrollOverscrollBehavior, GogScrollComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ScrollComponent],
+  imports: [GogScrollComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

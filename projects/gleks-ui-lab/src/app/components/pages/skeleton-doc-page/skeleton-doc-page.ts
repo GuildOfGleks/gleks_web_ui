@@ -99,5 +99,5 @@ export class SkeletonDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { SkeletonComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [SkeletonComponent],\n})\n```";
+    "```typescript\nimport { GogSkeletonComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogSkeletonComponent],\n})\n```";
 }

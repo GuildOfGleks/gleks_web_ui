@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ChipComponent, GogSize } from '@guildofgleks/ui';
+import { GogChipComponent, GogSize } from '@guildofgleks/ui';
 
 /** An initials avatar as a data URL, so the example needs no image files. */
 function avatar(initials: string, fill: string): string {
@@ -9,7 +9,7 @@ function avatar(initials: string, fill: string): string {
 
 @Component({
   selector: 'app-example',
-  imports: [ChipComponent],
+  imports: [GogChipComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

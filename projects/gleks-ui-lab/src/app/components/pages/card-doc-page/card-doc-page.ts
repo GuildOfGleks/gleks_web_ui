@@ -111,7 +111,7 @@ export class CardDocPage {
   protected readonly importSnippet = [
     '```typescript',
     'import {',
-    '  CardComponent,',
+    '  GogCardComponent,',
     '  GogCardFooterDirective,',
     '  GogCardHeaderDirective,',
     '  GogCardLinkDirective,',
@@ -120,7 +120,7 @@ export class CardDocPage {
     '',
     '@Component({',
     '  // ...',
-    '  imports: [CardComponent, GogCardHeaderDirective],',
+    '  imports: [GogCardComponent, GogCardHeaderDirective],',
     '})',
     '```',
   ].join('\n');

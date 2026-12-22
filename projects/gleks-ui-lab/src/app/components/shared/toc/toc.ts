@@ -114,7 +114,7 @@ export class TocComponent {
       // `root: null` would measure intersection against the browser viewport, which no longer
       // moves. `.gog-scroll__viewport` is the library's internal scrolling element (see
       // scroll.component.html); found by ancestor search rather than a component API because
-      // ScrollComponent doesn't expose it publicly, matching the existing DOM-query approach
+      // GogScrollComponent doesn't expose it publicly, matching the existing DOM-query approach
       // this class already uses for `.content-container` itself.
       const root = content?.closest<HTMLElement>('.gog-scroll__viewport') ?? null;
 

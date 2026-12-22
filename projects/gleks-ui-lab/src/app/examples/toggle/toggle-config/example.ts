@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ToggleComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogToggleComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ToggleComponent],
+  imports: [GogToggleComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own toggles.
   providers: [provideGogConfig({ control: { size: 'lg' } })],
   templateUrl: './example.html',

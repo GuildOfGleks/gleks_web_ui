@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { DividerComponent, GogIconName, IconComponent } from '@guildofgleks/ui';
+import { GogDividerComponent, GogIconName, GogIconComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [DividerComponent, IconComponent],
+  imports: [GogDividerComponent, GogIconComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

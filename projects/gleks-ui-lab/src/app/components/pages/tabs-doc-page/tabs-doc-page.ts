@@ -167,5 +167,5 @@ export class TabsDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { TabComponent, TabsComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [TabsComponent, TabComponent],\n})\n```";
+    "```typescript\nimport { GogTabComponent, GogTabsComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogTabsComponent, GogTabComponent],\n})\n```";
 }

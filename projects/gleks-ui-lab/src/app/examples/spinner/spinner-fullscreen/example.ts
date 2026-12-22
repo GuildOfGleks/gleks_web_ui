@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { ButtonComponent, SpinnerComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogSpinnerComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, SpinnerComponent],
+  imports: [GogButtonComponent, GogSpinnerComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

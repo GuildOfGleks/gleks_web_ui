@@ -7,16 +7,16 @@ import {
   viewChild,
 } from '@angular/core';
 import {
-  ButtonComponent,
-  IconComponent,
+  GogButtonComponent,
+  GogIconComponent,
   Toast,
-  ToastComponent,
+  GogToastComponent,
   ToastService,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, IconComponent, ToastComponent],
+  imports: [GogButtonComponent, GogIconComponent, GogToastComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

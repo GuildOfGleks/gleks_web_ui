@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TextareaComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogTextareaComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [TextareaComponent],
+  imports: [GogTextareaComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own fields.
   providers: [
     provideGogConfig({

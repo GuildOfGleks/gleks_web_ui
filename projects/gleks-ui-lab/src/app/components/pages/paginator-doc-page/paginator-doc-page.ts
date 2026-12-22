@@ -167,5 +167,5 @@ export class PaginatorDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { PaginatorComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [PaginatorComponent],\n})\n```";
+    "```typescript\nimport { GogPaginatorComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogPaginatorComponent],\n})\n```";
 }

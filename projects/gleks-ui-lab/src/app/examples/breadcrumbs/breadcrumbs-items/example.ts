@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { BreadcrumbsComponent, type GogBreadcrumbClick, type GogIconName } from '@guildofgleks/ui';
+import {
+  GogBreadcrumbsComponent,
+  type GogBreadcrumbClick,
+  type GogIconName,
+} from '@guildofgleks/ui';
 
 interface Crumb {
   readonly label: string;
@@ -10,7 +14,7 @@ interface Crumb {
 
 @Component({
   selector: 'app-example',
-  imports: [BreadcrumbsComponent],
+  imports: [GogBreadcrumbsComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

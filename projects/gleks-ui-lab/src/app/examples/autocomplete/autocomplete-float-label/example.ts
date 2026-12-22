@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AutocompleteComponent, GogFloatLabelVariant } from '@guildofgleks/ui';
+import { GogAutocompleteComponent, GogFloatLabelVariant } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AutocompleteComponent],
+  imports: [GogAutocompleteComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -22,7 +22,7 @@
     <app-markdown [markdown]="importSnippet" />
 
     <p class="doc-section__intro">
-      Basic usage — the library's <code>ConfirmationDialogComponent</code> for a confirm/cancel
+      Basic usage — the library's <code>GogConfirmationDialogComponent</code> for a confirm/cancel
       prompt. It shows the question as its own heading, so the dialog is named by that heading:
       <code>ariaLabelledBy</code> on the config and <code>titleId</code> in its data
       <app-since version="21.15.0" /> are the same id. <code>afterClosed</code> resolves with
@@ -114,7 +114,7 @@
         <strong>Name</strong> — every dialog needs a <code>title</code> or an
         <code>ariaLabelledBy</code>; dev mode warns about one with neither. When the content carries
         its own heading, point <code>ariaLabelledBy</code> at it instead of repeating it as a title
-        — for <code>ConfirmationDialogComponent</code>, pass the same id as
+        — for <code>GogConfirmationDialogComponent</code>, pass the same id as
         <code>data.titleId</code>.
       </li>
       <li>
@@ -151,7 +151,7 @@
     <h3 class="doc-section__subtitle">Injection tokens</h3>
     <app-api-table [rows]="injectionTokens" kind="methods" />
 
-    <h3 class="doc-section__subtitle">ConfirmationDialogComponent</h3>
+    <h3 class="doc-section__subtitle">GogConfirmationDialogComponent</h3>
     <p class="doc-section__intro">
       A ready-made body for confirm/cancel prompts — pass it as <code>component</code> with a
       <code>ConfirmDialogData</code> as <code>data</code>:

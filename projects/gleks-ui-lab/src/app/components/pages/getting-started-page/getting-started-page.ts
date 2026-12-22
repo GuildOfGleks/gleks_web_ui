@@ -54,11 +54,11 @@ export class GettingStartedPage {
   protected readonly useSnippet = [
     '```typescript',
     "import { Component } from '@angular/core';",
-    "import { ButtonComponent } from '@guildofgleks/ui';",
+    "import { GogButtonComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     "  selector: 'app-example',",
-    '  imports: [ButtonComponent],',
+    '  imports: [GogButtonComponent],',
     '  template: `<gog-button variant="primary">Click me</gog-button>`,',
     '})',
     'export class ExampleComponent {}',

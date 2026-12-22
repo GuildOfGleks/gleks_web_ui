@@ -259,5 +259,5 @@ export class AutocompleteDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { AutocompleteComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [AutocompleteComponent],\n})\n```";
+    "```typescript\nimport { GogAutocompleteComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogAutocompleteComponent],\n})\n```";
 }

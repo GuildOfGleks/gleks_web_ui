@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FileUploadComponent, type GogSize } from '@guildofgleks/ui';
+import { GogFileUploadComponent, type GogSize } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [FileUploadComponent],
+  imports: [GogFileUploadComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

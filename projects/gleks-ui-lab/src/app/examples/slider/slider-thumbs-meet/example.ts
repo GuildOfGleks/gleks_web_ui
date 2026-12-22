@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { SliderComponent, type GogSliderRange } from '@guildofgleks/ui';
+import { GogSliderComponent, type GogSliderRange } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ReactiveFormsModule, SliderComponent],
+  imports: [ReactiveFormsModule, GogSliderComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

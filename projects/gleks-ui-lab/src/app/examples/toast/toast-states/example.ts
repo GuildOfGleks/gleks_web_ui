@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ButtonComponent, Toast, ToastAction, ToastComponent, ToastType } from '@guildofgleks/ui';
+import {
+  GogButtonComponent,
+  Toast,
+  ToastAction,
+  GogToastComponent,
+  ToastType,
+} from '@guildofgleks/ui';
 
 const TYPES: ToastType[] = ['success', 'info', 'warning', 'error'];
 const ACTIONS: ToastAction[] = [
@@ -26,7 +32,7 @@ function toast(id: string, type: ToastType, fields: Partial<Toast>): Toast {
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, ToastComponent],
+  imports: [GogButtonComponent, GogToastComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

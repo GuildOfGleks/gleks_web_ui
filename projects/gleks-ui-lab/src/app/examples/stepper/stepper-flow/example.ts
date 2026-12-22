@@ -1,9 +1,14 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { StepperComponent, type GogStep, ButtonComponent, ToggleComponent } from '@guildofgleks/ui';
+import {
+  GogStepperComponent,
+  type GogStep,
+  GogButtonComponent,
+  GogToggleComponent,
+} from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, StepperComponent, ToggleComponent],
+  imports: [GogButtonComponent, GogStepperComponent, GogToggleComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

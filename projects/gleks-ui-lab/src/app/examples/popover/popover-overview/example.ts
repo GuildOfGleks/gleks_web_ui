@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   GogButtonDirective,
   GogPopoverTriggerDirective,
-  IconComponent,
-  PopoverComponent,
+  GogIconComponent,
+  GogPopoverComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [GogButtonDirective, GogPopoverTriggerDirective, IconComponent, PopoverComponent],
+  imports: [GogButtonDirective, GogPopoverTriggerDirective, GogIconComponent, GogPopoverComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

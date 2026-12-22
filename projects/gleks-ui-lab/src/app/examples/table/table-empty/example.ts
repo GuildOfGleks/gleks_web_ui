@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
-  ButtonComponent,
-  EmptyStateComponent,
+  GogButtonComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
-  InputfieldComponent,
+  GogInputfieldComponent,
 } from '@guildofgleks/ui';
-import { GogColumn, GogTableEmptyDirective, TableComponent } from '@guildofgleks/ui/table';
+import { GogColumn, GogTableEmptyDirective, GogTableComponent } from '@guildofgleks/ui/table';
 
 interface Invoice {
   id: string;
@@ -22,13 +22,13 @@ const INVOICES: Invoice[] = [
 @Component({
   selector: 'app-example',
   imports: [
-    ButtonComponent,
-    EmptyStateComponent,
+    GogButtonComponent,
+    GogEmptyStateComponent,
     GogColumn,
     GogEmptyStateActionsDirective,
     GogTableEmptyDirective,
-    InputfieldComponent,
-    TableComponent,
+    GogInputfieldComponent,
+    GogTableComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

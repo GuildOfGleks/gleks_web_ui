@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { GogSize } from '@guildofgleks/ui';
-import { CalendarComponent } from '@guildofgleks/ui/datepicker';
+import { GogCalendarComponent } from '@guildofgleks/ui/datepicker';
 
 @Component({
   selector: 'app-example',
-  imports: [CalendarComponent],
+  imports: [GogCalendarComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

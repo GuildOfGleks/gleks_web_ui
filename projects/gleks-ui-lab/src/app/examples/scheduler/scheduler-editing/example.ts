@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  SchedulerComponent,
+  GogSchedulerComponent,
   type GogSchedulerEventChange,
   type GogSchedulerEventClick,
   type GogSchedulerSlot,
@@ -15,7 +15,7 @@ interface Booking {
 
 @Component({
   selector: 'app-example',
-  imports: [SchedulerComponent],
+  imports: [GogSchedulerComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

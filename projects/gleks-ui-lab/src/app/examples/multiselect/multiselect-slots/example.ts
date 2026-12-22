@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  MultiselectComponent,
+  GogMultiselectComponent,
   GogDropdownChevronDirective,
   GogMultiselectClearIconDirective,
-  IconComponent,
+  GogIconComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
   imports: [
-    MultiselectComponent,
+    GogMultiselectComponent,
     GogDropdownChevronDirective,
     GogMultiselectClearIconDirective,
-    IconComponent,
+    GogIconComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

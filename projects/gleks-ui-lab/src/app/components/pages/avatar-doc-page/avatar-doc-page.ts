@@ -124,11 +124,11 @@ export class AvatarDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { AvatarComponent, AvatarGroupComponent } from '@guildofgleks/ui';",
+    "import { GogAvatarComponent, GogAvatarGroupComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [AvatarComponent, AvatarGroupComponent],',
+    '  imports: [GogAvatarComponent, GogAvatarGroupComponent],',
     '})',
     '```',
   ].join('\n');

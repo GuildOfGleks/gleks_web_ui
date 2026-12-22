@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ButtonComponent, ChipComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogChipComponent } from '@guildofgleks/ui';
 
 const FILTERS = ['Angular', 'Design system', 'Pinned', 'Open'];
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, ChipComponent],
+  imports: [GogButtonComponent, GogChipComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

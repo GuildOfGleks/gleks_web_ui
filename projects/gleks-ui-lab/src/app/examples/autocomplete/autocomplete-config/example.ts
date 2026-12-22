@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { AutocompleteComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogAutocompleteComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AutocompleteComponent],
+  imports: [GogAutocompleteComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own fields.
   providers: [
     provideGogConfig({

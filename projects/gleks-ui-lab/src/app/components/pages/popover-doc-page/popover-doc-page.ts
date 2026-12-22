@@ -101,11 +101,11 @@ export class PopoverDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { GogPopoverTriggerDirective, PopoverComponent } from '@guildofgleks/ui';",
+    "import { GogPopoverTriggerDirective, GogPopoverComponent } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [PopoverComponent, GogPopoverTriggerDirective],',
+    '  imports: [GogPopoverComponent, GogPopoverTriggerDirective],',
     '})',
     '```',
   ].join('\n');

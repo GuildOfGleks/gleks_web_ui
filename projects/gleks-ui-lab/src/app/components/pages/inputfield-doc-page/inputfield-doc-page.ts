@@ -280,5 +280,5 @@ export class InputfieldDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { InputfieldComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [InputfieldComponent],\n})\n```";
+    "```typescript\nimport { GogInputfieldComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogInputfieldComponent],\n})\n```";
 }

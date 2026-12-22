@@ -1,15 +1,15 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  ButtonComponent,
-  ChipComponent,
-  IconComponent,
-  TagComponent,
+  GogButtonComponent,
+  GogChipComponent,
+  GogIconComponent,
+  GogTagComponent,
   provideGogIcons,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, ChipComponent, IconComponent, TagComponent],
+  imports: [GogButtonComponent, GogChipComponent, GogIconComponent, GogTagComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own icons.
   providers: [
     provideGogIcons({

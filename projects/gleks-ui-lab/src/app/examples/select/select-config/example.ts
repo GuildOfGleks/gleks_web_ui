@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SelectComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogSelectComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [SelectComponent],
+  imports: [GogSelectComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own fields.
   providers: [
     provideGogConfig({

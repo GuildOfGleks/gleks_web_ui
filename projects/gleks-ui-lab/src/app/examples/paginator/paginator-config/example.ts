@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { PaginatorComponent, provideGogConfig } from '@guildofgleks/ui';
+import { GogPaginatorComponent, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [PaginatorComponent],
+  imports: [GogPaginatorComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own paginator.
   providers: [
     provideGogConfig({

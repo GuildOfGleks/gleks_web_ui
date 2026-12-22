@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RadioGroupComponent, GogRadioOption, ButtonComponent } from '@guildofgleks/ui';
+import { GogRadioGroupComponent, GogRadioOption, GogButtonComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [RadioGroupComponent, ButtonComponent],
+  imports: [GogRadioGroupComponent, GogButtonComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -186,5 +186,5 @@ export class CalendarDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { CalendarComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  // ...\n  imports: [CalendarComponent],\n})\n```";
+    "```typescript\nimport { GogCalendarComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  // ...\n  imports: [GogCalendarComponent],\n})\n```";
 }

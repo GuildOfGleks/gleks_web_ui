@@ -310,5 +310,5 @@ export class DatepickerDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { DatepickerComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  // ...\n  imports: [DatepickerComponent],\n})\n```";
+    "```typescript\nimport { GogDatepickerComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  // ...\n  imports: [GogDatepickerComponent],\n})\n```";
 }

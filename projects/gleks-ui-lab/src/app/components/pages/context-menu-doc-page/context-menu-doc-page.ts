@@ -37,7 +37,7 @@ const API_METHODS: readonly ApiRow[] = [
 const TRIGGER_INPUTS: readonly ApiRow[] = [
   {
     name: 'gogContextMenu',
-    type: 'ContextMenuComponent<T>',
+    type: 'GogContextMenuComponent<T>',
     default: 'required',
     description: 'The menu this region opens.',
   },
@@ -102,7 +102,7 @@ export class ContextMenuDocPage {
   protected readonly importSnippet = [
     '```typescript',
     'import {',
-    '  ContextMenuComponent,',
+    '  GogContextMenuComponent,',
     '  GogContextMenuContentDirective,',
     '  GogContextMenuTriggerDirective,',
     '  GogMenuItemDirective,',
@@ -111,7 +111,7 @@ export class ContextMenuDocPage {
     '@Component({',
     '  // ...',
     '  imports: [',
-    '    ContextMenuComponent,',
+    '    GogContextMenuComponent,',
     '    GogContextMenuContentDirective,',
     '    GogContextMenuTriggerDirective,',
     '    GogMenuItemDirective,',

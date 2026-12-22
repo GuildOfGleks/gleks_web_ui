@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { type GogSeverity } from '@guildofgleks/ui';
 import { GogButtonDirective } from '@guildofgleks/ui';
-import { SchedulerComponent } from '@guildofgleks/ui/scheduler';
+import { GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 interface Booking {
   readonly title: string;
@@ -14,7 +14,7 @@ interface Booking {
 
 @Component({
   selector: 'app-example',
-  imports: [GogButtonDirective, SchedulerComponent],
+  imports: [GogButtonDirective, GogSchedulerComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

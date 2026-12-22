@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  AccordionComponent,
+  GogAccordionComponent,
   GogAccordionContentDirective,
   GogAccordionItem,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AccordionComponent, GogAccordionContentDirective],
+  imports: [GogAccordionComponent, GogAccordionContentDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

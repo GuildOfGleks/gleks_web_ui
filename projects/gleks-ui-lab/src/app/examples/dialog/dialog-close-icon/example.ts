@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, TemplateRef, inject, viewChild } from '@angular/core';
-import { ButtonComponent, IconComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogIconComponent } from '@guildofgleks/ui';
 import {
-  ConfirmationDialogComponent,
+  GogConfirmationDialogComponent,
   DialogService,
   type ConfirmDialogData,
 } from '@guildofgleks/ui/dialog';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, IconComponent],
+  imports: [GogButtonComponent, GogIconComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -19,7 +19,7 @@ export class DialogCloseIconExample {
   protected open(kind: 'name' | 'template'): void {
     this.dialogs.open<boolean, ConfirmDialogData>({
       title: kind === 'name' ? "closeIconName: 'arrow-left'" : 'closeIconTemplate',
-      component: ConfirmationDialogComponent,
+      component: GogConfirmationDialogComponent,
       ...(kind === 'name'
         ? { closeIconName: 'arrow-left' }
         : { closeIconTemplate: this.closeGlyph() }),

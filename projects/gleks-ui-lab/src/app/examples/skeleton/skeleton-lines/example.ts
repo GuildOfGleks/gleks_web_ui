@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SkeletonComponent } from '@guildofgleks/ui';
+import { GogSkeletonComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [SkeletonComponent],
+  imports: [GogSkeletonComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

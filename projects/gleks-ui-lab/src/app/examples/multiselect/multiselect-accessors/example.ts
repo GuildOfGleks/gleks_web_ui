@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { MultiselectComponent, GogDropdownOptionDirective } from '@guildofgleks/ui';
+import { GogMultiselectComponent, GogDropdownOptionDirective } from '@guildofgleks/ui';
 
 interface Member {
   readonly uuid: string;
@@ -9,7 +9,7 @@ interface Member {
 
 @Component({
   selector: 'app-example',
-  imports: [MultiselectComponent, GogDropdownOptionDirective],
+  imports: [GogMultiselectComponent, GogDropdownOptionDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

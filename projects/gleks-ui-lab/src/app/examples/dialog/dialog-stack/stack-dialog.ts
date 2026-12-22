@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ButtonComponent } from '@guildofgleks/ui';
+import { GogButtonComponent } from '@guildofgleks/ui';
 import { DIALOG_DATA, DialogService } from '@guildofgleks/ui/dialog';
 
 export interface StackData {
@@ -9,7 +9,7 @@ export interface StackData {
 /** A body that opens another dialog: it injects DialogService like any other consumer. */
 @Component({
   selector: 'app-stack-dialog',
-  imports: [ButtonComponent],
+  imports: [GogButtonComponent],
   templateUrl: './stack-dialog.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

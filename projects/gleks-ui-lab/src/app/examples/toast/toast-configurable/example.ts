@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   GogDropdownOption,
-  InputfieldComponent,
-  SelectComponent,
+  GogInputfieldComponent,
+  GogSelectComponent,
   ToastPosition,
   ToastService,
   ToastType,
@@ -11,7 +11,7 @@ import {
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, InputfieldComponent, SelectComponent],
+  imports: [GogButtonComponent, GogInputfieldComponent, GogSelectComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

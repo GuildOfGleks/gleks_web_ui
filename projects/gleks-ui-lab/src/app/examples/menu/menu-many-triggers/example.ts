@@ -3,18 +3,18 @@ import {
   GogButtonDirective,
   GogMenuItemDirective,
   GogMenuTriggerDirective,
-  IconComponent,
-  MenuComponent,
+  GogIconComponent,
+  GogMenuComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
   imports: [
     GogButtonDirective,
-    MenuComponent,
+    GogMenuComponent,
     GogMenuTriggerDirective,
     GogMenuItemDirective,
-    IconComponent,
+    GogIconComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

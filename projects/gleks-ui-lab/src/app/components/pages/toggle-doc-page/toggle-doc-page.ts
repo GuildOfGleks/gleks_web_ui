@@ -106,5 +106,5 @@ export class ToggleDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { ToggleComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [ToggleComponent],\n})\n```";
+    "```typescript\nimport { GogToggleComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogToggleComponent],\n})\n```";
 }

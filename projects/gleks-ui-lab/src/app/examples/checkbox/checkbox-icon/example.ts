@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CheckboxComponent, GogCheckboxIconDirective, IconComponent } from '@guildofgleks/ui';
+import { GogCheckboxComponent, GogCheckboxIconDirective, GogIconComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [CheckboxComponent, GogCheckboxIconDirective, IconComponent],
+  imports: [GogCheckboxComponent, GogCheckboxIconDirective, GogIconComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

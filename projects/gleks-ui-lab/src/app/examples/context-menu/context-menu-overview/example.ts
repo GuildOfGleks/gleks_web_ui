@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuContentDirective,
   GogContextMenuTriggerDirective,
   GogMenuItemDirective,
   GogButtonDirective,
-  IconComponent,
+  GogIconComponent,
   type GogIconName,
 } from '@guildofgleks/ui';
 
@@ -18,12 +18,12 @@ interface FileRow {
 @Component({
   selector: 'app-example',
   imports: [
-    ContextMenuComponent,
+    GogContextMenuComponent,
     GogContextMenuContentDirective,
     GogContextMenuTriggerDirective,
     GogMenuItemDirective,
     GogButtonDirective,
-    IconComponent,
+    GogIconComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

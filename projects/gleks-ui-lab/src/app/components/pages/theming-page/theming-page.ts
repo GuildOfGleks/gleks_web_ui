@@ -11,8 +11,8 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import {
-  AccordionComponent,
-  ButtonComponent,
+  GogAccordionComponent,
+  GogButtonComponent,
   GOG_DEPRECATIONS,
   GogAccordionContentDirective,
   type GogAccordionItem,
@@ -31,9 +31,9 @@ interface FullCssSection extends GogAccordionItem {
   imports: [
     RouterLink,
     MarkdownComponent,
-    AccordionComponent,
+    GogAccordionComponent,
     GogAccordionContentDirective,
-    ButtonComponent,
+    GogButtonComponent,
   ],
   templateUrl: './theming-page.html',
   styleUrl: './theming-page.scss',

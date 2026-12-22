@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { CardComponent, GogCardHeaderDirective, GogCardMediaDirective } from '@guildofgleks/ui';
+import { GogCardComponent, GogCardHeaderDirective, GogCardMediaDirective } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [CardComponent, GogCardHeaderDirective, GogCardMediaDirective],
+  imports: [GogCardComponent, GogCardHeaderDirective, GogCardMediaDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

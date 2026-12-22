@@ -6,7 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { GogColumn, GogTableSortEvent, TableComponent } from '@guildofgleks/ui/table';
+import { GogColumn, GogTableSortEvent, GogTableComponent } from '@guildofgleks/ui/table';
 
 interface ServerRow {
   id: number;
@@ -25,7 +25,7 @@ const SERVER_ROWS: ServerRow[] = Array.from({ length: 137 }, (_, i) => ({
 
 @Component({
   selector: 'app-example',
-  imports: [GogColumn, TableComponent],
+  imports: [GogColumn, GogTableComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

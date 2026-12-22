@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { formatMask } from '@guildofgleks/ui';
-import { GogColumn, GogColumnBodyDirective, TableComponent } from '@guildofgleks/ui/table';
+import { GogColumn, GogColumnBodyDirective, GogTableComponent } from '@guildofgleks/ui/table';
 
 @Component({
   selector: 'app-example',
-  imports: [GogColumn, GogColumnBodyDirective, TableComponent],
+  imports: [GogColumn, GogColumnBodyDirective, GogTableComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

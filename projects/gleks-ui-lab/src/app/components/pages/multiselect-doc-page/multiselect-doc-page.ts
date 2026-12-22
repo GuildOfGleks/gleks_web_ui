@@ -319,5 +319,5 @@ export class MultiselectDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { MultiselectComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [MultiselectComponent],\n})\n```";
+    "```typescript\nimport { GogMultiselectComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogMultiselectComponent],\n})\n```";
 }

@@ -7,12 +7,12 @@ import {
   signal,
 } from '@angular/core';
 import {
-  ButtonComponent,
+  GogButtonComponent,
   type GogStep,
-  SelectComponent,
-  StepperComponent,
+  GogSelectComponent,
+  GogStepperComponent,
   ThemeService,
-  ToggleComponent,
+  GogToggleComponent,
 } from '@guildofgleks/ui';
 import { DIALOG_REF } from '@guildofgleks/ui/dialog';
 import { DirectionPreference } from '../direction-preference';
@@ -74,7 +74,7 @@ const STEPS: readonly TourStep[] = [
  */
 @Component({
   selector: 'app-site-tour-dialog',
-  imports: [ButtonComponent, SelectComponent, StepperComponent, ToggleComponent],
+  imports: [GogButtonComponent, GogSelectComponent, GogStepperComponent, GogToggleComponent],
   templateUrl: './site-tour-dialog.html',
   styleUrl: './site-tour-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

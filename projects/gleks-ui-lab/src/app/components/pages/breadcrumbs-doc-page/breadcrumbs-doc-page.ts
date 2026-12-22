@@ -149,11 +149,11 @@ export class BreadcrumbsDocPage {
 
   protected readonly importSnippet = [
     '```typescript',
-    "import { BreadcrumbsComponent, GogBreadcrumbDirective } from '@guildofgleks/ui';",
+    "import { GogBreadcrumbsComponent, GogBreadcrumbDirective } from '@guildofgleks/ui';",
     '',
     '@Component({',
     '  // ...',
-    '  imports: [BreadcrumbsComponent, GogBreadcrumbDirective],',
+    '  imports: [GogBreadcrumbsComponent, GogBreadcrumbDirective],',
     '})',
     '```',
   ].join('\n');

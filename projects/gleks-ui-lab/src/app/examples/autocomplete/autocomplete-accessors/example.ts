@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { AutocompleteComponent, GogDropdownOptionDirective } from '@guildofgleks/ui';
+import { GogAutocompleteComponent, GogDropdownOptionDirective } from '@guildofgleks/ui';
 
 interface Member {
   readonly uuid: string;
@@ -9,7 +9,7 @@ interface Member {
 
 @Component({
   selector: 'app-example',
-  imports: [AutocompleteComponent, GogDropdownOptionDirective],
+  imports: [GogAutocompleteComponent, GogDropdownOptionDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

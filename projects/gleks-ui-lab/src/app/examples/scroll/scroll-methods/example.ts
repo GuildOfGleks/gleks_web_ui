@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { ButtonComponent, ScrollComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogScrollComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, ScrollComponent],
+  imports: [GogButtonComponent, GogScrollComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrollMethodsExample {
-  protected readonly scroller = viewChild<ScrollComponent>('scrollRegion');
+  protected readonly scroller = viewChild<GogScrollComponent>('scrollRegion');
 
   protected readonly items = Array.from({ length: 30 }, (_, i) => `Row ${i + 1}`);
 }

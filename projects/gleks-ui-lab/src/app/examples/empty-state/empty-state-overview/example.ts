@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
-  EmptyStateComponent,
+  GogEmptyStateComponent,
   GogEmptyStateActionsDirective,
-  ButtonComponent,
+  GogButtonComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, EmptyStateComponent, GogEmptyStateActionsDirective],
+  imports: [GogButtonComponent, GogEmptyStateComponent, GogEmptyStateActionsDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

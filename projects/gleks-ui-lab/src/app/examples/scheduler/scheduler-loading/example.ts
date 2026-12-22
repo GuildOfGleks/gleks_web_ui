@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
-import { SchedulerComponent, type GogSchedulerRange } from '@guildofgleks/ui/scheduler';
+import { GogSchedulerComponent, type GogSchedulerRange } from '@guildofgleks/ui/scheduler';
 
 interface Booking {
   readonly title: string;
@@ -11,7 +11,7 @@ const HOUR = 60 * 60 * 1000;
 
 @Component({
   selector: 'app-example',
-  imports: [SchedulerComponent],
+  imports: [GogSchedulerComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

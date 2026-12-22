@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { TextareaComponent } from '@guildofgleks/ui';
+import { GogTextareaComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [TextareaComponent],
+  imports: [GogTextareaComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

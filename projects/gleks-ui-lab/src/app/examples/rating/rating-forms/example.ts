@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RatingComponent, ButtonComponent } from '@guildofgleks/ui';
+import { GogRatingComponent, GogButtonComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, RatingComponent, ReactiveFormsModule],
+  imports: [GogButtonComponent, GogRatingComponent, ReactiveFormsModule],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

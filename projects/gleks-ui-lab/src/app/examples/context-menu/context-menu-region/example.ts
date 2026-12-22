@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  ContextMenuComponent,
+  GogContextMenuComponent,
   GogContextMenuTriggerDirective,
   GogMenuItemDirective,
-  PanelComponent,
-  ToggleComponent,
+  GogPanelComponent,
+  GogToggleComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
   imports: [
-    ContextMenuComponent,
+    GogContextMenuComponent,
     GogContextMenuTriggerDirective,
     GogMenuItemDirective,
-    PanelComponent,
-    ToggleComponent,
+    GogPanelComponent,
+    GogToggleComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

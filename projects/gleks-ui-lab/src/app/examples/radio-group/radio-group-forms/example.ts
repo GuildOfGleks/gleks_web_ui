@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RadioGroupComponent, GogRadioOption, ButtonComponent } from '@guildofgleks/ui';
+import { GogRadioGroupComponent, GogRadioOption, GogButtonComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [RadioGroupComponent, ButtonComponent, ReactiveFormsModule],
+  imports: [GogRadioGroupComponent, GogButtonComponent, ReactiveFormsModule],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

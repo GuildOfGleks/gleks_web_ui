@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
   GogButtonDirective,
   GogPopoverTriggerDirective,
-  IconComponent,
-  InputfieldComponent,
-  PopoverComponent,
+  GogIconComponent,
+  GogInputfieldComponent,
+  GogPopoverComponent,
 } from '@guildofgleks/ui';
 
 @Component({
@@ -12,9 +12,9 @@ import {
   imports: [
     GogButtonDirective,
     GogPopoverTriggerDirective,
-    IconComponent,
-    InputfieldComponent,
-    PopoverComponent,
+    GogIconComponent,
+    GogInputfieldComponent,
+    GogPopoverComponent,
   ],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

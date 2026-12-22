@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { StepperComponent, type GogStep } from '@guildofgleks/ui';
+import { GogStepperComponent, type GogStep } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [StepperComponent],
+  imports: [GogStepperComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

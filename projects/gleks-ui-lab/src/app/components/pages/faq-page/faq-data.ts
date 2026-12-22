@@ -89,7 +89,7 @@ weight.
       `
 Just what you import. Every component is standalone and the package sets \`"sideEffects":
 false\`, so a production bundler tree-shakes out anything you don't reference — importing
-\`ButtonComponent\` alone doesn't pull in the other 40 components.
+\`GogButtonComponent\` alone doesn't pull in the other 40 components.
 
 **It also splits by route**, since 21.20.0. A component used only behind a lazy route ships in that
 route's chunk, whether you import it from the root or from its own entry point

@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  CardComponent,
+  GogCardComponent,
   GogCardHeaderDirective,
   GogCardLinkDirective,
   GogSurfaceVariant,
@@ -9,7 +9,7 @@ import {
 
 @Component({
   selector: 'app-example',
-  imports: [CardComponent, GogCardHeaderDirective, GogCardLinkDirective, RouterLink],
+  imports: [GogCardComponent, GogCardHeaderDirective, GogCardLinkDirective, RouterLink],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

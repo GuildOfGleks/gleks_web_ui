@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  ButtonComponent,
-  CardComponent,
+  GogButtonComponent,
+  GogCardComponent,
   GogCardHeaderDirective,
   GogCardLinkDirective,
 } from '@guildofgleks/ui';
@@ -10,8 +10,8 @@ import {
 @Component({
   selector: 'app-example',
   imports: [
-    ButtonComponent,
-    CardComponent,
+    GogButtonComponent,
+    GogCardComponent,
     GogCardHeaderDirective,
     GogCardLinkDirective,
     RouterLink,

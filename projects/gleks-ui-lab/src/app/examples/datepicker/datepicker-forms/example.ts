@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ButtonComponent } from '@guildofgleks/ui';
-import { DatepickerComponent, GogDatepickerValue } from '@guildofgleks/ui/datepicker';
+import { GogButtonComponent } from '@guildofgleks/ui';
+import { GogDatepickerComponent, GogDatepickerValue } from '@guildofgleks/ui/datepicker';
 
 @Component({
   selector: 'app-example',
-  imports: [DatepickerComponent, ButtonComponent, ReactiveFormsModule],
+  imports: [GogDatepickerComponent, GogButtonComponent, ReactiveFormsModule],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

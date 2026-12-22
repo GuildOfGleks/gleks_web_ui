@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import {
-  ButtonComponent,
-  SkeletonComponent,
-  SpinnerComponent,
+  GogButtonComponent,
+  GogSkeletonComponent,
+  GogSpinnerComponent,
   provideGogConfig,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, SpinnerComponent],
+  imports: [GogButtonComponent, GogSpinnerComponent],
   // Any component: in an app, your own loader. A pulsing skeleton bone stands in for it here.
   // Usually in app.config.ts; on the component, it reaches only the spinners inside it.
-  providers: [provideGogConfig({ spinner: { component: SkeletonComponent } })],
+  providers: [provideGogConfig({ spinner: { component: GogSkeletonComponent } })],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

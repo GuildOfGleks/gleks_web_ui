@@ -8,11 +8,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { AlertComponent, ButtonComponent } from '@guildofgleks/ui';
+import { GogAlertComponent, GogButtonComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [AlertComponent, ButtonComponent],
+  imports: [GogAlertComponent, GogButtonComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

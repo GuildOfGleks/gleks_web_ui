@@ -100,7 +100,7 @@ export class IconDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { IconComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [IconComponent],\n})\n```";
+    "```typescript\nimport { GogIconComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogIconComponent],\n})\n```";
 
   // Shown as code rather than as a live example: rendering the typo would put the very warning it
   // describes into this site's own console.

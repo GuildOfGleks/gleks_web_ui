@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CalendarComponent, GogDatepickerValue } from '@guildofgleks/ui/datepicker';
+import { GogCalendarComponent, GogDatepickerValue } from '@guildofgleks/ui/datepicker';
 
 @Component({
   selector: 'app-example',
-  imports: [CalendarComponent],
+  imports: [GogCalendarComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

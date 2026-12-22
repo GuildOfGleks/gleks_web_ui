@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GogBuiltinIconName, ICON_DEFS, IconComponent } from '@guildofgleks/ui';
+import { GogBuiltinIconName, ICON_DEFS, GogIconComponent } from '@guildofgleks/ui';
 
 interface IconGroup {
   readonly title: string;
@@ -168,7 +168,7 @@ function withOther(groups: readonly IconGroup[]): readonly IconGroup[] {
 
 @Component({
   selector: 'app-example',
-  imports: [IconComponent],
+  imports: [GogIconComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

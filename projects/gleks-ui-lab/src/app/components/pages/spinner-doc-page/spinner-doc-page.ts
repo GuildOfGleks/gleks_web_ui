@@ -105,5 +105,5 @@ export class SpinnerDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { SpinnerComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [SpinnerComponent],\n})\n```";
+    "```typescript\nimport { GogSpinnerComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogSpinnerComponent],\n})\n```";
 }

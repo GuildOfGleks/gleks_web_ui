@@ -1,9 +1,13 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GogDropdownChevronDirective, IconComponent, SelectComponent } from '@guildofgleks/ui';
+import {
+  GogDropdownChevronDirective,
+  GogIconComponent,
+  GogSelectComponent,
+} from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [GogDropdownChevronDirective, IconComponent, SelectComponent],
+  imports: [GogDropdownChevronDirective, GogIconComponent, GogSelectComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -209,7 +209,7 @@ export class ButtonDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { ButtonComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [ButtonComponent],\n})\n```";
+    "```typescript\nimport { GogButtonComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogButtonComponent],\n})\n```";
 
   protected readonly directiveImportSnippet =
     "```typescript\nimport { GogButtonDirective } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogButtonDirective],\n})\n```";

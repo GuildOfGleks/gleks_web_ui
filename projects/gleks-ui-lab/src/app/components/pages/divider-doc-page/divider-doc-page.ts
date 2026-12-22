@@ -67,5 +67,5 @@ export class DividerDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { DividerComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [DividerComponent],\n})\n```";
+    "```typescript\nimport { GogDividerComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogDividerComponent],\n})\n```";
 }

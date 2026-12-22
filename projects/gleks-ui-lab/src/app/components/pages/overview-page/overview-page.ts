@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IconComponent, type GogIconName } from '@guildofgleks/ui';
+import { GogIconComponent, type GogIconName } from '@guildofgleks/ui';
 import { NAV_SECTIONS } from '../../shared/nav-data';
 
 /** Every component and directive page in the sidebar, counted rather than typed. */
@@ -78,7 +78,7 @@ const NEXT_LINKS: readonly NextLink[] = [
 
 @Component({
   selector: 'app-overview-page',
-  imports: [IconComponent, RouterLink],
+  imports: [GogIconComponent, RouterLink],
   templateUrl: './overview-page.html',
   styleUrl: './overview-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -161,5 +161,5 @@ export class ChipDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { ChipComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [ChipComponent],\n})\n```";
+    "```typescript\nimport { GogChipComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogChipComponent],\n})\n```";
 }

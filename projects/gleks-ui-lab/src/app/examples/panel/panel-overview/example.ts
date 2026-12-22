@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { GogPanelHeaderDirective, PanelComponent } from '@guildofgleks/ui';
+import { GogPanelHeaderDirective, GogPanelComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [GogPanelHeaderDirective, PanelComponent],
+  imports: [GogPanelHeaderDirective, GogPanelComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

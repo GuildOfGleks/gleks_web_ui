@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { AvatarComponent, GogBadgeDirective } from '@guildofgleks/ui';
+import { GogAvatarComponent, GogBadgeDirective } from '@guildofgleks/ui';
 
 /** A picture as a data URL, so the example needs no image file. */
 function portrait(from: string, to: string): string {
@@ -15,7 +15,7 @@ function portrait(from: string, to: string): string {
 
 @Component({
   selector: 'app-example',
-  imports: [AvatarComponent, GogBadgeDirective],
+  imports: [GogAvatarComponent, GogBadgeDirective],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

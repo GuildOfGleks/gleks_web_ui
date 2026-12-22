@@ -11,7 +11,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { ScrollComponent, ToastContainerComponent } from '@guildofgleks/ui';
+import { GogScrollComponent, GogToastContainerComponent } from '@guildofgleks/ui';
 import { GogDynamicDialogComponent } from '@guildofgleks/ui/dialog';
 import { AppHeader } from './components/shared/app-header/app-header';
 import { DirectionPreference } from './components/shared/direction-preference';
@@ -44,11 +44,11 @@ const FOOTER_LINKS: readonly FooterLink[] = [
     RouterOutlet,
     AppHeader,
     ReducedMotionNotice,
-    ScrollComponent,
+    GogScrollComponent,
     SidebarLeftComponent,
     TocComponent,
     GogDynamicDialogComponent,
-    ToastContainerComponent,
+    GogToastContainerComponent,
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -73,7 +73,7 @@ export class App {
   // The page does not scroll — `.lab-layout` is pinned to 100dvh and this `gog-scroll` owns the
   // content's scroll position (app.scss). Angular's own `withInMemoryScrolling` only ever moves
   // the *document*, so it cannot help here; the scroller has to be reset by hand.
-  private readonly mainScroll = viewChild<ScrollComponent>('mainScroll');
+  private readonly mainScroll = viewChild<GogScrollComponent>('mainScroll');
 
   constructor() {
     // Per-page title, description, canonical and social tags. Started here because nothing else

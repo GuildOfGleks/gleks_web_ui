@@ -11,10 +11,10 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import {
-  CollapsibleComponent,
+  GogCollapsibleComponent,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
-  IconComponent,
+  GogIconComponent,
 } from '@guildofgleks/ui';
 
 import { MarkdownComponent } from '../../shared/markdown/markdown';
@@ -42,10 +42,10 @@ function firstParagraph(markdown: string): string {
 @Component({
   selector: 'app-faq-page',
   imports: [
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogCollapsibleTriggerDirective,
     GogCollapsibleContentDirective,
-    IconComponent,
+    GogIconComponent,
     MarkdownComponent,
   ],
   templateUrl: './faq-page.html',

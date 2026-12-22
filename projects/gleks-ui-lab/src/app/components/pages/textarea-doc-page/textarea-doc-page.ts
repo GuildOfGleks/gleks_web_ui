@@ -179,5 +179,5 @@ export class TextareaDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { TextareaComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [TextareaComponent],\n})\n```";
+    "```typescript\nimport { GogTextareaComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogTextareaComponent],\n})\n```";
 }

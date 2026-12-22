@@ -173,5 +173,5 @@ export class ButtonToggleDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { ButtonToggleGroupComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [ButtonToggleGroupComponent],\n})\n```";
+    "```typescript\nimport { GogButtonToggleGroupComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogButtonToggleGroupComponent],\n})\n```";
 }

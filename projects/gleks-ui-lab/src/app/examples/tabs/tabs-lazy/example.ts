@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import {
   GogTabContentDirective,
-  InputfieldComponent,
-  TabComponent,
-  TabsComponent,
+  GogInputfieldComponent,
+  GogTabComponent,
+  GogTabsComponent,
 } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [GogTabContentDirective, InputfieldComponent, TabComponent, TabsComponent],
+  imports: [GogTabContentDirective, GogInputfieldComponent, GogTabComponent, GogTabsComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

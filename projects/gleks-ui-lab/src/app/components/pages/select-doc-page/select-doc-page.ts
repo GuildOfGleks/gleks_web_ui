@@ -294,5 +294,5 @@ export class SelectDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { SelectComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [SelectComponent],\n})\n```";
+    "```typescript\nimport { GogSelectComponent } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogSelectComponent],\n})\n```";
 }

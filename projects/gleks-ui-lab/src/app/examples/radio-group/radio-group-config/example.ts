@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RadioGroupComponent, GogRadioOption, provideGogConfig } from '@guildofgleks/ui';
+import { GogRadioGroupComponent, GogRadioOption, provideGogConfig } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [RadioGroupComponent],
+  imports: [GogRadioGroupComponent],
   // Usually in app.config.ts; here on the component, so it reaches only its own groups.
   providers: [provideGogConfig({ control: { size: 'lg' } })],
   templateUrl: './example.html',

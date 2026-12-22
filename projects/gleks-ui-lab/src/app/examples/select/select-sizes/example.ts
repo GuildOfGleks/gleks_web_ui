@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { SelectComponent, type GogSize } from '@guildofgleks/ui';
+import { GogSelectComponent, type GogSize } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [SelectComponent],
+  imports: [GogSelectComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

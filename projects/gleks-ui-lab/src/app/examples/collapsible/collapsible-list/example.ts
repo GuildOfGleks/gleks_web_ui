@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import {
-  CollapsibleComponent,
+  GogCollapsibleComponent,
   GogButtonDirective,
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
@@ -9,7 +9,7 @@ import {
 @Component({
   selector: 'app-example',
   imports: [
-    CollapsibleComponent,
+    GogCollapsibleComponent,
     GogButtonDirective,
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,

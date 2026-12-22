@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { SliderComponent, type GogSliderRange } from '@guildofgleks/ui';
+import { GogSliderComponent, type GogSliderRange } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [SliderComponent],
+  imports: [GogSliderComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

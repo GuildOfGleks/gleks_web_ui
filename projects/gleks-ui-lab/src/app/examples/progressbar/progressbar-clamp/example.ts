@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ButtonComponent, ProgressbarComponent } from '@guildofgleks/ui';
+import { GogButtonComponent, GogProgressbarComponent } from '@guildofgleks/ui';
 
 @Component({
   selector: 'app-example',
-  imports: [ButtonComponent, ProgressbarComponent],
+  imports: [GogButtonComponent, GogProgressbarComponent],
   templateUrl: './example.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
