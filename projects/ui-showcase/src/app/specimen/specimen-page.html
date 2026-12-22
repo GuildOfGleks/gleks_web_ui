@@ -681,13 +681,22 @@
       </button>
       <gog-dialog [(open)]="leaveOpen" title="Request leave" width="24rem">
         <p class="specimen__muted">Leave is booked at least two weeks ahead.</p>
-        <div class="specimen__inline">
+        <div gogDialogFooter>
           <button type="button" gogButton variant="ghost" (click)="leaveOpen.set(false)">
             Cancel
           </button>
           <button type="button" gogButton (click)="requestLeave()">Send request</button>
         </div>
       </gog-dialog>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="rulesOpen.set(true)">
+        <gog-icon name="info" /> Leave rules
+      </button>
+      <gog-drawer [(open)]="rulesOpen" title="Leave rules">
+        <p class="specimen__muted">Unused days move to the next year, five at most.</p>
+        <div gogDrawerFooter>
+          <button type="button" gogButton (click)="rulesOpen.set(false)">Got it</button>
+        </div>
+      </gog-drawer>
       <ul
         class="specimen__away"
         aria-label="Away this week"
@@ -1347,13 +1356,22 @@
       </button>
       <gog-dialog [(open)]="issueOpen" title="Report a delivery issue" width="24rem">
         <p class="specimen__muted">The carrier desk answers within the hour.</p>
-        <div class="specimen__inline">
+        <div gogDialogFooter>
           <button type="button" gogButton variant="ghost" (click)="issueOpen.set(false)">
             Cancel
           </button>
           <button type="button" gogButton (click)="reportIssue()">Report</button>
         </div>
       </gog-dialog>
+      <button type="button" gogButton variant="ghost" [size]="size()" (click)="boxesOpen.set(true)">
+        <gog-icon name="file" /> Packing list
+      </button>
+      <gog-drawer [(open)]="boxesOpen" side="bottom" title="Packing list">
+        <p class="specimen__muted">Two boxes, 3.4 kg together.</p>
+        <div gogDrawerFooter>
+          <button type="button" gogButton (click)="boxesOpen.set(false)">Close</button>
+        </div>
+      </gog-drawer>
       <gog-popover #carriers ariaLabel="Carrier status">
         <table gogTable size="xsm">
           <tbody>

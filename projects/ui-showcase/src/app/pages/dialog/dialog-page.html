@@ -138,6 +138,27 @@
       <p class="dialog-window-demo__text">A non-modal window: no dim, no focus trap.</p>
     </gog-dialog>
 
+    <h3>gogDialogFooter</h3>
+    <p class="dialog-page__note">
+      On an element of your own, a row of buttons that stays in sight while the content scrolls.
+    </p>
+    <div class="dialog-page__row">
+      <button type="button" gogButton variant="outline" (click)="termsOpen.set(true)">
+        Open a long gog-dialog
+      </button>
+    </div>
+    <gog-dialog [(open)]="termsOpen" title="Terms" width="24rem">
+      @for (term of terms; track term) {
+        <p class="dialog-window-demo__text">{{ term }}</p>
+      }
+      <div gogDialogFooter>
+        <button type="button" gogButton variant="ghost" (click)="termsOpen.set(false)">
+          Decline
+        </button>
+        <button type="button" gogButton (click)="termsOpen.set(false)">Accept</button>
+      </div>
+    </gog-dialog>
+
     <h3>maximizable</h3>
     <p class="dialog-page__note">
       A button beside the close button makes the dialog fill the window and puts it back;

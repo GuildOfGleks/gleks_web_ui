@@ -799,6 +799,9 @@ export type GogTokenName =
   | '--gog-dialog-enter-distance'
   | '--gog-dialog-enter-duration'
   | '--gog-dialog-font-family'
+  | '--gog-dialog-footer-border-color'
+  | '--gog-dialog-footer-gap'
+  | '--gog-dialog-footer-padding'
   | '--gog-dialog-header-border-color'
   | '--gog-dialog-header-gap'
   | '--gog-dialog-header-padding'
@@ -832,6 +835,11 @@ export type GogTokenName =
   | '--gog-divider-spacing'
   | '--gog-divider-thickness'
   | '--gog-divider-vertical-length'
+  | '--gog-drawer-enter-duration'
+  | '--gog-drawer-exit-duration'
+  | '--gog-drawer-gap'
+  | '--gog-drawer-height'
+  | '--gog-drawer-width'
   | '--gog-dropdown-z'
   | '--gog-duration-base'
   | '--gog-duration-fast'
@@ -3183,25 +3191,6 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     section: 'Dialog',
     layer: 'component',
     tokens: [
-      '--gog-confirmation-dialog-accent-color',
-      '--gog-confirmation-dialog-actions-gap',
-      '--gog-confirmation-dialog-actions-offset',
-      '--gog-confirmation-dialog-anchored-max-width',
-      '--gog-confirmation-dialog-color',
-      '--gog-confirmation-dialog-danger-color',
-      '--gog-confirmation-dialog-description-color',
-      '--gog-confirmation-dialog-description-font-size',
-      '--gog-confirmation-dialog-description-line-height',
-      '--gog-confirmation-dialog-gap',
-      '--gog-confirmation-dialog-icon-font-size',
-      '--gog-confirmation-dialog-icon-line-height',
-      '--gog-confirmation-dialog-info-color',
-      '--gog-confirmation-dialog-max-width',
-      '--gog-confirmation-dialog-min-width',
-      '--gog-confirmation-dialog-success-color',
-      '--gog-confirmation-dialog-title-font-size',
-      '--gog-confirmation-dialog-title-line-height',
-      '--gog-confirmation-dialog-warning-color',
       '--gog-dialog-backdrop-bg',
       '--gog-dialog-backdrop-blur',
       '--gog-dialog-backdrop-fade-duration',
@@ -3226,6 +3215,9 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-dialog-enter-distance',
       '--gog-dialog-enter-duration',
       '--gog-dialog-font-family',
+      '--gog-dialog-footer-border-color',
+      '--gog-dialog-footer-gap',
+      '--gog-dialog-footer-padding',
       '--gog-dialog-header-border-color',
       '--gog-dialog-header-gap',
       '--gog-dialog-header-padding',
@@ -3236,6 +3228,36 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-dialog-radius',
       '--gog-dialog-title-font-size',
       '--gog-dialog-title-line-height',
+    ],
+  },
+  {
+    section: 'Drawer',
+    layer: 'component',
+    tokens: [
+      '--gog-confirmation-dialog-accent-color',
+      '--gog-confirmation-dialog-actions-gap',
+      '--gog-confirmation-dialog-actions-offset',
+      '--gog-confirmation-dialog-anchored-max-width',
+      '--gog-confirmation-dialog-color',
+      '--gog-confirmation-dialog-danger-color',
+      '--gog-confirmation-dialog-description-color',
+      '--gog-confirmation-dialog-description-font-size',
+      '--gog-confirmation-dialog-description-line-height',
+      '--gog-confirmation-dialog-gap',
+      '--gog-confirmation-dialog-icon-font-size',
+      '--gog-confirmation-dialog-icon-line-height',
+      '--gog-confirmation-dialog-info-color',
+      '--gog-confirmation-dialog-max-width',
+      '--gog-confirmation-dialog-min-width',
+      '--gog-confirmation-dialog-success-color',
+      '--gog-confirmation-dialog-title-font-size',
+      '--gog-confirmation-dialog-title-line-height',
+      '--gog-confirmation-dialog-warning-color',
+      '--gog-drawer-enter-duration',
+      '--gog-drawer-exit-duration',
+      '--gog-drawer-gap',
+      '--gog-drawer-height',
+      '--gog-drawer-width',
     ],
   },
   {

@@ -146,7 +146,8 @@ last open item.
 whose status table is the authority, with `docs/next-session.md` as the handoff. It carries the
 `Gog` prefix on all 46 component classes (old names deprecated), `GOG_CONFIG.theme.attribute`,
 lazily loaded icons, `--gog-dialog-z`, the `primeng-dark` preset, checkbox group mode,
-`DialogConfig.injector`/`providers`, toast groups and the declarative `<gog-dialog>`. **One
+`DialogConfig.injector`/`providers`, toast groups, the declarative `<gog-dialog>` and `gog-drawer`, which has a heavy
+entry point of its own beside `/dialog` (`docs/drawer.md`). **One
 exception to the semver rule, taken by the owner on 2026-12-14:** the dialog outlet was renamed
 `<gog-dialog />` → `<gog-dynamic-dialog />` in this minor, because all three consumers run the
 package in test environments only. It is not a precedent — ask before another.

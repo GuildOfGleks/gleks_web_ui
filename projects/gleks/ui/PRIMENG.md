@@ -123,28 +123,29 @@ What a table is made of:
 
 ### Surfaces, overlays and navigation
 
-| PrimeNG                              | Here                                     | What to know                                                                                     |         |
-| ------------------------------------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------ | ------- |
-| `p-card`                             | `gog-card`                               | `gogCardHeader`, `gogCardMedia`, `gogCardFooter` are your own elements                           | auto    |
-| `p-panel`, `p-fieldset`              | `gog-panel`                              | `collapsed` is `open`, the other way round                                                       | auto    |
-| `p-accordion` and its panels         | `gog-accordion`, `gog-accordion-panel`   | with `multi` the open ones are a `Set`, `[(openIds)]`                                            | auto    |
-| `p-tabs`                             | `gog-tabs`, `gog-tab`                    | the active one is a position, `activeIndex`                                                      | auto    |
-| `p-stepper`                          | `gog-stepper`                            | it draws the steps; what each one shows is yours                                                 | auto    |
-| `p-splitter`                         | `gog-splitter`                           |                                                                                                  | auto    |
-| `p-scrollpanel`                      | `gog-scroll`                             |                                                                                                  | auto    |
-| `p-divider`                          | `gog-divider`                            |                                                                                                  | auto    |
-| `p-dialog`                           | `gog-dialog`                             | `visible` is `open`; modal unless told not to be; needs `<gog-dynamic-dialog />` once in the app | auto    |
-| `p-popover`                          | `gog-popover`                            | a press outside always closes it                                                                 | auto    |
-| `p-contextmenu`                      | `gog-context-menu`                       |                                                                                                  | auto    |
-| `p-menu`, `p-tieredmenu`             | `gog-menu` with `[gogMenuTrigger]`       | items are markup, not a `MenuItem[]`                                                             | by hand |
-| `p-menubar`, `p-panelmenu`           | `gog-menubar`, `gog-nav-menu`            | the same                                                                                         | by hand |
-| `p-breadcrumb`                       | `gog-breadcrumbs`                        |                                                                                                  | auto    |
-| `p-message`                          | `gog-alert`                              |                                                                                                  | auto    |
-| `p-progressbar`, `p-progressspinner` | `gog-progressbar`, `gog-spinner`         |                                                                                                  | auto    |
-| `p-skeleton`                         | `gog-skeleton`                           |                                                                                                  | auto    |
-| `p-toast`                            | one `<gog-toast-container />` in the app |                                                                                                  | auto    |
-| `p-confirmdialog`, `p-confirmpopup`  | nothing in the template                  | `ConfirmService` asks in a dialog, or beside an element with `anchor`                            | auto    |
-| `p-dynamicdialog`                    | one `<gog-dynamic-dialog />` in the app  |                                                                                                  | auto    |
+| PrimeNG                              | Here                                     | What to know                                                                                          |         |
+| ------------------------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- | ------- |
+| `p-card`                             | `gog-card`                               | `gogCardHeader`, `gogCardMedia`, `gogCardFooter` are your own elements                                | auto    |
+| `p-panel`, `p-fieldset`              | `gog-panel`                              | `collapsed` is `open`, the other way round                                                            | auto    |
+| `p-accordion` and its panels         | `gog-accordion`, `gog-accordion-panel`   | with `multi` the open ones are a `Set`, `[(openIds)]`                                                 | auto    |
+| `p-tabs`                             | `gog-tabs`, `gog-tab`                    | the active one is a position, `activeIndex`                                                           | auto    |
+| `p-stepper`                          | `gog-stepper`                            | it draws the steps; what each one shows is yours                                                      | auto    |
+| `p-splitter`                         | `gog-splitter`                           |                                                                                                       | auto    |
+| `p-scrollpanel`                      | `gog-scroll`                             |                                                                                                       | auto    |
+| `p-divider`                          | `gog-divider`                            |                                                                                                       | auto    |
+| `p-dialog`                           | `gog-dialog`                             | `visible` is `open`; modal unless told not to be; needs `<gog-dynamic-dialog />` once in the app      | auto    |
+| `p-drawer`, `p-sidebar`              | `gog-drawer`                             | `position` is `side`: `left` is `start`; unset it is at the `end`. Needs `<gog-dynamic-dialog />` too | auto    |
+| `p-popover`                          | `gog-popover`                            | a press outside always closes it                                                                      | auto    |
+| `p-contextmenu`                      | `gog-context-menu`                       |                                                                                                       | auto    |
+| `p-menu`, `p-tieredmenu`             | `gog-menu` with `[gogMenuTrigger]`       | items are markup, not a `MenuItem[]`                                                                  | by hand |
+| `p-menubar`, `p-panelmenu`           | `gog-menubar`, `gog-nav-menu`            | the same                                                                                              | by hand |
+| `p-breadcrumb`                       | `gog-breadcrumbs`                        |                                                                                                       | auto    |
+| `p-message`                          | `gog-alert`                              |                                                                                                       | auto    |
+| `p-progressbar`, `p-progressspinner` | `gog-progressbar`, `gog-spinner`         |                                                                                                       | auto    |
+| `p-skeleton`                         | `gog-skeleton`                           |                                                                                                       | auto    |
+| `p-toast`                            | one `<gog-toast-container />` in the app |                                                                                                       | auto    |
+| `p-confirmdialog`, `p-confirmpopup`  | nothing in the template                  | `ConfirmService` asks in a dialog, or beside an element with `anchor`                                 | auto    |
+| `p-dynamicdialog`                    | one `<gog-dynamic-dialog />` in the app  |                                                                                                       | auto    |
 
 ## Services
 

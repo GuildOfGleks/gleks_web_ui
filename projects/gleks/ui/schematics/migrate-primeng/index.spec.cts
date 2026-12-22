@@ -257,6 +257,50 @@ test('a dialog builds its body only while it is open', async () => {
   assert.match(report, /gog-dynamic-dialog/);
 });
 
+test('a dialog keeps its footer under the content', async () => {
+  const { html, ts } = await migrate(
+    '<p-dialog header="Edit" [(visible)]="open"><p>a</p><ng-template #footer><b>ok</b></ng-template></p-dialog>',
+  );
+  assert.match(
+    html,
+    /@if \(open\) {\s*<p>a<\/p>\s*}\s*@if \(open\) {\s*<div gogDialogFooter><b>ok/,
+  );
+  assert.match(ts, /GogDialogFooterDirective/);
+});
+
+test('a drawer, by its name and by its old one', async () => {
+  const { html, ts, report } = await migrate(
+    '<p-drawer header="Filters" [(visible)]="open" position="right" [style]="{ width: \'30rem\' }"><p>a</p><ng-template #footer><b>ok</b></ng-template></p-drawer>' +
+      '<p-sidebar header="Menu" [(visible)]="menu" [dismissible]="false" />',
+  );
+  assert.match(html, /<gog-drawer [^>]*\[\(open\)\]="open"[^>]*side="end"[^>]*width="30rem"/);
+  assert.match(html, /<div gogDrawerFooter><b>ok/);
+  assert.match(
+    html,
+    /<gog-drawer [^>]*\[\(open\)\]="menu"[^>]*side="start"[^>]*\[closeOnBackdrop\]="false"/,
+  );
+  assert.match(ts, /GogDrawerComponent, GogDrawerFooterDirective.*@guildofgleks\/ui\/drawer/);
+  assert.match(report, /gog-dynamic-dialog/);
+  assert.doesNotMatch(html, /TODO/);
+});
+
+test('a drawer without a close button still closes in the other two ways', async () => {
+  const { html } = await migrate(
+    '<p-drawer header="A" [(visible)]="open" [closable]="false" [position]="where" />',
+  );
+  assert.match(html, /\[closable\]="false"/);
+  assert.match(html, /\[closeOnBackdrop\]="true"[^>]*\[closeOnEscape\]="true"/);
+  assert.match(html, /side takes start, end, top or bottom/);
+});
+
+test('a drawer that filled the window or drew its own panel stays', async () => {
+  const { html } = await migrate(
+    '<p-sidebar [(visible)]="a" [fullScreen]="true" /><p-drawer [(visible)]="b" position="full" /><p-drawer [(visible)]="c"><ng-template #headless>x</ng-template></p-drawer>',
+  );
+  assert.doesNotMatch(html, /<gog-drawer/);
+  assert.equal(html.match(/TODO\(gog-migrate\)/g)?.length, 3);
+});
+
 test('a dialog that stayed open on a press beside it still does', async () => {
   const { html } = await migrate(
     '<p-dialog header="A" [(visible)]="open" [modal]="true" [dismissableMask]="false" />',

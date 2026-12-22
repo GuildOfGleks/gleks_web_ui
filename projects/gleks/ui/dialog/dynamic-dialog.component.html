@@ -3,6 +3,8 @@
     class="gog-dialog__backdrop"
     [class.gog-dialog__backdrop--modal]="dialog.config.modal !== false"
     [class.gog-dialog__backdrop--maximized]="dialog.maximized()"
+    [attr.data-side]="dialog.config.side ?? null"
+    [animate.leave]="dialog.config.side ? 'gog-dialog__backdrop--leaving' : []"
     [style.z-index]="panelZ(dialog)"
     (pointerdown)="onBackdropPointerDown($event, dialog)"
     (pointerup)="onBackdropPointerUp($event, dialog)"
@@ -17,9 +19,9 @@
       [style.--gog-tooltip-z]="panelZ(dialog) + 20"
       [style.--gog-dialog-offset-x]="dialog.offsetX + 'px'"
       [style.--gog-dialog-offset-y]="dialog.offsetY + 'px'"
-      [style.width]="dialog.maximized() ? null : (dialog.config.width ?? 'auto')"
-      [style.height]="dialog.maximized() ? null : (dialog.config.height ?? null)"
-      [style.max-width]="dialog.maximized() ? null : (dialog.config.maxWidth ?? '90vw')"
+      [style.width]="panelWidth(dialog)"
+      [style.height]="panelHeight(dialog)"
+      [style.max-width]="panelMaxWidth(dialog)"
       [attr.role]="dialog.config.role ?? 'dialog'"
       [attr.aria-modal]="dialog.config.modal === false ? null : 'true'"
       tabindex="-1"
@@ -38,7 +40,7 @@
               {{ dialog.config.title }}
             </h2>
           }
-          @if (dialog.config.maximizable) {
+          @if (isMaximizable(dialog)) {
             <button
               type="button"
               class="gog-dialog__maximize gog-inline-center"
@@ -86,6 +88,10 @@
           />
         </gog-scroll>
       </div>
+
+      @if (dialog.config.footer?.(); as footer) {
+        <ng-container [ngTemplateOutlet]="footer" />
+      }
     </div>
   </div>
 }

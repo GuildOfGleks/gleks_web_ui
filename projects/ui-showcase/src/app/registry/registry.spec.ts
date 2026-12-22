@@ -8,6 +8,7 @@ import { UNITS } from './units';
  * Each needs a reason; anything else exported must belong to a unit, or this spec fails.
  */
 const NOT_DOCUMENTED: Readonly<Record<string, string>> = {
+  GogDialogBase: 'abstract base gog-dialog and gog-drawer extend; not used in a template',
   GogDropdownBase: 'abstract base the three dropdowns extend; not used in a template',
   GogDropdownFieldBase:
     'abstract base GogDropdownBase and the tree select extend; not used in a template',

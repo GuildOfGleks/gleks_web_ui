@@ -24,10 +24,10 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-**The plan of 21.21.0 is done; the release is the owner's to cut.** `npm run check:install` passed on 2026-12-22
-over everything on the branch. Run it again only if an entry point, an export, a stylesheet path or the schematics'
-packaging changes before that. Then `docs/lab-after-publish.md`, and the three components chosen in
-`docs/component-proposals.md`, `gog-drawer` first.
+**21.21.0 is done; the release is the owner's to cut.** `gog-drawer` was the last thing in it (`docs/drawer.md`), and
+`npm run check:install` passed after it on 2026-12-22. Run it again only if an entry point, an export, a stylesheet path
+or the schematics' packaging changes. Then `docs/lab-after-publish.md`, and `gog-timeline` and `gog-descriptions`
+(`docs/component-proposals.md`), each of which needs a plan first.
 
 ## Done on the branch
 
@@ -57,7 +57,7 @@ packaging changes before that. Then `docs/lab-after-publish.md`, and the three c
    run over a copy of a real app. Its last wish, a filter by one column, is `showColumnFilters` on `gog-table`.
 3. **Phase 5** — the mapping page is done (2026-12-22, `PRIMENG.md`).
    `ng-update` migrations and the theme generator can wait for a later version; the owner has not decided.
-4. **`npm run check:install`** — passed 2026-12-22: 15 new public entry points, no export removed, 112.91 kB initial
+4. **`npm run check:install`** — passed 2026-12-22: 16 new public entry points, no export removed, 114.16 kB initial
    transfer. Every per-component entry point is on its generated `/subpaths` page.
 5. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
    The confirm popup, the menus, the tree and the tree select were run in Chrome 109 and 149.

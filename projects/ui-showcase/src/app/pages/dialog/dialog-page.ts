@@ -14,6 +14,7 @@ import {
   type DialogConfig,
   DialogService,
   GogDialogComponent,
+  GogDialogFooterDirective,
 } from '@guildofgleks/ui/dialog';
 
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -44,6 +45,7 @@ interface ConfigRow {
   imports: [
     GogButtonDirective,
     GogDialogComponent,
+    GogDialogFooterDirective,
     GogIconComponent,
     DocCell,
     DocMatrix,
@@ -61,6 +63,9 @@ export class DialogPage {
   private readonly closeTemplate = viewChild.required<TemplateRef<unknown>>('closeTemplate');
 
   protected readonly configRows = DIALOG_CONFIG_ROWS;
+
+  protected readonly termsOpen = signal(false);
+  protected readonly terms = Array.from({ length: 30 }, (_, i) => `${i + 1}. One more term.`);
 
   /** The single column of a matrix whose rows are the only axis. */
   protected readonly openColumn = ['open'] as const;

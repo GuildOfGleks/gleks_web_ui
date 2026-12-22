@@ -107,6 +107,7 @@ import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/d
 import {
   GogConfirmationDialogComponent,
   GogDialogComponent,
+  GogDialogFooterDirective,
   GogDynamicDialogComponent,
   ConfirmService,
   DialogService,
@@ -122,10 +123,11 @@ import {
   GogTableComponent,
   GogTableDirective,
 } from '@guildofgleks/ui/table';
+import { GogDrawerComponent, GogDrawerFooterDirective } from '@guildofgleks/ui/drawer';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 export type GogUnitGroup = 'actions' | 'form' | 'display' | 'layout' | 'overlay';
-export type GogEntryPoint = 'root' | 'table' | 'datepicker' | 'dialog' | 'scheduler';
+export type GogEntryPoint = 'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler';
 
 export type GogPart =
   | { readonly kind: 'component'; readonly type: Type<unknown> }
@@ -646,8 +648,16 @@ export const UNITS: readonly GogUnit[] = [
       svc(DialogService),
       cmp(GogDynamicDialogComponent),
       cmp(GogDialogComponent),
+      dir(GogDialogFooterDirective, '[gogDialogFooter]'),
       cmp(GogConfirmationDialogComponent),
     ],
+  },
+  {
+    id: 'drawer',
+    name: 'Drawer',
+    group: 'overlay',
+    entry: 'drawer',
+    parts: [cmp(GogDrawerComponent), dir(GogDrawerFooterDirective, '[gogDrawerFooter]')],
   },
   {
     id: 'confirm',

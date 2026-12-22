@@ -148,6 +148,26 @@ const SMOKE = {
       await page.waitForSelector(`[aria-label="${LABELS.closeDialog}"]`, { timeout: 5000 });
     },
   },
+  // It renders through the outlet of another entry point: one `DialogService` has to reach both.
+  [`${PACKAGE}/drawer`]: {
+    imports: {
+      [PACKAGE]: ['GogButtonComponent'],
+      [`${PACKAGE}/dialog`]: ['GogDynamicDialogComponent'],
+      [`${PACKAGE}/drawer`]: ['GogDrawerComponent'],
+    },
+    components: ['GogButtonComponent', 'GogDynamicDialogComponent', 'GogDrawerComponent'],
+    fields: `protected isOpen = false;`,
+    template: `<gog-button id="open" (gogClick)="isOpen = true">Open</gog-button>
+      <gog-drawer [(open)]="isOpen" title="Check"><p>Drawer</p></gog-drawer><gog-dynamic-dialog />`,
+    expectHtml: [],
+    minLazyBytes: 1024,
+    async interact(page) {
+      await page.click('#open button, #open');
+      await page.waitForSelector('[data-side="end"] [role="dialog"]', { timeout: 5000 });
+      await page.click(`[aria-label="${LABELS.closeDialog}"]`);
+      await page.waitForSelector('[role="dialog"]', { state: 'detached', timeout: 5000 });
+    },
+  },
   // The root does not export these names, so the generated `/subpaths` page cannot compare them.
   [`${PACKAGE}/primeng-compat`]: {
     imports: {

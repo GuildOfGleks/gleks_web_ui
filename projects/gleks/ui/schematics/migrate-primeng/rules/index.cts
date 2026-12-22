@@ -3,7 +3,7 @@ import type { Rule, RuleSet } from '../template.cjs';
 import { BY_HAND } from '../by-hand.cjs';
 import { ServicePlan } from '../services.cjs';
 import * as actions from './actions.cjs';
-import { dialog } from './dialog.cjs';
+import { dialog, drawer } from './dialog.cjs';
 import { contextMenu, contextMenuLinks } from './context-menu.cjs';
 import * as display from './display.cjs';
 import * as fields from './fields.cjs';
@@ -81,7 +81,7 @@ const GROUPS: Readonly<Record<string, Group>> = {
     natives: [fields.nativeFields],
   },
   selectbutton: { tags: { 'p-selectbutton': fields.selectButton } },
-  dialog: { tags: { 'p-dialog': dialog } },
+  dialog: { tags: { 'p-dialog': dialog, 'p-drawer': drawer, 'p-sidebar': drawer } },
   popover: { tags: { 'p-popover': popover }, directives: [popoverTrigger] },
   contextmenu: { tags: { 'p-contextmenu': contextMenu }, prepare: [contextMenuLinks] },
   picklist: { tags: { 'p-picklist': picklist } },

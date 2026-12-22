@@ -52,6 +52,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   names they have here: before, they compiled and failed in front of a reader. Components declared in an
   `NgModule` get their imports there. The report names directives, `querySelector` strings and stylesheets
   that still look for PrimeNG's markup.
+- **`gog-drawer`**, a panel that slides in from an edge of the window, from its own entry point,
+  `@guildofgleks/ui/drawer`. `side` is `start`, `end`, `top` or `bottom`. The app's one `<gog-dynamic-dialog />` draws
+  it, with the focus trap, Escape, scroll lock and stacking of the dialogs; `DialogConfig.side` opens one from code.
+  `migrate-primeng` converts `p-drawer` and `p-sidebar`, which it used to pass over without a word.
+- **`gogDialogFooter` and `gogDrawerFooter`**: a row of buttons that stays in sight while the content scrolls.
+  `migrate-primeng` puts a dialog's footer in it.
 - **`PRIMENG.md` in the package**: what each PrimeNG component and service is here, recipes for the ones without
   a counterpart, and which token replaces which `.p-*` rule or `--p-*` variable.
 - **`ng g @guildofgleks/ui:migrate-primeng`** — rewrites PrimeNG components in an app's templates as

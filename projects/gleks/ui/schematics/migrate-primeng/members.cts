@@ -125,6 +125,7 @@ export const KIN: Readonly<Record<string, Kin>> = {
   },
   'gog-datepicker': { component: 'GogDatepickerComponent', entry: 'datepicker', members: {} },
   'gog-dialog': { component: 'GogDialogComponent', entry: 'dialog', members: {} },
+  'gog-drawer': { component: 'GogDrawerComponent', entry: 'drawer', members: {} },
   'gog-accordion': { component: 'GogAccordionComponent', entry: 'accordion', members: {} },
   'gog-panel': {
     component: 'GogPanelComponent',
@@ -162,6 +163,8 @@ export const PRIME_TAGS: Readonly<Record<string, readonly [tag: string, now: str
   'autocomplete AutoComplete': ['p-autocomplete', 'gog-autocomplete'],
   'datepicker DatePicker': ['p-datepicker', 'gog-datepicker'],
   'dialog Dialog': ['p-dialog', 'gog-dialog'],
+  'drawer Drawer': ['p-drawer', 'gog-drawer'],
+  'sidebar Sidebar': ['p-sidebar', 'gog-drawer'],
   'accordion Accordion': ['p-accordion', 'gog-accordion'],
   'panel Panel': ['p-panel', 'gog-panel'],
   'fieldset Fieldset': ['p-fieldset', 'gog-panel'],

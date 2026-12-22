@@ -70,8 +70,8 @@ import { GogButtonComponent } from '@guildofgleks/ui';
 import { GogSelectComponent } from '@guildofgleks/ui/select';
 // Both paths work: every component also has its own entry point ('@guildofgleks/ui/select'), and
 // the root only re-exports them, so a component used behind a lazy route ships with that route
-// either way (since 21.20.0). Four are on their own entry point only, not the root:
-// '@guildofgleks/ui/table', '/datepicker', '/dialog' and '/scheduler'.
+// either way (since 21.20.0). Five are on their own entry point only, not the root:
+// '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer' and '/scheduler'.
 
 @Component({
   imports: [GogButtonComponent, GogSelectComponent],
@@ -110,7 +110,7 @@ export class App {}
 ```
 
 One `<gog-dynamic-dialog />` hosts every dialog (they stack) — those opened by `DialogService` and
-every `<gog-dialog [(open)]>` alike; one `<gog-toast-container />` hosts all
+every `<gog-dialog [(open)]>` and `<gog-drawer>` alike; one `<gog-toast-container />` hosts all
 four toast corners.
 
 ## Coming from PrimeNG
@@ -512,7 +512,7 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 | Actions             | `gog-button`, `gog-split-button`, `gog-chip`                                                                                                                                                                                                                                                                                           |
 | Data                | `gog-table` (+ `gog-column`), `gog-tree`, `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`                                                                                                                                                                                                                                     |
 | Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-nav-menu` (+ `gog-nav-group` / `gogNavItem`), `gog-splitter` (+ `gog-splitter-pane`), `gog-stepper`                                                              |
-| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-menubar` (+ `gogMenubarItem`), `gog-context-menu`, `gog-popover`, `gog-image-viewer`                                                                         |
+| Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-drawer`, `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-menubar` (+ `gogMenubarItem`), `gog-context-menu`, `gog-popover`, `gog-image-viewer`                                                           |
 | Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                                                                                                                |
 | Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`), `gog-carousel`, `gog-video-player`                                                                                                                                                                                                                                                    |
 

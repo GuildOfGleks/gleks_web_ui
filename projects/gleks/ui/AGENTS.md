@@ -676,7 +676,7 @@ async confirmDelete(): Promise<void> {
 }
 ```
 
-`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, inputs?, modal? (default true), closable?, closeOnEscape?, closeOnBackdrop?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, ariaDescribedBy?, width?, maxWidth?, height?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
+`DialogConfig<TData>`: `{ title?, ariaLabelledBy?, component, data?: TData, inputs?, modal? (default true), closable?, closeOnEscape?, closeOnBackdrop?, draggable?, closeIconName?, closeIconTemplate?, closeAriaLabel?, ariaDescribedBy?, width?, maxWidth?, height?, side?, role? ('dialog' default | 'alertdialog'), zIndex?, injector?, providers? }`.
 
 **`closable: false` turns off every way the reader closes it**: the button, Escape and the backdrop.
 `closeOnEscape` and `closeOnBackdrop` set those two on their own (since 21.21.0) — pass
@@ -807,9 +807,9 @@ export class EditDialogComponent {
 
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
-**except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`, and
-`gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
-`/dialog` and (since 21.20.0) `/scheduler`. They are the components heavy enough to be worth
+**except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`,
+`gog-drawer`, and `gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
+`/dialog`, (since 21.20.0) `/scheduler` and (since 21.21.0) `/drawer`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
 exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
@@ -4204,6 +4204,9 @@ Outputs: `openChange` and `maximizedChange` (via the models). Escape, the close 
 - **The content is yours, not the dialog's.** Its bindings, change detection and injector are the
   declaring template's — a lazy route's services resolve, and there is no `DIALOG_DATA` or
   `DIALOG_REF` to inject: read your own signals, and close by setting `open`.
+- **`gogDialogFooter` on an element of your own is the row of buttons** (since 21.21.0): it stays in sight while the
+  content scrolls. It is a direct child of `gog-dialog`, or alone in its own `@if`; inside a block with other
+  content it scrolls with them. A component opened by `DialogService` cannot have one.
 - **The content is created with the declaring template**, like any `<ng-content>`, and only
   moved into the dialog while it is open — it is not lazy. Wrap a heavy body in `@if (open())`.
 - **`maximized` is kept when the dialog closes**, so it opens again as it was left; set it `false` in
@@ -4214,6 +4217,40 @@ Outputs: `openChange` and `maximizedChange` (via the models). Escape, the close 
   next opening.
 - **`DialogService.open()` is still the path** for a dialog opened from code — a confirmation, a
   result to await, content reused across pages.
+
+#### `gog-drawer`
+
+**Import from `@guildofgleks/ui/drawer`** (since 21.21.0): `GogDrawerComponent`, `GogDrawerFooterDirective`,
+`GogDrawerSide`. A panel that slides in from an edge of the window, over the page: filters, a record beside its table,
+a phone's navigation. It is a dialog in another place and **needs the same `<gog-dynamic-dialog />` in the app**;
+the focus trap, Escape, scroll lock and stacking are the dialogs'.
+
+| Input                              | Type                                    | Default                                                           |
+| ---------------------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| `open`                             | `boolean` (model)                       | `false`                                                           |
+| `side`                             | `'start' \| 'end' \| 'top' \| 'bottom'` | `'end'` — `start` and `end` follow the text direction             |
+| `title`, `ariaLabelledBy`          | `string \| undefined`                   | unset — `ariaLabelledBy` wins; one of them is needed              |
+| `width`                            | `string \| undefined`                   | unset — `--gog-drawer-width`; for `start` and `end` only          |
+| `height`                           | `string \| undefined`                   | unset — `--gog-drawer-height`, the content's; for `top`, `bottom` |
+| `modal`, `closable`                | `boolean`                               | `true`                                                            |
+| `closeOnEscape`, `closeOnBackdrop` | `boolean \| undefined`                  | unset — follows `closable`                                        |
+| `closeIconName`, `closeAriaLabel`  | as on `gog-dialog`                      |                                                                   |
+
+Output: `openChange` (via the model).
+
+```html
+<gog-drawer [(open)]="filtering" title="Filters">
+  <app-filters [(value)]="filters" />
+  <div gogDrawerFooter><gog-button (gogClick)="apply()">Apply</gog-button></div>
+</gog-drawer>
+```
+
+- `gogDrawerFooter` works as `gogDialogFooter` does, and so do the content's bindings, laziness and injector.
+- From code: `dialogs.open({ component: Order, title: 'Order 42', side: 'end' })`.
+- **It lies over the page and does not push it.** For a column that stays, use `gog-splitter` or `gog-nav-menu`.
+- A link in it does not close it: set `open` to `false` in its `(click)`. Put navigation in your own `<nav>`.
+- On a narrow window `--gog-drawer-gap` of the page stays in sight; `0px` lets `width="100vw"` fill it.
+- Tokens: `--gog-drawer-*` for the size and the motion; its colours, header and footer are `--gog-dialog-*`.
 
 #### `gog-toast` / `gog-toast-container`
 

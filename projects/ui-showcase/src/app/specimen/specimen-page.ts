@@ -116,7 +116,9 @@ import {
   ConfirmService,
   DialogService,
   GogDialogComponent,
+  GogDialogFooterDirective,
 } from '@guildofgleks/ui/dialog';
+import { GogDrawerComponent, GogDrawerFooterDirective } from '@guildofgleks/ui/drawer';
 import {
   GogColumn,
   GogColumnFilterDirective,
@@ -166,6 +168,9 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogAccordionPanelComponent,
     GogAlertComponent,
     GogDialogComponent,
+    GogDialogFooterDirective,
+    GogDrawerComponent,
+    GogDrawerFooterDirective,
     GogAutocompleteComponent,
     GogAutocompleteFooterDirective,
     GogButtonComponent,
@@ -294,6 +299,8 @@ export class SpecimenPage {
   /** The two declared dialogs, one per scene. */
   protected readonly leaveOpen = signal(false);
   protected readonly issueOpen = signal(false);
+  protected readonly rulesOpen = signal(false);
+  protected readonly boxesOpen = signal(false);
   protected readonly photos = DEMO_PHOTOS;
   protected readonly photoIndex = signal(0);
   protected readonly photosOpen = signal(false);

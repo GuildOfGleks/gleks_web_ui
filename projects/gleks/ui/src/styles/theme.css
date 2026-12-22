@@ -1357,6 +1357,10 @@
   --gog-dialog-title-line-height: var(--gog-line-height-snug);
   --gog-dialog-body-padding: var(--gog-space-20);
   --gog-dialog-body-max-height: calc(var(--gog-dialog-max-height) - 60px);
+  /* The row of buttons under the content, `gogDialogFooter`. A drawer's is the same. */
+  --gog-dialog-footer-padding: var(--gog-space-12) var(--gog-space-20);
+  --gog-dialog-footer-gap: var(--gog-space-8);
+  --gog-dialog-footer-border-color: var(--gog-border-color);
   --gog-dialog-close-size: 2rem;
   --gog-dialog-close-font-size: var(--gog-text-sm);
   --gog-dialog-close-line-height: var(--gog-line-height-none);
@@ -1367,6 +1371,16 @@
   --gog-dialog-close-focus-ring: var(--gog-accent-color);
   --gog-dialog-close-focus-ring-width: var(--gog-focus-ring-width);
   --gog-dialog-close-focus-ring-offset: var(--gog-focus-ring-offset);
+
+  /* ── Drawer ────────────────────────────────────────────────────────────────── */
+  /* A dialog at an edge: the rest of its look is --gog-dialog-*. */
+  /* Its width at the start or the end, and its height at the top or the bottom. */
+  --gog-drawer-width: 24rem;
+  --gog-drawer-height: auto;
+  /* What stays in sight of the page on a narrow window, to be pressed to close it. */
+  --gog-drawer-gap: var(--gog-space-48);
+  --gog-drawer-enter-duration: var(--gog-duration-slow);
+  --gog-drawer-exit-duration: var(--gog-duration-base);
 
   /* Confirmation dialog */
   --gog-confirmation-dialog-gap: var(--gog-space-12);

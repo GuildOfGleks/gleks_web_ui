@@ -9,6 +9,7 @@ import { BREADCRUMBS_API } from './breadcrumbs/breadcrumbs.api';
 import { STEPPER_API } from './stepper/stepper.api';
 import { FILE_UPLOAD_API } from './file-upload/file-upload.api';
 import { RATING_API } from './rating/rating.api';
+import { DRAWER_API } from './drawer/drawer.api';
 import { SCHEDULER_API } from './scheduler/scheduler.api';
 import { EMPTY_STATE_API } from './empty-state/empty-state.api';
 import { BADGE_API } from './badge/badge.api';
@@ -369,6 +370,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./dialog/dialog-page').then((m) => m.DialogPage),
     api: DIALOG_API,
     tokens: ['Dialog'],
+  },
+  drawer: {
+    load: () => import('./drawer/drawer-page').then((m) => m.DrawerPage),
+    api: DRAWER_API,
+    tokens: ['Drawer'],
   },
   confirm: {
     load: () => import('./confirm/confirm-page').then((m) => m.ConfirmPage),

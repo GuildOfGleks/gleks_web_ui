@@ -7,7 +7,7 @@ import {
   inject,
   Injector,
 } from '@angular/core';
-import { NgComponentOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import { DIALOG_DATA, DIALOG_REF } from './dialog.tokens';
 import { GOG_CONFIG, resolveConfigured } from '@guildofgleks/ui/shared';
 import { DialogService, OpenDialog } from './dialog.service';
@@ -33,7 +33,7 @@ const DEFAULT_RESTORE_LABEL = 'Restore dialog size';
  */
 @Component({
   selector: 'gog-dynamic-dialog',
-  imports: [NgComponentOutlet, GogIconComponent, GogScrollComponent],
+  imports: [NgComponentOutlet, NgTemplateOutlet, GogIconComponent, GogScrollComponent],
   templateUrl: './dynamic-dialog.component.html',
   styleUrl: './dynamic-dialog.component.scss',
   /*
@@ -126,8 +126,31 @@ export class GogDynamicDialogComponent {
       : (labels?.maximizeDialog ?? DEFAULT_MAXIMIZE_LABEL);
   }
 
-  protected hasHeader({ config }: OpenDialog): boolean {
-    return !!config.title || config.closable !== false || !!config.maximizable;
+  protected hasHeader(dialog: OpenDialog): boolean {
+    const { config } = dialog;
+    return !!config.title || config.closable !== false || this.isMaximizable(dialog);
+  }
+
+  protected isMaximizable({ config }: OpenDialog): boolean {
+    return !!config.maximizable && !config.side;
+  }
+
+  /** `null` leaves a size to the stylesheet: a drawer's token, or the whole window. */
+  protected panelWidth(dialog: OpenDialog): string | null {
+    const { side, width } = dialog.config;
+    if (dialog.maximized() || side === 'top' || side === 'bottom') return null;
+    return width ?? (side ? null : 'auto');
+  }
+
+  protected panelHeight(dialog: OpenDialog): string | null {
+    const { side, height } = dialog.config;
+    if (dialog.maximized() || side === 'start' || side === 'end') return null;
+    return height ?? null;
+  }
+
+  protected panelMaxWidth(dialog: OpenDialog): string | null {
+    const { side, maxWidth } = dialog.config;
+    return dialog.maximized() || side ? null : (maxWidth ?? '90vw');
   }
 
   /** `ariaLabelledBy` when given, else the shown title's id, else nothing. */
@@ -232,7 +255,8 @@ export class GogDynamicDialogComponent {
   }
 
   protected isDraggable(dialog: OpenDialog): boolean {
-    return dialog.config.draggable !== false && !dialog.maximized() && this.hasHeader(dialog);
+    const { draggable, side } = dialog.config;
+    return draggable !== false && !side && !dialog.maximized() && this.hasHeader(dialog);
   }
 
   private get dialogDocument(): Document {

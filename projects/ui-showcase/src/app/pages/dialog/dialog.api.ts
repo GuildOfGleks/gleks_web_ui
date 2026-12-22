@@ -1,6 +1,7 @@
 import {
   GogConfirmationDialogComponent,
   GogDialogComponent,
+  GogDialogFooterDirective,
   GogDynamicDialogComponent,
 } from '@guildofgleks/ui/dialog';
 
@@ -45,6 +46,7 @@ export const DIALOG_API: readonly DocApi[] = [
       { name: 'maximizedChange', payload: 'boolean' },
     ],
   },
+  { type: GogDialogFooterDirective, inputs: [], outputs: [] },
   { type: GogConfirmationDialogComponent, inputs: [], outputs: [] },
 ];
 
@@ -75,6 +77,7 @@ export const DIALOG_CONFIG_ROWS: readonly {
   { name: 'width', type: 'string', default: "'auto'" },
   { name: 'maxWidth', type: 'string', default: "'90vw'" },
   { name: 'height', type: 'string', default: 'the content’s' },
+  { name: 'side', type: 'GogDrawerSide', default: 'undefined — a dialog; set, a drawer' },
   { name: 'closeIconName', type: 'GogIconName', default: "'close'" },
   { name: 'closeIconTemplate', type: 'TemplateRef<unknown> | null', default: 'null' },
   {

@@ -93,6 +93,7 @@ const SURFACES = new Map([
   ['card', 'a surface: its padding is the frame around projected content'],
   ['panel', 'a surface, same as card'],
   ['dialog', 'a surface'],
+  ['dialog-footer', "the surface's last row, level with the body above it at the sides"],
   ['toast', 'a surface — its own buttons are controls and are checked'],
   ['tooltip', 'a bubble around text, not a control'],
   ['accordion-body', 'the content region, not the header row'],

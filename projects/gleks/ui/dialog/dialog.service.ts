@@ -17,6 +17,9 @@ import { GogIconName, resolveNumberToken } from '@guildofgleks/ui/shared';
 /** `--gog-dialog-z` at the default `--gog-z-base` of 0, for a server render or an unstyled page. */
 const DEFAULT_DIALOG_Z = 1000;
 
+/** The edge of the window a drawer is at. `start` and `end` follow the text direction. */
+export type GogDrawerSide = 'start' | 'end' | 'top' | 'bottom';
+
 export interface DialogConfig<TData = unknown> {
   title?: string;
   component: Type<unknown>;
@@ -44,6 +47,13 @@ export interface DialogConfig<TData = unknown> {
   maxWidth?: string;
   /** Unset, as tall as the content. Never taller than `--gog-dialog-max-height`. */
   height?: string;
+  /**
+   * Makes it a drawer: a panel along this edge of the window, that slides in and out. It takes its
+   * `width` at `start` and `end` and its `height` at `top` and `bottom`, and is not dragged or maximized.
+   */
+  side?: GogDrawerSide;
+  /** Internal, for the declarative dialogs: what stays under the content while it scrolls. */
+  footer?: Signal<TemplateRef<unknown> | null>;
   /**
    * Id of the element inside `component` that names the dialog — its own heading, when the dialog
    * has no `title` to show. Wins over `title`. A dialog with neither has no accessible name, and
@@ -157,7 +167,7 @@ export class DialogService {
       zIndex,
       offsetX: 0,
       offsetY: 0,
-      maximized: signal(config.maximized ?? false),
+      maximized: signal(!config.side && (config.maximized ?? false)),
       config,
       resolve: (result) => resolveAfterClosed(result as TResult | undefined),
     };
@@ -177,7 +187,7 @@ export class DialogService {
     return {
       close: (result?: TResult) => this.close(dialog, result),
       maximized: dialog.maximized.asReadonly(),
-      setMaximized: (maximized) => dialog.maximized.set(maximized),
+      setMaximized: (maximized) => dialog.maximized.set(maximized && !config.side),
       afterClosed,
     };
   }
