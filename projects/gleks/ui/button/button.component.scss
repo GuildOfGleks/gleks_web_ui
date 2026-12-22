@@ -4,6 +4,11 @@
  * What stays here is the part that is genuinely about *this component's host*, which the
  * directive has no equivalent of.
  */
+/* The host is a block inside a flex row, and its line of text would then stand taller than the button. */
+:host {
+  line-height: 0;
+}
+
 :host(.gog-host--full-width) {
   display: flex;
 }

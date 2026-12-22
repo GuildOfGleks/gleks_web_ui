@@ -7,6 +7,11 @@
   min-width: 0;
 }
 
+/* On the baseline, the line of text it stands in would be taller than the button. */
+.gog-menubar__toggle {
+  vertical-align: top;
+}
+
 .gog-menubar__list {
   display: flex;
   align-items: center;
