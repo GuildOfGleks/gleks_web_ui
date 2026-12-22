@@ -398,9 +398,12 @@
   --gog-panel-radius: calc(var(--gog-radius) + 8px);
 
   /* ── Control metrics ────────────────────────────────────────────────────────── */
-  /* The shared control padding, at the library's 2:1 horizontal-to-vertical ratio. */
+  /* The shared field padding. A field's text starts at its edge rather than sitting centred, so its
+     horizontal padding is an inset equal to the vertical one (1:1, never under 8px), not the 2:1
+     balance a button's label takes — and the same distance as the field's icon offset, so a
+     leading icon and the text without one share an edge. */
   --gog-control-padding-y: var(--gog-space-12);
-  --gog-control-padding-x: var(--gog-space-24);
+  --gog-control-padding-x: var(--gog-space-12);
   /* Padding around a checkable control's box is part of its pointer target: it is what lets the
      smallest checkbox reach 24×24 (WCAG 2.5.8) without growing the box. */
   --gog-control-checkbox-padding: var(--gog-space-8);
@@ -410,13 +413,13 @@
   --gog-field-xsm-padding-y: var(--gog-space-4);
   --gog-field-xsm-padding-x: var(--gog-space-8);
   --gog-field-sm-padding-y: var(--gog-space-8);
-  --gog-field-sm-padding-x: var(--gog-space-16);
+  --gog-field-sm-padding-x: var(--gog-space-8);
   --gog-field-md-padding-y: var(--gog-control-padding-y);
   --gog-field-md-padding-x: var(--gog-control-padding-x);
   --gog-field-lg-padding-y: var(--gog-space-16);
-  --gog-field-lg-padding-x: var(--gog-space-32);
+  --gog-field-lg-padding-x: var(--gog-space-16);
   --gog-field-slg-padding-y: var(--gog-space-20);
-  --gog-field-slg-padding-x: var(--gog-space-40);
+  --gog-field-slg-padding-x: var(--gog-space-20);
   --gog-field-xsm-font-size: var(--gog-text-xs);
   --gog-field-sm-font-size: var(--gog-text-sm);
   --gog-field-md-font-size: var(--gog-text-md);
@@ -664,6 +667,8 @@
   /* A single line of labels: the tight end of the leading scale. */
   --gog-breadcrumbs-line-height: var(--gog-line-height-snug);
   --gog-breadcrumbs-gap: var(--gog-space-8);
+  /* Between an item's icon and its label: inside one item, tighter than between items. */
+  --gog-breadcrumbs-icon-gap: var(--gog-space-4);
   --gog-breadcrumbs-link-color: var(--gog-muted-text-color);
   --gog-breadcrumbs-link-hover-color: var(--gog-text-color);
   --gog-breadcrumbs-current-color: var(--gog-text-color);
@@ -1675,7 +1680,7 @@
   --gog-multiselect-actions-gap: var(--gog-space-8);
   --gog-multiselect-filter-padding: var(--gog-space-8);
   --gog-multiselect-filter-input-padding-y: var(--gog-space-8);
-  --gog-multiselect-filter-input-padding-x: var(--gog-space-16);
+  --gog-multiselect-filter-input-padding-x: var(--gog-space-8);
   --gog-multiselect-filter-input-bg: var(--gog-background-color);
   --gog-multiselect-filter-input-color: var(--gog-multiselect-field-color);
   --gog-multiselect-filter-input-border: var(--gog-multiselect-field-border);
@@ -1823,6 +1828,29 @@
   --gog-panel-slg-padding-x: var(--gog-space-32);
   --gog-panel-slg-gap: var(--gog-space-20);
 
+  /* ── Popover ───────────────────────────────────────────────────────────────
+     The menu's surface — same border, radius, shadow and stacking — because the two float over the
+     page from a trigger in the same way; the popover holds content, so it pads like a panel. */
+  --gog-popover-z: var(--gog-dropdown-z);
+  --gog-popover-bg: var(--gog-surface-color);
+  --gog-popover-color: var(--gog-text-color);
+  --gog-popover-font-family: var(--gog-font-body);
+  --gog-popover-font-size: var(--gog-text-sm);
+  --gog-popover-line-height: var(--gog-line-height-normal);
+  --gog-popover-border-color: var(--gog-border-color);
+  --gog-popover-border-width: var(--gog-control-border-width);
+  --gog-popover-border-style: var(--gog-control-border-style);
+  --gog-popover-radius: var(--gog-panel-radius);
+  --gog-popover-shadow: var(--gog-panel-shadow);
+  --gog-popover-padding: var(--gog-space-12);
+  --gog-popover-panel-gap: var(--gog-space-4);
+  --gog-popover-min-width: 180px;
+  /* A measure, because its content wraps, and capped against the viewport so a phone keeps a margin. */
+  --gog-popover-max-width: min(52ch, calc(100vw - var(--gog-space-16) * 2));
+  --gog-popover-max-height: 400px;
+  --gog-popover-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-popover-focus-ring-color: var(--gog-accent-color);
+
   /* ── Progressbar ──────────────────────────────────────────────────────────── */
   --gog-progressbar-track-base-bg: var(--gog-border-color);
   --gog-progressbar-radius: 999px;
@@ -1840,9 +1868,18 @@
   --gog-progressbar-value-line-height: var(--gog-line-height-none);
   --gog-progressbar-indeterminate-duration: 1.6s;
   --gog-progressbar-indeterminate-easing: cubic-bezier(0.65, 0.05, 0.36, 1);
-  /* Stands in for the indeterminate animation under reduced motion. */
+  /* The stripe pattern: what the indeterminate sweep becomes under reduced motion, and what
+     `animation="stripes"` draws on the fill. */
   --gog-progressbar-stripe-size: 6px;
   --gog-progressbar-stripe-color: var(--gog-surface-color);
+  /* `animation="stripes"`: a square tile holding two stripe periods, each twice the stripe size. */
+  --gog-progressbar-stripes-tile: calc(var(--gog-progressbar-stripe-size) * 2.8284);
+  --gog-progressbar-stripes-duration: 1s;
+  /* A highlight is lighter than the fill in every theme, and the fills are all mid-tone colours, so
+     it is translucent white rather than a palette colour that turns dark on a dark theme. */
+  --gog-progressbar-shimmer-color: rgb(255 255 255 / 0.45);
+  --gog-progressbar-shimmer-duration: 2s;
+  --gog-progressbar-shimmer-easing: ease-in-out;
   /* Two hairlines that mark where the fill ends, off by default (width 0). On, they make that
      boundary clear 3:1 in every theme, which the fill and track colours alone do not — but a light
      line on a dark fill reads as an outline, not as the value. Set the width to 1px to opt in. */
@@ -1871,6 +1908,81 @@
   --gog-ripple-enter-duration: calc(var(--gog-duration-slow) * 2);
   --gog-ripple-exit-duration: var(--gog-duration-slow);
   --gog-ripple-easing: var(--gog-easing);
+
+  /* ── Scheduler ─────────────────────────────────────────────────────────────
+     An event carries its severity as a leading edge over the ordinary surface, as `gog-alert`
+     does: the palette has no per-status tint, and the label stays the body text on every event. */
+  --gog-scheduler-bg: var(--gog-surface-color);
+  --gog-scheduler-color: var(--gog-text-color);
+  --gog-scheduler-font-family: var(--gog-font-body);
+  --gog-scheduler-line-color: var(--gog-border-color);
+  --gog-scheduler-line-width: var(--gog-border-width);
+  --gog-scheduler-slot-line-style: dotted;
+  --gog-scheduler-toolbar-gap: var(--gog-space-12);
+  --gog-scheduler-toolbar-padding-block: var(--gog-space-12);
+  --gog-scheduler-title-font-size: var(--gog-text-lg);
+  --gog-scheduler-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-scheduler-title-line-height: var(--gog-line-height-tight);
+  --gog-scheduler-weekday-color: var(--gog-muted-text-color);
+  --gog-scheduler-weekday-font-size: var(--gog-text-xs);
+  --gog-scheduler-weekday-font-weight: var(--gog-font-weight-semibold);
+  --gog-scheduler-weekday-line-height: var(--gog-line-height-none);
+  --gog-scheduler-weekday-text-transform: var(--gog-text-transform);
+  --gog-scheduler-weekday-padding-block: var(--gog-space-8);
+  --gog-scheduler-cell-padding: var(--gog-space-4);
+  --gog-scheduler-cell-gap: var(--gog-space-4);
+  --gog-scheduler-outside-color: var(--gog-muted-text-color);
+  --gog-scheduler-day-hover-bg: var(--gog-hover-color);
+  --gog-scheduler-day-press-bg: var(--gog-border-color);
+  --gog-scheduler-day-number-size: var(--gog-space-24);
+  --gog-scheduler-day-number-font-size: var(--gog-text-sm);
+  --gog-scheduler-day-number-line-height: var(--gog-line-height-none);
+  /* Today is the one filled mark on the grid: the accent fill and the text gated against it. */
+  --gog-scheduler-today-bg: var(--gog-accent-dim);
+  --gog-scheduler-today-color: var(--gog-accent-text-color);
+  --gog-scheduler-today-font-weight: var(--gog-font-weight-bold);
+  --gog-scheduler-event-bg: var(--gog-surface-color);
+  --gog-scheduler-event-color: var(--gog-text-color);
+  --gog-scheduler-event-time-color: var(--gog-muted-text-color);
+  --gog-scheduler-event-border-color: var(--gog-border-color);
+  --gog-scheduler-event-hover-bg: var(--gog-hover-color);
+  --gog-scheduler-event-press-bg: var(--gog-border-color);
+  --gog-scheduler-event-shadow: var(--gog-elevation-1);
+  /* Twice the control border, as `gog-alert`'s edge, so it reads as a mark rather than a border. */
+  --gog-scheduler-event-edge-width: calc(var(--gog-control-border-width) * 2);
+  --gog-scheduler-event-radius: var(--gog-radius);
+  --gog-scheduler-event-min-height: var(--gog-space-24);
+  --gog-scheduler-event-padding-y: var(--gog-space-4);
+  --gog-scheduler-event-padding-x: var(--gog-space-8);
+  --gog-scheduler-event-gap: var(--gog-space-4);
+  --gog-scheduler-event-font-size: var(--gog-text-xs);
+  --gog-scheduler-event-line-height: var(--gog-line-height-snug);
+  --gog-scheduler-event-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-scheduler-event-accent-color: var(--gog-accent-color);
+  --gog-scheduler-event-success-color: var(--gog-success-color);
+  --gog-scheduler-event-danger-color: var(--gog-danger-color);
+  --gog-scheduler-event-warning-color: var(--gog-warning-color);
+  --gog-scheduler-event-info-color: var(--gog-info-color);
+  --gog-scheduler-more-color: var(--gog-muted-text-color);
+  --gog-scheduler-gutter-width: calc(var(--gog-space-32) * 2);
+  /* One slot of the hour grid is one pointer target tall. */
+  --gog-scheduler-slot-height: var(--gog-space-24);
+  --gog-scheduler-hour-label-color: var(--gog-muted-text-color);
+  --gog-scheduler-hour-label-font-size: var(--gog-text-xs);
+  --gog-scheduler-hour-label-line-height: var(--gog-line-height-none);
+  --gog-scheduler-body-max-height: calc(var(--gog-space-48) * 12);
+  --gog-scheduler-now-color: var(--gog-danger-color);
+  --gog-scheduler-now-width: calc(var(--gog-control-border-width) * 2);
+  --gog-scheduler-focus-ring-width: var(--gog-focus-ring-width);
+  /* Inset: a cell's ring drawn outside it would be hidden under its neighbours. */
+  --gog-scheduler-focus-ring-offset: calc(var(--gog-focus-ring-width) * -1);
+  --gog-scheduler-focus-ring-color: var(--gog-accent-color);
+  --gog-scheduler-loading-opacity: 0.7;
+  --gog-scheduler-agenda-date-width: calc(var(--gog-space-32) * 4);
+  --gog-scheduler-agenda-time-width: calc(var(--gog-space-32) * 4);
+  --gog-scheduler-resize-size: var(--gog-space-8);
+  --gog-scheduler-drag-shadow: var(--gog-elevation-3);
+  --gog-scheduler-selection-bg: var(--gog-accent-dim);
 
   /* ── Scroll ────────────────────────────────────────────────────────────────── */
   --gog-scroll-track-bg: transparent;
@@ -1938,7 +2050,7 @@
   /* Filter box, rendered only when `filter` is on. */
   --gog-select-filter-padding: var(--gog-space-8);
   --gog-select-filter-input-padding-y: var(--gog-space-8);
-  --gog-select-filter-input-padding-x: var(--gog-space-16);
+  --gog-select-filter-input-padding-x: var(--gog-space-8);
   --gog-select-filter-input-bg: var(--gog-background-color);
   --gog-select-filter-input-color: var(--gog-select-field-color);
   --gog-select-filter-input-border: var(--gog-select-field-border);
