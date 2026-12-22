@@ -1,0 +1,9 @@
+<div>
+  <p>America/New_York</p>
+  <gog-calendar timeZone="America/New_York" [(value)]="value" />
+</div>
+<div>
+  <p>Asia/Tokyo</p>
+  <gog-calendar timeZone="Asia/Tokyo" [(value)]="value" />
+</div>
+<p>{{ value()?.toISOString() }}</p>

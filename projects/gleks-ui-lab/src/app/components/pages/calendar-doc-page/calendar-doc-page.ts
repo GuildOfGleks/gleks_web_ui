@@ -13,6 +13,7 @@ import { CalendarEventsExample } from '../../../examples/calendar/calendar-event
 import { CalendarFooterExample } from '../../../examples/calendar/calendar-footer/example';
 import { CalendarLabelsExample } from '../../../examples/calendar/calendar-labels/example';
 import { CalendarLocaleExample } from '../../../examples/calendar/calendar-locale/example';
+import { CalendarTimeZoneExample } from '../../../examples/calendar/calendar-time-zone/example';
 import { CalendarOverviewExample } from '../../../examples/calendar/calendar-overview/example';
 import { CalendarSizesExample } from '../../../examples/calendar/calendar-sizes/example';
 import { CalendarTimeExample } from '../../../examples/calendar/calendar-time/example';
@@ -51,6 +52,14 @@ const API_INPUTS: readonly ApiRow[] = [
     default: "'en-US'",
     description:
       'BCP-47 tag driving month and weekday names, through Intl. Unset, falls back to GOG_CONFIG.datepicker.locale — the calendar resolves it itself, with no datepicker involved.',
+  },
+  {
+    name: 'timeZone',
+    type: 'string | undefined',
+    default: "the browser's own",
+    description:
+      "An IANA name ('Europe/Berlin', 'UTC') the dates are shown and picked in; every Date in or out stays a real instant. Unset, falls back to GOG_CONFIG.datepicker.timeZone.",
+    since: '21.20.0',
   },
   {
     name: 'firstDayOfWeek',
@@ -170,6 +179,7 @@ export class CalendarDocPage {
     time: CalendarTimeExample,
     footer: CalendarFooterExample,
     locale: CalendarLocaleExample,
+    timeZone: CalendarTimeZoneExample,
     labels: CalendarLabelsExample,
     width: CalendarWidthExample,
     config: CalendarConfigExample,

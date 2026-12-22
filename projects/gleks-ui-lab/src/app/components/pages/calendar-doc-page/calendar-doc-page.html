@@ -10,8 +10,7 @@
     <p class="calendar-doc__lead">
       <strong>It is a date grid, not an event calendar.</strong> It picks a day, a range or a time;
       it does not lay out appointments across a week or a month the way Google Calendar does. For
-      that, use a scheduler built for it, such as
-      <a href="https://fullcalendar.io" target="_blank" rel="noreferrer">FullCalendar</a>.
+      that, use <a routerLink="/components/scheduler">gog-scheduler</a>.
     </p>
   </header>
 
@@ -22,12 +21,7 @@
     <p class="doc-section__intro">
       <strong>Import it from <code>@guildofgleks/ui/datepicker</code></strong
       >, together with <code>gog-datepicker</code>. The root package has not exported it since
-      21.14.0 — in 21.13.0 it still did, deprecated — and that is what lets a calendar used only
-      behind a lazy route keep its own code out of your app's initial bundle.
-      <strong>What it imports from the root does not move</strong>: the icons it draws belong to the
-      root package, and load wherever your first page already loads it. Measured on a fresh app with
-      the table, datepicker, calendar and dialog behind one lazy route: the initial bundle went from
-      101.2 kB to 88.2 kB, and 27 kB of those components' root dependencies stayed in it.
+      21.14.0. Used only behind a lazy route, it ships in that route's chunk.
     </p>
 
     <p class="doc-section__intro">
@@ -108,6 +102,19 @@
         ship. <code>firstDayOfWeek</code> overrides the locale's own choice.
       </p>
       <app-demo [component]="examples.locale" [source]="sources.calendarLocale" layout="row" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        A time zone — <code>timeZone</code> <app-since version="21.20.0" />
+      </h3>
+      <p class="demo-card__meta">
+        One instant, 20:00 UTC on 14 October: still the 14th in New York, already the 15th in Tokyo.
+        A day picked in either grid is that day in its own zone. Set it for the whole app with
+        <code>GOG_CONFIG.datepicker.timeZone</code>; the
+        <a routerLink="/components/datepicker">Datepicker</a> page has the rules in full.
+      </p>
+      <app-demo [component]="examples.timeZone" [source]="sources.calendarTimeZone" layout="row" />
     </article>
 
     <article class="demo-card">
