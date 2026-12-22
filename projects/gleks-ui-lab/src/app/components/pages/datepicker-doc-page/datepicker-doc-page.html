@@ -15,13 +15,8 @@
     <app-markdown [markdown]="importSnippet" />
     <p class="doc-section__intro">
       <strong>Import it from <code>@guildofgleks/ui/datepicker</code></strong
-      >, together with <code>gog-calendar</code>. The root package has not exported it since 21.14.0
-      — in 21.13.0 it still did, deprecated — and that is what lets a datepicker used only behind a
-      lazy route keep its own code out of your app's initial bundle.
-      <strong>What it imports from the root does not move</strong>: the icons it draws belong to the
-      root package, and load wherever your first page already loads it. Measured on a fresh app with
-      the table, datepicker, calendar and dialog behind one lazy route: the initial bundle went from
-      101.2 kB to 88.2 kB, and 27 kB of those components' root dependencies stayed in it.
+      >, together with <code>gog-calendar</code>. The root package has not exported it since
+      21.14.0. Used only behind a lazy route, it ships in that route's chunk.
     </p>
 
     <p class="doc-section__intro">
@@ -171,6 +166,32 @@
     </article>
 
     <article class="demo-card">
+      <h3 class="demo-card__title">
+        A time zone — <code>timeZone</code> <app-since version="21.20.0" />
+      </h3>
+      <p class="demo-card__meta">
+        One <code>Date</code>, read on three clocks. Pick a day or a time in any field: the value is
+        the instant that clock time means in its zone, and the other two follow. <code>min</code>,
+        <code>max</code>, <code>defaultMonth</code> and "today" are read in the zone too.
+      </p>
+      <p class="demo-card__meta">
+        Set it once for the app with <code>GOG_CONFIG.datepicker.timeZone</code>. Unset, it is the
+        browser's own zone. A time the zone skips on a spring night moves forward by the gap; one it
+        passes twice takes the earlier instant.
+      </p>
+      <p class="demo-card__meta">
+        <code>disabledDates</code> is asked about the instant each day starts in the zone, so read
+        its weekday with <code>gogToZonedTime(date, zone)</code>. Its inverse is
+        <code>gogFromZonedTime(wall, zone)</code>; both are exported from the root.
+      </p>
+      <app-demo
+        [component]="examples.timeZone"
+        [source]="sources.datepickerTimeZone"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
       <h3 class="demo-card__title">The labels</h3>
       <p class="demo-card__meta">
         The field's own <code>openCalendarLabel</code> and <code>clearAriaLabel</code>, plus the
@@ -288,6 +309,17 @@
 
     <h3 class="doc-section__subtitle">Outputs</h3>
     <app-api-table [rows]="apiOutputs" kind="outputs" />
+  </section>
+
+  <section class="doc-section">
+    <h2 id="date-helpers" class="doc-section__title font-heading">Date Helpers</h2>
+    <p class="doc-section__intro">
+      The date arithmetic behind the datepicker, the calendar and the scheduler, as plain functions.
+      Import them from the root or from <code>&#64;guildofgleks/ui/date</code>
+      <app-since version="21.20.0" />. They read a <code>Date</code>'s local fields and never go
+      through UTC, and none of them changes the date it is given.
+    </p>
+    <app-api-table [rows]="dateHelpers" kind="methods" />
   </section>
 
   <app-global-config-note component="datepicker" />

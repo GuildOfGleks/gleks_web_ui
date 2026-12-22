@@ -1,0 +1,4 @@
+<gog-datepicker label="New York" timeZone="America/New_York" showTime [(value)]="value" />
+<gog-datepicker label="Berlin" timeZone="Europe/Berlin" showTime [(value)]="value" />
+<gog-datepicker label="Tokyo" timeZone="Asia/Tokyo" showTime [(value)]="value" />
+<p>{{ value()?.toISOString() ?? 'Nothing picked' }}</p>

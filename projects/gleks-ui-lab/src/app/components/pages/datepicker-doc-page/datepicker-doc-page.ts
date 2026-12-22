@@ -17,6 +17,7 @@ import { DatepickerFormsExample } from '../../../examples/datepicker/datepicker-
 import { DatepickerInlineExample } from '../../../examples/datepicker/datepicker-inline/example';
 import { DatepickerLabelsExample } from '../../../examples/datepicker/datepicker-labels/example';
 import { DatepickerLocaleExample } from '../../../examples/datepicker/datepicker-locale/example';
+import { DatepickerTimeZoneExample } from '../../../examples/datepicker/datepicker-time-zone/example';
 import { DatepickerOverviewExample } from '../../../examples/datepicker/datepicker-overview/example';
 import { DatepickerRangeExample } from '../../../examples/datepicker/datepicker-range/example';
 import { DatepickerSingleExample } from '../../../examples/datepicker/datepicker-single/example';
@@ -52,6 +53,14 @@ const API_INPUTS: readonly ApiRow[] = [
     type: 'string',
     default: "GOG_CONFIG.datepicker.locale ?? 'en-US'",
     description: 'BCP-47 tag driving month and weekday names, through Intl.',
+  },
+  {
+    name: 'timeZone',
+    type: 'string | undefined',
+    default: "the browser's own",
+    description:
+      "An IANA name ('Europe/Berlin', 'UTC') the dates are shown and picked in; every Date in or out stays a real instant. Unset, falls back to GOG_CONFIG.datepicker.timeZone.",
+    since: '21.20.0',
   },
   {
     name: 'firstDayOfWeek',
@@ -185,6 +194,77 @@ const API_OUTPUTS: readonly ApiRow[] = [
   },
 ];
 
+const DATE_HELPERS: readonly ApiRow[] = [
+  {
+    name: 'parseDate(text, pattern)',
+    description:
+      'Reads a date written in pattern. null when the text does not match or is not a real date, such as 31.02.2026.',
+  },
+  {
+    name: 'formatDate(date, pattern)',
+    description:
+      'Writes a date in a pattern of yyyy, MM, dd, HH, hh, mm, ss and a. parseDate reads the result back.',
+  },
+  {
+    name: 'startOfDay(date)',
+    description: 'Midnight on the same day.',
+  },
+  {
+    name: 'isSameDay(a, b), isSameMonth(a, b)',
+    description: 'Compare the day or the month and ignore the time. Both accept null.',
+  },
+  {
+    name: 'isBeforeDay(a, b), isAfterDay(a, b)',
+    description: 'Whether a is on an earlier or a later day than b.',
+  },
+  {
+    name: 'isWithinBounds(date, min, max)',
+    description: 'Whether the day is inside the bounds. Either may be null.',
+  },
+  {
+    name: 'isInRange(date, start, end)',
+    description: 'Whether the day is inside a range, both ends included.',
+  },
+  {
+    name: 'clampDate(date, min, max)',
+    description: 'The nearest date inside the bounds, with its time of day kept.',
+  },
+  {
+    name: 'addDays(date, n), addMonths(date, n), addYears(date, n)',
+    description:
+      'Move a date. A month that is too short gives its last day: 31 January plus one month is the end of February.',
+  },
+  {
+    name: 'daysInMonth(year, month)',
+    description: 'How many days a month has. month counts from 0, as in Date.',
+  },
+  {
+    name: 'withTime(date, hours, minutes, seconds?)',
+    description: 'The same day with another time.',
+  },
+  {
+    name: 'copyTimeOnto(day, time)',
+    description: 'The day of one date with the time of another.',
+  },
+  {
+    name: 'buildMonthGrid(year, month, firstDayOfWeek)',
+    description: 'The six weeks of seven days a month is drawn on.',
+  },
+  {
+    name: 'weekdayNames(locale, firstDayOfWeek, style?), monthNames(locale, style?)',
+    description: 'Names in a locale, the weekdays starting from the day you give.',
+  },
+  {
+    name: 'localeFirstDayOfWeek(locale)',
+    description:
+      'The first day of the week in a locale, 0 for Sunday to 6 for Saturday. Monday where the browser cannot say.',
+  },
+  {
+    name: 'gogToZonedTime(date, timeZone), gogFromZonedTime(wall, timeZone)',
+    description: 'Convert between an instant and the clock time in an IANA zone.',
+  },
+];
+
 @Component({
   selector: 'app-datepicker-doc-page',
   imports: [
@@ -201,6 +281,7 @@ const API_OUTPUTS: readonly ApiRow[] = [
 })
 export class DatepickerDocPage {
   protected readonly apiInputs = API_INPUTS;
+  protected readonly dateHelpers = DATE_HELPERS;
   protected readonly apiOutputs = API_OUTPUTS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'datepicker')?.tokens ?? [];
@@ -219,6 +300,7 @@ export class DatepickerDocPage {
     time: DatepickerTimeExample,
     typing: DatepickerTypingExample,
     locale: DatepickerLocaleExample,
+    timeZone: DatepickerTimeZoneExample,
     labels: DatepickerLabelsExample,
     appendToBody: DatepickerAppendToBodyExample,
     inline: DatepickerInlineExample,
