@@ -225,6 +225,34 @@
       </p>
       <app-demo [component]="examples.config" [source]="sources.selectConfig" layout="fields" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Plain strings and numbers <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Options need not be objects: a list of strings or numbers is its own labels and values.
+        <a routerLink="/components/multiselect">Multiselect</a>,
+        <a routerLink="/components/autocomplete">autocomplete</a>,
+        <a routerLink="/components/picklist">picklist</a>,
+        <a routerLink="/components/button-toggle">button toggle</a> and
+        <a routerLink="/components/radio-group">radio group</a> take them too.
+      </p>
+      <app-demo [component]="examples.strings" [source]="sources.selectStrings" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        The closed field — <code>gogDropdownValue</code> <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        A template for what the field shows once something is chosen.
+        <code>gogDropdownOption</code> draws the row in the list.
+      </p>
+      <app-demo
+        [component]="examples.valueTemplate"
+        [source]="sources.selectValueTemplate"
+        layout="fields"
+      />
+    </article>
   </section>
 
   <section class="doc-section">
@@ -274,6 +302,9 @@
 
     <h3 class="doc-section__subtitle">Content slots</h3>
     <app-api-table [rows]="apiSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
   </section>
 
   <app-global-config-note component="select" />

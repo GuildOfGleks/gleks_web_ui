@@ -15,6 +15,7 @@ import { PaginatorShrinkExample } from '../../../examples/paginator/paginator-sh
 import { PaginatorSizesExample } from '../../../examples/paginator/paginator-sizes/example';
 import { PaginatorStatesExample } from '../../../examples/paginator/paginator-states/example';
 import { PaginatorWidthExample } from '../../../examples/paginator/paginator-width/example';
+import { PaginatorPaginateExample } from '../../../examples/paginator/paginator-paginate/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -98,9 +99,9 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg'",
+    type: 'GogSize | undefined',
     default: "'sm'",
-    description: 'Button height, padding, and font size.',
+    description: 'Button height, padding, and font size. Unset, GOG_CONFIG.paginator.size.',
   },
   {
     name: 'fullWidth',
@@ -132,6 +133,21 @@ const API_OUTPUTS: readonly ApiRow[] = [
     description:
       'The new page size, from the rows-per-page select. Comes from the pageSize model input.',
   },
+  {
+    name: 'gogPaginate',
+    type: 'GogPaginateEvent',
+    description:
+      '{ page, pageSize, first }, once for each change the reader makes. The one event to load rows from.',
+    since: '21.21.0',
+  },
+];
+
+const API_METHODS: readonly ApiRow[] = [
+  {
+    name: 'goTo(page)',
+    description: 'Goes to a page as a press would, with gogPaginate.',
+    since: '21.21.0',
+  },
 ];
 
 @Component({
@@ -151,6 +167,7 @@ const API_OUTPUTS: readonly ApiRow[] = [
 export class PaginatorDocPage {
   protected readonly apiInputs = API_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
+  protected readonly apiMethods = API_METHODS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'paginator')?.tokens ?? [];
 
@@ -164,6 +181,7 @@ export class PaginatorDocPage {
     shrink: PaginatorShrinkExample,
     width: PaginatorWidthExample,
     config: PaginatorConfigExample,
+    paginate: PaginatorPaginateExample,
   };
 
   protected readonly importSnippet =

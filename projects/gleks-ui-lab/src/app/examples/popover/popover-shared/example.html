@@ -1,0 +1,8 @@
+@for (order of orders; track order.id) {
+  <gog-button variant="outline" (gogClick)="current.set(order); details.open($event)">
+    Order {{ order.id }}
+  </gog-button>
+}
+<gog-popover #details ariaLabel="Order">
+  <p>{{ current().client }}, {{ current().total }} €</p>
+</gog-popover>

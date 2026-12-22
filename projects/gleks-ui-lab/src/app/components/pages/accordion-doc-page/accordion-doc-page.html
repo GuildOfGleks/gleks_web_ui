@@ -120,6 +120,30 @@
         layout="wide"
       />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Sections with markup of their own <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        When the sections differ, declare each one as a <code>gog-accordion-panel</code> instead of
+        passing <code>items</code>. What is written straight in a panel is created at once; inside
+        <code>gogAccordionContent</code> it is created the first time the panel opens. A header
+        template inside a panel is for that panel alone.
+      </p>
+      <app-demo [component]="examples.panels" [source]="sources.accordionPanels" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        A form in steps — <code>[(openId)]</code> <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        <code>openId</code> is the one open section, or <code>null</code>. Here each step's button
+        opens the next. With <code>multi</code>, bind <code>openIds</code> instead.
+      </p>
+      <app-demo [component]="examples.steps" [source]="sources.accordionSteps" layout="wide" />
+    </article>
   </section>
 
   <section class="doc-section">
@@ -168,6 +192,9 @@
 
     <h3 class="doc-section__subtitle">Content slots</h3>
     <app-api-table [rows]="apiSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">gog-accordion-panel — Inputs</h3>
+    <app-api-table [rows]="panelInputs" kind="inputs" />
   </section>
 
   <app-global-config-note component="accordion" />

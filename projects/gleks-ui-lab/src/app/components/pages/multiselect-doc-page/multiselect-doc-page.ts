@@ -240,6 +240,14 @@ const API_INPUTS: readonly ApiRow[] = [
       'Renders only the option rows in view — about twenty in the DOM whatever the list holds. Off by default and never switched on at a row count: Ctrl+F finds only rendered rows and :last-child matches the last rendered one. aria-setsize/aria-posinset keep the announced count real.',
     since: '21.13.0',
   },
+  {
+    name: 'dataKey',
+    type: 'string',
+    default: "''",
+    description:
+      'With [optionValue]="null": the field that says which option a chosen object is, so one sent again by a server is still the chosen one.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -248,6 +256,13 @@ const API_OUTPUTS: readonly ApiRow[] = [
     type: 'TValue[]',
     description: 'Emitted when the selection changes. Comes from the value model input.',
   },
+  {
+    name: 'gogOpened',
+    type: 'void',
+    description: 'The panel opened, whatever opened it. A good moment to load options.',
+    since: '21.21.0',
+  },
+  { name: 'gogClosed', type: 'void', description: 'The panel closed.', since: '21.21.0' },
 ];
 
 const API_SLOTS: readonly ApiRow[] = [
@@ -278,6 +293,17 @@ const API_SLOTS: readonly ApiRow[] = [
   },
 ];
 
+const API_METHODS: readonly ApiRow[] = [
+  { name: 'focus(options?)', description: 'Focuses the field.', since: '21.21.0' },
+  {
+    name: 'openPanel() / closePanel()',
+    description: 'Opens and closes the panel.',
+    since: '21.21.0',
+  },
+  { name: 'resetFilter()', description: 'Clears the search box.', since: '21.21.0' },
+  { name: 'visibleOptions()', description: 'A signal: what the search leaves.', since: '21.21.0' },
+];
+
 @Component({
   selector: 'app-multiselect-doc-page',
   imports: [
@@ -296,6 +322,7 @@ export class MultiselectDocPage {
   protected readonly apiInputs = API_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
   protected readonly apiSlots = API_SLOTS;
+  protected readonly apiMethods = API_METHODS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'multiselect')?.tokens ?? [];
 

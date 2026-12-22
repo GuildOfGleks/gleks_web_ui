@@ -208,6 +208,13 @@
       </p>
       <app-demo [component]="examples.config" [source]="sources.inputfieldConfig" layout="fields" />
     </article>
+    <p class="doc-section__intro">
+      <strong>For amounts, use <a routerLink="/components/numberfield">gog-numberfield</a></strong>
+      <app-since version="21.21.0" />: it shows the locale's separators and always holds a number.
+      For several controls joined into one row,
+      <a routerLink="/components/input-group">gog-input-group</a>; the addons here are for one
+      field.
+    </p>
   </section>
 
   <section class="doc-section">
@@ -285,6 +292,9 @@
       <code>[data-gog-part="clear"]</code>. Prefer it to the internal <code>gog-input__*</code>
       classes, which may change.
     </p>
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
   </section>
 
   <app-global-config-note component="inputfield" />

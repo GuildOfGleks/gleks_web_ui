@@ -14,6 +14,8 @@ import { BadgeMaxExample } from '../../../examples/badge/badge-max/example';
 import { BadgeOverviewExample } from '../../../examples/badge/badge-overview/example';
 import { BadgePositionsExample } from '../../../examples/badge/badge-positions/example';
 import { BadgeZeroExample } from '../../../examples/badge/badge-zero/example';
+import { BadgeInlineExample } from '../../../examples/badge/badge-inline/example';
+import { BadgeInlineSizesExample } from '../../../examples/badge/badge-inline-sizes/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -32,9 +34,9 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'badgeVariant',
-    type: "'success' | 'danger' | 'warning' | 'info'",
+    type: "'success' | 'danger' | 'warning' | 'info' | 'neutral'",
     default: "'danger'",
-    description: 'Semantic color — the same four names gog-tag takes.',
+    description: 'Semantic color — the four names gog-tag takes, and neutral since 21.21.0.',
   },
   {
     name: 'badgeDot',
@@ -64,6 +66,45 @@ const API_INPUTS: readonly ApiRow[] = [
   },
 ];
 
+const COMPONENT_INPUTS: readonly ApiRow[] = [
+  {
+    name: 'value',
+    type: 'string | number | null | undefined',
+    default: 'null',
+    description: "null, undefined and '' show nothing; 0 is shown.",
+    since: '21.21.0',
+  },
+  {
+    name: 'variant',
+    type: 'GogBadgeVariant',
+    default: "'danger'",
+    description: "'success', 'danger', 'warning', 'info' or 'neutral'.",
+    since: '21.21.0',
+  },
+  {
+    name: 'size',
+    type: 'GogSize',
+    default: "'md'",
+    description: "'md' is 24px tall.",
+    since: '21.21.0',
+  },
+  { name: 'max', type: 'number', default: '99', description: 'Past it, 99+.', since: '21.21.0' },
+  {
+    name: 'dot',
+    type: 'boolean',
+    default: 'false',
+    description: 'A bare dot, of one size.',
+    since: '21.21.0',
+  },
+  {
+    name: 'ariaLabel',
+    type: 'string',
+    default: "''",
+    description: 'Read out in place of the value.',
+    since: '21.21.0',
+  },
+];
+
 @Component({
   selector: 'app-badge-doc-page',
   imports: [
@@ -80,6 +121,7 @@ const API_INPUTS: readonly ApiRow[] = [
 })
 export class BadgeDocPage {
   protected readonly apiInputs = API_INPUTS;
+  protected readonly componentInputs = COMPONENT_INPUTS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'badge')?.tokens ?? [];
 
@@ -92,8 +134,10 @@ export class BadgeDocPage {
     hosts: BadgeHostsExample,
     dot: BadgeDotExample,
     max: BadgeMaxExample,
+    inline: BadgeInlineExample,
+    inlineSizes: BadgeInlineSizesExample,
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { GogBadgeDirective } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogBadgeDirective],\n})\n```";
+    "```typescript\nimport { GogBadgeComponent, GogBadgeDirective } from '@guildofgleks/ui';\n\n@Component({\n  // ...\n  imports: [GogBadgeComponent, GogBadgeDirective],\n})\n```";
 }

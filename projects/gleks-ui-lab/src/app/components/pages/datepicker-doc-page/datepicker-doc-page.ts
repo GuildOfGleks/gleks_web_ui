@@ -26,6 +26,8 @@ import { DatepickerStatesExample } from '../../../examples/datepicker/datepicker
 import { DatepickerTimeExample } from '../../../examples/datepicker/datepicker-time/example';
 import { DatepickerTypingExample } from '../../../examples/datepicker/datepicker-typing/example';
 import { DatepickerWidthExample } from '../../../examples/datepicker/datepicker-width/example';
+import { DatepickerPrecisionExample } from '../../../examples/datepicker/datepicker-precision/example';
+import { DatepickerHighlightedExample } from '../../../examples/datepicker/datepicker-highlighted/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -176,6 +178,26 @@ const API_INPUTS: readonly ApiRow[] = [
     description:
       'Panel placement. appendToBody renders it into <body> so an overflow-clipped ancestor cannot cut it off.',
   },
+  {
+    name: 'precision',
+    type: "'day' | 'month' | 'year'",
+    default: "'day'",
+    description: 'What is picked. The value is the first day of it.',
+    since: '21.21.0',
+  },
+  {
+    name: 'highlightedDates',
+    type: '((date: Date) => boolean) | null',
+    default: 'null',
+    description: 'Days to mark; picking is unchanged.',
+    since: '21.21.0',
+  },
+  {
+    name: 'openCalendarLabel',
+    type: 'string | undefined',
+    default: "'Open calendar'",
+    description: "The calendar button's name. Unset, GOG_CONFIG.labels.openCalendar.",
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -307,6 +329,8 @@ export class DatepickerDocPage {
     floatLabel: DatepickerFloatLabelExample,
     forms: DatepickerFormsExample,
     config: DatepickerConfigExample,
+    precision: DatepickerPrecisionExample,
+    highlighted: DatepickerHighlightedExample,
   };
 
   protected readonly importSnippet =

@@ -12,6 +12,7 @@ import { PopoverFormExample } from '../../../examples/popover/popover-form/examp
 import { PopoverHeadingExample } from '../../../examples/popover/popover-heading/example';
 import { PopoverDirectionExample } from '../../../examples/popover/popover-direction/example';
 import { PopoverEventsExample } from '../../../examples/popover/popover-events/example';
+import { PopoverSharedExample } from '../../../examples/popover/popover-shared/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -46,12 +47,18 @@ const API_OUTPUTS: readonly ApiRow[] = [
 ];
 
 const API_METHODS: readonly ApiRow[] = [
-  { name: 'open(trigger: HTMLElement)', description: 'Opens the panel anchored to that element.' },
+  {
+    name: 'open(trigger: HTMLElement | Event)',
+    description: 'Opens the panel anchored to that element.',
+  },
   {
     name: 'close(restoreFocus?: boolean)',
     description: 'Closes it, and says whether focus goes back to the trigger.',
   },
-  { name: 'toggle(trigger: HTMLElement)', description: 'What the trigger directive calls.' },
+  {
+    name: 'toggle(trigger: HTMLElement | Event)',
+    description: 'What the trigger directive calls.',
+  },
   {
     name: 'isOpenFrom(trigger: HTMLElement)',
     description: 'Whether trigger is the element the popover is open from.',
@@ -97,6 +104,7 @@ export class PopoverDocPage {
     heading: PopoverHeadingExample,
     direction: PopoverDirectionExample,
     events: PopoverEventsExample,
+    shared: PopoverSharedExample,
   };
 
   protected readonly importSnippet = [

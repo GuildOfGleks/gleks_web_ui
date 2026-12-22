@@ -1012,6 +1012,14 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description:
           'Float-label geometry, derived from the shared --gog-field-float-label-* scale.',
       },
+      {
+        name: '--gog-autocomplete-chevron-color / -chevron-hover-color / -chevron-icon-ratio',
+        description: 'The button of showDropdownButton.',
+      },
+      {
+        name: '--gog-autocomplete-footer-padding / -footer-color / -footer-font-size / -footer-line-height',
+        description: 'The gogAutocompleteFooter.',
+      },
     ],
   },
   {
@@ -1043,6 +1051,11 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description:
           'Where the badge anchors, in from the host’s box corner (0 for a box), and the dot’s own overhang (the shared offset by default). A round gog-avatar sets both on itself, so a count sits on the edge of its circle and a dot is centred on it.',
       },
+      {
+        name: '--gog-badge-{size}-size / -{size}-font-size / -{size}-padding-inline',
+        description: 'gog-badge, per size (xsm/sm/md/lg).',
+      },
+      { name: '--gog-badge-neutral-bg / -neutral-color', description: 'The neutral variant.' },
     ],
   },
   {
@@ -2310,6 +2323,10 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       {
         name: '--gog-toast-stack-peek / -stack-scale-step / -stack-expanded-gap',
         description: 'Card-stack geometry when several toasts are visible at once.',
+      },
+      {
+        name: '--gog-toast-title-font-size / -title-font-weight / -title-line-height',
+        description: 'The title over the message.',
       },
     ],
   },

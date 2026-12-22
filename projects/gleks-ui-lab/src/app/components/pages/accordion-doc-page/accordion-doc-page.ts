@@ -15,6 +15,8 @@ import { AccordionOverlayExample } from '../../../examples/accordion/accordion-o
 import { AccordionOverviewExample } from '../../../examples/accordion/accordion-overview/example';
 import { AccordionSizesExample } from '../../../examples/accordion/accordion-sizes/example';
 import { AccordionTemplatesExample } from '../../../examples/accordion/accordion-templates/example';
+import { AccordionPanelsExample } from '../../../examples/accordion/accordion-panels/example';
+import { AccordionStepsExample } from '../../../examples/accordion/accordion-steps/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -25,9 +27,10 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg'",
+    type: 'GogSize | undefined',
     default: "'lg'",
-    description: 'Header/body padding, font size, and chevron size.',
+    description:
+      'Header/body padding, font size, and chevron size. Unset, GOG_CONFIG.accordion.size.',
   },
   {
     name: 'expandFirst',
@@ -85,6 +88,13 @@ const API_INPUTS: readonly ApiRow[] = [
       'Press ripple on each item header. Unset, falls back to GOG_CONFIG.ripple.enabled, which is off by default; setting it here wins over the app-wide value in both directions.',
     since: '21.6.1',
   },
+  {
+    name: 'openId',
+    type: 'string | number | null (model)',
+    default: 'null',
+    description: 'The one open section. Bind this or openIds; with multi, openIds.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -120,6 +130,25 @@ const API_SLOTS: readonly ApiRow[] = [
   },
 ];
 
+const PANEL_INPUTS: readonly ApiRow[] = [
+  {
+    name: 'panelId',
+    type: 'string | number | undefined',
+    default: 'generated',
+    description:
+      "The name openId and openIds use. id, class and data-* stay yours: the panel is the row's own element.",
+    since: '21.21.0',
+  },
+  {
+    name: 'title',
+    type: 'string',
+    default: "''",
+    description: "The header's text, unless a gogAccordionHeader replaces it.",
+    since: '21.21.0',
+  },
+  { name: 'disabled', type: 'boolean', default: 'false', description: '', since: '21.21.0' },
+];
+
 @Component({
   selector: 'app-accordion-doc-page',
   imports: [
@@ -138,6 +167,7 @@ export class AccordionDocPage {
   protected readonly apiInputs = API_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
   protected readonly apiSlots = API_SLOTS;
+  protected readonly panelInputs = PANEL_INPUTS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'accordion')?.tokens ?? [];
 
@@ -151,6 +181,8 @@ export class AccordionDocPage {
     templates: AccordionTemplatesExample,
     overlay: AccordionOverlayExample,
     headingLevel: AccordionHeadingLevelExample,
+    panels: AccordionPanelsExample,
+    steps: AccordionStepsExample,
   };
 
   protected readonly importSnippet =

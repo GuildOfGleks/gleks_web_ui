@@ -213,6 +213,13 @@ const API_INPUTS: readonly ApiRow[] = [
     default: "'Show password' / 'Hide password'",
     description: 'Accessible labels for the built-in password reveal toggle.',
   },
+  {
+    name: 'ariaLabel',
+    type: 'string',
+    default: "''",
+    description: 'Names a field with no visible label; ignored beside one.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -237,6 +244,10 @@ const API_SLOTS: readonly ApiRow[] = [
   },
 ];
 
+const API_METHODS: readonly ApiRow[] = [
+  { name: 'focus(options?)', description: 'Focuses the field.', since: '21.21.0' },
+];
+
 @Component({
   selector: 'app-inputfield-doc-page',
   imports: [
@@ -255,6 +266,7 @@ export class InputfieldDocPage {
   protected readonly apiInputs = API_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
   protected readonly apiSlots = API_SLOTS;
+  protected readonly apiMethods = API_METHODS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'input-field')?.tokens ?? [];
 

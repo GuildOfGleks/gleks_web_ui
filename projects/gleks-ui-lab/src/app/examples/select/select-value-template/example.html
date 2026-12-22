@@ -1,0 +1,8 @@
+<gog-select label="Status" [options]="statuses" [(value)]="status">
+  <ng-template gogDropdownValue [gogDropdownValueTypeOf]="statuses" let-option let-label="label">
+    <gog-tag size="sm" [variant]="option.variant">{{ label }}</gog-tag>
+  </ng-template>
+  <ng-template gogDropdownOption [gogDropdownOptionTypeOf]="statuses" let-option let-label="label">
+    <gog-tag size="sm" [variant]="option.variant">{{ label }}</gog-tag>
+  </ng-template>
+</gog-select>

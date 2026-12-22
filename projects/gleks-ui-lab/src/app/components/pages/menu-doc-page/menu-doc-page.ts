@@ -14,6 +14,7 @@ import { MenuManyTriggersExample } from '../../../examples/menu/menu-many-trigge
 import { MenuLongExample } from '../../../examples/menu/menu-long/example';
 import { MenuOverviewExample } from '../../../examples/menu/menu-overview/example';
 import { MenuRowActionsExample } from '../../../examples/menu/menu-row-actions/example';
+import { MenuSubmenuExample } from '../../../examples/menu/menu-submenu/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -53,7 +54,7 @@ const API_OUTPUTS: readonly ApiRow[] = [
 
 const API_METHODS: readonly ApiRow[] = [
   {
-    name: "open(trigger: HTMLElement, focus?: 'first' | 'last')",
+    name: "open(trigger: HTMLElement | Event, focus?: 'first' | 'last')",
     description: 'Opens anchored to that element, focusing the first item — or the last.',
   },
   {
@@ -66,7 +67,10 @@ const API_METHODS: readonly ApiRow[] = [
       'Opens at a point of the viewport instead of under a trigger, and closes when the page scrolls. For a right-click, gog-context-menu does this for you.',
     since: '21.20.0',
   },
-  { name: 'toggle(trigger: HTMLElement)', description: 'What the trigger directive calls.' },
+  {
+    name: 'toggle(trigger: HTMLElement | Event)',
+    description: 'What the trigger directive calls.',
+  },
   {
     name: 'isOpenFrom(trigger: HTMLElement)',
     description: 'True while that element is the one the menu is currently open from.',
@@ -147,5 +151,6 @@ export class MenuDocPage {
     rowActions: MenuRowActionsExample,
     direction: MenuDirectionExample,
     manyTriggers: MenuManyTriggersExample,
+    submenu: MenuSubmenuExample,
   };
 }

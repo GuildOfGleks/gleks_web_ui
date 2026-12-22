@@ -105,6 +105,23 @@
       </p>
       <app-demo [component]="examples.config" [source]="sources.paginatorConfig" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        One event to load rows from — <code>gogPaginate</code> <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        <code>&#123; page, pageSize, first &#125;</code>, <code>first</code> being the 0-based index
+        of the page's first row. It comes once for a press, a new page size or
+        <code>goTo(page)</code>, and not when your app sets <code>page</code>. The two models' own
+        events both fire when a new size returns to page 1.
+      </p>
+      <app-demo
+        [component]="examples.paginate"
+        [source]="sources.paginatorPaginate"
+        layout="wide"
+      />
+    </article>
   </section>
 
   <section class="doc-section">
@@ -140,6 +157,9 @@
 
     <h3 class="doc-section__subtitle">Outputs</h3>
     <app-api-table [rows]="apiOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
   </section>
 
   <app-global-config-note component="paginator" />

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
 import { RouterLink } from '@angular/router';
 import { ApiTableComponent, type ApiRow } from '../../shared/api-table/api-table';
 import { DemoComponent } from '../../shared/demo/demo';
@@ -14,6 +15,7 @@ import { ToastDurationExample } from '../../../examples/toast/toast-duration/exa
 import { ToastOverviewExample } from '../../../examples/toast/toast-overview/example';
 import { ToastStatesExample } from '../../../examples/toast/toast-states/example';
 import { ToastTypesExample } from '../../../examples/toast/toast-types/example';
+import { ToastGroupExample } from '../../../examples/toast/toast-group/example';
 
 const CONFIG_OPTIONS: readonly ApiRow[] = [
   { name: 'message', type: 'string', default: 'required', description: 'The toast text.' },
@@ -70,6 +72,20 @@ const CONFIG_OPTIONS: readonly ApiRow[] = [
     description:
       "Toasts sharing a dedupe key collapse into one instance instead of stacking duplicates — calling show() again just bumps its revision and restarts the timer. Pass '' to opt a specific call out of deduping.",
   },
+  {
+    name: 'title',
+    type: 'string',
+    default: 'undefined',
+    description: 'A line over the message, and read out before it.',
+    since: '21.21.0',
+  },
+  {
+    name: 'group',
+    type: 'string',
+    default: 'undefined',
+    description: 'A name shared by toasts that dismissAll(group) clears together.',
+    since: '21.21.0',
+  },
 ];
 
 const SERVICE_METHODS: readonly ApiRow[] = [
@@ -97,6 +113,11 @@ const SERVICE_METHODS: readonly ApiRow[] = [
     default: '',
     description: 'Dismisses every visible toast, including sticky ones.',
   },
+  {
+    name: 'dismissAll(group?: string)',
+    description: 'Clears the toasts of one group, or all of them with no argument.',
+    since: '21.21.0',
+  },
 ];
 
 const CONTAINER_INPUTS: readonly ApiRow[] = [
@@ -111,7 +132,14 @@ const CONTAINER_INPUTS: readonly ApiRow[] = [
 
 @Component({
   selector: 'app-toast-doc-page',
-  imports: [ApiTableComponent, DemoComponent, GlobalConfigNote, MarkdownComponent, RouterLink],
+  imports: [
+    SinceBadgeComponent,
+    ApiTableComponent,
+    DemoComponent,
+    GlobalConfigNote,
+    MarkdownComponent,
+    RouterLink,
+  ],
   templateUrl: './toast-doc-page.html',
   styleUrl: './toast-doc-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -133,6 +161,7 @@ export class ToastDocPage {
     duration: ToastDurationExample,
     actions: ToastActionsExample,
     dedupe: ToastDedupeExample,
+    group: ToastGroupExample,
   };
 
   protected readonly importSnippet =

@@ -137,6 +137,13 @@ const API_INPUTS: readonly ApiRow[] = [
     default: 'true',
     description: 'Fills its container by default. Set false to shrink to content width instead.',
   },
+  {
+    name: 'ariaLabel',
+    type: 'string',
+    default: "''",
+    description: 'Names a field with no visible label; ignored beside one.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -146,6 +153,10 @@ const API_OUTPUTS: readonly ApiRow[] = [
     description:
       'Emitted on every edit, and by the clear button. Comes from the value model input.',
   },
+];
+
+const API_METHODS: readonly ApiRow[] = [
+  { name: 'focus(options?)', description: 'Focuses the field.', since: '21.21.0' },
 ];
 
 @Component({
@@ -159,6 +170,7 @@ export class TextareaDocPage {
   protected readonly apiInputs = API_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
   // gog-textarea paints with the same --gog-input-* tokens as gog-inputfield — no separate section.
+  protected readonly apiMethods = API_METHODS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'input-field')?.tokens ?? [];
 

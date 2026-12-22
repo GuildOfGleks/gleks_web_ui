@@ -240,6 +240,13 @@
       <code>styles/button.css</code>, pulled in by <code>index.css</code>, because emulated
       encapsulation cannot reach an element declared in <em>your</em> template.
     </p>
+    <p class="doc-section__intro">
+      <strong
+        >A <code>routerLink</code> or <code>href</code> on <code>&lt;gog-button&gt;</code> is a
+        mistake</strong
+      >, and dev mode says so since <app-since version="21.21.0" inline />: it makes a second tab
+      stop that is no link. Write <code>&lt;a gogButton routerLink="…"&gt;</code>.
+    </p>
   </section>
 
   <section class="doc-section">

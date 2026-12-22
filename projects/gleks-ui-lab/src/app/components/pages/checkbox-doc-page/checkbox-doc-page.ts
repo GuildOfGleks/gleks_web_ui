@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
 import { RouterLink } from '@angular/router';
 import { ApiTableComponent, type ApiRow } from '../../shared/api-table/api-table';
 import { DemoComponent } from '../../shared/demo/demo';
@@ -16,6 +17,7 @@ import { CheckboxLabelsExample } from '../../../examples/checkbox/checkbox-label
 import { CheckboxOverviewExample } from '../../../examples/checkbox/checkbox-overview/example';
 import { CheckboxSelectAllExample } from '../../../examples/checkbox/checkbox-select-all/example';
 import { CheckboxStatesExample } from '../../../examples/checkbox/checkbox-states/example';
+import { CheckboxGroupExample } from '../../../examples/checkbox/checkbox-group/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -66,6 +68,14 @@ const API_INPUTS: readonly ApiRow[] = [
     default: 'false',
     description: 'Stretches the checkbox row to fill its container.',
   },
+  {
+    name: 'value',
+    type: 'unknown',
+    default: 'undefined',
+    description:
+      'Set, the checkbox belongs to a group: its control holds an array, and it adds or takes away this value.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -87,7 +97,14 @@ const API_SLOTS: readonly ApiRow[] = [
 
 @Component({
   selector: 'app-checkbox-doc-page',
-  imports: [ApiTableComponent, DemoComponent, GlobalConfigNote, MarkdownComponent, RouterLink],
+  imports: [
+    SinceBadgeComponent,
+    ApiTableComponent,
+    DemoComponent,
+    GlobalConfigNote,
+    MarkdownComponent,
+    RouterLink,
+  ],
   templateUrl: './checkbox-doc-page.html',
   styleUrl: './checkbox-doc-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -111,6 +128,7 @@ export class CheckboxDocPage {
     binding: CheckboxBindingExample,
     forms: CheckboxFormsExample,
     config: CheckboxConfigExample,
+    group: CheckboxGroupExample,
   };
 
   protected readonly importSnippet =

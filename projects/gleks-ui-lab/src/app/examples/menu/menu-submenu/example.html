@@ -1,0 +1,14 @@
+<gog-button variant="outline" [gogMenuTrigger]="file">File</gog-button>
+<gog-menu #file ariaLabel="File">
+  <button gogMenuItem (click)="last.set('Save')">Save</button>
+  <button gogMenuItem [gogMenuTrigger]="exportTo">Export</button>
+</gog-menu>
+<gog-menu #exportTo ariaLabel="Export">
+  <button gogMenuItem (click)="last.set('PDF')">PDF</button>
+  <button gogMenuItem [gogMenuTrigger]="image">Image</button>
+</gog-menu>
+<gog-menu #image ariaLabel="Image">
+  <button gogMenuItem (click)="last.set('PNG')">PNG</button>
+  <button gogMenuItem (click)="last.set('SVG')">SVG</button>
+</gog-menu>
+<span>last action: {{ last() }}</span>

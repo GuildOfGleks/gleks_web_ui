@@ -105,6 +105,18 @@
       </p>
       <app-demo [component]="examples.dedupe" [source]="sources.toastDedupe" layout="row" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        A title, and clearing a group <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        <code>title</code> stands over the message. Toasts shown with one <code>group</code> are
+        cleared together by <code>dismissAll(group)</code>, and the rest stay; with no argument it
+        still clears everything.
+      </p>
+      <app-demo [component]="examples.group" [source]="sources.toastGroup" layout="row" />
+    </article>
   </section>
 
   <section class="doc-section">

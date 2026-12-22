@@ -1,17 +1,17 @@
 <div class="badge-doc">
   <header class="badge-doc__hero">
-    <p class="badge-doc__eyebrow">gogBadge</p>
+    <p class="badge-doc__eyebrow">gog-badge, gogBadge</p>
     <h1 class="badge-doc__title font-heading">Badge</h1>
     <p class="badge-doc__lead">
-      A count or status dot pinned to the corner of another element. A
-      <strong>directive, not a component</strong> — it decorates a button, an icon or an avatar
-      without wrapping it, so the host's own layout is untouched.
+      A count, a short mark or a dot. <code>gog-badge</code> <app-since version="21.21.0" /> stands
+      in a line of text: a heading, a tab, a table cell. The <code>gogBadge</code> directive pins
+      one to the corner of a button, an icon or an avatar without wrapping it.
     </p>
   </header>
 
   <section class="doc-section">
     <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
-    <p class="doc-section__intro">Import the directive and put it on the element to decorate.</p>
+    <p class="doc-section__intro">Import the component, the directive, or both.</p>
     <app-markdown [markdown]="importSnippet" />
 
     <p class="doc-section__intro">Basic usage:</p>
@@ -22,6 +22,31 @@
         layout="overhang"
       />
     </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="inline" class="doc-section__title font-heading">
+      In a line of text — <code>gog-badge</code> <app-since version="21.21.0" />
+    </h2>
+    <div class="demo-card">
+      <app-demo [component]="examples.inline" [source]="sources.badgeInline" layout="rows" />
+    </div>
+    <p class="doc-section__intro">
+      The default is red, for a count that needs attention; <code>variant="neutral"</code> is for a
+      plain one. <strong>A zero is shown</strong>, unlike in the directive; <code>null</code> and
+      <code>''</code> show nothing and take no room. To say a status in words use a
+      <a routerLink="/components/tag">gog-tag</a>.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes and variants <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">Four sizes, and the four statuses with <code>neutral</code>.</p>
+      <app-demo
+        [component]="examples.inlineSizes"
+        [source]="sources.badgeInlineSizes"
+        layout="rows"
+      />
+    </article>
   </section>
 
   <section class="doc-section">
@@ -151,7 +176,10 @@
   <section class="doc-section">
     <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
 
-    <h3 class="doc-section__subtitle">Inputs</h3>
+    <h3 class="doc-section__subtitle">gog-badge — Inputs</h3>
+    <app-api-table [rows]="componentInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gogBadge — Inputs</h3>
     <app-api-table [rows]="apiInputs" kind="inputs" />
   </section>
 

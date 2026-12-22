@@ -1,0 +1,14 @@
+<gog-accordion size="md">
+  <gog-accordion-panel title="Contact">
+    <gog-inputfield label="Email" type="email" />
+  </gog-accordion-panel>
+  <gog-accordion-panel panelId="delivery">
+    <ng-template gogAccordionHeader>
+      <span>Delivery <gog-tag size="xsm">New</gog-tag></span>
+    </ng-template>
+    <ng-template gogAccordionContent>
+      <gog-checkbox label="Leave it at the door" />
+    </ng-template>
+  </gog-accordion-panel>
+  <gog-accordion-panel title="Gift wrapping" disabled>Not available.</gog-accordion-panel>
+</gog-accordion>

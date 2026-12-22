@@ -135,6 +135,16 @@
       </p>
       <app-demo [component]="examples.config" [source]="sources.checkboxConfig" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Several on one array <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        Give each checkbox a <code>value</code> and bind them all to one control holding an array:
+        each adds or removes its own. A press makes a new array and never changes the old one. Bind
+        ids rather than objects made on the spot, since objects are compared by identity.
+      </p>
+      <app-demo [component]="examples.group" [source]="sources.checkboxGroup" layout="fields" />
+    </article>
   </section>
 
   <section class="doc-section">

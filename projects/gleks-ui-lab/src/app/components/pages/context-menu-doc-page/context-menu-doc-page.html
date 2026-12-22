@@ -50,6 +50,11 @@
       </p>
       <app-demo [component]="examples.openAt" [source]="sources.contextMenuOpenAt" layout="row" />
     </article>
+    <p class="doc-section__intro">
+      On a table, <code>[gogContextMenuResolve]="table.rowOf"</code> hands the menu the row that was
+      pressed: see <a routerLink="/components/table" fragment="row-menu">the Table page</a>. A tree
+      has <code>nodeOf</code> for the same.
+    </p>
   </section>
   <section class="doc-section">
     <h2 id="touch" class="doc-section__title font-heading">Long press</h2>

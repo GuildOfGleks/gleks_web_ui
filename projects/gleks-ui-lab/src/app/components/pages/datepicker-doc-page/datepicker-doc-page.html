@@ -265,6 +265,36 @@
       </p>
       <app-demo [component]="examples.config" [source]="sources.datepickerConfig" layout="fields" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A month, or a year <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>precision</code> says what is picked. The value is still a <code>Date</code>, the
+        first day of the month or year. <strong>So is a range's <code>end</code></strong
+        >: filter to the end of that month, not to <code>end</code>. The title over the days opens
+        the year's months, and the year opens a decade, whatever the precision.
+      </p>
+      <app-demo
+        [component]="examples.precision"
+        [source]="sources.datepickerPrecision"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Marked days — <code>highlightedDates</code> <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        A predicate for days to wash with the range's colour: days with a booking, say. They are
+        picked like any other.
+      </p>
+      <app-demo
+        [component]="examples.highlighted"
+        [source]="sources.datepickerHighlighted"
+        layout="fields"
+      />
+    </article>
   </section>
 
   <section class="doc-section">

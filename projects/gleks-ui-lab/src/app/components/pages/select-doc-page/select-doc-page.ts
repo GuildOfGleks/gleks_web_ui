@@ -22,6 +22,8 @@ import { SelectSlotsExample } from '../../../examples/select/select-slots/exampl
 import { SelectStatesExample } from '../../../examples/select/select-states/example';
 import { SelectVirtualizeExample } from '../../../examples/select/select-virtualize/example';
 import { SelectWidthExample } from '../../../examples/select/select-width/example';
+import { SelectStringsExample } from '../../../examples/select/select-strings/example';
+import { SelectValueTemplateExample } from '../../../examples/select/select-value-template/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -219,6 +221,14 @@ const API_INPUTS: readonly ApiRow[] = [
       'Renders only the option rows in view — about twenty in the DOM whatever the list holds. Off by default and never switched on at a row count: Ctrl+F finds only rendered rows and :last-child matches the last rendered one. aria-setsize/aria-posinset keep the announced count real.',
     since: '21.13.0',
   },
+  {
+    name: 'dataKey',
+    type: 'string',
+    default: "''",
+    description:
+      'With [optionValue]="null": the field that says which option a chosen object is, so one sent again by a server is still the chosen one.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -228,6 +238,13 @@ const API_OUTPUTS: readonly ApiRow[] = [
     description:
       'Emitted when the selection changes — a pick, the clear button, or a forms write. Comes from the value model input.',
   },
+  {
+    name: 'gogOpened',
+    type: 'void',
+    description: 'The panel opened, whatever opened it. A good moment to load options.',
+    since: '21.21.0',
+  },
+  { name: 'gogClosed', type: 'void', description: 'The panel closed.', since: '21.21.0' },
 ];
 
 const API_SLOTS: readonly ApiRow[] = [
@@ -251,6 +268,24 @@ const API_SLOTS: readonly ApiRow[] = [
       'Replaces the trigger chevron. The library turns only its own; a custom one draws its state from open.',
     since: '21.15.0',
   },
+  {
+    name: 'gogDropdownValue',
+    type: '$implicit: TOption, label',
+    description:
+      'What the closed field shows for the chosen option. Bind gogDropdownValueTypeOf to the options to type it.',
+    since: '21.21.0',
+  },
+];
+
+const API_METHODS: readonly ApiRow[] = [
+  { name: 'focus(options?)', description: 'Focuses the field.', since: '21.21.0' },
+  {
+    name: 'openPanel() / closePanel()',
+    description: 'Opens and closes the panel.',
+    since: '21.21.0',
+  },
+  { name: 'resetFilter()', description: 'Clears the search box.', since: '21.21.0' },
+  { name: 'visibleOptions()', description: 'A signal: what the search leaves.', since: '21.21.0' },
 ];
 
 @Component({
@@ -271,6 +306,7 @@ export class SelectDocPage {
   protected readonly apiInputs = API_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
   protected readonly apiSlots = API_SLOTS;
+  protected readonly apiMethods = API_METHODS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'select')?.tokens ?? [];
 
@@ -291,6 +327,8 @@ export class SelectDocPage {
     floatLabel: SelectFloatLabelExample,
     forms: SelectFormsExample,
     config: SelectConfigExample,
+    strings: SelectStringsExample,
+    valueTemplate: SelectValueTemplateExample,
   };
 
   protected readonly importSnippet =

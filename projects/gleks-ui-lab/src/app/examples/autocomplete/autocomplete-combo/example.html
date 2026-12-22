@@ -1,0 +1,13 @@
+<gog-autocomplete #field label="City" showDropdownButton [options]="cities()" [(value)]="city">
+  <ng-template gogAutocompleteFooter let-query>
+    <gog-button
+      size="sm"
+      variant="ghost"
+      [disabled]="!query"
+      (gogClick)="add(query); field.closePanel()"
+    >
+      Add "{{ query }}"
+    </gog-button>
+  </ng-template>
+</gog-autocomplete>
+<p>value: {{ city() ?? 'null' }}</p>

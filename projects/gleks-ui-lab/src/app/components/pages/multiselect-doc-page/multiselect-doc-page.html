@@ -230,6 +230,10 @@
         layout="fields"
       />
     </article>
+    <p class="doc-section__intro">
+      <code>options</code> may be plain strings or numbers as well as objects, since
+      <app-since version="21.21.0" inline />.
+    </p>
   </section>
 
   <section class="doc-section">
@@ -270,6 +274,9 @@
 
     <h3 class="doc-section__subtitle">Content slots</h3>
     <app-api-table [rows]="apiSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
   </section>
 
   <app-global-config-note component="multiselect" />

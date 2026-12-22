@@ -1,0 +1,11 @@
+<gog-paginator
+  #pages
+  showPageSizeSelect
+  [totalRecords]="240"
+  [(page)]="page"
+  (gogPaginate)="last.set($event)"
+/>
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="pages.goTo(7)">goTo(7)</gog-button>
+</div>
+<p>gogPaginate: {{ last() | json }}</p>

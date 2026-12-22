@@ -152,6 +152,21 @@
       </p>
       <app-demo [component]="examples.config" [source]="sources.calendarConfig" layout="row" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Several days <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>selectionMode="multiple"</code> keeps separate days in <code>[(dates)]</code>,
+        earliest first. A press adds a day and a second press takes it back. <code>value</code> and
+        <code>gogDateSelect</code> are not used.
+        <a routerLink="/components/datepicker">gog-datepicker</a> has no such mode.
+      </p>
+      <app-demo
+        [component]="examples.multiple"
+        [source]="sources.calendarMultiple"
+        layout="block"
+      />
+    </article>
   </section>
 
   <section class="doc-section">

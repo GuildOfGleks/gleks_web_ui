@@ -1,0 +1,9 @@
+<gog-accordion size="md" [(openId)]="step">
+  <gog-accordion-panel panelId="contact" title="1. Contact">
+    <gog-button size="sm" (gogClick)="step.set('payment')">Continue to payment</gog-button>
+  </gog-accordion-panel>
+  <gog-accordion-panel panelId="payment" title="2. Payment">
+    <gog-button size="sm" (gogClick)="step.set(null)">Done</gog-button>
+  </gog-accordion-panel>
+</gog-accordion>
+<p>openId: {{ step() ?? 'null' }}</p>

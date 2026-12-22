@@ -73,6 +73,17 @@
       </p>
       <app-demo [component]="examples.forms" [source]="sources.ratingForms" layout="fields" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Halves — <code>allowHalf</code> <app-since version="21.21.0" />
+      </h3>
+      <p class="demo-card__meta">
+        Each star's leading half is a score of its own, and an arrow key moves by half. A half is
+        half as wide to press, so prefer <code>size="lg"</code> on a phone.
+      </p>
+      <app-demo [component]="examples.half" [source]="sources.ratingHalf" layout="block" />
+    </article>
   </section>
 
   <section class="doc-section">

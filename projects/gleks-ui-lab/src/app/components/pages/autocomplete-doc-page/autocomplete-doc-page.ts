@@ -27,6 +27,7 @@ import { AutocompleteSizesExample } from '../../../examples/autocomplete/autocom
 import { AutocompleteStatesExample } from '../../../examples/autocomplete/autocomplete-states/example';
 import { AutocompleteVirtualizeExample } from '../../../examples/autocomplete/autocomplete-virtualize/example';
 import { AutocompleteWidthExample } from '../../../examples/autocomplete/autocomplete-width/example';
+import { AutocompleteComboExample } from '../../../examples/autocomplete/autocomplete-combo/example';
 
 const OWN_INPUTS: readonly ApiRow[] = [
   {
@@ -104,6 +105,14 @@ const OWN_INPUTS: readonly ApiRow[] = [
       'Renders only the suggestion rows in view — about twenty in the DOM whatever the list holds. Off by default and never switched on at a row count: Ctrl+F finds only rendered rows and :last-child matches the last rendered one. aria-setsize/aria-posinset keep the announced count real.',
     since: '21.13.0',
   },
+  {
+    name: 'showDropdownButton',
+    type: 'boolean | undefined',
+    default: 'false',
+    description:
+      'A chevron button that shows the whole list. Unset, GOG_CONFIG.autocomplete.showDropdownButton.',
+    since: '21.21.0',
+  },
 ];
 
 const SHARED_INPUTS: readonly ApiRow[] = [
@@ -175,6 +184,14 @@ const SHARED_INPUTS: readonly ApiRow[] = [
     description:
       'Panel placement. appendToBody renders it into <body> so an overflow-clipped ancestor cannot cut it off.',
   },
+  {
+    name: 'dataKey',
+    type: 'string',
+    default: "''",
+    description:
+      'With [optionValue]="null": the field that says which option a chosen object is, so one sent again by a server is still the chosen one.',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -195,6 +212,13 @@ const API_OUTPUTS: readonly ApiRow[] = [
     type: 'TValue',
     description: 'Emitted when the selection changes. Comes from the value model input.',
   },
+  {
+    name: 'gogOpened',
+    type: 'void',
+    description: 'The panel opened, whatever opened it. A good moment to load options.',
+    since: '21.21.0',
+  },
+  { name: 'gogClosed', type: 'void', description: 'The panel closed.', since: '21.21.0' },
 ];
 
 const API_SLOTS: readonly ApiRow[] = [
@@ -209,6 +233,21 @@ const API_SLOTS: readonly ApiRow[] = [
     description:
       'Bind the same array as options and $implicit is typed as its element instead of unknown. Never read at runtime; left unbound, the template compiles exactly as before.',
     since: '21.15.0',
+  },
+  {
+    name: 'gogAutocompleteFooter',
+    type: '$implicit: the text in the field',
+    description: 'Markup under the options that stays while they scroll.',
+    since: '21.21.0',
+  },
+];
+
+const API_METHODS: readonly ApiRow[] = [
+  { name: 'focus(options?)', description: 'Focuses the field.', since: '21.21.0' },
+  {
+    name: 'openPanel() / closePanel()',
+    description: 'Opens and closes the panel.',
+    since: '21.21.0',
   },
 ];
 
@@ -231,6 +270,7 @@ export class AutocompleteDocPage {
   protected readonly sharedInputs = SHARED_INPUTS;
   protected readonly apiOutputs = API_OUTPUTS;
   protected readonly apiSlots = API_SLOTS;
+  protected readonly apiMethods = API_METHODS;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'autocomplete')?.tokens ?? [];
 
@@ -256,6 +296,7 @@ export class AutocompleteDocPage {
     loadMore: AutocompleteLoadMoreExample,
     appendToBody: AutocompleteAppendToBodyExample,
     virtualize: AutocompleteVirtualizeExample,
+    combo: AutocompleteComboExample,
   };
 
   protected readonly importSnippet =

@@ -1,0 +1,4 @@
+@for (tag of tags; track tag.id) {
+  <gog-checkbox [label]="tag.name" [value]="tag.id" [formControl]="chosen" />
+}
+<p>value: {{ chosen.value | json }}</p>

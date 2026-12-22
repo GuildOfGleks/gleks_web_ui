@@ -13,6 +13,7 @@ import { RatingReadonlyExample } from '../../../examples/rating/rating-readonly/
 import { RatingClearableExample } from '../../../examples/rating/rating-clearable/example';
 import { RatingStatesExample } from '../../../examples/rating/rating-states/example';
 import { RatingFormsExample } from '../../../examples/rating/rating-forms/example';
+import { RatingHalfExample } from '../../../examples/rating/rating-half/example';
 
 const RATING_INPUTS: readonly ApiRow[] = [
   {
@@ -75,6 +76,13 @@ const RATING_INPUTS: readonly ApiRow[] = [
     default: "'md'",
     description: 'Unset, GOG_CONFIG.control.size.',
   },
+  {
+    name: 'allowHalf',
+    type: 'boolean',
+    default: 'false',
+    description: 'Lets the reader give half a star.',
+    since: '21.21.0',
+  },
 ];
 
 @Component({
@@ -104,6 +112,7 @@ export class RatingDocPage {
     clearable: RatingClearableExample,
     states: RatingStatesExample,
     forms: RatingFormsExample,
+    half: RatingHalfExample,
   };
 
   protected readonly importSnippet = [

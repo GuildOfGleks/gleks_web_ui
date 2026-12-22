@@ -18,6 +18,7 @@ import { CalendarOverviewExample } from '../../../examples/calendar/calendar-ove
 import { CalendarSizesExample } from '../../../examples/calendar/calendar-sizes/example';
 import { CalendarTimeExample } from '../../../examples/calendar/calendar-time/example';
 import { CalendarWidthExample } from '../../../examples/calendar/calendar-width/example';
+import { CalendarMultipleExample } from '../../../examples/calendar/calendar-multiple/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -134,6 +135,27 @@ const API_INPUTS: readonly ApiRow[] = [
       "Accessible names for the time section's three spinners (with showTime). Also settable app-wide via GOG_CONFIG.labels.",
     since: '21.3.2',
   },
+  {
+    name: 'precision',
+    type: "'day' | 'month' | 'year'",
+    default: "'day'",
+    description: 'What is picked. The value is the first day of it.',
+    since: '21.21.0',
+  },
+  {
+    name: 'highlightedDates',
+    type: '((date: Date) => boolean) | null',
+    default: 'null',
+    description: 'Days to mark; picking is unchanged.',
+    since: '21.21.0',
+  },
+  {
+    name: 'dates',
+    type: 'readonly Date[] (model)',
+    default: '[]',
+    description: 'The chosen days, with selectionMode="multiple".',
+    since: '21.21.0',
+  },
 ];
 
 const API_OUTPUTS: readonly ApiRow[] = [
@@ -183,6 +205,7 @@ export class CalendarDocPage {
     labels: CalendarLabelsExample,
     width: CalendarWidthExample,
     config: CalendarConfigExample,
+    multiple: CalendarMultipleExample,
   };
 
   protected readonly importSnippet =

@@ -218,6 +218,21 @@
         layout="fields"
       />
     </article>
+    <p class="doc-section__intro">
+      <code>options</code> may be plain strings or numbers as well as objects, since
+      <app-since version="21.21.0" inline />.
+    </p>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A combo box, with a footer <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>showDropdownButton</code> adds a chevron that shows the whole list.
+        <code>gogAutocompleteFooter</code> is markup under the options that stays in sight;
+        <code>query</code> is the text in the field. The button does not emit
+        <code>gogSearch</code>, so with a server behind it load the list in <code>gogOpened</code>.
+      </p>
+      <app-demo [component]="examples.combo" [source]="sources.autocompleteCombo" layout="fields" />
+    </article>
   </section>
 
   <section class="doc-section">
@@ -390,6 +405,9 @@
 
     <h3 class="doc-section__subtitle">Content slots</h3>
     <app-api-table [rows]="apiSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
   </section>
 
   <app-global-config-note component="autocomplete" />

@@ -64,6 +64,15 @@
       </p>
       <app-demo [component]="examples.events" [source]="sources.popoverEvents" layout="row" />
     </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">One popover for many rows <app-since version="21.21.0" /></h3>
+      <p class="demo-card__meta">
+        <code>open()</code> takes the event of the press, so a row can load its own data first and
+        open the one popover beside its button.
+      </p>
+      <app-demo [component]="examples.shared" [source]="sources.popoverShared" layout="row" />
+    </article>
   </section>
   <section class="doc-section">
     <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
