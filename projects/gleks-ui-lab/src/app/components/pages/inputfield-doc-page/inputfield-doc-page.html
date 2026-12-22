@@ -211,6 +211,32 @@
   </section>
 
   <section class="doc-section">
+    <h2 id="mask" class="doc-section__title font-heading">
+      Input mask <app-since version="21.20.0" />
+    </h2>
+    <p class="doc-section__intro">
+      <code>mask</code> shapes the text as it is typed: a phone number, a postcode, a card number.
+      <code>0</code> takes a digit, <code>a</code> a letter, <code>*</code> either, and anything
+      else is inserted for the user. The full pattern language is on the
+      <a routerLink="/components/mask" fragment="patterns">Input Mask</a> page.
+    </p>
+    <article class="demo-card">
+      <h3 class="demo-card__title">A phone number in a form</h3>
+      <p class="demo-card__meta">
+        The form control gets the digits alone, unless <code>maskValue="formatted"</code>, and a
+        value you set is read the same way. The <code>[(value)]</code> model is always the text as
+        shown. A number that is started and not finished is invalid, with <code>gogMask</code> among
+        the errors.
+      </p>
+      <app-demo [component]="examples.mask" [source]="sources.inputfieldMask" layout="fields" />
+    </article>
+    <p class="doc-section__intro">
+      Use <code>mask</code> here, never <code>gogMask</code> on the field's inner input. It has no
+      effect on <code>type="number"</code> or <code>type="password"</code>.
+    </p>
+  </section>
+
+  <section class="doc-section">
     <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
     <p class="doc-section__intro">
       <code>gog-inputfield</code> renders a native <code>&lt;input&gt;</code> wired to its

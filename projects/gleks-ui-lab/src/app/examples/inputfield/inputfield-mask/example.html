@@ -1,0 +1,12 @@
+<div>
+  <gog-inputfield
+    label="Phone"
+    type="tel"
+    mask="+00 (000) 000-00-00"
+    errorDisplay="auto"
+    errorMessage="Enter all 12 digits"
+    [formControl]="phone"
+  />
+  <code>value: "{{ phone.value }}"</code>
+  <code>errors: {{ phone.errors | json }}</code>
+</div>

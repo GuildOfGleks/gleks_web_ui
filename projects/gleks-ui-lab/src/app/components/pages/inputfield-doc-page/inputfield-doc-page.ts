@@ -13,6 +13,7 @@ import { InputfieldConfigExample } from '../../../examples/inputfield/inputfield
 import { InputfieldErrorExample } from '../../../examples/inputfield/inputfield-error/example';
 import { InputfieldFloatLabelExample } from '../../../examples/inputfield/inputfield-float-label/example';
 import { InputfieldFormsExample } from '../../../examples/inputfield/inputfield-forms/example';
+import { InputfieldMaskExample } from '../../../examples/inputfield/inputfield-mask/example';
 import { InputfieldIconsExample } from '../../../examples/inputfield/inputfield-icons/example';
 import { InputfieldNumberDateExample } from '../../../examples/inputfield/inputfield-number-date/example';
 import { InputfieldNumberEndExample } from '../../../examples/inputfield/inputfield-number-end/example';
@@ -158,6 +159,28 @@ const API_INPUTS: readonly ApiRow[] = [
     description: 'Leading / trailing icon name.',
   },
   {
+    name: 'mask',
+    type: 'GogMask | null',
+    default: 'null',
+    description:
+      'Shapes the value as it is typed: a pattern, or an array of them for a value whose length varies. Not on number or password.',
+    since: '21.20.0',
+  },
+  {
+    name: 'maskTokens',
+    type: 'GogMaskTokens',
+    default: '{}',
+    description: 'Extra slot characters for mask, such as { H: /[0-9a-f]/i }.',
+    since: '21.20.0',
+  },
+  {
+    name: 'maskValue',
+    type: "'raw' | 'formatted'",
+    default: "'raw'",
+    description: 'What the form control gets: the slot characters alone, or the text as shown.',
+    since: '21.20.0',
+  },
+  {
     name: 'clearable',
     type: 'boolean',
     default: 'GOG_CONFIG.control.clearable ?? false',
@@ -251,6 +274,7 @@ export class InputfieldDocPage {
     floatLabel: InputfieldFloatLabelExample,
     error: InputfieldErrorExample,
     forms: InputfieldFormsExample,
+    mask: InputfieldMaskExample,
     width: InputfieldWidthExample,
     config: InputfieldConfigExample,
   };
