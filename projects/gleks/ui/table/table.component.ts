@@ -40,6 +40,7 @@ import {
   resolveConfigured,
   resolveCssLengthPx,
 } from '@guildofgleks/ui/shared';
+import { boundedColumnWidth, tableMinWidth } from './column-min-width';
 import {
   type GogColumnWidths,
   type GogMeasuredColumn,
@@ -1069,7 +1070,9 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
   protected columnWidth(col: GogColumn): string | null {
     const width = this.liveWidths()[col.field()];
-    return width === undefined ? col.width() || null : `${width}px`;
+    return width === undefined
+      ? boundedColumnWidth({ width: col.width(), minWidth: col.minWidth() })
+      : `${width}px`;
   }
 
   protected readonly hasSetWidths = computed(() => {
@@ -1090,14 +1093,29 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
     const widths = this.liveWidths();
     const parts = this.orderedColumns().map((col) => this.columnWidth(col) ?? UNSIZED_COLUMN_WIDTH);
+    const sum = `calc(${[...parts, ...this.widthBesideColumns()].join(' + ')})`;
+    const complete = this.orderedColumns().every((col) => widths[col.field()] !== undefined);
+    return complete || !this.fullWidth() ? sum : `max(100%, ${sum})`;
+  });
+
+  /** Recorded widths already respect the minimums, and an automatic layout honours them itself. */
+  protected readonly tableMinWidth = computed(() =>
+    this.hasSetWidths() || !this.fullWidth()
+      ? null
+      : tableMinWidth(
+          this.orderedColumns().map((col) => ({ width: col.width(), minWidth: col.minWidth() })),
+          this.widthBesideColumns(),
+        ),
+  );
+
+  private widthBesideColumns(): string[] {
+    const parts: string[] = [];
     if (this.detailSlot()) parts.push('var(--gog-table-expand-col-width)');
     if (this.hasSelectionColumn()) parts.push('var(--gog-table-select-col-width)');
     if (this.showRowNumbers()) parts.push('var(--gog-table-num-col-width)');
     if (!this.maxHeight()) parts.push('2 * var(--gog-table-border-width)');
-    const sum = `calc(${parts.join(' + ')})`;
-    const complete = this.orderedColumns().every((col) => widths[col.field()] !== undefined);
-    return complete || !this.fullWidth() ? sum : `max(100%, ${sum})`;
-  });
+    return parts;
+  }
 
   protected showsResizeHandle(index: number): boolean {
     if (!this.resizable()) return false;

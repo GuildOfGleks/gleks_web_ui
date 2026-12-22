@@ -301,6 +301,11 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
 
 ### Fixed
 
+- **`minWidth` on a `gog-column` did not hold.** On a narrow screen the column went on shrinking, to a few letters a
+  line in Firefox and Safari. The table keeps the minimums now and scrolls sideways instead. Columns with no `width`
+  are equally wide, so the widest minimum among them holds for each.
+- **`gog-button` stood 4px taller than its button in a flex row**, in Firefox and Safari: in `gog-paginator`,
+  `gog-scheduler` and any toolbar of an app.
 - **A page of many `gog-multiselect` or `gog-tree-select` fields was slow to appear**: each one made the browser lay
   the page out again to measure its `+N` badge, chosen values or not. Four hundred took 3 s and take 0.1 s now. An empty
   field measures nothing.

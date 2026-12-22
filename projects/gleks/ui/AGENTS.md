@@ -3351,6 +3351,10 @@ Columns are declared as **projected `gog-column` children**, not an input array:
 | `comparator`                    | `((a: unknown, b: unknown) => number) \| null` | `null`               |
 | `filterable`, `filterMatch`     | see _Searching the rows_ and _Column filters_  | `true`, `'contains'` |
 
+**`minWidth` makes the table scroll sideways** where the columns no longer fit, instead of squeezing them.
+Columns with no `width` share the room equally, so the widest `minWidth` among them holds for each; give a
+column a `width` to size it alone.
+
 **Columns can come from a loop or sit behind `@if`**, in an `<ng-container>` too, and reordering the
 loop's array reorders them. Keep `field` unique, an actions column included.
 

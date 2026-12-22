@@ -273,7 +273,10 @@ export class GogColumn {
   readonly sortable = input(false, { transform: booleanAttribute });
   /** Fixed width, e.g. "120px" or "20%" */
   readonly width = input<string>('');
-  /** Min width, e.g. "80px" */
+  /**
+   * Min width, e.g. "80px". Where the columns do not fit, the table grows past its frame and scrolls.
+   * Columns with no `width` are equally wide, so the widest minimum among them holds for each.
+   */
   readonly minWidth = input<string>('');
   /** Max width, e.g. "300px" */
   readonly maxWidth = input<string>('');
