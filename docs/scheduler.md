@@ -210,3 +210,7 @@ scheduler only displays.
 - **The day view's header is inside the scroller only with resources.** Its columns can then be wider than the scheduler, so
   the header has to move with them. Without resources nothing about the day or the week changed.
 - **The timeline and the year are not in the default `views`.** An app's toolbar does not grow by itself.
+
+**`check:install` passed after iteration 5** (2026-12-22, on `6b44e2a8`), against the published
+21.20.0: `@guildofgleks/ui/scheduler` +4 / -0 exports, no export removed anywhere; initial bundle
+114.47 kB estimated transfer; the scheduler's lazy load 40878 bytes.

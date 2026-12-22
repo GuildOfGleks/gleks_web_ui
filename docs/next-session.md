@@ -1,6 +1,6 @@
 # Where to start
 
-**Branch `primeng-migration`, 21.21.0 open (planned), last session 2026-12-22.** The work is
+**Branch `master` (`primeng-migration` is merged into it), 21.21.0 open (planned), last session 2026-12-22.** The work is
 `docs/primeng-migration.md` — consumer feedback from an app review plus a PrimeNG migration
 checklist, turned into six phases. Its status table is the authority; this file says where to pick
 up and what is easy to miss.
@@ -25,7 +25,7 @@ From a look at the showcase. Each is done when its line says so.
 ## First thing to do
 
 **21.21.0 is done; the release is the owner's to cut.** `gog-drawer` was the last thing in it (`docs/drawer.md`), and
-`npm run check:install` passed after it on 2026-12-22. Run it again only if an entry point, an export, a stylesheet path
+`npm run check:install` passed on 2026-12-22 on `6b44e2a8`, after the scheduler's resources and timeline. Run it again only if an entry point, an export, a stylesheet path
 or the schematics' packaging changes. Then `docs/lab-after-publish.md`, and `gog-timeline` and `gog-descriptions`
 (`docs/component-proposals.md`), each of which needs a plan first.
 
@@ -57,7 +57,7 @@ or the schematics' packaging changes. Then `docs/lab-after-publish.md`, and `gog
    run over a copy of a real app. Its last wish, a filter by one column, is `showColumnFilters` on `gog-table`.
 3. **Phase 5** — the mapping page is done (2026-12-22, `PRIMENG.md`).
    `ng-update` migrations and the theme generator can wait for a later version; the owner has not decided.
-4. **`npm run check:install`** — passed 2026-12-22: 16 new public entry points, no export removed, 114.16 kB initial
+4. **`npm run check:install`** — passed 2026-12-22: 16 new public entry points, no export removed, 114.47 kB initial
    transfer. Every per-component entry point is on its generated `/subpaths` page.
 5. **Never checked**: a real screen reader, a real phone, and Firefox below 121, for anything new in 21.21.0.
    The confirm popup, the menus, the tree and the tree select were run in Chrome 109 and 149.

@@ -5,7 +5,7 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
-## [21.21.0] - planned
+## [21.21.0] - 22.12.2026
 
 ### Added
 
