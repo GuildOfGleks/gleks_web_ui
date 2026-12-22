@@ -8,6 +8,8 @@ import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
 import { TOKEN_SECTIONS } from '../theming-page/token-reference-data';
 import { BREADCRUMBS_EXAMPLES } from '../../../examples/breadcrumbs/sources.generated';
 import { BreadcrumbsOverviewExample } from '../../../examples/breadcrumbs/breadcrumbs-overview/example';
+import { BreadcrumbsItemsExample } from '../../../examples/breadcrumbs/breadcrumbs-items/example';
+import { BreadcrumbsItemTemplateExample } from '../../../examples/breadcrumbs/breadcrumbs-item-template/example';
 import { BreadcrumbsSizesExample } from '../../../examples/breadcrumbs/breadcrumbs-sizes/example';
 import { BreadcrumbsCollapseExample } from '../../../examples/breadcrumbs/breadcrumbs-collapse/example';
 import { BreadcrumbsSeparatorExample } from '../../../examples/breadcrumbs/breadcrumbs-separator/example';
@@ -15,6 +17,36 @@ import { BreadcrumbsRtlExample } from '../../../examples/breadcrumbs/breadcrumbs
 import { BreadcrumbsNarrowExample } from '../../../examples/breadcrumbs/breadcrumbs-narrow/example';
 
 const BREADCRUMBS_INPUTS: readonly ApiRow[] = [
+  {
+    name: 'items',
+    type: 'readonly T[]',
+    default: '[]',
+    description:
+      'The trail, first item to current page. When it has entries it wins over *gogBreadcrumb elements.',
+    since: '21.20.0',
+  },
+  {
+    name: 'itemLabel',
+    type: 'GogOptionAccessor<T, string>',
+    default: "'label'",
+    description: 'A property path or a function giving the text.',
+    since: '21.20.0',
+  },
+  {
+    name: 'itemHref',
+    type: 'GogOptionAccessor<T, string | null | undefined>',
+    default: "'href'",
+    description:
+      'The link of a parent. Without one the parent is a button that only emits gogItemClick.',
+    since: '21.20.0',
+  },
+  {
+    name: 'itemIcon',
+    type: 'GogOptionAccessor<T, GogIconName | null | undefined>',
+    default: "'icon'",
+    description: 'An icon drawn before the text.',
+    since: '21.20.0',
+  },
   {
     name: 'maxItems',
     type: 'number | null',
@@ -54,6 +86,24 @@ const BREADCRUMBS_INPUTS: readonly ApiRow[] = [
   },
 ];
 
+const BREADCRUMBS_OUTPUTS: readonly ApiRow[] = [
+  {
+    name: 'gogItemClick',
+    type: 'GogBreadcrumbClick<T> — { item, index, event }',
+    description: 'A parent of items was pressed. Call event.preventDefault() to navigate yourself.',
+    since: '21.20.0',
+  },
+];
+
+const BREADCRUMBS_SLOTS: readonly ApiRow[] = [
+  {
+    name: 'gogBreadcrumbItem',
+    type: '$implicit / item: T, label, current, index',
+    description: 'What is drawn inside each item of items. Type it with [gogBreadcrumbItemTypeOf].',
+    since: '21.20.0',
+  },
+];
+
 const BREADCRUMBS_DIRECTIVES: readonly ApiRow[] = [
   {
     name: '*gogBreadcrumb',
@@ -79,6 +129,8 @@ const BREADCRUMBS_DIRECTIVES: readonly ApiRow[] = [
 })
 export class BreadcrumbsDocPage {
   protected readonly breadcrumbsInputs = BREADCRUMBS_INPUTS;
+  protected readonly breadcrumbsOutputs = BREADCRUMBS_OUTPUTS;
+  protected readonly breadcrumbsSlots = BREADCRUMBS_SLOTS;
   protected readonly breadcrumbsDirectives = BREADCRUMBS_DIRECTIVES;
   protected readonly styleTokens =
     TOKEN_SECTIONS.find((section) => section.id === 'breadcrumbs')?.tokens ?? [];
@@ -86,6 +138,8 @@ export class BreadcrumbsDocPage {
   protected readonly sources = BREADCRUMBS_EXAMPLES;
   protected readonly examples = {
     overview: BreadcrumbsOverviewExample,
+    items: BreadcrumbsItemsExample,
+    itemTemplate: BreadcrumbsItemTemplateExample,
     sizes: BreadcrumbsSizesExample,
     collapse: BreadcrumbsCollapseExample,
     separator: BreadcrumbsSeparatorExample,

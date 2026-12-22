@@ -1,0 +1,8 @@
+<gog-breadcrumbs [items]="trail" itemLabel="name" itemHref="url">
+  <ng-template gogBreadcrumbItem let-item let-label="label" [gogBreadcrumbItemTypeOf]="trail">
+    {{ label }}
+    @if (item.count) {
+      <gog-tag size="sm">{{ item.count }}</gog-tag>
+    }
+  </ng-template>
+</gog-breadcrumbs>
