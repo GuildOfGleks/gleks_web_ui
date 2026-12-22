@@ -1,0 +1,6 @@
+@for (size of sizes; track size) {
+  <gog-input-group [ariaLabel]="'Search, ' + size" [size]="size">
+    <gog-inputfield ariaLabel="Search" [placeholder]="size" />
+    <gog-button>Search</gog-button>
+  </gog-input-group>
+}

@@ -1,0 +1,11 @@
+@for (mode of modes; track mode) {
+  <div>
+    <code>{{ mode }}</code>
+    <gog-tree
+      [ariaLabel]="'Departments, ' + mode"
+      [nodes]="departments"
+      [selectionMode]="mode"
+      [expanded]="[1, 2]"
+    />
+  </div>
+}

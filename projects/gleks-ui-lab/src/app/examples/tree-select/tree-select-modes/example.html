@@ -1,0 +1,32 @@
+<div>
+  <gog-tree-select
+    label="multiple"
+    selectionMode="multiple"
+    clearable
+    [nodes]="departments"
+    [(value)]="several"
+  />
+  <p>{{ several() | json }}</p>
+</div>
+<div>
+  <gog-tree-select
+    label="checkbox"
+    selectionMode="checkbox"
+    clearable
+    filter
+    [nodes]="departments"
+    [(value)]="checked"
+  />
+  <p>{{ checked() | json }}</p>
+</div>
+<div>
+  <gog-tree-select
+    label="checkbox, leavesOnly"
+    selectionMode="checkbox"
+    leavesOnly
+    clearable
+    [nodes]="departments"
+    [(value)]="leaves"
+  />
+  <p>{{ leaves() | json }}</p>
+</div>

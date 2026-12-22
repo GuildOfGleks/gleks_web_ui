@@ -1,0 +1,131 @@
+<div class="tree-doc">
+  <header class="tree-doc__hero">
+    <p class="tree-doc__eyebrow">gog-tree</p>
+    <h1 class="tree-doc__title font-heading">Tree <app-since version="21.21.0" /></h1>
+    <p class="tree-doc__lead">
+      A tree of your own objects: name the label, the key and the children, as on a select, and
+      change nothing in the data. One, several or checkboxes; a search; branches fetched when they
+      are opened.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      <code>selection</code> and <code>expanded</code> hold keys, and are two-way:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.treeOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Selection modes</h3>
+      <p class="demo-card__meta">
+        With <code>none</code> a click on a row opens it; in the others the arrow opens and the row
+        chooses. In <code>multiple</code> a click adds a node or takes it away, and Shift adds all
+        the way from the last one. With <code>checkbox</code> a parent follows its children and
+        shows a dash when only some are checked; a disabled node stays as it was.
+      </p>
+      <app-demo [component]="examples.modes" [source]="sources.treeModes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Search, height and methods</h3>
+      <p class="demo-card__meta">
+        The search shows the matches with the way to them opened, and leaves
+        <code>expanded</code> as it was; checking a parent then takes only what is in sight. Past
+        <code>maxHeight</code> the tree scrolls inside itself.
+      </p>
+      <app-demo [component]="examples.filter" [source]="sources.treeFilter" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A custom row and a context menu</h3>
+      <p class="demo-card__meta">
+        <code>gogTreeNode</code> takes the place of the icon and the label.
+        <code>nodeOf</code> tells a <a routerLink="/components/context-menu">context menu</a> what
+        was clicked: right-click a row.
+      </p>
+      <app-demo [component]="examples.custom" [source]="sources.treeCustom" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Branches fetched on opening</h3>
+      <p class="demo-card__meta">
+        <code>loadChildren</code> is asked of a node whose children are <code>undefined</code> when
+        it is first opened; <code>[]</code> says there are none, and <code>leaf</code> that there is
+        no arrow. The answer is kept by key. A node whose children did not come closes, and opening
+        it again asks again.
+      </p>
+      <app-demo [component]="examples.lazy" [source]="sources.treeLazy" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes and guides</h3>
+      <p class="demo-card__meta"><code>guides</code> draws a line from a node to its children.</p>
+      <app-demo [component]="examples.sizes" [source]="sources.treeSizes" layout="fields" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A <code>role="tree"</code> of <code>treeitem</code> rows, each saying its level, its place
+      among its neighbours and whether it is open. The focus stays on the tree and
+      <code>aria-activedescendant</code> names the row.
+    </p>
+    <ul class="doc-section__intro">
+      <li><strong>Arrow Up / Arrow Down, Home, End</strong> — move.</li>
+      <li>
+        <strong>Arrow Right / Arrow Left</strong> — open a node, then go into it; close it, then go
+        to its parent. The two swap in RTL.
+      </li>
+      <li><strong>*</strong> — opens every node beside this one.</li>
+      <li><strong>A letter</strong> — goes to the next label it starts.</li>
+      <li>
+        <strong>Space, Enter</strong> — choose; Enter also raises <code>gogNodeClick</code>. In
+        <code>multiple</code>, Shift with Space adds a range and Ctrl + A everything in sight.
+      </li>
+      <li>
+        <strong>State</strong> — a checkbox is <code>aria-checked</code> on the row,
+        <code>mixed</code> when part of it is checked; a branch being fetched is
+        <code>aria-busy</code>.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-tree inputs</h3>
+    <app-api-table [rows]="treeInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-tree outputs</h3>
+    <app-api-table [rows]="treeOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="treeSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="treeMethods" kind="methods" />
+  </section>
+
+  <app-global-config-note component="tree" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Its own; the boxes of the checkbox mode are <code>--gog-checkbox-*</code>. Override any of
+      them — on a single instance, a subtree, or a theme. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

@@ -1,0 +1,10 @@
+@for (size of sizes; track size) {
+  <gog-tree
+    [ariaLabel]="'Size ' + size"
+    [nodes]="departments"
+    [size]="size"
+    guides
+    selectionMode="checkbox"
+    [expanded]="[1, 12]"
+  />
+}

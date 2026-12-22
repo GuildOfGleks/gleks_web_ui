@@ -1,0 +1,22 @@
+<gog-menubar ariaLabel="Main menu">
+  <button gogMenubarItem [gogMenuTrigger]="file">File</button>
+  <button gogMenubarItem [gogMenuTrigger]="edit">Edit</button>
+  <button gogMenubarItem disabled>Review</button>
+  <button gogMenubarItem (click)="last.set('Settings')">
+    <gog-icon name="settings" /> Settings
+  </button>
+</gog-menubar>
+<gog-menu #file ariaLabel="File">
+  <button gogMenuItem (click)="last.set('New')">New</button>
+  <button gogMenuItem [gogMenuTrigger]="recent">Open recent</button>
+  <button gogMenuItem (click)="last.set('Save')">Save</button>
+</gog-menu>
+<gog-menu #recent ariaLabel="Open recent">
+  <button gogMenuItem (click)="last.set('budget.xlsx')">budget.xlsx</button>
+  <button gogMenuItem (click)="last.set('notes.md')">notes.md</button>
+</gog-menu>
+<gog-menu #edit ariaLabel="Edit">
+  <button gogMenuItem (click)="last.set('Undo')">Undo</button>
+  <button gogMenuItem disabled>Redo</button>
+</gog-menu>
+<p>last action: {{ last() }}</p>

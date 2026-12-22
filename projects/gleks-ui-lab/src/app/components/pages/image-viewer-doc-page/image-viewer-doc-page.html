@@ -1,0 +1,95 @@
+<div class="image-viewer-doc">
+  <header class="image-viewer-doc__hero">
+    <p class="image-viewer-doc__eyebrow">gog-image-viewer</p>
+    <h1 class="image-viewer-doc__title font-heading">
+      Image Viewer <app-since version="21.21.0" />
+    </h1>
+    <p class="image-viewer-doc__lead">
+      Photos over the whole window, to look at closely: next and previous, zoom by the buttons, the
+      wheel, a double click or a pinch, and a drag of the zoomed image.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Bind <code>open</code> and <code>activeIndex</code> two-way. It needs no outlet, and can be
+      put anywhere:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.imageViewerOverview"
+        layout="row"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Thumbnails and a loop</h3>
+      <p class="demo-card__meta">
+        <code>showThumbnails</code> draws a row of small copies, from <code>thumbnail</code> or else
+        <code>src</code>. If any image has a caption, every image keeps the room for one.
+      </p>
+      <app-demo
+        [component]="examples.thumbnails"
+        [source]="sources.imageViewerThumbnails"
+        layout="row"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">One image, and one that fails</h3>
+      <p class="demo-card__meta">
+        With one image there is nothing to page through. A file that does not load says so in words.
+      </p>
+      <app-demo [component]="examples.single" [source]="sources.imageViewerSingle" layout="row" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A native modal <code>&lt;dialog&gt;</code>: the page behind it is out of reach, and the focus
+      comes back to what opened it.
+    </p>
+    <ul class="doc-section__intro">
+      <li><strong>Arrow keys, Home, End</strong> — move between images.</li>
+      <li><strong>+, -, 0</strong> — zoom in, zoom out, fit the image again.</li>
+      <li><strong>Escape</strong> — closes, as do the button and a press beside the image.</li>
+      <li>
+        <strong>Every move</strong> — reads out the position and the image's <code>alt</code>.
+      </li>
+      <li>
+        <strong>The opener</strong> — should be a real <code>&lt;button&gt;</code>, not a click on
+        an <code>&lt;img&gt;</code>. Toasts and tooltips of the page are under the viewer while it
+        is open.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-image-viewer inputs</h3>
+    <app-api-table [rows]="imageViewerInputs" kind="inputs" />
+  </section>
+
+  <app-global-config-note component="image-viewer" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The custom properties it paints with. Override any of them — on a single instance, a subtree,
+      or a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

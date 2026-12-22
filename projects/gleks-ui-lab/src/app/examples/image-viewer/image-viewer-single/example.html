@@ -1,0 +1,4 @@
+<gog-button variant="secondary" (gogClick)="single.set(true)">One image</gog-button>
+<gog-button variant="secondary" (gogClick)="failed.set(true)">A broken one</gog-button>
+<gog-image-viewer [images]="one" [(open)]="single" />
+<gog-image-viewer [images]="broken" [(open)]="failed" />

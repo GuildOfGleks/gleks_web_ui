@@ -1,0 +1,9 @@
+<gog-tree
+  style="max-width: 420px"
+  ariaLabel="Departments"
+  [nodes]="departments"
+  selectionMode="checkbox"
+  [(selection)]="selected"
+  [(expanded)]="open"
+/>
+<p>selection: {{ selected().join(', ') }} · expanded: {{ open().join(', ') }}</p>

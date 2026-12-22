@@ -1,0 +1,9 @@
+<gog-tree-select label="Department" [nodes]="departments">
+  <ng-template gogTreeNode let-label="label" let-level="level">
+    @if (level === 1) {
+      <strong>{{ label }}</strong>
+    } @else {
+      {{ label }}
+    }
+  </ng-template>
+</gog-tree-select>

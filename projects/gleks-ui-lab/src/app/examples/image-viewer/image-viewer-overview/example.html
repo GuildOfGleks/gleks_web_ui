@@ -1,0 +1,4 @@
+@for (photo of photos; track photo.src) {
+  <gog-button variant="outline" (gogClick)="view($index)">{{ photo.alt }}</gog-button>
+}
+<gog-image-viewer [images]="photos" [(open)]="open" [(activeIndex)]="index" />

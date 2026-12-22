@@ -1,0 +1,104 @@
+<div class="otp-doc">
+  <header class="otp-doc__hero">
+    <p class="otp-doc__eyebrow">gog-otp</p>
+    <h1 class="otp-doc__title font-heading">One-time Code <app-since version="21.21.0" /></h1>
+    <p class="otp-doc__lead">
+      A one-time code from an SMS or an authenticator, a cell to a character. Six separate inputs
+      are six tab stops and a broken paste; this is one text field with cells drawn over it.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      <code>gogComplete</code> fires when the reader fills the last cell, so the code can be checked
+      without a button:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.otpOverview" layout="fields" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Length, groups, type and a mask</h3>
+      <p class="demo-card__meta">
+        <code>groupSize</code> only draws a dash: the value has none, and a pasted
+        <code>123-456</code> gives <code>123456</code>. <code>masked</code> draws dots, for a PIN;
+        give it an <code>autocomplete</code> of its own.
+      </p>
+      <app-demo [component]="examples.formats" [source]="sources.otpFormats" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Cell shape</h3>
+      <p class="demo-card__meta">A cell is taller than wide, or a square.</p>
+      <app-demo [component]="examples.shapes" [source]="sources.otpShapes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">The same scale as every field.</p>
+      <app-demo [component]="examples.sizes" [source]="sources.otpSizes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">States</h3>
+      <p class="demo-card__meta">Disabled, read-only and with an error.</p>
+      <app-demo [component]="examples.states" [source]="sources.otpStates" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Forms</h3>
+      <p class="demo-card__meta">
+        A string control. An incomplete code puts a <code>gogOtp</code> error on it, with the actual
+        and the required length; an empty one is for <code>Validators.required</code> to judge.
+      </p>
+      <app-demo [component]="examples.forms" [source]="sources.otpForms" layout="fields" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A screen reader meets one text field with a name and a value; the cells are hidden from it.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The code from an SMS</strong> — <code>autocomplete="one-time-code"</code> is the
+        default, and is what makes a phone offer it.
+      </li>
+      <li>
+        <strong>A press or an arrow key</strong> — takes a cell, and the next key replaces it.
+      </li>
+      <li><strong>A masked code</strong> — is a password to the browser, so it is not read out.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-otp inputs</h3>
+    <app-api-table [rows]="otpInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-otp outputs</h3>
+    <app-api-table [rows]="otpOutputs" kind="outputs" />
+  </section>
+
+  <app-global-config-note component="otp" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Its own four. The cells themselves are themed by the field block, <code>--gog-input-*</code>.
+      Override any of them — on a single instance, a subtree, or a theme. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

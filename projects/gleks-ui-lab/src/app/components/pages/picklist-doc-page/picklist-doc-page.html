@@ -1,0 +1,105 @@
+<div class="picklist-doc">
+  <header class="picklist-doc__hero">
+    <p class="picklist-doc__eyebrow">gog-picklist</p>
+    <h1 class="picklist-doc__title font-heading">Picklist <app-since version="21.21.0" /></h1>
+    <p class="picklist-doc__lead">
+      Two lists and the moves between them, for choosing many and putting them in order. The value
+      is one array, as on a <a routerLink="/components/multiselect">multiselect</a>: the right list,
+      in its order.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">Mark rows and move them with the buttons, or double-click one:</p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.picklistOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A row of your own</h3>
+      <p class="demo-card__meta">
+        <code>gogPicklistOption</code> draws the row in both lists. <code>height</code> is of each
+        list, any CSS length.
+      </p>
+      <app-demo [component]="examples.template" [source]="sources.picklistTemplate" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Plain strings, and a narrow place</h3>
+      <p class="demo-card__meta">
+        Options may be strings or numbers. The lists stack by the width the component is given, not
+        the page's, under 560px.
+      </p>
+      <app-demo [component]="examples.strings" [source]="sources.picklistStrings" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes and states</h3>
+      <p class="demo-card__meta">The four sizes, disabled, and with an error.</p>
+      <app-demo [component]="examples.states" [source]="sources.picklistStates" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Forms</h3>
+      <p class="demo-card__meta">A <code>ControlValueAccessor</code> holding the array.</p>
+      <app-demo [component]="examples.forms" [source]="sources.picklistForms" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      Two listboxes in a named group. The focus stays in the list while its rows come and go, and a
+      hidden status line says what moved.
+    </p>
+    <ul class="doc-section__intro">
+      <li><strong>Arrow keys, Home, End</strong> — move; with Shift they mark on the way.</li>
+      <li><strong>Space</strong> — marks a row, Ctrl + A all of them.</li>
+      <li>
+        <strong>Enter</strong> — moves what is marked to the other list, as a double click does.
+      </li>
+      <li>
+        <strong>Alt + Arrow Up / Arrow Down</strong> — put the right list in order, with
+        <code>reorder</code>.
+      </li>
+      <li>
+        <strong>Pointer</strong> — a click marks, Ctrl and Shift mark more, a tap adds to what is
+        marked.
+      </li>
+      <li>
+        <strong>While a list is searched</strong> — "all" is what was found, and the right list
+        cannot be put in order.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-picklist inputs</h3>
+    <app-api-table [rows]="picklistInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="picklistSlots" kind="slots" />
+  </section>
+
+  <app-global-config-note component="picklist" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The custom properties it paints with. Override any of them — on a single instance, a subtree,
+      or a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

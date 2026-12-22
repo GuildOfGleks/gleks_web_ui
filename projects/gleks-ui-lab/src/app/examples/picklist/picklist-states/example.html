@@ -1,0 +1,10 @@
+@for (size of sizes; track size) {
+  <gog-picklist [label]="size" [size]="size" height="120px" [options]="cities" />
+}
+<gog-picklist label="Disabled" disabled height="120px" [options]="cities" [value]="['Kyiv']" />
+<gog-picklist
+  label="With an error"
+  errorMessage="Choose two at least"
+  height="120px"
+  [options]="cities"
+/>

@@ -532,6 +532,303 @@ export const TOKEN_SECTIONS: TokenSection[] = [
     ],
   },
   {
+    id: 'drawer',
+    title: 'Drawer',
+    tokens: [
+      {
+        name: '--gog-drawer-width / -height',
+        description:
+          'Its size when the input is unset: the width for start and end, the height for top and bottom.',
+      },
+      {
+        name: '--gog-drawer-gap',
+        description:
+          'How much of the page stays in sight on a narrow window. 0px lets width="100vw" fill it.',
+      },
+      {
+        name: '--gog-drawer-enter-duration / -exit-duration',
+        description: 'The slide in and the slide out.',
+      },
+    ],
+  },
+  {
+    id: 'otp',
+    title: 'One-time Code',
+    tokens: [
+      { name: '--gog-otp-gap', description: 'Space between two cells.' },
+      { name: '--gog-otp-cell-ratio', description: "A rectangle's width to its height." },
+      { name: '--gog-otp-separator-color', description: 'The dash between groups.' },
+      { name: '--gog-otp-caret-width', description: 'The caret drawn in the empty cell.' },
+    ],
+  },
+  {
+    id: 'input-group',
+    title: 'Input Group',
+    tokens: [
+      { name: '--gog-input-group-radius', description: 'The corners at the two ends of the row.' },
+      {
+        name: '--gog-input-group-text-bg / -text-border-color / -text-color',
+        description: 'The gogInputGroupText box.',
+      },
+    ],
+  },
+  {
+    id: 'tree',
+    title: 'Tree',
+    tokens: [
+      { name: '--gog-tree-color / -font-family / -line-height', description: 'The text of a row.' },
+      { name: '--gog-tree-{size}-font-size', description: 'Per size step.' },
+      { name: '--gog-tree-indent', description: 'How far a level is set in.' },
+      {
+        name: '--gog-tree-row-hover-bg / -row-press-bg / -row-selected-bg',
+        description: "A row's fill in each state.",
+      },
+      {
+        name: '--gog-tree-row-padding-x / -row-padding-y / -row-gap',
+        description: "A row's inner space.",
+      },
+      {
+        name: '--gog-tree-selected-bar-color / -selected-bar-width',
+        description: 'The bar that marks a chosen row.',
+      },
+      { name: '--gog-tree-arrow-color', description: 'The arrow that opens a node.' },
+      { name: '--gog-tree-guide-color / -guide-width', description: 'The lines guides draws.' },
+      { name: '--gog-tree-filter-gap', description: 'Between the search box and the rows.' },
+      { name: '--gog-tree-transition-duration', description: "The arrow's turn." },
+    ],
+  },
+  {
+    id: 'tree-select',
+    title: 'Tree Select',
+    tokens: [
+      {
+        name: '--gog-tree-select-panel-max-height',
+        description: 'Past it the tree scrolls inside the panel.',
+      },
+      { name: '--gog-tree-select-panel-padding', description: "The panel's inner space." },
+    ],
+  },
+  {
+    id: 'split-button',
+    title: 'Split Button',
+    tokens: [
+      {
+        name: '--gog-split-button-radius',
+        description: 'The corners at the two ends of the pair.',
+      },
+      {
+        name: '--gog-split-button-divider-width',
+        description: 'The gap between the two, or the line when they are joined.',
+      },
+      {
+        name: '--gog-split-button-toggle-padding',
+        description: 'The inner space of the small button.',
+      },
+    ],
+  },
+  {
+    id: 'menubar',
+    title: 'Menubar',
+    tokens: [
+      { name: '--gog-menubar-gap', description: 'Space between two items.' },
+      { name: '--gog-menubar-item-radius', description: "An item's corners." },
+    ],
+  },
+  {
+    id: 'nav-menu',
+    title: 'Nav Menu',
+    tokens: [
+      {
+        name: '--gog-nav-menu-gap / -indent',
+        description: "Between two entries, and how far a group's are set in.",
+      },
+      {
+        name: '--gog-nav-menu-font-family / -item-font-size / -item-line-height',
+        description: 'The text of an entry.',
+      },
+      {
+        name: '--gog-nav-menu-item-color / -item-hover-bg / -item-press-bg',
+        description: 'An entry at rest, under the pointer and pressed.',
+      },
+      {
+        name: '--gog-nav-menu-item-current-bg / -item-current-font-weight',
+        description: 'The current page.',
+      },
+      {
+        name: '--gog-nav-menu-bar-color / -bar-width',
+        description: 'The bar beside the current page, and beside a closed group that holds it.',
+      },
+      {
+        name: '--gog-nav-menu-item-padding-x / -item-padding-y / -item-gap / -item-radius',
+        description: "An entry's box.",
+      },
+      { name: '--gog-nav-menu-focus-ring / -focus-ring-width', description: 'The keyboard focus.' },
+      { name: '--gog-nav-menu-transition-duration', description: 'The opening of a group.' },
+    ],
+  },
+  {
+    id: 'splitter',
+    title: 'Splitter',
+    tokens: [
+      {
+        name: '--gog-splitter-handle-size',
+        description: 'The gap between two panes, all of which takes the pointer.',
+      },
+      { name: '--gog-splitter-line-color / -line-width', description: 'The line in the gap.' },
+      {
+        name: '--gog-splitter-grip-color / -grip-length / -grip-width',
+        description: 'The grip on the line.',
+      },
+      {
+        name: '--gog-splitter-active-color',
+        description: 'The line and the grip under the pointer and during a drag.',
+      },
+      { name: '--gog-splitter-focus-ring / -focus-ring-width', description: 'The keyboard focus.' },
+    ],
+  },
+  {
+    id: 'picklist',
+    title: 'Picklist',
+    tokens: [
+      {
+        name: '--gog-picklist-bg / -color / -border-color / -border-style / -border-width / -radius',
+        description: "Each list's box.",
+      },
+      { name: '--gog-picklist-height', description: "Each list's height when the input is unset." },
+      {
+        name: '--gog-picklist-gap / -column-gap',
+        description: 'Around the buttons, and inside a column.',
+      },
+      {
+        name: '--gog-picklist-title-font-size / -title-font-weight / -title-line-height / -count-color',
+        description: 'The title over a list and the count beside it.',
+      },
+      {
+        name: '--gog-picklist-option-hover-bg / -option-marked-bg / -option-press-bg',
+        description: 'A row in each state.',
+      },
+      {
+        name: '--gog-picklist-mark-color / -mark-width',
+        description: 'The bar beside a marked row.',
+      },
+    ],
+  },
+  {
+    id: 'carousel',
+    title: 'Carousel',
+    tokens: [
+      {
+        name: '--gog-carousel-gap / -slide-gap',
+        description: 'Between the row and its dots, and between two slides.',
+      },
+      {
+        name: '--gog-carousel-image-aspect-ratio / -image-fit / -image-bg / -image-radius',
+        description: "A photo's box, 16:9 by default, and how the photo fills it.",
+      },
+      {
+        name: '--gog-carousel-caption-color / -caption-font-size / -caption-line-height / -caption-gap',
+        description: 'The caption under a photo.',
+      },
+      {
+        name: '--gog-carousel-arrow-bg / -arrow-hover-bg / -arrow-press-bg / -arrow-color / -arrow-border-color / -arrow-size / -arrow-radius / -arrow-inset',
+        description: 'The two arrows.',
+      },
+      {
+        name: '--gog-carousel-arrow-idle-opacity',
+        description: 'How visible the arrows are at rest; 1 keeps them in sight.',
+      },
+      {
+        name: '--gog-carousel-dot-color / -dot-hover-color / -dot-active-color / -dot-size / -dot-active-size / -dot-target-size',
+        description: 'The dots, and the area around one that takes a press.',
+      },
+      {
+        name: '--gog-carousel-toggle-size / -toggle-font-size',
+        description: 'The button that stops the slides.',
+      },
+      {
+        name: '--gog-carousel-slide-hover-opacity / -slide-press-opacity',
+        description: 'A clickable slide.',
+      },
+      {
+        name: '--gog-carousel-focus-ring-color / -focus-ring-width / -focus-ring-offset',
+        description: 'The keyboard focus.',
+      },
+    ],
+  },
+  {
+    id: 'image-viewer',
+    title: 'Image Viewer',
+    tokens: [
+      { name: '--gog-image-viewer-bg / -color', description: 'The window: dark in every theme.' },
+      {
+        name: '--gog-image-viewer-button-bg / -button-hover-bg / -button-press-bg / -button-size / -button-radius',
+        description: 'The buttons.',
+      },
+      {
+        name: '--gog-image-viewer-bar-padding / -bar-gap / -arrow-inset',
+        description: 'Where they stand.',
+      },
+      {
+        name: '--gog-image-viewer-caption-max-width / -caption-padding / -font-size / -line-height',
+        description: 'The caption and the position.',
+      },
+      {
+        name: '--gog-image-viewer-thumbnail-width / -thumbnail-height / -thumbnail-gap / -thumbnail-radius / -thumbnail-opacity / -thumbnail-border-width',
+        description: 'The small copies.',
+      },
+      {
+        name: '--gog-image-viewer-fade-duration / -zoom-duration',
+        description: "The buttons' fade behind a still mouse, and the zoom.",
+      },
+      {
+        name: '--gog-image-viewer-focus-ring-color / -focus-ring-width / -focus-ring-offset',
+        description: 'The keyboard focus.',
+      },
+    ],
+  },
+  {
+    id: 'video-player',
+    title: 'Video Player',
+    tokens: [
+      {
+        name: '--gog-video-player-aspect-ratio / -radius / -screen-bg',
+        description: "The picture's box, 16:9 whatever the video.",
+      },
+      {
+        name: '--gog-video-player-bar-bg / -bar-color / -bar-shade / -bar-padding / -bar-gap',
+        description: 'The bar over the picture: white on a shade in every theme.',
+      },
+      {
+        name: '--gog-video-player-button-size / -button-radius / -button-hover-bg / -button-press-bg',
+        description: 'The buttons in the bar.',
+      },
+      {
+        name: '--gog-video-player-start-bg / -start-color / -start-size',
+        description: 'The large button before it plays.',
+      },
+      {
+        name: '--gog-video-player-track-color / -track-loaded-color / -track-played-color / -track-height / -thumb-color / -thumb-size',
+        description: 'The seek and volume ranges.',
+      },
+      {
+        name: '--gog-video-player-menu-radius / -menu-shadow / -menu-min-width / -menu-max-height',
+        description: 'The settings menu.',
+      },
+      {
+        name: '--gog-video-player-item-hover-bg / -item-press-bg / -item-padding',
+        description: 'Its entries.',
+      },
+      {
+        name: '--gog-video-player-fade-duration / -flash-duration',
+        description: "The bar's fade, and the sign that answers a key.",
+      },
+      {
+        name: '--gog-video-player-focus-ring-color / -focus-ring-width / -focus-ring-offset',
+        description: 'The keyboard focus.',
+      },
+    ],
+  },
+  {
     id: 'rating',
     title: 'Rating',
     tokens: [

@@ -1,0 +1,7 @@
+<div>
+  <gog-split-button [menu]="ways">With a gap</gog-split-button>
+  <gog-split-button [menu]="ways" joined>Joined</gog-split-button>
+  <gog-split-button [menu]="ways" variant="outline">Outlined</gog-split-button>
+</div>
+<gog-split-button [menu]="ways" fullWidth>Full width</gog-split-button>
+<gog-menu #ways ariaLabel="Other ways"><button gogMenuItem>Save a copy</button></gog-menu>

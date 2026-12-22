@@ -63,6 +63,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/carousel</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/checkbox</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -98,6 +103,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/drawer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/empty-state</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -109,6 +119,16 @@
   </url>
   <url>
     <loc>https://ui.guildofgleks.com/components/icon</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/image-viewer</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/input-group</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -128,7 +148,27 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/menubar</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/multiselect</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/nav-menu</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/numberfield</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/otp</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -139,6 +179,11 @@
   </url>
   <url>
     <loc>https://ui.guildofgleks.com/components/panel</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/picklist</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -198,6 +243,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/split-button</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/splitter</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/stepper</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -234,6 +289,21 @@
   </url>
   <url>
     <loc>https://ui.guildofgleks.com/components/tooltip</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/tree</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/tree-select</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/video-player</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

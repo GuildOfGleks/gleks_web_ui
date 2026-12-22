@@ -1,0 +1,8 @@
+<gog-carousel
+  [items]="photos"
+  [(activeIndex)]="index"
+  clickable
+  ariaLabel="Landscapes to open"
+  (gogItemClick)="open.set(true)"
+/>
+<gog-image-viewer [images]="photos" [(open)]="open" [(activeIndex)]="index" />

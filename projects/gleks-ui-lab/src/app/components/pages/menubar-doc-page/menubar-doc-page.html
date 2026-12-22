@@ -1,0 +1,97 @@
+<div class="menubar-doc">
+  <header class="menubar-doc__hero">
+    <p class="menubar-doc__eyebrow">gog-menubar</p>
+    <h1 class="menubar-doc__title font-heading">Menubar <app-since version="21.21.0" /></h1>
+    <p class="menubar-doc__lead">
+      An application's main menu: a row of your own buttons and links, each a command, a link, or
+      the way into a <a routerLink="/components/menu">gog-menu</a>. When they stop fitting it folds
+      into one button by itself.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Open one menu, then move the mouse along the bar or press the arrows: the others open as you
+      reach them.
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.menubarOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Folded into one button</h3>
+      <p class="demo-card__meta">
+        The bar measures its own room, not the page's, so there is no breakpoint to set. Change the
+        width: the list under the button has the same items and the same menus.
+      </p>
+      <app-demo [component]="examples.folded" [source]="sources.menubarFolded" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Links beside commands</h3>
+      <p class="demo-card__meta">
+        An item may be an <code>&lt;a&gt;</code>. This is for an application's commands, though: a
+        site's plain list of links reads better to a screen reader as a
+        <code>&lt;nav&gt;</code> with links in it, which is
+        <a routerLink="/components/nav-menu">gog-nav-menu</a>.
+      </p>
+      <app-demo [component]="examples.links" [source]="sources.menubarLinks" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      <code>role="menubar"</code> of <code>menuitem</code> entries, named by <code>ariaLabel</code>,
+      with one tab stop.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Arrow Left / Arrow Right, Home, End</strong> — move between items; while a menu is
+        open, that opens the next item's.
+      </li>
+      <li><strong>Enter, Space, Arrow Down</strong> — open a menu or run the command.</li>
+      <li>
+        <strong>Folded</strong> — the button is named "Menu"
+        (<code>GOG_CONFIG.labels.menubarToggle</code>). In the list Arrow Up and Arrow Down move,
+        Arrow Right goes into an item's menu, Arrow Left comes back and Escape folds the list away.
+      </li>
+      <li>
+        <strong>A disabled item</strong> — is the native <code>disabled</code> on your button.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-menubar inputs</h3>
+    <app-api-table [rows]="menubarInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Directives</h3>
+    <app-api-table [rows]="menubarDirectives" kind="directives" />
+
+    <h3 class="doc-section__subtitle">Members</h3>
+    <app-api-table [rows]="menubarMethods" kind="methods" />
+  </section>
+
+  <app-global-config-note component="menubar" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Its own two. The items are <code>--gog-menu-item-*</code>, and the folded list
+      <code>--gog-menu-*</code>. Override any of them — on a single instance, a subtree, or a theme.
+      See the <a routerLink="/general/theming">Theming</a> guide for the full token-layering model,
+      or the <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

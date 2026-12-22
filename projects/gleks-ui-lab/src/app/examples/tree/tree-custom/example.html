@@ -1,0 +1,22 @@
+<gog-tree
+  #tree
+  style="max-width: 420px"
+  ariaLabel="Departments with people"
+  [nodes]="departments"
+  selectionMode="single"
+  [expanded]="[1]"
+  [gogContextMenu]="menu"
+  [gogContextMenuResolve]="tree.nodeOf"
+>
+  <ng-template gogTreeNode [gogTreeNodeTypeOf]="departments" let-department let-label="label">
+    {{ label }} <gog-badge [value]="department.people" variant="neutral" />
+  </ng-template>
+</gog-tree>
+<gog-context-menu #menu ariaLabel="Department actions">
+  <ng-template gogContextMenuContent let-department [gogContextMenuContentTypeOf]="departments">
+    <button gogMenuItem type="button" (click)="last.set('rename ' + department?.name)">
+      Rename {{ department?.name }}
+    </button>
+  </ng-template>
+</gog-context-menu>
+<p>last action: {{ last() }}</p>

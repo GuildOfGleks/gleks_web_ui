@@ -1,0 +1,123 @@
+<div class="carousel-doc">
+  <header class="carousel-doc__hero">
+    <p class="carousel-doc__eyebrow">gog-carousel</p>
+    <h1 class="carousel-doc__title font-heading">Carousel <app-since version="21.21.0" /></h1>
+    <p class="carousel-doc__lead">
+      Photos, or anything else, in a row: one or a few in view, moved by a swipe, a trackpad, the
+      arrows, the dots or the arrow keys.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Without a template the items are photos, <code>GogImage</code>: a <code>src</code>, an
+      <code>alt</code>, and optionally a <code>caption</code>.
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.carouselOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">An endless row, and a counter</h3>
+      <p class="demo-card__meta">
+        With <code>loop</code> the first slide comes again after the last. Past ten slides or so a
+        counter reads better than dots.
+      </p>
+      <app-demo [component]="examples.loop" [source]="sources.carouselLoop" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Slides that change by themselves</h3>
+      <p class="demo-card__meta">
+        <code>autoplayInterval</code> is in milliseconds. The slides wait under the pointer, under
+        the keyboard's focus and behind a modal, start paused under "reduce motion", and always come
+        with a button that stops them.
+      </p>
+      <app-demo [component]="examples.autoplay" [source]="sources.carouselAutoplay" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A peek at the next one</h3>
+      <p class="demo-card__meta">
+        <code>[itemsPerView]="1.2"</code> shows the edge of the next slide, which says there is more
+        without an arrow.
+      </p>
+      <app-demo [component]="examples.peek" [source]="sources.carouselPeek" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Your own slides</h3>
+      <p class="demo-card__meta">
+        A <code>gogCarouselItem</code> template draws anything. With <code>loop</code> it also runs
+        for the copies past the row's ends, so keep ids out of it.
+      </p>
+      <app-demo [component]="examples.template" [source]="sources.carouselTemplate" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Opening a photo in full</h3>
+      <p class="demo-card__meta">
+        <code>clickable</code> makes every slide a button. Share the index with a
+        <a routerLink="/components/image-viewer">gog-image-viewer</a>: it opens on the same photo,
+        and the carousel follows it.
+      </p>
+      <app-demo [component]="examples.viewer" [source]="sources.carouselViewer" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A named region whose position is read out as it changes, except while the slides move by
+      themselves.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The arrow keys, Home, End</strong> — move. The row is one tab stop; with
+        <code>clickable</code> the slide in view is the stop.
+      </li>
+      <li>
+        <strong>The arrows</strong> — show while the pointer or the focus is on the slides, and
+        always on a touch screen. <code>--gog-carousel-arrow-idle-opacity: 1</code> keeps them in
+        sight.
+      </li>
+      <li><strong>Reduced motion</strong> — a slide changes at once.</li>
+      <li>
+        <strong>The name</strong> — <code>ariaLabel</code> is needed; dev mode warns without it.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-carousel inputs</h3>
+    <app-api-table [rows]="carouselInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-carousel outputs</h3>
+    <app-api-table [rows]="carouselOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="carouselSlots" kind="slots" />
+  </section>
+
+  <app-global-config-note component="carousel" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The custom properties it paints with. Override any of them — on a single instance, a subtree,
+      or a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

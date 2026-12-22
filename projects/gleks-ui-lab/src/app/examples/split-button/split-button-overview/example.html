@@ -1,0 +1,6 @@
+<gog-split-button [menu]="more" (gogClick)="last.set('save')">Save</gog-split-button>
+<gog-menu #more ariaLabel="Other ways to save">
+  <button gogMenuItem (click)="last.set('save and close')">Save and close</button>
+  <button gogMenuItem (click)="last.set('save a copy')">Save a copy</button>
+</gog-menu>
+<p>last action: {{ last() }}</p>

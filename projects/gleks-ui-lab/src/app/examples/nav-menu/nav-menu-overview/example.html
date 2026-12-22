@@ -1,0 +1,22 @@
+<gog-nav-menu ariaLabel="Shop" style="max-width: 260px">
+  <button gogNavItem [attr.aria-current]="current('dashboard')" (click)="page.set('dashboard')">
+    <gog-icon name="home" /> Dashboard
+  </button>
+  <button gogNavItem [attr.aria-current]="current('orders')" (click)="page.set('orders')">
+    <gog-icon name="file" /> Orders <gog-badge [value]="12" ariaLabel="12 new" />
+  </button>
+  <gog-nav-group label="Directories" icon="folder">
+    <button gogNavItem [attr.aria-current]="current('people')" (click)="page.set('people')">
+      People
+    </button>
+    <gog-nav-group label="Archived">
+      <button gogNavItem [attr.aria-current]="current('sites')" (click)="page.set('sites')">
+        Sites
+      </button>
+    </gog-nav-group>
+  </gog-nav-group>
+  <button gogNavItem disabled><gog-icon name="settings" /> Settings</button>
+</gog-nav-menu>
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="page.set('sites')">Go to Sites</gog-button>
+</div>

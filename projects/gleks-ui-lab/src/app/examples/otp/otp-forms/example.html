@@ -1,0 +1,9 @@
+<div>
+  <gog-otp
+    label="Code"
+    errorDisplay="auto"
+    errorMessage="Enter all six digits"
+    [formControl]="code"
+  />
+  <p>valid: {{ code.valid }}</p>
+</div>

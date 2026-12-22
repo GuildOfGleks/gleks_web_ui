@@ -1,0 +1,15 @@
+<gog-splitter [(sizes)]="sizes" style="height: 220px">
+  <gog-splitter-pane ariaLabel="Letters" minSize="96px" maxSize="60%">
+    @for (letter of letters; track letter) {
+      <p>{{ letter }}</p>
+    }
+  </gog-splitter-pane>
+  <gog-splitter-pane ariaLabel="Message" minSize="120px">
+    <p>The message.</p>
+  </gog-splitter-pane>
+</gog-splitter>
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="sizes.set([30, 70])">30 / 70</gog-button>
+  <gog-button size="sm" variant="outline" (gogClick)="sizes.set([])">Equal</gog-button>
+</div>
+<p>sizes: {{ sizes() | json }}</p>

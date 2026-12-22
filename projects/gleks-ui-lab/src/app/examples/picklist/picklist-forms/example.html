@@ -1,0 +1,9 @@
+<gog-picklist
+  label="Reviewers"
+  errorDisplay="auto"
+  errorMessage="Choose one at least"
+  height="180px"
+  [options]="users"
+  [formControl]="reviewers"
+/>
+<p>valid: {{ reviewers.valid }}</p>

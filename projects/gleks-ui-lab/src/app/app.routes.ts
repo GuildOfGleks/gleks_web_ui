@@ -335,6 +335,96 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'components/drawer',
+    loadComponent: () =>
+      import('./components/pages/drawer-doc-page/drawer-doc-page').then((m) => m.DrawerDocPage),
+  },
+  {
+    path: 'components/numberfield',
+    loadComponent: () =>
+      import('./components/pages/numberfield-doc-page/numberfield-doc-page').then(
+        (m) => m.NumberfieldDocPage,
+      ),
+  },
+  {
+    path: 'components/otp',
+    loadComponent: () =>
+      import('./components/pages/otp-doc-page/otp-doc-page').then((m) => m.OtpDocPage),
+  },
+  {
+    path: 'components/input-group',
+    loadComponent: () =>
+      import('./components/pages/input-group-doc-page/input-group-doc-page').then(
+        (m) => m.InputGroupDocPage,
+      ),
+  },
+  {
+    path: 'components/tree',
+    loadComponent: () =>
+      import('./components/pages/tree-doc-page/tree-doc-page').then((m) => m.TreeDocPage),
+  },
+  {
+    path: 'components/tree-select',
+    loadComponent: () =>
+      import('./components/pages/tree-select-doc-page/tree-select-doc-page').then(
+        (m) => m.TreeSelectDocPage,
+      ),
+  },
+  {
+    path: 'components/split-button',
+    loadComponent: () =>
+      import('./components/pages/split-button-doc-page/split-button-doc-page').then(
+        (m) => m.SplitButtonDocPage,
+      ),
+  },
+  {
+    path: 'components/menubar',
+    loadComponent: () =>
+      import('./components/pages/menubar-doc-page/menubar-doc-page').then((m) => m.MenubarDocPage),
+  },
+  {
+    path: 'components/nav-menu',
+    loadComponent: () =>
+      import('./components/pages/nav-menu-doc-page/nav-menu-doc-page').then(
+        (m) => m.NavMenuDocPage,
+      ),
+  },
+  {
+    path: 'components/splitter',
+    loadComponent: () =>
+      import('./components/pages/splitter-doc-page/splitter-doc-page').then(
+        (m) => m.SplitterDocPage,
+      ),
+  },
+  {
+    path: 'components/picklist',
+    loadComponent: () =>
+      import('./components/pages/picklist-doc-page/picklist-doc-page').then(
+        (m) => m.PicklistDocPage,
+      ),
+  },
+  {
+    path: 'components/carousel',
+    loadComponent: () =>
+      import('./components/pages/carousel-doc-page/carousel-doc-page').then(
+        (m) => m.CarouselDocPage,
+      ),
+  },
+  {
+    path: 'components/image-viewer',
+    loadComponent: () =>
+      import('./components/pages/image-viewer-doc-page/image-viewer-doc-page').then(
+        (m) => m.ImageViewerDocPage,
+      ),
+  },
+  {
+    path: 'components/video-player',
+    loadComponent: () =>
+      import('./components/pages/video-player-doc-page/video-player-doc-page').then(
+        (m) => m.VideoPlayerDocPage,
+      ),
+  },
+  {
     path: 'components/:name',
     loadComponent: () =>
       import('./components/pages/component-preview-page/component-preview-page').then(

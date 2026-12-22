@@ -1,0 +1,7 @@
+@for (float of floats; track float) {
+  <gog-input-group ariaLabel="Phone">
+    <gog-select label="Code" [floatLabel]="float" [options]="codes" [(value)]="code" />
+    <gog-inputfield label="Number" [floatLabel]="float" errorMessage="Enter a number" />
+    <gog-button>Check</gog-button>
+  </gog-input-group>
+}

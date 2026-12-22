@@ -1,0 +1,9 @@
+<gog-tree
+  style="max-width: 420px"
+  ariaLabel="Files"
+  [nodes]="folders"
+  [nodeIcon]="iconOf"
+  [loadChildren]="load"
+  (gogLoadError)="failed.set($event.node.name)"
+/>
+<p>failed: {{ failed() }}</p>

@@ -1,0 +1,128 @@
+<div class="tree-select-doc">
+  <header class="tree-select-doc__hero">
+    <p class="tree-select-doc__eyebrow">gog-tree-select</p>
+    <h1 class="tree-select-doc__title font-heading">Tree Select <app-since version="21.21.0" /></h1>
+    <p class="tree-select-doc__lead">
+      A field that opens a <a routerLink="/components/tree">tree</a> of your own objects, and holds
+      the key, or the keys, of what is chosen there. A form control like any select.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      With <code>single</code>, the default, the value is a key or <code>null</code>, and choosing
+      closes the panel:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.treeSelectOverview"
+        layout="fields"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Several, and checkboxes</h3>
+      <p class="demo-card__meta">
+        In these two the value is an array and the panel stays open. A node checked whole is named
+        once, not everything under it; what does not fit is <code>+N</code>, with the whole list in
+        a tooltip. With <code>leavesOnly</code> the value holds only nodes without children.
+      </p>
+      <app-demo [component]="examples.modes" [source]="sources.treeSelectModes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Lazy branches and missingLabel</h3>
+      <p class="demo-card__meta">
+        The value here is a file in a folder nobody has opened yet, so there is no node to name it.
+        <code>missingLabel</code> does, until the folder is loaded. What was loaded stays while the
+        panel is closed.
+      </p>
+      <app-demo [component]="examples.lazy" [source]="sources.treeSelectLazy" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A custom row</h3>
+      <p class="demo-card__meta">The <code>gogTreeNode</code> slot is the tree's own.</p>
+      <app-demo [component]="examples.custom" [source]="sources.treeSelectCustom" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">Four steps, as on every field.</p>
+      <app-demo [component]="examples.sizes" [source]="sources.treeSelectSizes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">States and floating labels</h3>
+      <p class="demo-card__meta">
+        Disabled, with an error, and the three <code>floatLabel</code> variants.
+        <code>appendToBody</code> draws the panel in the body, for a field inside something that
+        clips.
+      </p>
+      <app-demo [component]="examples.states" [source]="sources.treeSelectStates" layout="fields" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A combobox whose popup is a tree: <code>aria-haspopup="tree"</code>, and
+      <code>aria-controls</code> names it while it is open.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Enter, Space</strong> — open and close the panel. It opens on what is chosen, with
+        the way to it open.
+      </li>
+      <li>
+        <strong>Arrow keys</strong> — go into the panel, to the search box first if there is one,
+        then to the tree and its own keys.
+      </li>
+      <li><strong>Escape</strong> — closes and goes back to the field.</li>
+      <li><strong>Tab</strong> — goes on past it.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">Its own inputs</h3>
+    <app-api-table [rows]="treeSelectInputs0" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">From gog-tree</h3>
+    <app-api-table [rows]="treeSelectInputs1" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">From gog-select</h3>
+    <app-api-table [rows]="treeSelectInputs2" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Outputs</h3>
+    <app-api-table [rows]="treeSelectOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="treeSelectSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="treeSelectMethods" kind="methods" />
+  </section>
+
+  <app-global-config-note component="tree-select" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Its own two. The field and the panel are <code>--gog-multiselect-*</code>, the rows
+      <code>--gog-tree-*</code>. Override any of them — on a single instance, a subtree, or a theme.
+      See the <a routerLink="/general/theming">Theming</a> guide for the full token-layering model,
+      or the <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

@@ -1,0 +1,150 @@
+<div class="numberfield-doc">
+  <header class="numberfield-doc__hero">
+    <p class="numberfield-doc__eyebrow">gog-numberfield</p>
+    <h1 class="numberfield-doc__title font-heading">
+      Number Field <app-since version="21.21.0" />
+    </h1>
+    <p class="numberfield-doc__lead">
+      A field whose value is always a number or null: formatted for the locale at rest, a plain
+      number while it is edited. No pipe, no mask, no parsing of your own.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Click into the field: the plain number appears, with the caret at the digit you pressed.
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.numberfieldOverview"
+        layout="fields"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Locale and format</h3>
+      <p class="demo-card__meta">
+        The separators, the digits and the place of the currency come from <code>locale</code> — by
+        default <code>GOG_CONFIG.number.locale</code>, then Angular's <code>LOCALE_ID</code>.
+      </p>
+      <app-demo
+        [component]="examples.locales"
+        [source]="sources.numberfieldLocales"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Digits, prefix, suffix and an addon</h3>
+      <p class="demo-card__meta">
+        <code>fractionDigits</code> takes a number or a range. <code>prefix</code> and
+        <code>suffix</code> are written with their own spaces and hidden while the field is edited;
+        a <code>gogInputAddonStart</code> stays.
+      </p>
+      <app-demo
+        [component]="examples.affixes"
+        [source]="sources.numberfieldAffixes"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Bounds, steps and buttons</h3>
+      <p class="demo-card__meta">
+        What is typed is kept as typed until the field is left; then it is rounded and held to
+        <code>min</code> and <code>max</code>. A value set from code is never changed.
+        <code>1 234,50 €</code> and <code>1,234.50</code> can both be pasted, and the wheel changes
+        nothing.
+      </p>
+      <app-demo
+        [component]="examples.stepping"
+        [source]="sources.numberfieldStepping"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">
+        Drawn with <code>gog-inputfield</code>, so it has that field's sizes and tokens.
+      </p>
+      <app-demo [component]="examples.sizes" [source]="sources.numberfieldSizes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">States</h3>
+      <p class="demo-card__meta">
+        Disabled, read-only, with an error, and the three floating labels.
+      </p>
+      <app-demo
+        [component]="examples.states"
+        [source]="sources.numberfieldStates"
+        layout="fields"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Forms</h3>
+      <p class="demo-card__meta">
+        A <code>ControlValueAccessor</code> holding <code>number | null</code>, so
+        <code>Validators.min</code> works as it is.
+      </p>
+      <app-demo [component]="examples.forms" [source]="sources.numberfieldForms" layout="fields" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A <code>role="spinbutton"</code> over a text input: a screen reader says the number as it is
+      formatted, its bounds, and each step.
+    </p>
+    <ul class="doc-section__intro">
+      <li><strong>Arrow Up / Arrow Down</strong> — one <code>step</code>.</li>
+      <li><strong>Page Up / Page Down</strong> — ten steps.</li>
+      <li>
+        <strong>Home / End</strong> — <code>min</code> and <code>max</code>, where they are set.
+      </li>
+      <li>
+        <strong>Enter</strong> — rounds and holds the number to its bounds, as leaving the field
+        does.
+      </li>
+      <li>
+        <strong>The phone's keyboard</strong> — digits alone with no fraction, digits and a
+        separator otherwise, the full one where <code>min</code> is negative.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-numberfield inputs</h3>
+    <app-api-table [rows]="numberfieldInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="numberfieldSlots" kind="slots" />
+  </section>
+
+  <app-global-config-note component="numberfield" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      It has no tokens of its own: it is drawn with the shared field block,
+      <code>--gog-input-*</code>. Override any of them — on a single instance, a subtree, or a
+      theme. See the <a routerLink="/general/theming">Theming</a> guide for the full token-layering
+      model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these
+      live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

@@ -1,0 +1,12 @@
+<gog-button variant="outline" (gogClick)="open.set(true)">Filters</gog-button>
+
+<gog-drawer [(open)]="open" title="Filters" width="20rem">
+  <gog-select label="City" clearable appendToBody [options]="cities" [(value)]="city" />
+  @for (status of statuses; track status) {
+    <p><gog-checkbox [label]="status" /></p>
+  }
+  <div gogDrawerFooter>
+    <gog-button variant="ghost" (gogClick)="city.set(null)">Reset</gog-button>
+    <gog-button (gogClick)="open.set(false)">Apply</gog-button>
+  </div>
+</gog-drawer>

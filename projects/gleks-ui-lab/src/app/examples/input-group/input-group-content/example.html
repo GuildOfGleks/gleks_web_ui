@@ -1,0 +1,16 @@
+<gog-input-group ariaLabel="Weight">
+  <span gogInputGroupText>about</span>
+  <gog-numberfield ariaLabel="Weight" [value]="12" />
+  <span gogInputGroupText>kg</span>
+</gog-input-group>
+<gog-input-group ariaLabel="Filter">
+  <gog-autocomplete ariaLabel="Code" placeholder="Code" [options]="codes" />
+  <gog-multiselect ariaLabel="Codes" placeholder="Codes" [options]="codes" />
+  <gog-datepicker ariaLabel="From" placeholder="From" />
+  <gog-button variant="outline" ariaLabel="Search"><gog-icon name="search" /></gog-button>
+</gog-input-group>
+<gog-input-group ariaLabel="Address">
+  <gog-button variant="secondary">Copy</gog-button>
+  <gog-inputfield ariaLabel="Address" value="https://example.com" readonly />
+  <a gogButton href="https://example.com">Open</a>
+</gog-input-group>

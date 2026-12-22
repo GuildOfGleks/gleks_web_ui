@@ -1,0 +1,7 @@
+<gog-button variant="outline" (gogClick)="open.set(!open())">
+  {{ open() ? 'Close' : 'Open' }} the notes
+</gog-button>
+
+<gog-drawer [(open)]="open" title="Notes" [modal]="false" width="18rem">
+  <p>The page is still yours.</p>
+</gog-drawer>

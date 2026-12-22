@@ -1,0 +1,94 @@
+<div class="nav-menu-doc">
+  <header class="nav-menu-doc__hero">
+    <p class="nav-menu-doc__eyebrow">gog-nav-menu</p>
+    <h1 class="nav-menu-doc__title font-heading">Nav Menu <app-since version="21.21.0" /></h1>
+    <p class="nav-menu-doc__lead">
+      An application's side navigation: your own links in a column, and groups of them that open in
+      place, to any depth. A group opens by itself when it comes to hold the current page.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      An entry is <code>&lt;a gogNavItem&gt;</code> with whatever you put in it. The one with
+      <code>aria-current</code> is drawn as the current page:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.navMenuOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">With the router</h3>
+      <p class="demo-card__meta">
+        Write <code>routerLinkActive ariaCurrentWhenActive="page"</code> on each link. A
+        <code>routerLinkActive</code> class alone marks nothing here: the current page is the link
+        with <code>aria-current</code>. These links lead to pages of this site, and this one is
+        current.
+      </p>
+      <app-demo [component]="examples.router" [source]="sources.navMenuRouter" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Open, two-way</h3>
+      <p class="demo-card__meta">
+        A group opens in the browser, so a prerendered page has it closed: bind
+        <code>[open]="true"</code> where that matters. The reader can close a group that holds the
+        current page; its heading then keeps the bar.
+      </p>
+      <app-demo [component]="examples.open" [source]="sources.navMenuOpen" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      <code>role="navigation"</code> named by <code>ariaLabel</code>, with links in it and a button
+      over each group. It is not a <code>role="menu"</code>.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Tab</strong> — reaches every entry; a closed group is out of the way of both Tab and
+        a screen reader.
+      </li>
+      <li><strong>A group's heading</strong> — is a button with <code>aria-expanded</code>.</li>
+      <li>
+        <strong>The current page</strong> — is <code>aria-current="page"</code> on its link, so it
+        is announced as well as drawn.
+      </li>
+      <li>
+        <strong>A disabled entry</strong> — is the native <code>disabled</code> on a button; a link
+        has no such state.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">Inputs</h3>
+    <app-api-table [rows]="navMenuInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Directives</h3>
+    <app-api-table [rows]="navMenuDirectives" kind="directives" />
+  </section>
+
+  <app-global-config-note component="nav-menu" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The custom properties it paints with. Override any of them — on a single instance, a subtree,
+      or a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

@@ -1,0 +1,13 @@
+<div>
+  <gog-button size="sm" variant="outline" (gogClick)="tree.expandAll()">Open all</gog-button>
+  <gog-button size="sm" variant="outline" (gogClick)="tree.collapseAll()">Close all</gog-button>
+</div>
+<gog-tree
+  #tree
+  style="max-width: 420px"
+  ariaLabel="Departments to search"
+  [nodes]="departments"
+  selectionMode="checkbox"
+  filter
+  maxHeight="260px"
+/>

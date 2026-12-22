@@ -1,0 +1,4 @@
+@for (size of sizes; track size) {
+  <gog-split-button [menu]="ways" [size]="size">{{ size }}</gog-split-button>
+}
+<gog-menu #ways ariaLabel="Other ways"><button gogMenuItem>Save a copy</button></gog-menu>

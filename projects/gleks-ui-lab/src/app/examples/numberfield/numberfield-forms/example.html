@@ -1,0 +1,10 @@
+<div>
+  <gog-numberfield
+    label="Deposit, from 100"
+    currency="EUR"
+    errorDisplay="auto"
+    errorMessage="Enter 100 or more"
+    [formControl]="deposit"
+  />
+  <p>value: {{ deposit.value }} · valid: {{ deposit.valid }}</p>
+</div>

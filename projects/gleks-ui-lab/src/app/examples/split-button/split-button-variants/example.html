@@ -1,0 +1,11 @@
+@for (variant of variants; track variant) {
+  <div>
+    <span>{{ variant }}</span>
+    <gog-split-button [menu]="ways" [variant]="variant">Save</gog-split-button>
+    <gog-split-button [menu]="ways" [variant]="variant" severity="danger">Delete</gog-split-button>
+  </div>
+}
+<gog-menu #ways ariaLabel="Other ways">
+  <button gogMenuItem>Save and close</button>
+  <button gogMenuItem>Save a copy</button>
+</gog-menu>

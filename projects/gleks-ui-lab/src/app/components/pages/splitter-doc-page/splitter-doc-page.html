@@ -1,0 +1,83 @@
+<div class="splitter-doc">
+  <header class="splitter-doc__hero">
+    <p class="splitter-doc__eyebrow">gog-splitter</p>
+    <h1 class="splitter-doc__title font-heading">Splitter <app-since version="21.21.0" /></h1>
+    <p class="splitter-doc__lead">
+      Two panes or more, with handles between them that the reader drags or moves from the keyboard.
+      The sizes are yours to keep and to give back.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      <code>sizes</code> is two-way, in percent per pane, and changes once per drag, at its end. A
+      pane's limits are any CSS length:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.splitterOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">One inside another</h3>
+      <p class="demo-card__meta">
+        A pane scrolls by itself, and a splitter in a pane divides it further.
+        <code>orientation="vertical"</code> puts the panes one under another, and needs a height:
+        its own, or its container's.
+      </p>
+      <app-demo [component]="examples.nested" [source]="sources.splitterNested" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Three panes</h3>
+      <p class="demo-card__meta">
+        A handle moves the edge between its two neighbours and leaves the third pane alone.
+      </p>
+      <app-demo [component]="examples.three" [source]="sources.splitterThree" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A handle is a focusable <code>role="separator"</code>, with the size of the pane before it as
+      its value. <code>ariaLabel</code> on a pane names the pane and the handle after it: "Resize
+      Letters".
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The arrow keys along the splitter</strong> — move the edge; with Shift, by a larger
+        step. They turn round under RTL.
+      </li>
+      <li><strong>Home, End</strong> — go to the limits.</li>
+      <li><strong>Escape</strong> — drops a drag.</li>
+      <li><strong>The pointer</strong> — the whole of the gap takes it, 24px.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">Inputs</h3>
+    <app-api-table [rows]="splitterInputs" kind="inputs" />
+  </section>
+
+  <app-global-config-note component="splitter" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The handle and nothing else: a splitter draws no box of its own. Override any of them — on a
+      single instance, a subtree, or a theme. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

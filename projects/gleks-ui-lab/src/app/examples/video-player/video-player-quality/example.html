@@ -1,0 +1,10 @@
+<gog-video-player
+  ariaLabel="A bouncing ball, in two sizes"
+  poster="media/lake.svg"
+  [qualities]="qualities"
+  [(quality)]="quality"
+  (gogPlay)="last.set('gogPlay')"
+  (gogPause)="last.set('gogPause')"
+  (gogEnded)="last.set('gogEnded')"
+/>
+<p>last output: {{ last() }} · quality: {{ quality() ?? 'the first' }}</p>

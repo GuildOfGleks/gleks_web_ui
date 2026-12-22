@@ -1,0 +1,109 @@
+<div class="input-group-doc">
+  <header class="input-group-doc__hero">
+    <p class="input-group-doc__eyebrow">gog-input-group</p>
+    <h1 class="input-group-doc__title font-heading">Input Group <app-since version="21.21.0" /></h1>
+    <p class="input-group-doc__lead">
+      Fields, buttons and text joined into one row, with one line between neighbours and corners
+      only at the ends. For an icon or a unit inside one field, an
+      <a routerLink="/components/inputfield">addon</a> is enough.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      The controls are its direct children; a wrapper element would take the corners and the width
+      meant for the control in it:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.inputGroupOverview"
+        layout="wide"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">What goes in</h3>
+      <p class="demo-card__meta">
+        Any field that has a box, <code>gog-button</code>, a link with <code>gogButton</code>, and
+        text in a <code>gogInputGroupText</code>. Fields share the space evenly; buttons and text
+        take their own.
+      </p>
+      <app-demo [component]="examples.content" [source]="sources.inputGroupContent" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">One field with a set width</h3>
+      <p class="demo-card__meta">
+        The row is a flex container, so a field's width is its <code>flex</code>;
+        <code>width</code> is not read in a row that shares its space.
+      </p>
+      <app-demo [component]="examples.width" [source]="sources.inputGroupWidth" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">
+        <code>size</code> is set once, on the group; a control with a size of its own keeps it.
+      </p>
+      <app-demo [component]="examples.sizes" [source]="sources.inputGroupSizes" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Labels and errors</h3>
+      <p class="demo-card__meta">
+        A field's own label works in every <code>floatLabel</code>, and what has none lines up with
+        the boxes. An error stays under its own field and moves no neighbour.
+      </p>
+      <app-demo [component]="examples.labels" [source]="sources.inputGroupLabels" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      With <code>ariaLabel</code> the row is a <code>role="group"</code> of that name. Without one
+      it has no role, as a group nobody can name says nothing.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The fields' names</strong> — the group's name does not name what is inside: give
+        each field a <code>label</code> or an <code>ariaLabel</code> of its own.
+      </li>
+      <li>
+        <strong>Tab</strong> — goes through the controls in order, as it would without the group.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-input-group inputs</h3>
+    <app-api-table [rows]="inputGroupInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Directives</h3>
+    <app-api-table [rows]="inputGroupDirectives" kind="directives" />
+  </section>
+
+  <app-global-config-note component="input-group" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The corners and the text box. Everything else belongs to the controls inside. Its rules come
+      with <code>styles/index.css</code>. Override any of them — on a single instance, a subtree, or
+      a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

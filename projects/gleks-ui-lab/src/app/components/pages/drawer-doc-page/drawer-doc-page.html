@@ -1,0 +1,109 @@
+<div class="drawer-doc">
+  <header class="drawer-doc__hero">
+    <p class="drawer-doc__eyebrow">gog-drawer</p>
+    <h1 class="drawer-doc__title font-heading">Drawer <app-since version="21.21.0" /></h1>
+    <p class="drawer-doc__lead">
+      A panel that slides in from an edge of the window, over the page: filters, a record beside its
+      table, a phone's navigation. It is a dialog in another place, so the focus trap, Escape, the
+      scroll lock and the stacking are the dialogs' own.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Bind <code>open</code> two-way. The app needs one <code>&lt;gog-dynamic-dialog /&gt;</code> at
+      its root, as for any <a routerLink="/components/dialog">dialog</a>:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.drawerOverview" layout="row" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sides</h3>
+      <p class="demo-card__meta">
+        <code>start</code> and <code>end</code> follow the text direction: under RTL they change
+        places. At the top and the bottom the drawer is as tall as its content.
+      </p>
+      <app-demo [component]="examples.sides" [source]="sources.drawerSides" layout="row" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A footer that stays in sight</h3>
+      <p class="demo-card__meta">
+        <code>gogDrawerFooter</code>, on an element of your own, stays while the content scrolls. It
+        is a direct child of the drawer, or alone in its own <code>&#64;if</code>.
+        <code>width</code> is for the start and the end, <code>height</code> for the top and the
+        bottom.
+      </p>
+      <app-demo [component]="examples.footer" [source]="sources.drawerFooter" layout="row" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Beside a page that stays usable</h3>
+      <p class="demo-card__meta">
+        With <code>[modal]="false"</code> there is no dim, no focus trap and no scroll lock, and a
+        press on the page leaves the drawer open. It still lies over the page rather than pushing
+        it: for a column that stays, use <a routerLink="/components/splitter">gog-splitter</a> or
+        <a routerLink="/components/nav-menu">gog-nav-menu</a>.
+      </p>
+      <app-demo [component]="examples.modeless" [source]="sources.drawerModeless" layout="row" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A <code>role="dialog"</code> named by its title, or by <code>ariaLabelledBy</code>.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Focus</strong> — it goes in when the drawer opens and back to what opened it when it
+        closes; a modal one keeps Tab inside.
+      </li>
+      <li>
+        <strong>Escape</strong> — closes it, as do the close button and a press on the dimmed page.
+        <code>closable</code>, <code>closeOnEscape</code> and <code>closeOnBackdrop</code> turn
+        those off.
+      </li>
+      <li>
+        <strong>Motion</strong> — it slides in and out, and the page is live from the moment it is
+        closed. Under <code>prefers-reduced-motion</code> nothing moves.
+      </li>
+      <li>
+        <strong>Navigation</strong> — a drawer is not a landmark: put links in your own
+        <code>&lt;nav&gt;</code>, and set <code>open</code> to false when one is pressed.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-drawer inputs</h3>
+    <app-api-table [rows]="drawerInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="drawerSlots" kind="slots" />
+  </section>
+
+  <app-global-config-note component="drawer" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Its size and its motion. The colours, the header and the footer are the dialog's,
+      <code>--gog-dialog-*</code>. Override any of them — on a single instance, a subtree, or a
+      theme. See the <a routerLink="/general/theming">Theming</a> guide for the full token-layering
+      model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these
+      live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

@@ -1,0 +1,7 @@
+@for (at of sides; track at) {
+  <gog-button variant="outline" (gogClick)="show(at)">{{ at }}</gog-button>
+}
+
+<gog-drawer [(open)]="open" [side]="side()" title="Order 42">
+  <p>Two items, sent on Monday.</p>
+</gog-drawer>

@@ -1,0 +1,10 @@
+<gog-picklist
+  label="Team"
+  sourceLabel="Everyone"
+  targetLabel="On duty, first to last"
+  filter
+  reorder
+  [options]="users"
+  [(value)]="team"
+/>
+<p>value: {{ team() | json }}</p>

@@ -1,0 +1,5 @@
+<gog-picklist ariaLabel="Team" height="220px" [options]="users" [value]="[6, 5]">
+  <ng-template gogPicklistOption [gogPicklistOptionTypeOf]="users" let-user>
+    {{ user.name }} <small>{{ user.email }}</small>
+  </ng-template>
+</gog-picklist>

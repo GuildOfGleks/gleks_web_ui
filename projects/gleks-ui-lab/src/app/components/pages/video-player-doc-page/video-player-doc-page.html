@@ -1,0 +1,112 @@
+<div class="video-player-doc">
+  <header class="video-player-doc__hero">
+    <p class="video-player-doc__eyebrow">gog-video-player</p>
+    <h1 class="video-player-doc__title font-heading">
+      Video Player <app-since version="21.21.0" />
+    </h1>
+    <p class="video-player-doc__lead">
+      A native <code>&lt;video&gt;</code> with controls in the app's theme: play, seek, volume,
+      captions, quality, speed and full screen. They lie over the picture and go away while it
+      plays.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Give it a <code>src</code>, or <code>&lt;source&gt;</code> and
+      <code>&lt;track&gt;</code> elements inside:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.videoPlayerOverview"
+        layout="wide"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Quality and outputs</h3>
+      <p class="demo-card__meta">
+        <code>qualities</code> are copies of one cut to choose from; another one goes on from the
+        same second. The settings menu holds quality, captions and speed.
+      </p>
+      <app-demo
+        [component]="examples.quality"
+        [source]="sources.videoPlayerQuality"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Native switches, and no choice of speed</h3>
+      <p class="demo-card__meta">
+        <code>muted</code>, <code>loop</code>, <code>autoplay</code> and <code>preload</code> are
+        the element's own; browsers allow <code>autoplay</code> only with <code>muted</code>. One
+        playback rate or none hides the choice.
+      </p>
+      <app-demo [component]="examples.native" [source]="sources.videoPlayerNative" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">From code</h3>
+      <p class="demo-card__meta">
+        <code>play()</code> and <code>pause()</code>, and <code>media</code>, the
+        <code>&lt;video&gt;</code> itself, for the rest. HLS and DASH need their own library,
+        attached to <code>media</code>.
+      </p>
+      <app-demo [component]="examples.code" [source]="sources.videoPlayerCode" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      Every control is a native button, range or menu, and <code>ariaLabel</code> names the player.
+      Give every video with speech a captions track.
+    </p>
+    <ul class="doc-section__intro">
+      <li><strong>Space, K</strong> — play and pause, with the focus in the player.</li>
+      <li><strong>Arrow Left / Arrow Right, J / L</strong> — move 5 and 10 seconds.</li>
+      <li><strong>0 to 9, Home, End</strong> — go to that tenth of the video, and to its ends.</li>
+      <li><strong>Arrow Up / Arrow Down, M</strong> — change the volume, mute.</li>
+      <li><strong>C, F</strong> — turn the captions on and off, full screen.</li>
+      <li>
+        <strong>Pointer</strong> — a press on the picture plays and pauses, a double one is the full
+        screen; two taps of a finger at a side move 10 seconds.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-video-player inputs</h3>
+    <app-api-table [rows]="videoPlayerInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-video-player outputs</h3>
+    <app-api-table [rows]="videoPlayerOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="videoPlayerMethods" kind="methods" />
+  </section>
+
+  <app-global-config-note component="video-player" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      The custom properties it paints with. Override any of them — on a single instance, a subtree,
+      or a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

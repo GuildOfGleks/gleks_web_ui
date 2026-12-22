@@ -1,0 +1,8 @@
+<gog-carousel [items]="rooms" [itemsPerView]="3" ariaLabel="Rooms">
+  <ng-template gogCarouselItem let-room [gogCarouselItemTypeOf]="rooms">
+    <gog-card>
+      <strong>{{ room.name }}</strong>
+      <p>{{ room.beds }} beds, {{ room.price }} € a night</p>
+    </gog-card>
+  </ng-template>
+</gog-carousel>

@@ -1,0 +1,12 @@
+<div>
+  <gog-numberfield
+    label="Quantity, 1 to 99"
+    min="1"
+    max="99"
+    [fractionDigits]="0"
+    showButtons
+    [(value)]="quantity"
+  />
+  <p>value: {{ quantity() }}</p>
+</div>
+<gog-numberfield label="In quarters" step="0.25" showButtons [value]="1.5" />

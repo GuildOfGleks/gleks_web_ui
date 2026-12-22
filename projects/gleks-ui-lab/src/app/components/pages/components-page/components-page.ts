@@ -16,6 +16,20 @@ import type { NavGroup } from '../../types/nav-item';
  * still gets a card, with no description under its name.
  */
 export const COMPONENT_BLURBS: Readonly<Record<string, string>> = {
+  'video-player': 'A video with the theme’s own controls.',
+  'image-viewer': 'Photos over the whole window, with zoom.',
+  carousel: 'Photos or cards in a row, moved by swipe or keys.',
+  picklist: 'Move options between two lists, and order them.',
+  splitter: 'Panes whose edges the reader can move.',
+  'nav-menu': 'Side navigation, with groups that open in place.',
+  menubar: 'An application’s main menu, folding when it is narrow.',
+  'split-button': 'A main action, with the others in a menu beside it.',
+  'tree-select': 'A field that opens a tree and holds what is chosen.',
+  tree: 'Your nested objects, to open, search and choose from.',
+  'input-group': 'Fields, buttons and text joined into one row.',
+  otp: 'A code from an SMS, a cell to a character.',
+  numberfield: 'A number, a sum or a weight, formatted for the locale.',
+  drawer: 'A panel that slides in from an edge of the window.',
   button: 'Actions, links styled as buttons, severities and loading.',
   'button-toggle': 'A segmented control: one choice, or several, from a row.',
   'context-menu': 'The same menu on a right-click or a long press.',

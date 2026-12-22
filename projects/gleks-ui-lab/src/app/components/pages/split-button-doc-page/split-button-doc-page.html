@@ -1,0 +1,107 @@
+<div class="split-button-doc">
+  <header class="split-button-doc__hero">
+    <p class="split-button-doc__eyebrow">gog-split-button</p>
+    <h1 class="split-button-doc__title font-heading">
+      Split Button <app-since version="21.21.0" />
+    </h1>
+    <p class="split-button-doc__lead">
+      A main action, and beside it a small button that opens a menu of the others: Save, and the
+      other ways to save. Variants, severities and sizes are
+      <a routerLink="/components/button">gog-button</a>'s, the menu is a
+      <a routerLink="/components/menu">gog-menu</a>.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      <code>gogClick</code> is the main button; the menu's items have their own
+      <code>(click)</code>:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.splitButtonOverview"
+        layout="block"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Variants and severities</h3>
+      <p class="demo-card__meta">The two buttons are always of one kind.</p>
+      <app-demo
+        [component]="examples.variants"
+        [source]="sources.splitButtonVariants"
+        layout="rows"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">As on a button; unset, <code>GOG_CONFIG.control.size</code>.</p>
+      <app-demo [component]="examples.sizes" [source]="sources.splitButtonSizes" layout="row" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Joined, and full width</h3>
+      <p class="demo-card__meta">
+        <code>joined</code> takes away the gap between the two. An outlined pair shares one line
+        anyway.
+      </p>
+      <app-demo [component]="examples.joined" [source]="sources.splitButtonJoined" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Loading and disabled</h3>
+      <p class="demo-card__meta">
+        While <code>loading</code> neither button answers, and the focus stays where it was.
+      </p>
+      <app-demo [component]="examples.states" [source]="sources.splitButtonStates" layout="row" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">Two tab stops: the action, and a menu button.</p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The menu button's name</strong> — "More options" until <code>menuLabel</code> or
+        <code>GOG_CONFIG.labels.splitButtonMenu</code> says better.
+      </li>
+      <li>
+        <strong>The keyboard</strong> — is the menu's: Enter, Space or Arrow Down open it on the
+        first item, Arrow Up on the last, Escape closes it and comes back.
+      </li>
+      <li><strong>An icon alone on the main button</strong> — needs <code>ariaLabel</code>.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-split-button inputs</h3>
+    <app-api-table [rows]="splitButtonInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-split-button outputs</h3>
+    <app-api-table [rows]="splitButtonOutputs" kind="outputs" />
+  </section>
+
+  <app-global-config-note component="split-button" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Its own three. Everything else is <code>--gog-button-*</code>. Override any of them — on a
+      single instance, a subtree, or a theme. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

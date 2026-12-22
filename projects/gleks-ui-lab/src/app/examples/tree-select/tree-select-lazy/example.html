@@ -1,0 +1,12 @@
+<div>
+  <gog-tree-select
+    label="File"
+    leavesOnly
+    [nodes]="folders"
+    [loadChildren]="load"
+    [missingLabel]="nameFile"
+    [(value)]="file"
+    (gogLoadError)="failed.set($event.node.name)"
+  />
+  <p>{{ file() | json }} · failed: {{ failed() }}</p>
+</div>

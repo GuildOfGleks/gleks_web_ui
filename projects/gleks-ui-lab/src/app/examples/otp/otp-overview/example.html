@@ -1,0 +1,4 @@
+<div>
+  <gog-otp label="Code from the SMS" [(value)]="code" (gogComplete)="completed.set($event)" />
+  <p>value: "{{ code() }}" · completed: {{ completed() }}</p>
+</div>

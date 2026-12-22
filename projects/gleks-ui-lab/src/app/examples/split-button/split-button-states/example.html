@@ -1,0 +1,5 @@
+<gog-split-button [menu]="ways" [loading]="saving()" (gogClick)="save()">Save</gog-split-button>
+<gog-split-button [menu]="ways" disabled>Disabled</gog-split-button>
+<gog-menu #ways ariaLabel="Other ways to save">
+  <button gogMenuItem (click)="save()">Save and close</button>
+</gog-menu>

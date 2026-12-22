@@ -1,0 +1,8 @@
+<gog-menubar ariaLabel="Help menu">
+  <button gogMenubarItem [gogMenuTrigger]="help">Help</button>
+  <a gogMenubarItem routerLink="/general/releases">Releases</a>
+</gog-menubar>
+<gog-menu #help ariaLabel="Help">
+  <a gogMenuItem routerLink="/general/faq">FAQ</a>
+  <a gogMenuItem routerLink="/general/getting-started">Getting started</a>
+</gog-menu>
