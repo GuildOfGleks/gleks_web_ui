@@ -64,7 +64,7 @@ import {
 import { CalendarComponent, DatepickerComponent } from '@guildofgleks/ui/datepicker';
 import {
   ConfirmationDialogComponent,
-  DialogComponent,
+  GogDynamicDialogComponent,
   DialogService,
   type ConfirmDialogData,
 } from '@guildofgleks/ui/dialog';
@@ -130,7 +130,7 @@ interface FoundationGroupView {
     GogCollapsibleTriggerDirective,
     GogCollapsibleContentDirective,
     DatepickerComponent,
-    DialogComponent,
+    GogDynamicDialogComponent,
     DividerComponent,
     IconComponent,
     InputfieldComponent,

@@ -64,10 +64,6 @@ or the schematics' packaging changes. Then `docs/lab-after-publish.md`, and `gog
 
 ## Easy to miss
 
-- **The lab must rename its dialog outlet in the same commit that moves it to 21.21.0** —
-  `<gog-dialog />` in its `app.html` and the theme generator's page would otherwise become a
-  closed declarative dialog and every dialog on the site would vanish. It is the first entry of
-  21.21.0's section in `docs/lab-after-publish.md`.
 - **Running `prettier --write docs/*.md` reformats nine unrelated plan documents.** Name the files.
 - **`check:install` compares exports, not selectors** — a tag rename is invisible to it.
 - **The specimen page needs every component at least twice** (`specimen-page.spec.ts`); a new

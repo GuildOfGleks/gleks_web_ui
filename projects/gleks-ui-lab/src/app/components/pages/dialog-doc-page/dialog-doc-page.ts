@@ -158,5 +158,5 @@ export class DialogDocPage {
   };
 
   protected readonly importSnippet =
-    "```typescript\nimport { DialogComponent, DialogService } from '@guildofgleks/ui/dialog';\n\n@Component({\n  // ...\n  imports: [DialogComponent],\n})\nexport class AppComponent {\n  // Mount <gog-dialog /> once, near the root of your app.\n}\n```";
+    "```typescript\nimport { GogDynamicDialogComponent, DialogService } from '@guildofgleks/ui/dialog';\n\n@Component({\n  // ...\n  imports: [GogDynamicDialogComponent],\n})\nexport class AppComponent {\n  // Mount <gog-dynamic-dialog /> once, near the root of your app.\n}\n```";
 }

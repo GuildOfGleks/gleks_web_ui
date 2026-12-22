@@ -12,7 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { ScrollComponent, ToastContainerComponent } from '@guildofgleks/ui';
-import { DialogComponent } from '@guildofgleks/ui/dialog';
+import { GogDynamicDialogComponent } from '@guildofgleks/ui/dialog';
 import { AppHeader } from './components/shared/app-header/app-header';
 import { DirectionPreference } from './components/shared/direction-preference';
 import { ReducedMotionNotice } from './components/shared/reduced-motion-notice/reduced-motion-notice';
@@ -47,7 +47,7 @@ const FOOTER_LINKS: readonly FooterLink[] = [
     ScrollComponent,
     SidebarLeftComponent,
     TocComponent,
-    DialogComponent,
+    GogDynamicDialogComponent,
     ToastContainerComponent,
   ],
   templateUrl: './app.html',

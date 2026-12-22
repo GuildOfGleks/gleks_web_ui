@@ -3,8 +3,8 @@
     <p class="dialog-doc__eyebrow">gog-dialog</p>
     <h1 class="dialog-doc__title font-heading">Dialog</h1>
     <p class="dialog-doc__lead">
-      A service-driven modal outlet — mount <code>&lt;gog-dialog /&gt;</code> once and open any
-      component as its body through <code>DialogService</code>. Supports stacking, dragging, a
+      A service-driven modal outlet — mount <code>&lt;gog-dynamic-dialog /&gt;</code> once and open
+      any component as its body through <code>DialogService</code>. Supports stacking, dragging, a
       built-in focus trap, and a ready-made confirmation dialog.
     </p>
   </header>
@@ -12,11 +12,12 @@
   <section class="doc-section">
     <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
     <p class="doc-section__intro">
-      Import <code>DialogComponent</code> and mount <code>&lt;gog-dialog /&gt;</code> once, near the
-      root of the app. Every <code>DialogService.open()</code> renders through that one outlet. Both
-      come from <code>@guildofgleks/ui/dialog</code>, with the confirmation dialog and the dialog
-      tokens. A dialog opened only behind a lazy route ships in that route's chunk, with the button,
-      icon and scroll area it renders.
+      Import <code>GogDynamicDialogComponent</code> and mount
+      <code>&lt;gog-dynamic-dialog /&gt;</code> once, near the root of the app. Every
+      <code>DialogService.open()</code> renders through that one outlet. Both come from
+      <code>@guildofgleks/ui/dialog</code>, with the confirmation dialog and the dialog tokens. A
+      dialog opened only behind a lazy route ships in that route's chunk, with the button, icon and
+      scroll area it renders.
     </p>
     <app-markdown [markdown]="importSnippet" />
 
