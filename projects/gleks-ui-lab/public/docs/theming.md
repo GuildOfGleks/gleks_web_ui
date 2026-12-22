@@ -53,8 +53,10 @@ them at once. The per-component tokens (`--gog-select-label-color` and the rest)
 component at a time.
 
 **`--gog-z-base` is the clearest demonstration**, because you can watch the whole library move.
-It is the stacking floor, and every layer is `base + N` — badge `+1`, toast `+100`, dropdowns,
-dialogs and menus `+300`, tooltip `+400`, the blocking spinner overlay `+8000`. An app with its
+It is the stacking floor, and every layer is `base + N` — badge `+1`, dropdowns, menus and popovers
+`+300`, tooltip `+400`, dialogs `+1000`, the blocking spinner overlay `+8000`, toasts `+9999`.
+Dialogs and toasts joined it in 21.21.0 <span class="since" title="Added in 21.21.0">21.21.0</span>;
+before that they had fixed numbers. An app with its
 own fixed header that has to sit above or below the library changes one number:
 
 ```css
@@ -64,8 +66,10 @@ own fixed header that has to sit above or below the library changes one number:
 ```
 
 Every layer follows and the order between them is untouched — the badge is still under the
-toast, the tooltip still over the dropdown. Setting `--gog-dropdown-z` directly is the version
-of this that goes wrong: it moves one layer out of a stack the other four still agree on.
+toasts, the tooltip still over the dropdown. Setting `--gog-dropdown-z` directly is the version
+of this that goes wrong: it moves one layer out of a stack the others still agree on.
+
+Beside PrimeNG, whose overlays start at 1000, `--gog-z-base: 2000` puts this library's above them.
 
 ### The elevation ladder
 
@@ -166,21 +170,22 @@ side by side on the same page.
 
 ## Ready-made presets
 
-**Nine** presets ship as importable stylesheets, each at `styles/presets/<name>.css` and
+**Ten** presets ship as importable stylesheets, each at `styles/presets/<name>.css` and
 activated by `data-theme="<name>"`. Until 21.7.0 there were three and each declared **palette
-tokens only**; that framing is gone. All nine now set palette **and** character — corner
+tokens only**; that framing is gone. All of them now set palette **and** character — corner
 rounding, border weight, density, label casing — which is what makes them identities rather than
 recolours. None of them names a single component token it does not have to.
 
-| Preset               | `data-theme`            | The identity                                                            |
-| -------------------- | ----------------------- | ----------------------------------------------------------------------- |
-| Slate                | `slate`                 | soft modern — 12px corners, hairline borders, roomier than the default  |
-| One Dark / One Light | `one-dark`, `one-light` | editor chrome — 4px corners, compact, sentence case; one UI, two tones  |
-| Material / PrimeNG   | `material`, `primeng`   | Material Design 3 and PrimeNG Aura, including their shape and density   |
-| Ledger               | `ledger`                | administrative software — square corners, hard offset shadow, no motion |
-| Terminal             | `terminal`              | green phosphor — monospaced throughout, square, no motion               |
-| Bevel                | `bevel`                 | the early-web desktop — raised buttons, sunken fields, grey and navy    |
-| Parchment            | `parchment`             | ink on laid paper — old-style serif, oxblood accent, roomy              |
+| Preset                 | `data-theme`                                                                          | The identity                                                            |
+| ---------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Slate                  | `slate`                                                                               | soft modern — 12px corners, hairline borders, roomier than the default  |
+| One Dark / One Light   | `one-dark`, `one-light`                                                               | editor chrome — 4px corners, compact, sentence case; one UI, two tones  |
+| Material               | `material`                                                                            | Material Design 3, including its shape and density                      |
+| PrimeNG / PrimeNG Dark | `primeng`, `primeng-dark` <span class="since" title="Added in 21.21.0">21.21.0</span> | PrimeNG Aura in light and in dark; one UI, two tones                    |
+| Ledger                 | `ledger`                                                                              | administrative software — square corners, hard offset shadow, no motion |
+| Terminal               | `terminal`                                                                            | green phosphor — monospaced throughout, square, no motion               |
+| Bevel                  | `bevel`                                                                               | the early-web desktop — raised buttons, sunken fields, grey and navy    |
+| Parchment              | `parchment`                                                                           | ink on laid paper — old-style serif, oxblood accent, roomy              |
 
 Every one of them is in the theme switcher in this site's header. **Try `material` or `primeng`
 against the comparison pages**: those two are the point of the exercise made literal — the
@@ -206,6 +211,43 @@ Add the one you want to your global styles, then set the attribute:
 <html data-theme="one-dark"></html>
 ```
 
+### Following a dark mode
+
+A pair such as `primeng` and `primeng-dark` follows the system setting with one key:
+
+```ts
+provideGogConfig({
+  theme: { followSystem: true, lightTheme: 'primeng', darkTheme: 'primeng-dark' },
+});
+```
+
+Where your app switches by a class of its own, as PrimeNG's `darkModeSelector: '.dark-theme'` does, add
+one call beside it:
+
+```ts
+document.documentElement.classList.toggle('dark-theme', dark);
+this.themeService.setTheme(dark ? 'primeng-dark' : 'primeng');
+```
+
+### When data-theme is already taken
+
+An app with themes of its own often keeps them in `data-theme`. Give this library the other attribute
+<span class="since" title="Added in 21.21.0">21.21.0</span>, and both stay on `<html>`:
+
+```ts
+provideGogConfig({ theme: { attribute: 'data-gog-theme' } });
+```
+
+```html
+<html data-theme="your-own" data-gog-theme="primeng-dark"></html>
+```
+
+`theme.css` and every preset are written for both attributes, so nothing else changes. A theme you write
+yourself needs the selector you chose. Do not put the theme on `<app-root>` instead: dialogs, toasts and
+menus are drawn in `<body>`, outside it.
+
+### How the One presets are made
+
 The One presets map the editor's syntax hues onto the library's semantic roles — blue becomes the
 accent, and green / red / yellow / cyan become success / danger / warning / info. Neither preset
 mentions `--gog-button-primary-bg` by name, yet buttons pick it up: that is the derived layer
@@ -226,7 +268,7 @@ opt-in file you import _after_ the preset:
 
 `terminal.fonts.css` (IBM Plex Mono) is the other one. **This site imports neither**, on purpose:
 a global stylesheet is loaded whether or not anyone picks that theme, and making every visitor pay
-for a font two of eleven themes use would contradict the rule this section is stating. So
+for a font two of twelve themes use would contradict the rule this section is stating. So
 `terminal` and `parchment` render here in their system stacks — which is exactly what a consumer
 who imports the preset alone will see.
 
@@ -403,7 +445,7 @@ rule that looked obvious did not survive that: "the ramp must be monotonic in li
 eight of the eleven, and eight of them are right, because on a light ground the hover fill is
 _darker_ than the rest state. What is checkable is that the step exists, not which way it points.
 
-Between them, `check:contrast` (3995 pairs across the eleven themes, including every control
+Between them, `check:contrast` (6794 pairs across the twelve themes, including every control
 boundary and every focus indicator) and `check:oklch` are CI steps. If you fork a preset, they are
 worth running against your own file.
 
@@ -414,9 +456,9 @@ worth running against your own file.
 - Don't hardcode colors in your app that duplicate a token — reference the token
   instead, so it keeps following theme switches.
 - A panel appended to `<body>` (dropdowns with `[appendToBody]`, toasts, tooltips, the
-  datepicker's calendar) follows its trigger's theme, not the DOM position it renders at —
+  datepicker's calendar, and every menu, context menu and popover) follows its trigger's theme, not the DOM position it renders at —
   no extra wiring needed on your side. When the theme is **scoped** to a subtree the panel
-  gets a copy of that `data-theme`; when it sits on `<html>`, as it usually does, plain
+  gets a copy of that attribute, `data-theme` or `data-gog-theme`; when it sits on `<html>`, as it usually does, plain
   inheritance already does the job.
 - **Custom properties set inline on `<html>` reach overlays too**, which is what makes a runtime
   theme editor — like this site's [Theme Generator](/general/theme-generator) — work. Before

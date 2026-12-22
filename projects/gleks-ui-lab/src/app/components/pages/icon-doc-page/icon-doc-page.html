@@ -31,11 +31,9 @@
       <h3 class="demo-card__title">The built-in set</h3>
       <p class="demo-card__meta">
         Every <code>GogBuiltinIconName</code>, read off <code>ICON_DEFS</code> rather than typed in,
-        so the list cannot fall behind the package: <strong>136</strong> glyphs, up from 41 before
-        <app-since version="21.19.0" inline /> — navigation and layout, actions, files and media,
-        communication, people and status, commerce and data, and appearance (<code>sun</code>,
-        <code>moon</code>, <code>monitor</code>). The registry ships whole, so all 136 cost an app
-        about 6.3 KB gzipped whichever it uses. All of them are
+        so the list cannot fall behind the package: <strong>142</strong> glyphs — navigation and
+        layout, actions, files and media, communication, people and status, commerce and data, and
+        appearance (<code>sun</code>, <code>moon</code>, <code>monitor</code>). All of them are
         <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> glyphs (ISC licence,
         notice shipped in the package) on one 24×24 grid, drawn with <code>currentColor</code> and
         inlined — no icon font and no runtime dependency. The set is outline-only apart from two
@@ -109,6 +107,33 @@
       </p>
       <app-markdown [markdown]="unknownSnippet" />
     </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="loading" class="doc-section__title font-heading">
+      What your app downloads <app-since version="21.21.0" />
+    </h2>
+    <p class="doc-section__intro">
+      The 39 glyphs the library's own components draw, such as chevrons, the cross and the sort
+      arrows, come with them. The other 103 are in <code>&#64;guildofgleks/ui/icons</code>, about 5
+      KB, loaded the first time an icon asks for one of them. An app that never does so never
+      downloads them.
+    </p>
+    <ul class="doc-list">
+      <li>
+        With server rendering the glyph is in the page from the start. Without it, such an icon
+        shows a moment after the first render.
+      </li>
+      <li>
+        To have them all at once, import <code>ICON_DEFS</code> yourself and register it. Any import
+        of <code>ICON_DEFS</code> does this, the list above included.
+      </li>
+      <li>
+        In a unit test such an icon is empty after <code>detectChanges()</code> and drawn after
+        <code>await fixture.whenStable()</code>.
+      </li>
+    </ul>
+    <app-markdown [markdown]="eagerTs" />
   </section>
 
   <section class="doc-section">

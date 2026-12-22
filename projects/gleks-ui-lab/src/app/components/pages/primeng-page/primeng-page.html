@@ -1,0 +1,22 @@
+<div class="primeng-doc">
+  <header class="primeng-doc__hero">
+    <p class="primeng-doc__eyebrow">PRIMENG.md</p>
+    <h1 class="primeng-doc__title font-heading">Coming from PrimeNG</h1>
+    <p class="primeng-doc__lead">
+      What each PrimeNG component, service and style rule is here. This is the file inside the
+      package,
+      <a [href]="libraryNpmUrl" target="_blank" rel="noopener">v{{ libraryVersion }}</a
+      >. <a routerLink="/general/migrate-primeng">The migration schematic</a> does most of the first
+      part for you.
+    </p>
+  </header>
+
+  @if (hasContent()) {
+    <app-markdown [markdown]="markdown() ?? ''" />
+  } @else if (failed()) {
+    <p class="primeng-doc__error">
+      <code>PRIMENG.md</code> could not be loaded. It is also inside the package on
+      <a [href]="libraryNpmUrl" target="_blank" rel="noopener">npm</a>.
+    </p>
+  }
+</div>

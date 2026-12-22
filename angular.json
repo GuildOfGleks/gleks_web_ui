@@ -208,6 +208,11 @@
                 "glob": "AGENTS.md",
                 "input": "node_modules/@guildofgleks/ui",
                 "output": "docs"
+              },
+              {
+                "glob": "PRIMENG.md",
+                "input": "node_modules/@guildofgleks/ui",
+                "output": "docs"
               }
             ],
             "styles": [
@@ -217,6 +222,7 @@
               "node_modules/@guildofgleks/ui/styles/presets/one-light.css",
               "node_modules/@guildofgleks/ui/styles/presets/material.css",
               "node_modules/@guildofgleks/ui/styles/presets/primeng.css",
+              "node_modules/@guildofgleks/ui/styles/presets/primeng-dark.css",
               "node_modules/@guildofgleks/ui/styles/presets/ledger.css",
               "node_modules/@guildofgleks/ui/styles/presets/terminal.css",
               "node_modules/@guildofgleks/ui/styles/presets/bevel.css",

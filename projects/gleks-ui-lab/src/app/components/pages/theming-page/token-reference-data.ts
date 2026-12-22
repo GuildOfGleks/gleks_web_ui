@@ -2,7 +2,7 @@
 // doc page slices out of it by section id.
 //
 // **Hand-maintained, and deliberately not the package's full token list.** `TOKENS.md` and
-// `GOG_TOKEN_GROUPS` are exhaustive — 1772 custom properties as of 21.20.0, most of them one per size step —
+// `GOG_TOKEN_GROUPS` are exhaustive — 2064 custom properties as of 21.21.0, most of them one per size step —
 // and reprinting that is a search result, not a reference. The rows here compress a family into
 // one line (`{variant}`, `{status}`, "per size step") and say what it is *for*. The cost of that
 // choice is that a release adding tokens does not show up here on its own: check a new release's
@@ -202,9 +202,9 @@ export const TOKEN_SECTIONS: TokenSection[] = [
           'The library’s stacking floor, and the only one of these you set. Every layer is base + N, so moving it lifts the whole library at once and keeps the internal order intact.',
       },
       {
-        name: '--gog-badge-z / --gog-toast-base-z / --gog-dropdown-z / --gog-tooltip-z / --gog-spinner-overlay-z',
+        name: '--gog-badge-z / --gog-toast-base-z / --gog-dropdown-z / --gog-tooltip-z / --gog-dialog-z / --gog-spinner-overlay-z / --gog-toast-z-index',
         description:
-          'The five layers themselves — +1, +100, +300 (dropdowns, dialogs and menus), +400 and +8000 (the blocking overlay, which outranks even a dialog it covers). Derived, so overriding one takes it out of the base and should be a deliberate exception rather than the way you move the stack.',
+          'The layers themselves — +1, +100, +300 (dropdowns, menus and popovers), +400, +1000 (dialogs), +8000 (the blocking overlay, which outranks even a dialog it covers) and +9999 (the toast stack). Dialogs and toasts are among them since 21.21.0. Derived, so overriding one takes it out of the base and should be a deliberate exception rather than the way you move the stack.',
       },
     ],
   },
@@ -265,7 +265,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       {
         name: '--gog-control-checkbox-box-size-{size} / -label-size-{size} / -icon-size-{size}',
-        description: 'Checkbox box, label and icon size, per size step (xsm/sm/md/lg/slg).',
+        description: 'Checkbox box, label and icon size, per size step (xsm/sm/md/lg).',
       },
       {
         name: '--gog-field-line-height / -label-line-height / -error-line-height',
@@ -328,7 +328,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       {
         name: '--gog-accordion-{size}-padding-y / -x / -font-size / -chevron-size / -chevron-font-size',
         description:
-          'Header padding and font size, per size step (xsm/sm/md/lg/slg). The chevron is a ratio of the header’s own type since 21.11.0 — 1.4em of box, 1em of glyph, one value at every size — so the three smallest sizes, which all label at --gog-text-xs, now carry identical chevrons. Making it a ratio also surfaced a glyph that had been overflowing its own box at every size.',
+          'Header padding and font size, per size step (xsm/sm/md/lg). The chevron is a ratio of the header’s own type since 21.11.0 — 1.4em of box, 1em of glyph, one value at every size — so the three smallest sizes, which all label at --gog-text-xs, now carry identical chevrons. Making it a ratio also surfaced a glyph that had been overflowing its own box at every size.',
       },
     ],
   },
@@ -383,7 +383,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'The trail’s typeface, its leading, and the space either side of a separator.',
       },
       {
-        name: '--gog-breadcrumbs-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size / -slg-font-size',
+        name: '--gog-breadcrumbs-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size',
         description: 'The text at each size; the separator glyph is drawn from it.',
       },
       {
@@ -418,7 +418,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
           'The step’s typeface, its leading, and the space between indicator, label and connector.',
       },
       {
-        name: '--gog-stepper-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size / -slg-font-size',
+        name: '--gog-stepper-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size',
         description:
           'The label at each size; the indicator is a ratio of it, so the five sizes are five text steps.',
       },
@@ -482,11 +482,11 @@ export const TOKEN_SECTIONS: TokenSection[] = [
           'The label above the zone — the field label’s tokens by reference, so it matches every other field.',
       },
       {
-        name: '--gog-file-upload-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size / -slg-font-size',
+        name: '--gog-file-upload-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size',
         description: 'The prompt at each size.',
       },
       {
-        name: '--gog-file-upload-xsm-zone-padding / -sm-zone-padding / -md-zone-padding / -lg-zone-padding / -slg-zone-padding',
+        name: '--gog-file-upload-xsm-zone-padding / -sm-zone-padding / -md-zone-padding / -lg-zone-padding',
         description: 'The drop zone’s padding at each size. A surface, so one value on every side.',
       },
       {
@@ -841,7 +841,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'The label — the field label’s tokens by reference.',
       },
       {
-        name: '--gog-rating-xsm-star-size / -sm-star-size / -md-star-size / -lg-star-size / -slg-star-size',
+        name: '--gog-rating-xsm-star-size / -sm-star-size / -md-star-size / -lg-star-size',
         description: 'The star at each size: 16, 20, 24, 28 and 32px.',
       },
       {
@@ -878,12 +878,12 @@ export const TOKEN_SECTIONS: TokenSection[] = [
           'The typeface; the space between media, message and actions; and between title and description.',
       },
       {
-        name: '--gog-empty-state-xsm-padding / -sm-padding / -md-padding / -lg-padding / -slg-padding',
+        name: '--gog-empty-state-xsm-padding / -sm-padding / -md-padding / -lg-padding',
         description:
           'The padding at each size. A surface, so one value on every side; it draws no border or fill.',
       },
       {
-        name: '--gog-empty-state-xsm-icon-size / -sm-icon-size / -md-icon-size / -lg-icon-size / -slg-icon-size',
+        name: '--gog-empty-state-xsm-icon-size / -sm-icon-size / -md-icon-size / -lg-icon-size',
         description: 'The icon at each size, 24 to 64px.',
       },
       {
@@ -892,7 +892,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
           'The icon’s muted colour, which an illustration drawn in currentColor takes too.',
       },
       {
-        name: '--gog-empty-state-xsm-heading-font-size / -sm-heading-font-size / -md-heading-font-size / -lg-heading-font-size / -slg-heading-font-size',
+        name: '--gog-empty-state-xsm-heading-font-size / -sm-heading-font-size / -md-heading-font-size / -lg-heading-font-size',
         description: 'The title at each size.',
       },
       {
@@ -900,7 +900,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'The title.',
       },
       {
-        name: '--gog-empty-state-xsm-description-font-size / -sm-description-font-size / -md-description-font-size / -lg-description-font-size / -slg-description-font-size',
+        name: '--gog-empty-state-xsm-description-font-size / -sm-description-font-size / -md-description-font-size / -lg-description-font-size',
         description: 'The description at each size.',
       },
       {
@@ -918,7 +918,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
     title: 'Avatar',
     tokens: [
       {
-        name: '--gog-avatar-xsm-size / -sm-size / -md-size / -lg-size / -slg-size',
+        name: '--gog-avatar-xsm-size / -sm-size / -md-size / -lg-size',
         description:
           'The diameter at each size: the skeleton circle’s sizes by reference (24/32/48/64/96px), so a circle skeleton swaps for an avatar without moving anything.',
       },
@@ -1179,7 +1179,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'Grid padding and the gaps between header, footer and side-by-side months.',
       },
       {
-        name: '--gog-calendar-day-size (per size step: xsm/sm/md/lg/slg) / -day-radius',
+        name: '--gog-calendar-day-size (per size step: xsm/sm/md/lg) / -day-radius',
         description: 'Day cell size and shape.',
       },
       {
@@ -1255,8 +1255,8 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'The ring drawn around the whole card when its stretched link takes focus.',
       },
       {
-        name: '--gog-card-xsm-padding-y … --gog-card-slg-padding-y (and -padding-x, -gap)',
-        description: 'Padding and row gap per size tier, xsm through slg.',
+        name: '--gog-card-xsm-padding-y … --gog-card-lg-padding-y (and -padding-x, -gap)',
+        description: 'Padding and row gap per size tier, xsm through lg.',
       },
       {
         name: '--gog-card-disabled-opacity / --gog-card-transition-duration',
@@ -1323,7 +1323,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       {
         name: '--gog-chip-{size}-font-size / -padding-block / -padding-inline / -gap / -avatar-size / -icon-size / -remove-size',
         description:
-          'Full sizing scale, per size step (xsm/sm/md/lg/slg). The three glyph sizes are ratios of the chip’s own type rather than px ladders since 21.11.0 — avatar 1.5em, icon 1em, remove mark 1.125em, one value at every size — so overriding a size’s font-size carries its glyphs with it, which the rem ladder did not.',
+          'Full sizing scale, per size step (xsm/sm/md/lg). The three glyph sizes are ratios of the chip’s own type rather than px ladders since 21.11.0 — avatar 1.5em, icon 1em, remove mark 1.125em, one value at every size — so overriding a size’s font-size carries its glyphs with it, which the rem ladder did not.',
       },
     ],
   },
@@ -1720,8 +1720,8 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'The projected gogPanelFooter row and the rule above it.',
       },
       {
-        name: '--gog-panel-xsm-padding-y … --gog-panel-slg-padding-y (and -padding-x, -gap)',
-        description: 'Padding and row gap per size tier, xsm through slg.',
+        name: '--gog-panel-xsm-padding-y … --gog-panel-lg-padding-y (and -padding-x, -gap)',
+        description: 'Padding and row gap per size tier, xsm through lg.',
       },
       {
         name: '--gog-panel-focus-ring / -focus-ring-width / -focus-ring-offset',
@@ -1795,7 +1795,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       {
         name: '--gog-progressbar-{size}-height',
-        description: 'Bar thickness, per size step (xsm/sm/md/lg/slg).',
+        description: 'Bar thickness, per size step (xsm/sm/md/lg).',
       },
       {
         name: '--gog-progressbar-transition-duration',
@@ -2218,7 +2218,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       {
         name: '--gog-table-{size}-padding-v / -th-font-size / -td-font-size',
-        description: 'Row density, per size step (xsm/sm/md/lg/slg).',
+        description: 'Row density, per size step (xsm/sm/md/lg).',
       },
       { name: '--gog-table-stripe-bg', description: 'Every other row, with striped.' },
       {
@@ -2272,7 +2272,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       {
         name: '--gog-tabs-{size}-font-size / -{size}-padding',
-        description: 'Header typography and padding, per size step (sm/md/lg/slg).',
+        description: 'Header typography and padding, per size step (sm/md/lg).',
       },
       {
         name: '--gog-tabs-tab-gap / -gap / -icon-size',
@@ -2306,7 +2306,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       {
         name: '--gog-tag-{size}-font-size / -padding-block / -padding-inline / -gap / -icon-size',
-        description: 'Full sizing scale, per size step (xsm/sm/md/lg/slg).',
+        description: 'Full sizing scale, per size step (xsm/sm/md/lg).',
       },
     ],
   },
@@ -2349,7 +2349,7 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       {
         name: '--gog-toggle-{size}-track-width / -track-height / -thumb-size / -label-size',
-        description: 'Full sizing scale, per size step (xsm/sm/md/lg/slg).',
+        description: 'Full sizing scale, per size step (xsm/sm/md/lg).',
       },
       {
         name: '--gog-toggle-state-color / -state-font-weight / -state-padding-inline / -state-thumb-gap',

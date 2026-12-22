@@ -16,7 +16,7 @@ import { MarkdownComponent } from '../../shared/markdown/markdown';
 
 // `faq` used to be here; it is a routed component now (`faq-page`), so the router never
 // reaches this page for it.
-const DOCUMENTED_SLUGS = new Set(['global-config', 'compare-full']);
+const DOCUMENTED_SLUGS = new Set(['global-config', 'compare-full', 'migrate-primeng']);
 
 @Component({
   selector: 'app-general-page',

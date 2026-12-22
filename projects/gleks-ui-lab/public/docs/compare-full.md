@@ -9,7 +9,7 @@ about tearing them down. It's a straight, numbers-first comparison, built to ans
 question every team asks before adopting a UI library: **what does it actually cost to
 bring in, and how much fighting does it take to make it look like _your_ product?**
 
-Guild of Gleks UI ships 41 documented components against PrimeNG's 90+ and Material's
+Guild of Gleks UI ships 56 documented components against PrimeNG's 90+ and Material's
 ~35. That's a real, honest tradeoff — see
 [What this library doesn't try to be](/general/compare-full#what-this-library-doesnt-try-to-be)
 below. What follows is everything else: bundle weight, CSS weight, dependency depth,
@@ -21,7 +21,7 @@ npm packages.
 |                                      |                                                    |
 | ------------------------------------ | -------------------------------------------------- |
 | Date                                 | **2026-12-22**, all three                          |
-| `@guildofgleks/ui`                   | 21.20.0                                            |
+| `@guildofgleks/ui`                   | 21.21.0                                            |
 | `@angular/material` / `@angular/cdk` | 22.3.4, the latest                                 |
 | `primeng`                            | 21.1.10, the latest for Angular 21                 |
 | Bundler                              | `esbuild` 0.28.1, `--bundle --minify --format=esm` |
@@ -40,25 +40,18 @@ The one exception is `dist.unpackedSize`, quoted straight from the registry in b
 - **Material is its latest**, 22.3.4. The choice of line barely matters: 21.2.14, the last for Angular 21,
   puts the same four components at 153.5 KB against 152.7 KB.
 
-What moved on this side since 21.7.2:
+What moved on this side since 21.20.0:
 
-- **`@guildofgleks/ui`'s whole-library bundle grew from 112.8 KB to 179.5 KB gzipped** between
-  21.7.2 and 21.20.0. The last step is 31.2 KB on 21.19.0's 148.3 KB, and 15.5 KB of it is
-  `gog-scheduler`; the rest is not attributed here. **It is no longer smaller than four Material components** (152.7 KB),
-  which every earlier edition of this page could say.
-- **There is a like-for-like figure now, and it is the one to quote.** Since 21.20.0 each component
-  can be bundled from its own entry point, so the four-component slice has a column for this library
-  too: **102.0 KB**, against 152.7 KB for Material and 323.7 KB for PrimeNG.
-- **Its stylesheet went up and then came back down.** `index.css`, which is what `README.md` tells
-  you to include, went from 29.8 KB gzipped at 21.7.2 to 51.4 KB at 21.14.0, and most of that growth
-  was prose — `theme.css`'s comments carried the library's design record and were about three
-  quarters of its gzipped size. 21.15.0 rewrote every comment in `styles/` to say why a value is what
-  it is in a line or two, moving the history to the changelog, and changed no declaration:
-  `index.css` was 29.4 KB gzipped at 21.15.0 and is **34.3 KB** at 21.20.0, `theme.css` 26.6 KB —
-  the growth since is the new components' tokens, not prose.
-- **The whole-library recipe changed shape.** The table, datepicker, dialog and scheduler are exported
-  only from their own entry points, so "everything" is five `export *` lines. Bundling the root alone
-  would silently drop four components.
+- **Button, Select, Dialog and Table went from 102.0 KB to 144.7 KB gzipped**, and most of that is the table:
+  46.2 KB to 76.3 KB, for column filters, resizing, reordering, row details, groups and nested rows. So the
+  sum is **5% below Material's four now, where it was a third below**. Material's table has none of these, and
+  PrimeNG's, which has, is 170.9 KB.
+- **The whole library went from 179.5 KB to 282.2 KB**, with fourteen new components. It is no longer smaller
+  than Material's four, and it was not at 21.20.0 either (152.7 KB).
+- **Its stylesheet went from 34.3 KB to 41.3 KB gzipped.** It holds every component's tokens, so it grows with
+  the catalogue, used or not. About half of `theme.css` is comments.
+- **An app's first page got a little smaller**, since the icons an app does not name no longer load with it:
+  see [Code-splitting](/general/compare-full#code-splitting).
 
 Every figure below moves when any of these libraries publishes. Re-run the bench in the
 next section against whatever is current — that is the whole point of publishing the
@@ -81,7 +74,7 @@ some Angular 22 packages and stops on the conflict.
 mkdir bench && cd bench
 mkdir gleks material primeng
 
-(cd gleks    && npm init -y && npm install @guildofgleks/ui@21.20.0 esbuild)
+(cd gleks    && npm init -y && npm install @guildofgleks/ui@21.21.0 esbuild)
 (cd material && npm init -y && npm install @angular/material@22.3.4 @angular/cdk@22.3.4 esbuild)
 (cd primeng  && npm init -y && npm install primeng@21.1.10 esbuild \
   @angular/{core,common,forms,platform-browser,router,cdk}@21)
@@ -97,8 +90,8 @@ for those once regardless of which UI library it picks; everything else a librar
 is counted, including PrimeNG's own runtime packages and Material's `@angular/cdk`:
 
 ```sh
-# from gleks/ — the root plus the four entry points it does not re-export
-printf "export * from '@guildofgleks/ui';\nexport * from '@guildofgleks/ui/table';\nexport * from '@guildofgleks/ui/datepicker';\nexport * from '@guildofgleks/ui/dialog';\nexport * from '@guildofgleks/ui/scheduler';\n" > entry-all.mjs
+# from gleks/ — the root plus the five entry points it does not re-export
+printf "export * from '@guildofgleks/ui';\nexport * from '@guildofgleks/ui/table';\nexport * from '@guildofgleks/ui/datepicker';\nexport * from '@guildofgleks/ui/dialog';\nexport * from '@guildofgleks/ui/scheduler';\nexport * from '@guildofgleks/ui/drawer';\n" > entry-all.mjs
 npx esbuild entry-all.mjs --bundle --minify --format=esm \
   --external:@angular/core --external:@angular/common --external:@angular/forms \
   --external:@angular/platform-browser --external:rxjs --external:tslib \
@@ -157,21 +150,21 @@ component counts — is one command each, listed in its own section below:
 
 |                                           | Guild of Gleks UI                          | Angular Material                                       | PrimeNG                               |
 | ----------------------------------------- | ------------------------------------------ | ------------------------------------------------------ | ------------------------------------- |
-| Documented components                     | 41                                         | ~35                                                    | 90+                                   |
+| Documented components                     | 56                                         | ~35                                                    | 90+                                   |
 | Packages installed beyond Angular         | **0**                                      | 3                                                      | 8                                     |
 | Runtime `dependencies` in package.json    | 1 (`tslib`)                                | 1 (`tslib`) + required `@angular/cdk` peer             | 4 + `tslib`                           |
-| npm package, unpacked                     | 5 199 472 B (4.96 MB)                      | 7 707 588 B (7.35 MB) + CDK 3 580 067 B (3.41 MB)      | 11 954 596 B (11.40 MB)               |
-| Button + Select + Dialog + Table, gzipped | 104 432 B (**102.0 KB**)                   | 156 324 B (**152.7 KB**)                               | 331 456 B (**323.7 KB**)              |
-| **Entire library, gzipped**               | 183 800 B (**179.5 KB**)                   | _(no combined entry point)_                            | _(no combined entry point)_           |
-| Required stylesheet, gzipped              | 35 084 B (34.3 KB)                         | 1 296 B (1.3 KB, M3 prebuilt theme)                    | 0 — injected at runtime from JS       |
-| `@deprecated` symbols in the package      | **0**                                      | 36                                                     | 124                                   |
-| …that name a removal version              | — (nothing to remove)                      | 42 `@breaking-change` tags, 40 of them already overdue | 0 of 124                              |
+| npm package, unpacked                     | 7 789 329 B (7.43 MB)                      | 7 707 588 B (7.35 MB) + CDK 3 580 067 B (3.41 MB)      | 11 954 596 B (11.40 MB)               |
+| Button + Select + Dialog + Table, gzipped | 148 122 B (**144.7 KB**)                   | 156 324 B (**152.7 KB**)                               | 331 456 B (**323.7 KB**)              |
+| **Entire library, gzipped**               | 288 996 B (**282.2 KB**)                   | _(no combined entry point)_                            | _(no combined entry point)_           |
+| Required stylesheet, gzipped              | 42 338 B (41.3 KB)                         | 1 296 B (1.3 KB, M3 prebuilt theme)                    | 0 — injected at runtime from JS       |
+| `@deprecated` symbols in the package      | 46 (old class names)                       | 36                                                     | 124                                   |
+| …that name a removal version              | all of them, 22.0.0                        | 42 `@breaking-change` tags, 40 of them already overdue | 0 of 124                              |
 | `NgModule` classes shipped                | **0**                                      | 43                                                     | 104                                   |
 | Theming                                   | Plain CSS custom properties, no build step | Sass mixins / M3 system tokens                         | JS preset system (`@primeuix/styled`) |
 
-The row worth re-reading is the four components: the same slice of each library, gzipped, is **1.50×
-smaller** here than in Material and **3.17× smaller** than in PrimeNG. The whole library is 1.18×
-the size of Material's four, and 1.80× smaller than PrimeNG's.
+The row worth re-reading is the four components: the same slice of each library, gzipped, is **1.06×
+smaller** here than in Material and **2.24× smaller** than in PrimeNG. The whole library is 1.85×
+the size of Material's four, and 1.15× smaller than PrimeNG's.
 
 ## Bundle weight, measured
 
@@ -181,22 +174,24 @@ These four are the closest match across all three catalogues, bundled individual
 
 | Component | Gleks min                | Gleks gz                 | Material min             | Material gz              | PrimeNG min                 | PrimeNG gz               |
 | --------- | ------------------------ | ------------------------ | ------------------------ | ------------------------ | --------------------------- | ------------------------ |
-| Button    | 38 177 B (37.3 KB)       | 6 673 B (6.5 KB)         | 194 797 B (190.2 KB)     | 24 223 B (23.7 KB)       | 158 227 B (154.5 KB)        | 35 003 B (34.2 KB)       |
-| Select    | 161 029 B (157.3 KB)     | 27 366 B (26.7 KB)       | 352 485 B (344.2 KB)     | 69 035 B (67.4 KB)       | 326 081 B (318.4 KB)        | 68 690 B (67.1 KB)       |
-| Dialog    | 137 687 B (134.5 KB)     | 23 045 B (22.5 KB)       | 190 811 B (186.3 KB)     | 42 953 B (41.9 KB)       | 253 972 B (248.0 KB)        | 52 789 B (51.6 KB)       |
-| Table     | 285 942 B (279.2 KB)     | 47 348 B (46.2 KB)       | 107 274 B (104.8 KB)     | 20 113 B (19.6 KB)       | 1 001 873 B (978.4 KB)      | 174 974 B (170.9 KB)     |
-| **Sum**   | **622 835 B (608.2 KB)** | **104 432 B (102.0 KB)** | **845 367 B (825.6 KB)** | **156 324 B (152.7 KB)** | **1 740 153 B (1699.4 KB)** | **331 456 B (323.7 KB)** |
+| Button    | 38 869 B (38.0 KB)       | 6 966 B (6.8 KB)         | 194 797 B (190.2 KB)     | 24 223 B (23.7 KB)       | 158 227 B (154.5 KB)        | 35 003 B (34.2 KB)       |
+| Select    | 170 666 B (166.7 KB)     | 29 709 B (29.0 KB)       | 352 485 B (344.2 KB)     | 69 035 B (67.4 KB)       | 326 081 B (318.4 KB)        | 68 690 B (67.1 KB)       |
+| Dialog    | 188 549 B (184.1 KB)     | 33 330 B (32.5 KB)       | 190 811 B (186.3 KB)     | 42 953 B (41.9 KB)       | 253 972 B (248.0 KB)        | 52 789 B (51.6 KB)       |
+| Table     | 429 933 B (419.9 KB)     | 78 117 B (76.3 KB)       | 107 274 B (104.8 KB)     | 20 113 B (19.6 KB)       | 1 001 873 B (978.4 KB)      | 174 974 B (170.9 KB)     |
+| **Sum**   | **828 017 B (808.6 KB)** | **148 122 B (144.7 KB)** | **845 367 B (825.6 KB)** | **156 324 B (152.7 KB)** | **1 740 153 B (1699.4 KB)** | **331 456 B (323.7 KB)** |
 
-PrimeNG's table is the outlier of the whole comparison: on its own it gzips to 170.9 KB, nearly as
-much as this library's entire catalogue, because `primeng/table` is a full data grid with
-filtering, grouping, frozen columns, resize and reorder built in. That is a feature
-difference, not waste; see [what this library doesn't try to be](/general/compare-full#what-this-library-doesnt-try-to-be).
+PrimeNG's table is the outlier of the whole comparison: on its own it gzips to 170.9 KB, because `primeng/table` is a full data grid with
+filtering, grouping, frozen columns, editing, resize and reorder built in. That is a feature
+difference, not waste, and this library's table has moved the same way for the same reason; see [what this library doesn't try to be](/general/compare-full#what-this-library-doesnt-try-to-be).
 
 **Caveat, in the honest direction:** summing four independently-bundled files overstates
 the real cost for an app that uses all four together, because a production bundler dedupes
 the chunks they share. The true combined figure is somewhat smaller than these sums, for
-all three libraries. Bundled together, the four are 51 707 B (50.5 KB) here, 101 149 B (98.8 KB) in
+all three libraries. Bundled together, the four are 89 940 B (87.8 KB) here, 101 149 B (98.8 KB) in
 Material and 185 659 B (181.3 KB) in PrimeNG.
+
+Every figure here for this library but the button's includes the 103 icons that a real app loads only when it
+names one: `esbuild` puts them in the one file it was asked for. They are about 5 KB each time.
 
 **This library had no column here until 21.20.0.** Its components were one root module, and bundling
 any of them measured all of them. What an app pays is lower still, in all three cases: the published
@@ -206,12 +201,12 @@ build.
 
 ### Whole-library cost
 
-Guild of Gleks UI can be imported whole — the root and the four entry points it leaves out — so a real
+Guild of Gleks UI can be imported whole — the root and the five entry points it leaves out — so a real
 "cost of everything" number exists:
 
 | Library                                                    | Minified                    | Gzipped                     |
 | ---------------------------------------------------------- | --------------------------- | --------------------------- |
-| **@guildofgleks/ui** — all 46 components and 41 directives | 1 209 259 B (1180.9 KB)     | **183 800 B (179.5 KB)**    |
+| **@guildofgleks/ui** — all 65 components and 55 directives | 1 764 060 B (1722.7 KB)     | **288 996 B (282.2 KB)**    |
 | @angular/material                                          | _(no combined entry point)_ | _(no combined entry point)_ |
 | primeng                                                    | _(no combined entry point)_ | _(no combined entry point)_ |
 
@@ -228,7 +223,7 @@ so "the whole library" is not a thing you can import from either, by design.
 For reference on the same bench: 21.3.0 measured 92.8 KB gzipped, 21.4.1 103.8 KB, 21.6.0
 107.6 KB, 21.6.1 113.6 KB, 21.7.2 112.8 KB — the first decrease this table recorded — 21.14.0
 123.1 KB, 21.15.0 129.8 KB, 21.17.0 — with `gog-avatar` and `gog-avatar-group` — 131.9 KB, 21.18.0 — with five more components —
-142.2 KB, 21.19.0 — with 136 built-in icons where there were 41 — 148.3 KB, and 21.20.0 is **179.5 KB**. The 21.7.2 decrease, for the record: `gog-card`, `gog-panel` and `gogRipple` (21.6.1) are still in the bundle; what left
+142.2 KB, 21.19.0 — with 136 built-in icons where there were 41 — 148.3 KB, 21.20.0 — with the scheduler — 179.5 KB, and 21.21.0 is **282.2 KB**. The 21.7.2 decrease, for the record: `gog-card`, `gog-panel` and `gogRipple` (21.6.1) are still in the bundle; what left
 is the **154-entry `GOG_DEPRECATIONS` manifest**, emptied to `[]` when 21.7.0 removed the three
 abbreviated token prefixes it existed to track. 21.7.0's other headline work — the character
 layer, six new theme presets — added nothing here because it is entirely `theme.css`, a
@@ -247,26 +242,27 @@ application (production build, estimated transfer size). The first page has one 
 | Same app, heavy four behind one lazy route | Initial     | Lazy chunk  |
 | ------------------------------------------ | ----------- | ----------- |
 | 21.14.0                                    | 89.0 kB     | 17.0 kB     |
-| **21.20.0**                                | **79.5 kB** | **31.8 kB** |
-| 21.20.0, no heavy route at all (the floor) | 60.4 kB     | —           |
+| 21.20.0                                    | 79.5 kB     | 31.8 kB     |
+| **21.21.0**                                | **77.0 kB** | **48.1 kB** |
+| 21.21.0, no heavy route at all (the floor) | 65.1 kB     | —           |
 | No library at all                          | 50.7 kB     | —           |
 
 **Since 21.20.0 an app splits by route whichever path it imports from.** The root is nothing but
-re-exports of 45 component and helper entry points, so the bundler puts each component in the chunk of
+re-exports of the component and helper entry points, so the bundler puts each component in the chunk of
 the route that uses it. On 21.14.0 only the heavy four's own code moved, and the paginator, select,
 checkbox, scroll area and icon they draw stayed on the first page.
 
-**19 kB is still eager**, and the build's own statistics say what it is. The larger part is this
-library's shared module, which goes from 3 to 59 KB minified once the heavy route is there: it holds the
-built-in icon catalogue, and it is one module. The rest is Angular's own core, which the lazy components
-use more of and which always loads with the first page.
+**12 kB is still eager**, where it was 19 kB on 21.20.0. It is what the lazy components need of modules the
+first page has already: this library's shared one, and Angular's own core. The icon catalogue left it in 21.21.0:
+those glyphs are a chunk of 5.2 kB that loads the first time an icon asks for one of them. The floor went up by
+4.7 kB in the same release.
 
 ### Package size on the registry
 
 What npm actually stores and unpacks, straight from the registry:
 
 ```sh
-npm view @guildofgleks/ui@21.20.0 dist.unpackedSize  # 5199472
+npm view @guildofgleks/ui@21.21.0 dist.unpackedSize  # 7789329
 npm view @angular/material@22.3.4 dist.unpackedSize  # 7707588
 npm view @angular/cdk@22.3.4 dist.unpackedSize       # 3580067
 npm view primeng@21.1.10 dist.unpackedSize           # 11954596
@@ -282,13 +278,13 @@ Bundle comparisons usually stop at JavaScript, which flatters whichever library 
 most styling into JS. All three put their component CSS inside the JS bundles measured
 above; what differs is the **token/theme layer** you import separately:
 
-| Library               | File                                                                                    | Raw                  | Gzipped            |
-| --------------------- | --------------------------------------------------------------------------------------- | -------------------- | ------------------ |
-| **@guildofgleks/ui**  | `styles/theme.css` (required — every token the components read)                         | 154 675 B (151.0 KB) | 27 246 B (26.6 KB) |
-| **@guildofgleks/ui**  | `styles/index.css` (theme + typography + utilities + button + menu + surfaces + ripple) | 189 583 B (185.1 KB) | 35 084 B (34.3 KB) |
-| **@angular/material** | `prebuilt-themes/azure-blue.css` (M3)                                                   | 7 394 B (7.2 KB)     | 1 296 B (1.3 KB)   |
-| **@angular/material** | `prebuilt-themes/indigo-pink.css` (legacy M2)                                           | 110 845 B (108.2 KB) | 9 665 B (9.4 KB)   |
-| **primeng**           | — none; `@primeuix/styled` generates CSS at runtime                                     | 0 B                  | 0 B                |
+| Library               | File                                                            | Raw                  | Gzipped            |
+| --------------------- | --------------------------------------------------------------- | -------------------- | ------------------ |
+| **@guildofgleks/ui**  | `styles/theme.css` (required — every token the components read) | 177 044 B (172.9 KB) | 31 579 B (30.8 KB) |
+| **@guildofgleks/ui**  | `styles/index.css` (theme and nine small files beside it)       | 227 305 B (222.0 KB) | 42 338 B (41.3 KB) |
+| **@angular/material** | `prebuilt-themes/azure-blue.css` (M3)                           | 7 394 B (7.2 KB)     | 1 296 B (1.3 KB)   |
+| **@angular/material** | `prebuilt-themes/indigo-pink.css` (legacy M2)                   | 110 845 B (108.2 KB) | 9 665 B (9.4 KB)   |
+| **primeng**           | — none; `@primeuix/styled` generates CSS at runtime             | 0 B                  | 0 B                |
 
 ```sh
 find node_modules/@guildofgleks/ui/styles -name '*.css' | xargs wc -c
@@ -300,16 +296,16 @@ node -e "const fs=require('fs'),z=require('zlib');
 console.log(z.gzipSync(fs.readFileSync('node_modules/@guildofgleks/ui/styles/theme.css'),{level:9}).length)"
 
 # index.css is a list of @import lines; an Angular build inlines them into one stylesheet, so its
-# row is the seven files concatenated in that order and gzipped together
+# row is the ten files concatenated in that order and gzipped together
 node -e "const fs=require('fs'),z=require('zlib'),p='node_modules/@guildofgleks/ui/styles/';
-const b=Buffer.concat(['theme','typography','utilities','button','menu','surfaces','ripple'].map(f=>fs.readFileSync(p+f+'.css')));
+const b=Buffer.concat(['theme','typography','utilities','button','menu','nav-menu','surfaces','table','ripple','input-group'].map(f=>fs.readFileSync(p+f+'.css')));
 console.log(b.length,z.gzipSync(b,{level:9}).length)"
 ```
 
-**Read this row against us, not for us.** Material's M3 prebuilt theme is 21× smaller
+**Read this row against us, not for us.** Material's M3 prebuilt theme is 24× smaller
 gzipped than `theme.css`, because it declares a palette and lets Sass bake the rest at
-build time, while this library declares all 1 772 tokens as live custom properties so
-they can be overridden at runtime with no build step. That is the trade: ~34 KB gzipped for
+build time, while this library declares all 2 062 tokens as live custom properties so
+they can be overridden at runtime with no build step. That is the trade: ~41 KB gzipped for
 the whole of `index.css`, once, in exchange for retheming anything from a stylesheet or a
 `style` attribute. **About half of it is still comments.** Until 21.14.0 `theme.css` carried its
 whole design record as comments — release history, measurements, why each value moved — and
@@ -355,12 +351,12 @@ counted from each package's own published type definitions:
 ```sh
 grep -rc '@deprecated' node_modules/@angular/material/types | awk -F: '{s+=$2} END {print s}'   # 36
 grep -rc '@deprecated' node_modules/primeng/types          | awk -F: '{s+=$2} END {print s}'   # 124
-grep -rc '@deprecated' node_modules/@guildofgleks/ui/types | awk -F: '{s+=$2} END {print s}'  # 1
+grep -rc '@deprecated' node_modules/@guildofgleks/ui/types | awk -F: '{s+=$2} END {print s}'  # 93
 
-# that one is prose, not a tag — the sentence describing the deprecation manifest, which
-# lives in the internal /shared entry point's types. The manifest states the real counts:
+# each old class name is tagged twice, on its type and on its value, and one line is prose.
+# The deprecation manifest states the real counts:
 grep -rho 'currently deprecates: .*' node_modules/@guildofgleks/ui/types
-# → currently deprecates: 0 symbol(s) and 0 token(s).
+# → currently deprecates: 46 symbol(s), 0 token(s)
 
 grep -rh 'declare class.*Module\b' node_modules/@angular/material/types | wc -l                # 43
 grep -rh 'declare class.*Module\b' node_modules/primeng/types          | wc -l                 # 104
@@ -369,12 +365,12 @@ grep -rh 'NgModule\|declare class.*Module\b' node_modules/@guildofgleks/ui/types
 
 |                                         | Guild of Gleks UI | Angular Material           | PrimeNG |
 | --------------------------------------- | ----------------- | -------------------------- | ------- |
-| `@deprecated` symbols                   | 0                 | 36                         | 124     |
-| Deprecations naming when they disappear | — (none open)     | 42 `@breaking-change` tags | 0       |
+| `@deprecated` symbols                   | 46                | 36                         | 124     |
+| Deprecations naming when they disappear | 46, in 22.0.0     | 42 `@breaking-change` tags | 0       |
 | `NgModule` classes                      | 0                 | 43                         | 104     |
 
 Restricted to the four-component slice the bundle section uses: Material 1 (`table`),
-PrimeNG 11 (`button` 7, `table` 2, `select` and `dialog` 1 each), and this library 0.
+PrimeNG 11 (`button` 7, `table` 2, `select` and `dialog` 1 each), and this library 4, the old class names.
 
 **On removal discipline.** Material annotates deprecations with `@breaking-change <major>`,
 which is a real schedule and better than nothing — but 40 of its 42 tags name a major at
@@ -389,7 +385,10 @@ Removed in <version>.` **Two had overrun that date** — `GogSelectOption` and
 already been reached, so a deprecation cannot overrun its date again. The overrun is
 recorded in the changelog rather than quietly re-dated.
 
-**Nothing is deprecated as of 21.20.0.** 21.16.0 removed the last four on the date they named —
+**As of 21.21.0 the 46 class names without the `Gog` prefix are deprecated**, and so is the size `slg`. Each old
+name is the same class as the new one, and all of them go in 22.0.0.
+
+Nothing was deprecated in the five minors before that. 21.16.0 removed the last four on the date they named —
 `gog-autocomplete`'s `filter`, `filterPlaceholder`, `filterPosition` and `filterEmptyMessage`,
 deprecated in 21.15.0 because the field never needed them (it filters as you type and its panel has
 no search box). From 21.16.0 the package follows semantic versioning, so a future deprecation is
@@ -397,13 +396,13 @@ removed no earlier than the next major. Before those four nothing had been depre
 which removed the
 second wave on the date it announced: 25 symbols that moved to the table, datepicker and dialog
 entry points, three internal helpers, and three renamed tokens, each after one minor of overlap.
-Before that: The last deprecation on the books was 154
+Before that: the last deprecation on the books was 154
 CSS custom properties — three abbreviated prefixes (`--gog-btn-*`, `--gog-confirm-*`,
 `--gog-ms-*`) spelled out, with every old name resolving alongside the new one for two minors
 rather than one, precisely because a custom property nothing reads fails silently, which no
 compiler can catch for you. 21.7.0 removed all three prefixes and their 154 old names on
 schedule, so `GOG_DEPRECATIONS` — the same manifest that carried them at runtime with `since`,
-`sinceDate`, `replacement` and `removedIn` — is now an empty array, and `npm run
+`sinceDate`, `replacement` and `removedIn` — was an empty array until 21.21.0, and `npm run
 check:deprecations` still runs on every build to fail it the moment a future deprecation
 overruns its own stated removal version.
 
@@ -431,7 +430,7 @@ services differently. Two reproducible numbers instead:
 # ɵɵDirectiveDeclaration for the directive-selector row below.
 node -e "const fs=require('fs'),p='node_modules/@guildofgleks/ui/types/';
 const s=fs.readdirSync(p).map(f=>fs.readFileSync(p+f,'utf8')).join('\n');
-console.log([...s.matchAll(/ɵɵComponentDeclaration<.*?,\s*\"([^\"]+)\"/g)].length)"   # 46 — every types file, not only the root's
+console.log([...s.matchAll(/ɵɵComponentDeclaration<.*?,\s*\"([^\"]+)\"/g)].length)"   # 65 — every types file, not only the root's
 
 # code entry points, from package.json's exports map, minus assets and test harnesses
 node -e "const e=require('@angular/material/package.json').exports;
@@ -441,20 +440,21 @@ console.log(Object.keys(e).filter(k=>k!=='.'&&!k.includes('*')&&!k.endsWith('.cs
 
 |                                             | Guild of Gleks UI | Angular Material | PrimeNG |
 | ------------------------------------------- | ----------------- | ---------------- | ------- |
-| Documented components (pages on this site)  | 41                | ~35              | 90+     |
-| Component selectors in the type definitions | 46                | 90               | 197     |
-| Directive selectors                         | 41                | 100              | 46      |
-| Code entry points                           | 50                | 36               | 262     |
+| Documented components (pages on this site)  | 56                | ~35              | 90+     |
+| Component selectors in the type definitions | 65                | 90               | 197     |
+| Directive selectors                         | 55                | 100              | 46      |
+| Code entry points                           | 66                | 36               | 262     |
 
-The selector counts are the honest raw numbers and they flatter nobody: 46 for this library includes
+The selector counts are the honest raw numbers and they flatter nobody: 65 for this library includes
 sub-elements you rarely write yourself (`gog-tab`, `gog-toast-container`, `gog-confirmation-dialog`,
 `gog-spinner-overlay`), and Material's 90 likewise counts every `mat-*` part of a composite component.
-**The 41 on the first row is not a subset of the 46.** It counts this site's component pages; the four
-directives with a page of their own (`gogBadge`, `gogTooltip`, `gogRipple`, `gogMask`) come on top, 45
+**The 56 on the first row is not a subset of the 65.** It counts this site's component pages; the three
+directives with a page of their own (`gogTooltip`, `gogRipple`, `gogMask`) come on top, 59
 pages in all. One number says what the package exports, the other what this site explains.
 
-**This library's 50 are the root and one per component or helper**, since 21.20.0; it was 4 before.
-The root re-exports all of them except `/table`, `/datepicker`, `/dialog` and `/scheduler`. The package
+**This library's 66 are the root and one per component or helper**, since 21.20.0; it was 4 before.
+The root re-exports all of them except `/table`, `/datepicker`, `/dialog`, `/drawer`,
+`/scheduler` and `/primeng-compat`. The package
 also resolves `/shared` and three paths under it, which are its own plumbing and not an API; the row
 leaves them out.
 
@@ -479,8 +479,8 @@ right — no rebuild, no Sass recompile, no fighting specificity.**
   shipped as a live custom property rather than baked at build time.
 
   **The palettes are computed and gated rather than picked by eye**, which is the part of a
-  theming model that usually goes unstated. `npm run check:contrast` measures 3 995 pairs
-  across the eleven shipped themes — including every control boundary and every focus
+  theming model that usually goes unstated. `npm run check:contrast` measures 6 794 pairs
+  across the twelve shipped themes — including every control boundary and every focus
   indicator, not only text — and `npm run check:oklch` gates the three things a WCAG ratio
   is blind to: a state step too small to perceive, a status colour that has stopped being a
   colour, and two statuses a reader cannot tell apart. Both are CI steps. A third script,
@@ -503,18 +503,19 @@ right — no rebuild, no Sass recompile, no fighting specificity.**
 Fair is fair: PrimeNG's 90+ components include a charting wrapper, an org chart, a rich
 text editor and a dozen specialized data-entry widgets this library simply doesn't have —
 and its `primeng/table`, the biggest single number on this page, is a full data grid with
-filtering, grouping, frozen columns and row expansion. If your product needs a Gantt chart
-or a tree table out of the box, PrimeNG is the right tool, full stop. Material's ecosystem
+frozen columns, editing in place and export besides what this one's table does. If your product needs
+charts or a spreadsheet-like grid out of the box, PrimeNG is the right tool, full stop. Material's ecosystem
 maturity and first-party CDK primitives (drag-drop, virtual scroll, portals) are equally
 real building blocks this library doesn't attempt to replace.
 
 Both halves of a large collection are covered, within limits. Since 21.13.0 `gog-select`,
 `gog-multiselect`, `gog-autocomplete` and `gog-table` render only the rows in view when you set
 `virtualize` — off by default, and the table's version needs `maxHeight` — while `lazy` mode and
-`gogLoadMore` cover the server side. What is not here is the rest of a data grid: no column
-grouping, frozen columns or row expansion.
+`gogLoadMore` cover the server side. Since 21.21.0 the table also filters by
+column, resizes and reorders columns, opens, groups and nests rows. What is not here is frozen columns, editing in
+place and export.
 
-Guild of Gleks UI covers the 41 components that show up in almost every product — buttons,
+Guild of Gleks UI covers the 56 components that show up in almost every product — buttons,
 forms, dates, dialogs, tables, navigation and feedback — with a small, consistent, easily
 restyled surface instead of a sprawling one. Pick the tool that matches what you are
 actually building.

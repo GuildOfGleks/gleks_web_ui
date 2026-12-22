@@ -120,11 +120,12 @@
     <article class="demo-card">
       <h3 class="demo-card__title">The nine labels</h3>
       <p class="demo-card__meta">
-        Every string the calendar renders is an input — the two footer buttons, the four navigation
-        arrows and the three time fields — and each falls back to <code>GOG_CONFIG.labels</code>,
-        then to English. Inspect the arrows: their accessible names are German too.
+        Each of these strings is an input — the two footer buttons, the four navigation arrows and
+        the three time fields — and each falls back to <code>GOG_CONFIG.labels</code>, then to
+        English. Inspect the arrows: their accessible names are German too.
         <a routerLink="/components/datepicker">gog-datepicker</a> takes the same nine
-        <app-since version="21.15.0" /> and hands them to its calendar.
+        <app-since version="21.15.0" /> and hands them to its calendar. The words of the month and
+        year choice are only in <code>GOG_CONFIG.labels</code>.
       </p>
       <app-demo [component]="examples.labels" [source]="sources.calendarLabels" />
     </article>

@@ -208,13 +208,16 @@ export class ThemeGeneratorPage {
       (name) => !foundationSet.has(name),
     );
 
-    let css = '```css\n:root {\n' + lines.join('\n') + '\n}\n```';
+    let css =
+      '```css\n:root,\n:root[data-theme],\n:root[data-gog-theme] {\n' +
+      lines.join('\n') +
+      '\n}\n```';
     if (componentOverrides.length > 0) {
       const componentLines = componentOverrides
         .sort()
         .map((name) => `  ${name}: ${this.state.currentValue(name)};`);
       css +=
-        '\n\n```css\n/* Fine-tuned individually, below */\n:root {\n' +
+        '\n\n```css\n/* Fine-tuned individually, below */\n:root,\n:root[data-theme],\n:root[data-gog-theme] {\n' +
         componentLines.join('\n') +
         '\n}\n```';
     }
@@ -237,7 +240,11 @@ export class ThemeGeneratorPage {
     if (names.length === 0) return undefined;
 
     const lines = names.map((name) => `  ${name}: ${this.state.currentValue(name)};`);
-    return '```css\n:root {\n' + lines.join('\n') + '\n}\n```';
+    return (
+      '```css\n:root,\n:root[data-theme],\n:root[data-gog-theme] {\n' +
+      lines.join('\n') +
+      '\n}\n```'
+    );
   });
 
   protected readonly fullyResolvedSections = [

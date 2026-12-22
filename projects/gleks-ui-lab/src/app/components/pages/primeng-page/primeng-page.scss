@@ -1,0 +1,13 @@
+@use '../doc-page' as doc;
+
+@include doc.hero('primeng-doc');
+
+.primeng-doc__error {
+  max-width: 60ch;
+  color: var(--gog-muted-text-color);
+  line-height: 1.6;
+
+  a {
+    color: var(--gog-accent-color);
+  }
+}

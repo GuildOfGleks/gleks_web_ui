@@ -52,7 +52,7 @@ export const COMPONENT_BLURBS: Readonly<Record<string, string>> = {
   badge: 'A count or a dot pinned to the corner of anything.',
   chip: 'A compact item to remove, filter by or pick.',
   divider: 'A rule between sections, with or without a label.',
-  icon: '136 built-in outline icons, and any SVG of your own.',
+  icon: '142 built-in outline icons, and any SVG of your own.',
   paginator: 'Page through a long list, with an optional page size.',
   progressbar: 'How far a task has got, or that it is running.',
   ripple: 'Press feedback for anything you can click.',

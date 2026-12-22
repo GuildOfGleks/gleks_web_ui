@@ -42,13 +42,14 @@
       </div>
 
       <p class="compare-card__callout">
-        The same four components weigh <strong>102.0 KB</strong> gzipped here: a third less than in
-        Angular Material, and under a third of PrimeNG.
+        The same four components weigh <strong>144.7 KB</strong> gzipped here: a little less than in
+        Angular Material, and under half of PrimeNG. More than half of it is the table, which
+        filters, groups, resizes and nests its rows; Material's does none of that.
       </p>
       <p class="compare-card__footnote">
         Every bar is Button + Select + Dialog + Table, bundled one by one and added up: Material
         22.3.4, PrimeNG 21.1.10 (its latest for Angular 21), measured in December 2026. The whole of
-        this library, 41 components and four directives, is 179.5 KB; the other two publish no
+        this library, 56 components and three directives, is 282.2 KB; the other two publish no
         combined bundle to set beside it. See the
         <a routerLink="/general/compare-full">full comparison</a> for the methodology and the raw
         per-component numbers.
@@ -89,14 +90,14 @@
       <h2 class="compare-card__title font-heading">Not trying to win every category</h2>
       <p class="compare-card__lead">
         Guild of Gleks UI isn't trying to fix everything wrong with Angular UI libraries, replace
-        Material or PrimeNG outright, or out-feature either one. It doesn't have a data grid, a
-        chart, or an org chart, and it isn't pretending to.
+        Material or PrimeNG outright, or out-feature either one. It doesn't have a chart, a text
+        editor or an org chart, and it isn't pretending to.
       </p>
       <p class="compare-card__lead">
         Its actual claims are narrower and, hopefully, more honest: a lighter path to a finished UI
-        than either alternative, and a bundle small enough that it barely registers in a size
-        budget. Component breadth and ecosystem maturity are deliberate tradeoffs here, not
-        oversights.
+        than either alternative, with nothing else to install, and each route of your app loading
+        only the components it uses. Component breadth and ecosystem maturity are deliberate
+        tradeoffs here, not oversights.
       </p>
       <a
         class="compare-card__link"
@@ -105,14 +106,20 @@
       >
         See exactly what's missing →
       </a>
+      <a class="compare-card__link" routerLink="/general/migrate-primeng">
+        Moving from PrimeNG? There is a schematic →
+      </a>
+      <a class="compare-card__link" routerLink="/general/primeng">
+        What each PrimeNG component is here →
+      </a>
     </article>
 
     <article class="compare-card">
       <h2 class="compare-card__title font-heading">It can wear either of their looks</h2>
       <p class="compare-card__lead">
-        Two of the nine themes shipped in the package are <code>material</code> and
-        <code>primeng</code> — Material Design 3 and PrimeNG Aura, including their shape and
-        density, not just their colours.
+        Three of the ten presets shipped in the package are <code>material</code>,
+        <code>primeng</code> and <code>primeng-dark</code> — Material Design 3 and PrimeNG Aura,
+        including their shape and density, not just their colours.
         <strong>Switch this site to one of them from the palette icon in the header</strong> and
         read the rest of the docs in it: every component on every page follows, and nothing about
         this page is doing the work.
@@ -124,7 +131,7 @@
         a fork.
       </p>
       <a class="compare-card__link" routerLink="/general/theming" fragment="ready-made-presets">
-        All nine presets →
+        All ten presets →
       </a>
     </article>
     <article class="compare-card">

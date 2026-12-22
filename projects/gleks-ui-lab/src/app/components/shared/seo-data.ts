@@ -112,6 +112,18 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
       'Answers to the questions asked before adopting Guild of Gleks UI: browser support, form ' +
       'integration, accessibility, SSR, bundle size and how it relates to Material and PrimeNG.',
   },
+  'general/primeng': {
+    title: 'Coming from PrimeNG — Component and Token Map',
+    description:
+      'What each PrimeNG component, service and style rule is in Guild of Gleks UI: a table per ' +
+      'group, recipes where there is no counterpart, and which CSS variable replaces which rule.',
+  },
+  'general/migrate-primeng': {
+    title: 'Migrate from PrimeNG with a Schematic',
+    description:
+      'ng g @guildofgleks/ui:migrate-primeng converts PrimeNG templates and imports of an Angular ' +
+      'app, a folder at a time, and lists in a report what is left for a person to decide.',
+  },
   'general/releases': {
     title: `Releases and Changelog — Angular UI Library`,
     description:
@@ -308,7 +320,7 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
   ),
   'components/icon': component(
     'Icon',
-    '136 built-in outline icons plus provideGogIcons to register your own set by name — sized and ' +
+    '142 built-in outline icons plus provideGogIcons to register your own set by name — sized and ' +
       'coloured from CSS variables, so icons inherit from wherever they are used.',
   ),
   'components/inputfield': component(

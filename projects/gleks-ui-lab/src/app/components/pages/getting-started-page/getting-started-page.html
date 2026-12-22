@@ -78,11 +78,11 @@
     </p>
     <app-markdown [markdown]="themeAttributeSnippet" />
     <p class="doc-section__intro">
-      The nine presets — <code>slate</code>, <code>one-dark</code>, <code>one-light</code>,
-      <code>material</code>, <code>primeng</code>, <code>ledger</code>, <code>terminal</code>,
-      <code>bevel</code> and <code>parchment</code> — are separate stylesheets: add the one you want
-      to <code>styles</code> for that name to resolve. Each sets palette <em>and</em> character, so
-      it is a whole identity rather than a recolour; see
+      The ten presets — <code>slate</code>, <code>one-dark</code>, <code>one-light</code>,
+      <code>material</code>, <code>primeng</code>, <code>primeng-dark</code>, <code>ledger</code>,
+      <code>terminal</code>, <code>bevel</code> and <code>parchment</code> — are separate
+      stylesheets: add the one you want to <code>styles</code> for that name to resolve. Each sets
+      palette <em>and</em> character, so it is a whole identity rather than a recolour; see
       <a routerLink="/general/theming">Theming</a> for what each one looks like.
     </p>
     <app-markdown [markdown]="presetSnippet" />
@@ -104,9 +104,13 @@
       Every component also has an entry point of its own <app-since version="21.20.0" />, named
       after it: <code>&#64;guildofgleks/ui/button</code>, <code>/select</code>, <code>/toast</code>.
       It is the same class either way, and your app splits by route whichever path you import from.
-      <strong>Four are only on their own path</strong>: <code>/table</code>,
-      <code>/datepicker</code> (with the calendar), <code>/dialog</code> and
+      <strong>Five are only on their own path</strong>: <code>/table</code>,
+      <code>/datepicker</code> (with the calendar), <code>/dialog</code>, <code>/drawer</code> and
       <code>/scheduler</code>.
+    </p>
+    <p class="doc-section__intro">
+      Moving an app from PrimeNG? <a routerLink="/general/migrate-primeng">A schematic</a> converts
+      most of the templates.
     </p>
   </section>
 
@@ -114,8 +118,8 @@
     <h2 id="use-it-in-a-form" class="doc-section__title font-heading">Use it in a form</h2>
     <p class="doc-section__intro">
       Every control implements <code>ControlValueAccessor</code> — input field, textarea, select,
-      multiselect, autocomplete, checkbox, radio group, toggle, slider, datepicker and the
-      button-toggle group — so <code>formControlName</code>, <code>[formControl]</code> and
+      multiselect, autocomplete, checkbox, radio group, toggle, slider, datepicker, number field and
+      the rest — so <code>formControlName</code>, <code>[formControl]</code> and
       <code>[(ngModel)]</code> work with no adapter and no wrapper component.
     </p>
     <app-markdown [markdown]="formSnippet" />

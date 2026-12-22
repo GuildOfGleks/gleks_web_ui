@@ -35,6 +35,10 @@ So a global `control.size: 'sm'` makes every form control small, and a single
 `<gog-select size="lg">` is still large. Nothing you set here takes a choice away from a call
 site.
 
+`control.size` does not reach `gog-table`, `gog-accordion` or `gog-paginator`: their defaults are not a
+form control's. Each has a `size` of its own here <span class="since" title="Added in 21.21.0">21.21.0</span>.
+`'slg'` is deprecated everywhere; use `'lg'`.
+
 ## It merges down the injector tree
 
 A nested `provideGogConfig(...)` — in a route's or a component's `providers` — **layers onto the
@@ -70,7 +74,7 @@ explicitly.
 | `floatLabel`                                                            | `variant`, `showPlaceholder`                                                                                                                                                                              | The field controls: input field, textarea, select, multiselect, autocomplete and datepicker.                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | `datepicker`                                                            | `locale`, `firstDayOfWeek`, `format`, `timeZone` <span class="since" title="Added in 21.20.0">21.20.0</span>                                                                                              | `gog-datepicker` and `gog-calendar`. The calendar resolves these itself — it does not need them passed down from a datepicker. `gog-scheduler` reads all but `format`.                                                                                                                                                                                                                                                                                                                                                                         |
 | `scheduler` <span class="since" title="Added in 21.20.0">21.20.0</span> | `monthEventLimit`, `moreEventsAction`, `readonly`                                                                                                                                                         | `gog-scheduler`. It is read-only by default; `readonly: false` makes every scheduler editable.                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `autocomplete`                                                          | `searchDebounce`, `minLength`, `openOnFocus` <span class="since" title="Added in 21.3.1">21.3.1</span>                                                                                                    | `gog-autocomplete`. `openOnFocus` is on by default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `autocomplete`                                                          | `searchDebounce`, `minLength`, `openOnFocus` <span class="since" title="Added in 21.3.1">21.3.1</span>, `showDropdownButton` <span class="since" title="Added in 21.21.0">21.21.0</span>                  | `gog-autocomplete`. `openOnFocus` is on by default, `showDropdownButton` is off.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `tooltip`                                                               | `position`, `showDelay`, `hideDelay`                                                                                                                                                                      | The `gogTooltip` directive.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `scroll`                                                                | `autoHide`, `hideDelay`, `size`, `overscrollBehavior`, `showTrack` <span class="since" title="Added in 21.3.1">21.3.1</span>, `horizontalWheel` <span class="since" title="Added in 21.9.0">21.9.0</span> | `gog-scroll`, and every component that uses one internally.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `spinner` <span class="since" title="Added in 21.9.0">21.9.0</span>     | `component`, `variant`                                                                                                                                                                                    | Every spinner the library draws: `gog-spinner`, `gog-spinner-overlay`, the one `gog-button` shows while `loading`, `gog-autocomplete`'s while it searches, and the one `gog-table` puts in place of its rows. The last three have **no spinner input of their own**, which is the reason the key exists. `component` takes your own component and renders it inside the library's size wrapper — see below. The overlay honoured neither key until 21.10.0.                                                                                    |
@@ -78,33 +82,75 @@ explicitly.
 | `ripple` <span class="since" title="Added in 21.6.1">21.6.1</span>      | `enabled`                                                                                                                                                                                                 | The press ripple on `gog-button`, `[gogButton]`, `gog-button-toggle-group`, `gog-chip`, `gog-tabs`, `gog-accordion`, `gogCollapsibleTrigger`, `gogMenuItem` and the `gog-select`/`gog-multiselect`/`gog-autocomplete` options — nine surfaces at once. **Off by default**, so 21.6.1 changed the look of nothing. Each of those takes a `ripple` input that wins over this in both directions. Not the `gogRipple` directive: writing that attribute is already the per-element decision.                                                      |
 | `inputfield` <span class="since" title="Added in 21.3.1">21.3.1</span>  | `showSpinButtons`                                                                                                                                                                                         | `gog-inputfield`. Whether a `type="number"` field shows the library's own spin buttons instead of the browser's. On by default.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `textarea` <span class="since" title="Added in 21.3.1">21.3.1</span>    | `resize`                                                                                                                                                                                                  | `gog-textarea`. Which direction(s) the drag handle resizes in — the native CSS `resize` value space. `'vertical'` by default.                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `paginator` <span class="since" title="Added in 21.4.0">21.4.0</span>   | `showPageSizeSelect`, `pageSizeOptions`                                                                                                                                                                   | `gog-paginator`, and through it `gog-table`'s built-in pagination. The rows-per-page select is **off** by default; the options default to `[10, 20, 30, 40, 50]`.                                                                                                                                                                                                                                                                                                                                                                              |
+| `paginator` <span class="since" title="Added in 21.4.0">21.4.0</span>   | `size` <span class="since" title="Added in 21.21.0">21.21.0</span>, `showPageSizeSelect`, `pageSizeOptions`                                                                                               | `gog-paginator`, and through it `gog-table`'s built-in pagination. The rows-per-page select is **off** by default; the options default to `[10, 20, 30, 40, 50]`.                                                                                                                                                                                                                                                                                                                                                                              |
+| `table` <span class="since" title="Added in 21.21.0">21.21.0</span>     | `size`                                                                                                                                                                                                    | `gog-table`'s row density. `'lg'` by default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `accordion` <span class="since" title="Added in 21.21.0">21.21.0</span> | `size`                                                                                                                                                                                                    | `gog-accordion`. `'lg'` by default.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `number` <span class="since" title="Added in 21.21.0">21.21.0</span>    | `locale`                                                                                                                                                                                                  | `gog-numberfield`: which separators and currency format it writes. The page's own language by default.                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `toast`                                                                 | `position`, `duration`                                                                                                                                                                                    | `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `labels` <span class="since" title="Added in 21.3.2">21.3.2</span>      | every fixed string the library renders — see below                                                                                                                                                        | Input field, textarea, select, multiselect, autocomplete, datepicker, calendar, scheduler, paginator, table, `DialogService`, `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `theme` <span class="since" title="Added in 21.3.2">21.3.2</span>       | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`                                                                                                                                   | `ThemeService` — see below. Every field is off or neutral by default, so an app that configures nothing keeps the pre-21.3.2 behaviour.                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `theme` <span class="since" title="Added in 21.3.2">21.3.2</span>       | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`, `attribute` <span class="since" title="Added in 21.21.0">21.21.0</span>                                                          | `ThemeService` — see below. Every field is off or neutral by default, so an app that configures nothing keeps the pre-21.3.2 behaviour.                                                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## `labels` — translating the library
 
 Every string a component renders that you never write markup for: a clear button's accessible
 name, the paginator's page buttons, the calendar's "Today". They live here rather than as one
 input per string for the reason this file exists at all — a Russian-language app relabels "Clear"
-once, not on all 340 fields.
+once, not on all 340 fields. Set only the ones your app shows: the rest stay in English.
 
 ```ts
 provideGogConfig({
   labels: {
-    clear: 'Löschen', // input field / textarea clear button
+    clear: 'Löschen', // inputfield / textarea clear button
     clearSelection: 'Auswahl löschen', // select / multiselect / autocomplete
+    showOptions: 'Optionen anzeigen', // gog-autocomplete's showDropdownButton
     clearDate: 'Datum löschen', // datepicker
-    selectAll: 'Alle auswählen', // multiselect panel — visible text, not just a label
+    selectAll: 'Alle auswählen', // multiselect panel
     clearAll: 'Alle löschen', // multiselect panel
     increment: 'Erhöhen', // number spin buttons
     decrement: 'Verringern',
     showPassword: 'Passwort anzeigen',
     hidePassword: 'Passwort verbergen',
     closeDialog: 'Schließen',
+    maximizeDialog: 'Dialog maximieren', // a maximizable dialog's button, before the press and after
+    restoreDialog: 'Dialog verkleinern',
+    confirm: 'Bestätigen', // ConfirmService's confirming button; the other one is `cancel`
     closeToast: 'Schließen',
     closeAlert: 'Meldung schließen', // gog-alert's dismiss button
+    pagination: 'Seitennavigation',
+    previousPage: 'Vorherige Seite',
+    nextPage: 'Nächste Seite',
+    openCalendar: 'Kalender öffnen',
+    togglePanel: 'Bereich umschalten', // gog-panel's toggle, only when it has no heading
+    rowsPerPage: 'Zeilen pro Seite', // gog-paginator's size select
+    total: 'Gesamt', // gog-table's row-count label
+    tablePagination: 'Tabellennavigation',
+    selectRow: 'Zeile auswählen',
+    selectAllRows: 'Alle Zeilen auswählen',
+    tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
+    filterPlaceholder: 'Suchen...', // the search box in select, multiselect, tree-select, tree and picklist
+    filterEmpty: 'Keine Treffer', // those and autocomplete, when nothing matches
+    tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
+    rowDetails: 'Details', // gog-table's button that opens a gogRowDetail
+    tableRowChildren: 'Unterzeilen', // its arrow that shows a row's nested rows
+    tableRowLevel: (level) => `Ebene ${level}`, // hidden words before a nested row's text
+    resizeColumn: 'Spaltenbreite ändern:', // gog-table's resize handle; the column's header follows
+    filterColumn: 'Filtern nach', // its field under a column's title; the header follows
+    today: 'Heute',
+    thisMonth: 'Aktueller Monat',
+    previousMonth: 'Vorheriger Monat',
+    nextMonth: 'Nächster Monat',
+    previousYear: 'Vorheriges Jahr',
+    nextYear: 'Nächstes Jahr',
+    previousYears: 'Vorherige Jahre', // the arrows over gog-calendar's years
+    nextYears: 'Nächste Jahre',
+    thisYear: 'Dieses Jahr', // its footer button with precision="year"
+    chooseMonth: 'Monat wählen', // follows the title in its name: "Juni 2026, Monat wählen"
+    chooseYear: 'Jahr wählen',
+    hours: 'Stunden',
+    minutes: 'Minuten',
+    seconds: 'Sekunden',
+    // A value goes into these words, so each is a function
+    page: (page, isCurrent) => (isCurrent ? `Seite ${page}` : `Zu Seite ${page} wechseln`),
     moreAvatars: (count) => `${count} weitere`, // gog-avatar-group's +N avatar
     breadcrumbs: 'Brotkrumen', // gog-breadcrumbs' landmark
     showBreadcrumbs: 'Ganzen Pfad zeigen', // its collapsed-trail button
@@ -113,53 +159,97 @@ provideGogConfig({
     stepError: 'fehlerhaft',
     stepOptional: 'Optional',
     fileDrop: 'Dateien hierher ziehen oder', // gog-file-upload's prompt
+    fileDropOne: 'Datei hierher ziehen oder', // the same without `multiple`
     fileBrowse: 'durchsuchen',
     fileRemove: (name) => `${name} entfernen`,
     filesAdded: (count) => `${count} Datei(en) hinzugefügt`,
     fileRejected: (name, reason) => `${name} wurde nicht hinzugefügt (${reason})`,
     ratingStar: (value) => `${value} Sterne`, // gog-rating's star names
     ratingValue: (value, max) => (value === null ? 'Nicht bewertet' : `${value} von ${max}`),
-    pagination: 'Seitennavigation',
-    previousPage: 'Vorherige Seite',
-    nextPage: 'Nächste Seite',
-    openCalendar: 'Kalender öffnen',
-    rowsPerPage: 'Zeilen pro Seite', // gog-paginator's size select
-    total: 'Gesamt', // gog-table's row-count label
-    tablePagination: 'Tabellennavigation',
-    selectRow: 'Zeile auswählen',
-    selectAllRows: 'Alle Zeilen auswählen',
-    tableRowSelected: 'Ausgewählt', // gog-table's hidden state text, when the checkbox column is off
-    tableEmpty: 'Keine Daten', // gog-table with no rows; an instance's emptyMessage wins
-    today: 'Heute',
-    thisMonth: 'Aktueller Monat',
-    previousMonth: 'Vorheriger Monat',
-    nextMonth: 'Nächster Monat',
-    previousYear: 'Vorheriges Jahr',
-    nextYear: 'Nächstes Jahr',
-    hours: 'Stunden',
-    minutes: 'Minuten',
-    seconds: 'Sekunden',
-    togglePanel: 'Bereich umschalten', // gog-panel's toggle, when the panel has no header
-    // gog-scheduler; `today` above is shared with the calendar
-    previousPeriod: (view) => (view === 'month' ? 'Vorheriger Monat' : 'Zurück'),
-    nextPeriod: (view) => (view === 'month' ? 'Nächster Monat' : 'Weiter'),
+    menubarToggle: 'Menü', // the button gog-menubar folds into
+    splitButtonMenu: 'Weitere Optionen', // gog-split-button's menu button
+    resizePane: (pane) => `Größe ändern: ${pane}`, // gog-splitter's handle, after the pane it names
+    previousSlide: 'Zurück', // gog-carousel
+    pauseSlides: 'Bilder anhalten',
+    playSlides: 'Bilder abspielen',
+    nextSlide: 'Weiter',
+    goToSlide: (slide) => `Zu Bild ${slide}`,
+    slidePosition: (slide, count) => `${slide} von ${count}`, // and gog-image-viewer
+    imageViewer: 'Bildansicht', // gog-image-viewer
+    closeImageViewer: 'Schließen',
+    previousImage: 'Vorheriges Bild',
+    nextImage: 'Nächstes Bild',
+    zoomIn: 'Vergrößern',
+    zoomOut: 'Verkleinern',
+    imageError: 'Das Bild wurde nicht geladen.',
+    videoPlay: 'Abspielen', // gog-video-player
+    videoPause: 'Pause',
+    videoSeek: 'Position',
+    videoTime: (time, duration) => `${time} von ${duration}`,
+    videoMute: 'Stumm',
+    videoUnmute: 'Ton an',
+    videoVolume: 'Lautstärke',
+    videoCaptions: 'Untertitel',
+    videoCaptionsOff: 'Aus',
+    videoSettings: 'Einstellungen',
+    videoQuality: 'Qualität',
+    videoSpeed: 'Geschwindigkeit',
+    videoFullscreen: 'Vollbild',
+    videoExitFullscreen: 'Vollbild beenden',
+    videoError: 'Das Video kann nicht abgespielt werden.',
+    treeSearch: (tree) => `Suchen: ${tree}`, // gog-tree's search box
+    picklistSource: 'Verfügbar', // gog-picklist's titles, buttons, search and status line
+    picklistTarget: 'Ausgewählt',
+    picklistAdd: 'Markierte hinzufügen',
+    picklistAddAll: 'Alle hinzufügen',
+    picklistRemove: 'Markierte entfernen',
+    picklistRemoveAll: 'Alle entfernen',
+    picklistUp: 'Nach oben',
+    picklistDown: 'Nach unten',
+    picklistSearch: (list) => `Suchen: ${list}`,
+    picklistMoved: (items, list) => `${items.length} verschoben nach: ${list}`,
+    picklistPosition: (item, position, count) => `${item}, ${position} von ${count}`,
+    // gog-scheduler's toolbar; `today` above is its Today button too
+    previousPeriod: (view) =>
+      ({
+        month: 'Vorheriger Monat',
+        week: 'Vorherige Woche',
+        day: 'Vorheriger Tag',
+        agenda: 'Vorherige Tage',
+        timeline: 'Vorherige Tage',
+        year: 'Vorheriges Jahr',
+      })[view],
+    nextPeriod: (view) =>
+      ({
+        month: 'Nächster Monat',
+        week: 'Nächste Woche',
+        day: 'Nächster Tag',
+        agenda: 'Nächste Tage',
+        timeline: 'Nächste Tage',
+        year: 'Nächstes Jahr',
+      })[view],
     schedulerViews: 'Ansicht',
     monthView: 'Monat',
     weekView: 'Woche',
     dayView: 'Tag',
     agendaView: 'Agenda',
+    timelineView: 'Zeitachse', // these two views only when `views` lists them
+    yearView: 'Jahr',
     allDay: 'Ganztägig',
     moreEvents: (count) => `+${count} weitere`,
+    eventCount: (count) => (count === 1 ? '1 Termin' : `${count} Termine`), // a day of the year
     noEvents: 'Keine Termine',
     loadingEvents: 'Termine werden geladen',
-    eventActions: 'Terminaktionen', // this and the rest appear only while editing
+    noResource: 'Nicht zugeordnet',
+    placeUnavailable: 'Hier nicht verfügbar',
+    eventActions: 'Termin', // the editable scheduler's context menu
     newEvent: 'Neuer Termin',
     moveEvent: 'Verschieben',
     resizeEvent: 'Ende ändern',
     deleteEvent: 'Löschen',
-    movingEvent: (title) => `„${title}“ verschieben: neuen Platz wählen`,
-    resizingEvent: (title) => `„${title}“: neues Ende wählen`,
-    cancel: 'Abbrechen',
+    movingEvent: (title) => `„${title}“ verschieben: neuen Beginn wählen`,
+    resizingEvent: (title) => `Ende von „${title}“ ändern: wählen, wo er endet`,
+    cancel: 'Abbrechen', // ConfirmService's other button too
   },
 });
 ```
@@ -227,6 +317,11 @@ provideGogConfig({
 `followSystem` keeps tracking the OS setting until the app calls `setTheme` or `toggleTheme` —
 an explicit choice ends the following. It is off by default because switching it on changes which
 theme an existing app opens in.
+
+**If your app already uses `data-theme` for themes of its own**, set `attribute: 'data-gog-theme'`
+<span class="since" title="Added in 21.21.0">21.21.0</span>. The service then reads and writes
+that attribute and never touches `data-theme`. See
+[Theming](/general/theming#when-data-theme-is-already-taken).
 
 ## Icons are configured separately
 

@@ -115,6 +115,14 @@ export class IconDocPage {
     '```',
   ].join('\n');
 
+  protected readonly eagerTs = [
+    '```ts',
+    "import { provideGogIcons } from '@guildofgleks/ui';",
+    "import { ICON_DEFS } from '@guildofgleks/ui/icons';",
+    '',
+    'providers: [provideGogIcons(ICON_DEFS)];',
+    '```',
+  ].join('\n');
   protected readonly registerTs = [
     '```typescript',
     '// app.config.ts — register once, use the name anywhere an icon name is taken',

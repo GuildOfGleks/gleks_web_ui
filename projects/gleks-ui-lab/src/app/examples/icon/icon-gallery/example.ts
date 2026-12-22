@@ -6,6 +6,9 @@ interface IconGroup {
   readonly names: readonly GogBuiltinIconName[];
 }
 
+// Importing ICON_DEFS puts every glyph in this page's own bundle, which a list of all of them needs
+// anyway. An app that only writes name="cart" should not import it.
+//
 // Grouped by what a reader is looking for. ICON_DEFS is the source of the names, and "Other"
 // catches any icon a later release adds that no group mentions yet, so none can go missing.
 const GROUPS: readonly IconGroup[] = [

@@ -12,7 +12,7 @@ import { RouterLink } from '@angular/router';
 import { httpResource } from '@angular/common/http';
 import {
   GogAccordionComponent,
-  GogButtonComponent,
+  GogButtonDirective,
   GOG_DEPRECATIONS,
   GogAccordionContentDirective,
   type GogAccordionItem,
@@ -33,7 +33,7 @@ interface FullCssSection extends GogAccordionItem {
     MarkdownComponent,
     GogAccordionComponent,
     GogAccordionContentDirective,
-    GogButtonComponent,
+    GogButtonDirective,
   ],
   templateUrl: './theming-page.html',
   styleUrl: './theming-page.scss',

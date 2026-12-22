@@ -45,7 +45,8 @@ export const FAQ_SECTIONS: readonly FaqSection[] = [
       `
 Yes, and since **21.16.0** its version numbers say how much an upgrade can change. The package
 follows [semantic versioning](https://semver.org/): a **patch** only fixes, a **minor** only adds —
-a new component, input, token or config key — and only a **major** breaks. The major follows
+a new component, input, token or config key — and only a **major** breaks
+([21.21.0 made one exception](/general/faq#whats-the-versioning-policy)). The major follows
 Angular's: \`21.x\` is the Angular 21 line, and a breaking change waits for the next one. Anything
 that will go is deprecated first, in a minor, with \`@deprecated\` in the typings and an entry in
 \`GOG_DEPRECATIONS\` — see
@@ -89,16 +90,19 @@ weight.
       `
 Just what you import. Every component is standalone and the package sets \`"sideEffects":
 false\`, so a production bundler tree-shakes out anything you don't reference — importing
-\`GogButtonComponent\` alone doesn't pull in the other 40 components.
+\`GogButtonComponent\` alone doesn't pull in the other 55 components.
 
 **It also splits by route**, since 21.20.0. A component used only behind a lazy route ships in that
 route's chunk, whether you import it from the root or from its own entry point
 (\`@guildofgleks/ui/select\`). Before that the root was one module, and everything you used from it
-landed in the initial bundle. The table, the datepicker and calendar, the dialog and the scheduler
-are only on their own paths: \`/table\`, \`/datepicker\`, \`/dialog\` and \`/scheduler\`.
+landed in the initial bundle. The table, the datepicker and calendar, the dialog, the drawer and the
+scheduler are only on their own paths: \`/table\`, \`/datepicker\`, \`/dialog\`, \`/drawer\` and
+\`/scheduler\`. Icons load by themselves <span class="since" title="Added in 21.21.0">21.21.0</span>:
+39 come with the components that draw them, and the other 103 are a chunk of 5 KB, \`/icons\`, that is
+fetched the first time you name one of them.
 
 Measured on a fresh app with one button on the first page and the table, datepicker, calendar and
-dialog behind a lazy route: 79.5 kB initial and 31.8 kB lazy, against 89.0 and 17.0 kB on 21.14.0.
+dialog behind a lazy route: 77.0 kB initial and 48.1 kB lazy, against 89.0 and 17.0 kB on 21.14.0.
 [The full comparison](/general/compare-full#code-splitting) says what is still eager.
 `,
     ),
@@ -107,7 +111,8 @@ dialog behind a lazy route: 79.5 kB initial and 31.8 kB lazy, against 89.0 and 1
       `
 Yes, and with template-driven ones. Every control implements \`ControlValueAccessor\` —
 input field, textarea, select, multiselect, autocomplete, checkbox, radio group, toggle,
-slider, datepicker and the button-toggle group — so \`[formControl]\`, \`formControlName\` and
+slider, datepicker, number field, one-time code, tree select, picklist, rating, file upload and the
+button-toggle group — so \`[formControl]\`, \`formControlName\` and
 \`[(ngModel)]\` all work, along with \`disabled\` state, \`touched\`/\`dirty\` and validators.
 
 \`\`\`html
@@ -275,12 +280,12 @@ own custom CSS can use to follow the same rule.
     item(
       'How much does it add to my bundle?',
       `
-The whole library — 41 components plus the \`gogBadge\`, \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
-directives — is **179.5 KB gzipped** of JavaScript, plus a 34.3 KB gzipped stylesheet that
+The whole library — 56 components plus the \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
+directives — is **282.2 KB gzipped** of JavaScript, plus a 41.3 KB gzipped stylesheet that
 carries every theming token. An app using a handful
 of components pays a fraction of the first number, since the rest is tree-shaken; the stylesheet
 is loaded whole either way. For a like-for-like figure, button, select, dialog and table gzip to
-**102.0 KB** here, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
+**144.7 KB** here, more than half of it the table, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
 Angular 21 — all measured on 2026-12-22, with the commands to re-measure them on the
 [full technical comparison](/general/compare-full).
 `,
@@ -311,8 +316,9 @@ given a fixed height.
 That is the DOM half. The fetch half is separate and composes with it: \`gog-table\`'s \`lazy\`
 mode hands sorting and paging to your backend, \`gog-paginator\` does the same for your own
 lists, and \`gog-autocomplete\`'s \`gogLoadMore\` fetches in pages as the user scrolls. A
-\`lazy\` table still stamps every row of the page it was given, so a long page wants both. What
-the library does not have is a data grid — no column grouping, frozen columns or row expansion.
+\`lazy\` table still stamps every row of the page it was given, so a long page wants both. Since
+21.21.0 the table also filters by column, resizes and reorders its columns, opens rows, groups them and
+nests them. What it does not have is frozen columns, editing in place and export.
 `,
     ),
   ]),
@@ -322,8 +328,8 @@ the library does not have is a data grid — no column grouping, frozen columns 
       'How do I switch between light and dark?',
       `
 Everything keys off one attribute on \`<html>\`: \`data-theme\`. \`theme.css\` ships \`light\` (also
-what you get with no attribute at all) and \`dark\`; the nine presets — \`slate\`, \`one-dark\`,
-\`one-light\`, \`material\`, \`primeng\`, \`ledger\`, \`terminal\`, \`bevel\` and \`parchment\` — are
+what you get with no attribute at all) and \`dark\`; the ten presets — \`slate\`, \`one-dark\`,
+\`one-light\`, \`material\`, \`primeng\`, \`primeng-dark\`, \`ledger\`, \`terminal\`, \`bevel\` and \`parchment\` — are
 separate stylesheets you add to your \`styles\` array to make those names resolve.
 
 Set it yourself, or use \`ThemeService\`:
@@ -368,7 +374,31 @@ API, no build step. See [Theming](/general/theming) for the full layering model,
 Yes — every token this library reads is namespaced under \`--gog-*\`, so it can't collide with
 Material's \`--mat-*\` tokens or PrimeNG's own variables. Nothing here reaches into global
 selectors either (no bare \`button\`/\`input\` styling), so the two can coexist without one
-restyling the other.
+restyling the other. Two settings help: \`--gog-z-base: 2000\` puts this library's overlays above
+PrimeNG's, and \`theme.attribute: 'data-gog-theme'\` leaves \`data-theme\` to your app. Both are on the
+[Theming](/general/theming#when-data-theme-is-already-taken) page.
+`,
+    ),
+    item(
+      'How do I move an app from PrimeNG?',
+      `
+With a [schematic](/general/migrate-primeng) <span class="since" title="Added in 21.21.0">21.21.0</span>:
+\`ng g @guildofgleks/ui:migrate-primeng\` converts templates and imports, a folder at a time, and writes a
+report of what is left. [Coming from PrimeNG](/general/primeng) says what each component, service and style
+rule is here.
+`,
+    ),
+    item(
+      'Where are menus, dropdowns and dialogs drawn in the page?',
+      `
+\`gog-menu\`, \`gog-context-menu\`, \`gog-popover\` and \`gogTooltip\` always in \`<body>\`, so nothing
+around them can cut them off. The panels of the field dropdowns and the datepicker open in place; set
+\`appendToBody\` on one inside a scrolling or clipped container, or for the whole app with
+\`GOG_CONFIG.dropdown.appendToBody\`. All of them keep the theme of the place they were opened in.
+
+Dialogs, drawers and toasts are drawn where you put \`<gog-dynamic-dialog />\` and
+\`<gog-toast-container />\`. Put both in the root component: an ancestor with \`transform\`, \`filter\` or
+\`contain\` would shrink them to its own box.
 `,
     ),
   ]),
@@ -377,21 +407,23 @@ restyling the other.
     item(
       "What's the versioning policy?",
       `
-[Semantic versioning](https://semver.org/), with the pre-1.0 caveat above. Concretely:
+[Semantic versioning](https://semver.org/), since 21.16.0. Concretely:
 
 - **Patch** (\`21.3.0\` → \`21.3.1\`) — bug fixes only, no new inputs/outputs, nothing to change
   in your code.
-- **Minor** (\`21.3.0\` → \`21.4.0\`) — new components, new inputs/outputs, or (pre-1.0) an
-  occasional breaking change if it's clearly called out in the Changelog with a migration
-  path.
-- **Major** — reserved for changes big enough to warrant one even post-1.0.
+- **Minor** (\`21.3.0\` → \`21.4.0\`) — new components, inputs, outputs, tokens.
+- **Major** — anything that breaks. Its number follows Angular's.
+
+**21.21.0 made one exception**: the outlet that draws \`DialogService\`'s dialogs is
+\`<gog-dynamic-dialog />\` now, and \`<gog-dialog>\` is a dialog you declare in a template. If your root
+component has \`<gog-dialog />\`, rename it, or dialogs opened from code will not appear.
 `,
     ),
     item(
       'Why do some inputs get deprecated instead of just changed?',
       `
 When an input's shape needs to change, the old one is marked \`@deprecated\` with the version
-it was deprecated in and the version it's actually removed in (usually two minors later),
+it was deprecated in and the version it's actually removed in (the next major),
 plus what to use instead — so upgrading across one release never silently breaks a build, and
 the compiler flags every call site that needs attention before removal actually lands. The
 component doc pages call these out explicitly wherever they apply.
@@ -400,12 +432,18 @@ component doc pages call these out explicitly wherever they apply.
     item(
       "What's deprecated right now, and when does it go?",
       `
-**Nothing.** \`GOG_DEPRECATIONS\` — the manifest the package exports, generated from the
-library's own source with \`since\`, \`sinceDate\`, \`replacement\` and \`removedIn\` for whatever
-it lists — is empty in 21.20.0. From here on a deprecation is announced in a minor and removed no
-earlier than the next major.
+**Two things, both since 21.21.0 and both until 22.0.0:**
 
-**21.16.0 removed the last scheduled one**: \`gog-autocomplete\`'s \`filter\`, \`filterPlaceholder\`,
+- **The 46 class names without the \`Gog\` prefix.** \`ButtonComponent\` is \`GogButtonComponent\`, and so
+  on for each. The old names are the same classes and still import. One is not a plain prefix:
+  \`DialogComponent\` is \`GogDynamicDialogComponent\`.
+- **\`size="slg"\`**, and the \`--gog-<component>-slg-*\` tokens with it. Use \`lg\`, and the component's own
+  size tokens where that is too small.
+
+\`GOG_DEPRECATIONS\`, which the package exports, lists them with \`since\`, \`replacement\` and
+\`removedIn\`. A deprecation is announced in a minor and removed no earlier than the next major.
+
+**21.16.0 removed the ones before**: \`gog-autocomplete\`'s \`filter\`, \`filterPlaceholder\`,
 \`filterPosition\` and \`filterEmptyMessage\`, deprecated in 21.15.0. The field filters as you type
 and its panel has no search box, so they never did anything on it; binding one is now a compile
 error. Drop \`filter\` and \`filterPosition\`; use \`placeholder\` for \`filterPlaceholder\` and

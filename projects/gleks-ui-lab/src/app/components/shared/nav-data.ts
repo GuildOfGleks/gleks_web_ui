@@ -9,6 +9,8 @@ export const GENERAL_NAV_ITEMS: readonly NavItem[] = [
     children: [
       { label: 'Compare with Material and PrimeNG', path: 'general/compare' },
       { label: 'Full Technical Comparison', path: 'general/compare-full' },
+      { label: 'Coming from PrimeNG', path: 'general/primeng' },
+      { label: 'The PrimeNG Migration', path: 'general/migrate-primeng' },
       { label: 'Releases', path: 'general/releases' },
     ],
   },
@@ -34,7 +36,7 @@ export const ALL_GENERAL_NAV_ITEMS: readonly NavItem[] = GENERAL_NAV_ITEMS.flatM
   ...(item.children ?? []),
 ]);
 
-// 45 entries — 41 components and the four directives (gogBadge, gogTooltip, gogRipple, gogMask) — grouped by what they're for rather
+// 59 entries — 56 components and three directives (gogTooltip, gogRipple, gogMask) — grouped by what they're for rather
 // than one long alphabetical run —
 // alphabetical within each group.
 const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [

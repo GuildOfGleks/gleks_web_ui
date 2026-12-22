@@ -61,6 +61,12 @@ export const routes: Routes = [
       import('./components/pages/agents-page/agents-page').then((m) => m.AgentsPage),
   },
   {
+    // Renders the package's own PRIMENG.md — the same again.
+    path: 'general/primeng',
+    loadComponent: () =>
+      import('./components/pages/primeng-page/primeng-page').then((m) => m.PrimengPage),
+  },
+  {
     path: 'general/:slug',
     loadComponent: () =>
       import('./components/pages/general-page/general-page').then((m) => m.GeneralPage),
