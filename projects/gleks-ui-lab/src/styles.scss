@@ -474,6 +474,31 @@ h3[id] {
   text-align: center;
 }
 
+/* A native input in an example — `gogMask` goes on one, and brings no look of its own. The label is
+   the reader's own markup, so it has no class; a component's label always has one. */
+.demo-preview label:not([class]) {
+  display: grid;
+  gap: 4px;
+  font-size: var(--gog-text-sm);
+}
+
+.demo-preview label:not([class]) > input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--gog-control-padding-y) var(--gog-control-padding-x);
+  color: var(--gog-text-color);
+  font: inherit;
+  background: var(--gog-surface-color);
+  border: 1px solid var(--gog-control-boundary-color);
+  border-radius: var(--gog-radius);
+}
+
+.demo-preview label:not([class]) > input:focus-visible {
+  outline: 2px solid var(--gog-accent-color);
+  outline-offset: 1px;
+}
+
 /* `frame` — a narrow dashed box, centred: for an example whose point is how it fills its
    container. The dashed edge is the container the reader is meant to see filled. */
 .demo-preview--frame {

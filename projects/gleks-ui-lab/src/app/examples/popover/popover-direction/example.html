@@ -1,0 +1,8 @@
+@for (direction of directions; track direction) {
+  <button type="button" gogButton variant="outline" [gogPopoverTrigger]="panel">
+    {{ direction }}
+  </button>
+  <gog-popover #panel [direction]="direction" [ariaLabel]="'Opens ' + direction">
+    direction="{{ direction }}"
+  </gog-popover>
+}

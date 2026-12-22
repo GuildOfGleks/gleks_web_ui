@@ -332,6 +332,20 @@ Because every component token derives from these foundation tokens, a new palett
 propagates through buttons, tables, dialogs and everything else without touching a
 single component stylesheet.
 
+### Listing the tokens from code
+
+`GOG_TOKEN_GROUPS` is every token the library declares, grouped by section and layer, for a theme editor
+or a page of your own. `GogTokenName` is the union of their names, so a typo fails the build.
+
+```ts
+import { GOG_TOKEN_GROUPS, type GogTokenName } from '@guildofgleks/ui/tokens';
+
+const buttonTokens = GOG_TOKEN_GROUPS.flatMap((group) => group.tokens).filter((name) =>
+  name.startsWith('--gog-button-'),
+);
+const accent: GogTokenName = '--gog-accent-color';
+```
+
 ## Colour that is checked rather than eyeballed
 
 A theme is the one part of this library a consumer writes from scratch, and colour is the part of

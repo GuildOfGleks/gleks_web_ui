@@ -1,0 +1,12 @@
+<gog-scheduler
+  view="week"
+  timeZone="UTC"
+  [views]="['week', 'day']"
+  [date]="date"
+  [events]="bookings"
+>
+  <ng-template gogSchedulerEvent let-booking let-time="time" [gogSchedulerEventTypeOf]="bookings">
+    <strong>{{ booking.title }}</strong>
+    <span>{{ booking.room }}, {{ time }}</span>
+  </ng-template>
+</gog-scheduler>

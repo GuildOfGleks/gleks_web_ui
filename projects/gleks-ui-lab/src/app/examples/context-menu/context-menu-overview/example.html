@@ -1,0 +1,26 @@
+<div [gogContextMenu]="fileMenu" [gogContextMenuResolve]="fileAt">
+  @for (file of files(); track file.name) {
+    <button type="button" gogButton variant="ghost" [attr.data-file]="file.name">
+      <gog-icon [name]="file.icon" /> {{ file.name }}
+      @if (file.pinned) {
+        <gog-icon name="pin" />
+      }
+    </button>
+  }
+</div>
+
+<gog-context-menu #fileMenu ariaLabel="File actions">
+  <ng-template gogContextMenuContent let-file [gogContextMenuContentTypeOf]="files()">
+    @if (file) {
+      <button gogMenuItem type="button" (click)="last.set('Opened ' + file.name)">
+        <gog-icon name="external-link" /> Open
+      </button>
+      <button gogMenuItem type="button" (click)="togglePin(file)">
+        <gog-icon name="pin" /> {{ file.pinned ? 'Unpin' : 'Pin' }}
+      </button>
+      <button gogMenuItem type="button" disabled><gog-icon name="share" /> Share</button>
+    }
+  </ng-template>
+</gog-context-menu>
+
+<p>Last action: {{ last() }}</p>

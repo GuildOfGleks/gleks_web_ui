@@ -1,0 +1,22 @@
+<div>
+  <label>
+    Raw, the default
+    <input type="tel" gogMask="+00 (000) 000-00-00" [formControl]="raw" />
+  </label>
+  <code>value: "{{ raw.value }}"</code>
+  <code>errors: {{ raw.errors | json }}</code>
+</div>
+<div>
+  <label>
+    gogMaskValue="formatted"
+    <input
+      type="tel"
+      gogMask="+00 (000) 000-00-00"
+      gogMaskValue="formatted"
+      [formControl]="formatted"
+    />
+  </label>
+  <code>value: "{{ formatted.value }}"</code>
+  <code>errors: {{ formatted.errors | json }}</code>
+</div>
+<p><button type="button" gogButton size="sm" (click)="fill()">Set a complete value</button></p>

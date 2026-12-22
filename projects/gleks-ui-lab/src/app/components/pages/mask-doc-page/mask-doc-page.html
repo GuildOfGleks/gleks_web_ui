@@ -1,0 +1,139 @@
+<div class="mask-doc">
+  <header class="mask-doc__hero">
+    <p class="mask-doc__eyebrow">input[gogMask]</p>
+    <h1 class="mask-doc__title font-heading">Input Mask <app-since version="21.20.0" /></h1>
+    <p class="mask-doc__lead">
+      A directive that shapes a phone number, a postcode or a card number as it is typed, on a
+      native <code>&lt;input&gt;</code> you own. The form gets the characters without the
+      punctuation.
+    </p>
+  </header>
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <p class="doc-section__intro">
+      Import the directive from the root, or from its own entry point,
+      <code>@guildofgleks/ui/mask</code>. For the library's own field, use
+      <a routerLink="/components/inputfield" fragment="mask">gog-inputfield's <code>mask</code></a>
+      instead: it runs the same engine.
+    </p>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      Type, paste, or delete across a bracket. The caret stays after the same digit through every
+      reformat:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.maskOverview" layout="fields" />
+    </div>
+    <p class="doc-section__intro">
+      The directive has no look of its own. The inputs on this page are styled by this site.
+    </p>
+  </section>
+  <section class="doc-section">
+    <h2 id="patterns" class="doc-section__title font-heading">The pattern language</h2>
+    <div class="api-table-scroll">
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th>In the pattern</th>
+            <th>Accepts</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of patternRows; track row.char) {
+            <tr>
+              <td>
+                <code>{{ row.char }}</code>
+              </td>
+              <td>{{ row.accepts }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="doc-section__intro">
+      A literal appears once a slot after it is filled: <code>+38 (050</code>, not
+      <code>+38 (050) </code>. A leading run of literals comes with the first character.
+    </p>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Four patterns</h3>
+      <app-demo [component]="examples.patterns" [source]="sources.maskPatterns" layout="fields" />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+    <article class="demo-card">
+      <h3 class="demo-card__title">In a form</h3>
+      <p class="demo-card__meta">
+        By default the control holds the slot characters alone. With
+        <code>gogMaskValue="formatted"</code> it holds the text as shown. A value written in is read
+        the same way, so <code>setValue</code> takes what <code>value</code> gives back.
+      </p>
+      <p class="demo-card__meta">
+        A value that is started but fills no pattern is invalid, with
+        <code>&#123; gogMask: &#123; actual, required &#125; &#125;</code>. An empty one is valid
+        until you add <code>Validators.required</code>.
+      </p>
+      <app-demo [component]="examples.forms" [source]="sources.maskForms" layout="fields" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">A length that varies, and no form</h3>
+      <p class="demo-card__meta">
+        Pass an array of patterns: the first with room for what was typed is used, and the value is
+        complete when it fills any of them exactly. <code>(gogMaskChange)</code> reports every value
+        to an input that has no form control.
+      </p>
+      <app-demo [component]="examples.length" [source]="sources.maskLength" layout="fields" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Slot characters of your own</h3>
+      <p class="demo-card__meta">
+        <code>gogMaskTokens</code> maps a character to the expression it accepts. Here
+        <code>H</code> takes a hexadecimal digit.
+      </p>
+      <app-demo [component]="examples.tokens" [source]="sources.maskTokens" layout="fields" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Formatting without a control</h3>
+      <p class="demo-card__meta">
+        <code>formatMask()</code> is the engine on its own, for text that is not being edited. The
+        last number is incomplete and is shown as far as it goes.
+      </p>
+      <app-demo [component]="examples.format" [source]="sources.maskFormat" layout="wide" />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      The input stays an ordinary text input. Its label, its error message and its
+      <code>aria-invalid</code> are yours, as they would be without a mask.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Keyboard on a phone</strong> — when every slot takes a digit, the directive sets
+        <code>inputmode="numeric"</code>. An <code>inputmode</code> you set yourself is left alone.
+      </li>
+      <li>
+        <strong>What is read out</strong> — the literals are real characters in the value, so a
+        screen reader reads the number as it is shown.
+      </li>
+      <li>
+        <strong>Deleting</strong> — Backspace after a literal deletes the character before it, so
+        the caret never gets stuck.
+      </li>
+      <li>
+        <strong>Not supported</strong> — <code>type="number"</code> and
+        <code>type="password"</code> get no mask and a warning in dev mode.
+      </li>
+    </ul>
+  </section>
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+    <h3 class="doc-section__subtitle">input[gogMask] — Inputs</h3>
+    <app-api-table [rows]="apiInputs" kind="inputs" />
+    <h3 class="doc-section__subtitle">Outputs</h3>
+    <app-api-table [rows]="apiOutputs" kind="outputs" />
+    <h3 class="doc-section__subtitle">Functions</h3>
+    <app-api-table [rows]="apiFunctions" kind="methods" />
+  </section>
+  <app-global-config-note component="mask" />
+</div>

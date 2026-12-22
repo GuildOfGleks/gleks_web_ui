@@ -1,0 +1,12 @@
+<button type="button" gogButton variant="outline" [gogPopoverTrigger]="panel">
+  {{ panel.isOpen() ? 'Open' : 'Closed' }}
+</button>
+<gog-popover
+  #panel
+  ariaLabel="Example"
+  (gogOpened)="record('gogOpened')"
+  (gogClosed)="record('gogClosed')"
+>
+  Press Escape, press outside, or Tab past the end.
+</gog-popover>
+<p>{{ log().join(', ') || 'No events yet' }}</p>

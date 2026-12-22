@@ -1,0 +1,10 @@
+<gog-scheduler
+  timeZone="UTC"
+  [events]="bookings"
+  [(view)]="view"
+  [(date)]="date"
+  (gogEventClick)="onEvent($event)"
+  (gogSlotClick)="onSlot($event)"
+  (gogRangeChange)="onRange($event)"
+/>
+<p>{{ last() }}</p>

@@ -1,0 +1,18 @@
+<gog-panel
+  tabindex="0"
+  role="group"
+  aria-label="Canvas"
+  [gogContextMenu]="canvasMenu"
+  gogContextMenuData="canvas"
+  [gogContextMenuDisabled]="disabled()"
+>
+  Right-click anywhere in this panel.
+</gog-panel>
+
+<gog-context-menu #canvasMenu ariaLabel="Canvas">
+  <button gogMenuItem type="button" (click)="last.set('Paste')">Paste</button>
+  <button gogMenuItem type="button" (click)="last.set('Select all')">Select all</button>
+</gog-context-menu>
+
+<div><gog-toggle label="gogContextMenuDisabled" [(checked)]="disabled" /></div>
+<p>Last action: {{ last() }}</p>

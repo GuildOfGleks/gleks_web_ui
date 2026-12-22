@@ -1,0 +1,10 @@
+<button type="button" gogButton variant="ghost" [gogPopoverTrigger]="editor">
+  <gog-icon name="pencil" /> Delivery note
+</button>
+<gog-popover #editor ariaLabel="Delivery note">
+  <div style="display: grid; gap: 12px; justify-items: start">
+    <gog-inputfield label="Note for the courier" [(value)]="note" />
+    <button type="button" gogButton size="sm" (click)="editor.close()">Done</button>
+  </div>
+</gog-popover>
+<p>{{ note() }}</p>

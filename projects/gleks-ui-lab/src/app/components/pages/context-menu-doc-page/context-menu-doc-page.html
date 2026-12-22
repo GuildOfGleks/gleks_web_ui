@@ -1,0 +1,111 @@
+<div class="context-menu-doc">
+  <header class="context-menu-doc__hero">
+    <p class="context-menu-doc__eyebrow">gog-context-menu</p>
+    <h1 class="context-menu-doc__title font-heading">
+      Context Menu <app-since version="21.20.0" />
+    </h1>
+    <p class="context-menu-doc__lead">
+      <a routerLink="/components/menu">gog-menu</a>, opened where the pointer right-clicks instead
+      of under a button, and handed what was clicked. The panel, the items, their keyboard and their
+      styling are the menu's.
+    </p>
+  </header>
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      Put <code>[gogContextMenu]</code> on the region to listen on, and the items in a
+      <code>gogContextMenuContent</code> template that receives the data. Right-click a file, hold a
+      finger on it for half a second, or focus one and press <kbd>Shift</kbd>+<kbd>F10</kbd>:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.contextMenuOverview"
+        layout="wide"
+      />
+    </div>
+    <p class="doc-section__intro">
+      One listener serves the whole list. <code>[gogContextMenuResolve]</code> works out which file
+      was clicked, and where it returns <code>null</code> the browser's own menu opens.
+    </p>
+  </section>
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+    <article class="demo-card">
+      <h3 class="demo-card__title">One menu for a region</h3>
+      <p class="demo-card__meta">
+        When the whole region means one thing, pass it as <code>gogContextMenuData</code>. These
+        items do not depend on the data, so they sit straight between the tags.
+        <code>gogContextMenuDisabled</code> hands the region back to the browser.
+      </p>
+      <app-demo [component]="examples.region" [source]="sources.contextMenuRegion" layout="wide" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">The same menu from a button</h3>
+      <p class="demo-card__meta">
+        A right-click is a shortcut, not the only door: every action needs another way in.
+        <code>openFor(element, data)</code> opens the same menu under a visible button, and
+        <code>openAt(point, source, data)</code> at any point of the viewport.
+      </p>
+      <app-demo [component]="examples.openAt" [source]="sources.contextMenuOpenAt" layout="row" />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="touch" class="doc-section__title font-heading">Long press</h2>
+    <p class="doc-section__intro">
+      A touch or pen held still, within 10px for 500ms, opens the menu at the finger. iOS Safari
+      raises no <code>contextmenu</code> event at all, so the directive times the press itself;
+      Android raises its own, and whichever comes first opens the menu once.
+    </p>
+    <p class="doc-section__intro">
+      The click the release makes is swallowed, so the row that was held is not also pressed. iOS's
+      link and image callout is suppressed over the region. A mouse is never timed.
+    </p>
+  </section>
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      The region gets no role of its own. The menu is a convenience on top of what is already there.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Keyboard</strong> — the ContextMenu key or <kbd>Shift</kbd>+<kbd>F10</kbd> opens the
+        menu under the focused element, so the region needs something focusable in it.
+      </li>
+      <li><strong>Focus</strong> — goes to the first item and comes back to what was clicked.</li>
+      <li>
+        <strong>Menu</strong> — <code>role="menu"</code> of <code>menuitem</code> buttons, named by
+        <code>ariaLabel</code>, with the arrows, Home and End of
+        <a routerLink="/components/menu" fragment="accessibility">gog-menu</a>.
+      </li>
+      <li><strong>Closing</strong> — Escape, Tab, a press elsewhere, or the page scrolling.</li>
+      <li>
+        <strong>Another way in</strong> — nothing on screen says a right-click does anything. Keep
+        every action reachable from a visible control as well.
+      </li>
+    </ul>
+  </section>
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+    <h3 class="doc-section__subtitle">gog-context-menu — Inputs</h3>
+    <app-api-table [rows]="apiInputs" kind="inputs" />
+    <h3 class="doc-section__subtitle">gog-context-menu — Outputs</h3>
+    <app-api-table [rows]="apiOutputs" kind="outputs" />
+    <h3 class="doc-section__subtitle">gog-context-menu — Methods and signals</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
+    <h3 class="doc-section__subtitle">[gogContextMenu] — Inputs</h3>
+    <app-api-table [rows]="triggerInputs" kind="inputs" />
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="apiSlots" kind="slots" />
+  </section>
+  <app-global-config-note component="context-menu" />
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      It has none of its own: the panel and its items are <code>gog-menu</code>'s, so the
+      <code>--gog-menu-*</code> tokens restyle both. They are listed on the
+      <a routerLink="/components/menu" fragment="styling">Menu</a> page.
+    </p>
+  </section>
+</div>

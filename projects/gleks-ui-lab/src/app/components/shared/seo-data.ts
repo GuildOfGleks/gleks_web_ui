@@ -60,7 +60,7 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
   [HOME_PATH]: {
     title: `${SITE_NAME} — Angular UI Component Library`,
     description:
-      'A lightweight Angular UI component library: 38 standalone, signal-based, OnPush components ' +
+      'A lightweight Angular UI component library: 41 standalone, signal-based, OnPush components ' +
       'themed with plain CSS variables. No CDK, no Material, no Sass build step.',
   },
   components: {
@@ -134,6 +134,26 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
     'Breadcrumbs',
     'Angular breadcrumbs on your own router links: a named landmark, aria-current on the last item, ' +
       'hidden separators mirrored in RTL, and a collapsible middle that hands focus on when expanded.',
+  ),
+  'components/context-menu': component(
+    'Context Menu',
+    'An Angular context menu for right-click, long press and Shift+F10: one listener for a whole ' +
+      'list, typed data about what was clicked, and the full keyboard of an ARIA menu.',
+  ),
+  'components/mask': component(
+    'Input Mask',
+    'An Angular input mask directive for phone numbers, postcodes and card numbers: raw or ' +
+      'formatted form values, a validator, custom slot characters and a steady caret.',
+  ),
+  'components/popover': component(
+    'Popover',
+    'An Angular popover anchored to your own button: a non-modal dialog that takes focus, follows ' +
+      'its trigger on scroll, is never clipped, and closes on Escape or a press outside.',
+  ),
+  'components/scheduler': component(
+    'Scheduler',
+    'An Angular event scheduler with month, week, day and agenda views: drag-and-drop editing, ' +
+      'time zones, loading state and full keyboard support, from its own entry point.',
   ),
   'components/stepper': component(
     'Stepper',

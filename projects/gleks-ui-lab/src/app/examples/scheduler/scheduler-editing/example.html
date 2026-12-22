@@ -1,0 +1,11 @@
+<gog-scheduler
+  view="week"
+  timeZone="UTC"
+  [readonly]="false"
+  [date]="date"
+  [events]="bookings()"
+  (gogEventCreate)="create($event)"
+  (gogEventDelete)="remove($event)"
+  (gogEventChange)="change($event)"
+/>
+<p>{{ last() }}</p>

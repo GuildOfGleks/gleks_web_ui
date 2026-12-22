@@ -1,0 +1,18 @@
+<button
+  #more
+  type="button"
+  gogButton
+  variant="outline"
+  aria-haspopup="menu"
+  (click)="menu.openFor(more, 'report.pdf')"
+>
+  <gog-icon name="more-horizontal" /> Actions
+</button>
+
+<gog-context-menu #menu ariaLabel="File actions" (gogClosed)="last.set('gogClosed')">
+  <ng-template gogContextMenuContent let-name>
+    <button gogMenuItem type="button">Open {{ name }}</button>
+    <button gogMenuItem type="button">Delete {{ name }}</button>
+  </ng-template>
+</gog-context-menu>
+<p>Last event: {{ last() }}</p>

@@ -311,6 +311,30 @@ export const routes: Routes = [
       import('./components/pages/tooltip-doc-page/tooltip-doc-page').then((m) => m.TooltipDocPage),
   },
   {
+    path: 'components/context-menu',
+    loadComponent: () =>
+      import('./components/pages/context-menu-doc-page/context-menu-doc-page').then(
+        (m) => m.ContextMenuDocPage,
+      ),
+  },
+  {
+    path: 'components/mask',
+    loadComponent: () =>
+      import('./components/pages/mask-doc-page/mask-doc-page').then((m) => m.MaskDocPage),
+  },
+  {
+    path: 'components/popover',
+    loadComponent: () =>
+      import('./components/pages/popover-doc-page/popover-doc-page').then((m) => m.PopoverDocPage),
+  },
+  {
+    path: 'components/scheduler',
+    loadComponent: () =>
+      import('./components/pages/scheduler-doc-page/scheduler-doc-page').then(
+        (m) => m.SchedulerDocPage,
+      ),
+  },
+  {
     path: 'components/:name',
     loadComponent: () =>
       import('./components/pages/component-preview-page/component-preview-page').then(

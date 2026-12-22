@@ -1,0 +1,190 @@
+<div class="scheduler-doc">
+  <header class="scheduler-doc__hero">
+    <p class="scheduler-doc__eyebrow">gog-scheduler</p>
+    <h1 class="scheduler-doc__title font-heading">Scheduler <app-since version="21.20.0" /></h1>
+    <p class="scheduler-doc__lead">
+      A month, a week or a day of your own events, or an agenda of the days ahead. It draws the
+      events and reports every press; what a press means, and what happens to the data, stays with
+      the app.
+    </p>
+  </header>
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <p class="doc-section__intro">
+      <strong>Import it from <code>@guildofgleks/ui/scheduler</code>.</strong> The root package does
+      not export it. It is large and usually lives on one page, and its own entry point keeps it in
+      that route's chunk.
+    </p>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      Step the period, switch the view, press an event or an empty slot. The line below shows the
+      last output:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.schedulerOverview"
+        layout="wide"
+      />
+    </div>
+    <p class="doc-section__intro">
+      The examples on this page sit on fixed days of October 2026 in UTC, so they look the same
+      whenever and wherever you read them. Leave <code>date</code> and <code>timeZone</code> out and
+      the scheduler opens on today, on the browser's clock.
+    </p>
+  </section>
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Month</h3>
+      <p class="demo-card__meta">
+        An event that spans days is one bar across the week. All-day and multi-day events come
+        first, then timed ones by start.
+      </p>
+      <p class="demo-card__meta">
+        A cell draws <code>monthEventLimit</code> rows. A fuller day ends in "+N more", which lists
+        the whole day in a <a routerLink="/components/popover">popover</a>; with
+        <code>moreEventsAction="day"</code> it opens the day view instead.
+      </p>
+      <app-demo [component]="examples.month" [source]="sources.schedulerMonth" layout="wide" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Day</h3>
+      <p class="demo-card__meta">
+        <code>dayStartHour</code>, <code>dayEndHour</code> and <code>slotDuration</code> set the
+        grid. Overlapping events share the column. In today's column a red line marks the current
+        time.
+      </p>
+      <app-demo [component]="examples.day" [source]="sources.schedulerDay" layout="wide" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Agenda</h3>
+      <p class="demo-card__meta">
+        The days that have events, as a list, for <code>agendaDays</code> days from the anchor day.
+        An event of several days is listed on each of them. A day's heading opens the day view.
+      </p>
+      <app-demo [component]="examples.agenda" [source]="sources.schedulerAgenda" layout="wide" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Drawing an event yourself</h3>
+      <p class="demo-card__meta">
+        A <code>gogSchedulerEvent</code> template fills each event's button. The colour, the name
+        and the keyboard stay the scheduler's. Use the <code>time</code> it hands you rather than
+        <code>start.getHours()</code>, which reads the browser's time zone.
+      </p>
+      <app-demo
+        [component]="examples.template"
+        [source]="sources.schedulerTemplate"
+        layout="wide"
+      />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="loading" class="doc-section__title font-heading">Loading events</h2>
+    <p class="doc-section__intro">
+      <code>gogRangeChange</code> fires on the first render and after every move, with the period to
+      fetch. Hold <code>loading</code> on until the events arrive.
+    </p>
+    <article class="demo-card">
+      <h3 class="demo-card__title">A period fetched for 900ms</h3>
+      <p class="demo-card__meta">
+        Step to another week. The grid stays drawn but goes inert and dim, and the toolbar stays
+        live, since stepping on is what starts the next load.
+      </p>
+      <app-demo [component]="examples.loading" [source]="sources.schedulerLoading" layout="wide" />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="editing" class="doc-section__title font-heading">Editing</h2>
+    <p class="doc-section__intro">
+      Set <code>[readonly]="false"</code> and events can be moved, stretched, created and deleted.
+      The scheduler never changes <code>events</code>: each edit comes out as an output, and it
+      redraws when you apply it to your array.
+    </p>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Drag, or right-click</h3>
+      <p class="demo-card__meta">
+        <strong>With a mouse or a pen</strong>, drag an event to move it, drag its end edge to
+        change when it ends, or drag across empty slots to create one. Escape drops the drag.
+      </p>
+      <p class="demo-card__meta">
+        <strong>From the menu</strong> — a right-click, <kbd>Shift</kbd>+<kbd>F10</kbd>, or a long
+        press on touch — choose New event, Move, Change end or Delete. Move and Change end then wait
+        for you to press the slot it goes to.
+      </p>
+      <app-demo [component]="examples.editing" [source]="sources.schedulerEditing" layout="wide" />
+    </article>
+    <p class="doc-section__intro">
+      Touch has no dragging, because a long press already opens the
+      <a routerLink="/components/context-menu">context menu</a>, on iOS too, and the two would
+      compete for one gesture.
+    </p>
+  </section>
+  <section class="doc-section">
+    <h2 id="time-zone" class="doc-section__title font-heading">Time zones</h2>
+    <p class="doc-section__intro">
+      Every <code>Date</code> in and out is a real instant. <code>timeZone</code> sets the clock the
+      scheduler is drawn on, and a pressed slot emits the instant that clock time means there.
+    </p>
+    <article class="demo-card">
+      <h3 class="demo-card__title">One event in two zones</h3>
+      <p class="demo-card__meta">13:00 UTC is 9:00 AM in New York and 10:00 PM in Tokyo.</p>
+      <app-demo
+        [component]="examples.timeZone"
+        [source]="sources.schedulerTimeZone"
+        layout="wide"
+      />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A region named by its title. The title is also a polite live region, so stepping announces the
+      new period.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Tab stops</strong> — one day holds them: its cell in the month, or its header,
+        all-day cell and one slot in the week and day, plus its events. In the agenda every heading
+        and event is a stop.
+      </li>
+      <li>
+        <strong>Arrows</strong> — ←/→ move a day; ↑/↓ a week in the month and a slot in the hour
+        grid. Moving past what is drawn moves the view.
+      </li>
+      <li>
+        <strong>Home and End</strong> — the ends of the week, or of the day's slots. PageUp and
+        PageDown change the period.
+      </li>
+      <li><strong>Enter and Space</strong> — press the slot, day or event.</li>
+      <li>
+        <strong>Names</strong> — every slot and event is a button named in full: "Design review,
+        Wednesday, October 14, 10:00 – 11:30 AM".
+      </li>
+      <li>
+        <strong>Loading</strong> — the host is <code>aria-busy</code> and the progress bar is named
+        by <code>GOG_CONFIG.labels.loadingEvents</code>.
+      </li>
+    </ul>
+  </section>
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+    <h3 class="doc-section__subtitle">Inputs</h3>
+    <app-api-table [rows]="apiInputs" kind="inputs" />
+    <h3 class="doc-section__subtitle">Outputs</h3>
+    <app-api-table [rows]="apiOutputs" kind="outputs" />
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="apiSlots" kind="slots" />
+  </section>
+  <app-global-config-note component="scheduler" />
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Every CSS custom property the scheduler paints with. Override any of them — on a single
+      instance, a subtree, or a theme — to restyle it. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

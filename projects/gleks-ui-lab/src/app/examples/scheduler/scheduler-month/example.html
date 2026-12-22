@@ -1,0 +1,13 @@
+<div>
+  <button type="button" gogButton size="sm" (click)="limit.set(limit() === 3 ? 5 : 3)">
+    monthEventLimit: {{ limit() }}
+  </button>
+</div>
+<gog-scheduler
+  view="month"
+  timeZone="UTC"
+  [views]="[]"
+  [date]="date"
+  [events]="bookings"
+  [monthEventLimit]="limit()"
+/>

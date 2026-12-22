@@ -78,6 +78,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/context-menu</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/datepicker</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -113,6 +118,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/mask</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/menu</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -133,6 +143,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/popover</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/progressbar</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -149,6 +164,11 @@
   </url>
   <url>
     <loc>https://ui.guildofgleks.com/components/ripple</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/scheduler</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

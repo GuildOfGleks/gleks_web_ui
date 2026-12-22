@@ -2,7 +2,7 @@
 // doc page slices out of it by section id.
 //
 // **Hand-maintained, and deliberately not the package's full token list.** `TOKENS.md` and
-// `GOG_TOKEN_GROUPS` are exhaustive — 1681 custom properties as of 21.18.0, most of them one per size step —
+// `GOG_TOKEN_GROUPS` are exhaustive — 1772 custom properties as of 21.20.0, most of them one per size step —
 // and reprinting that is a search result, not a reference. The rows here compress a family into
 // one line (`{variant}`, `{status}`, "per size step") and say what it is *for*. The cost of that
 // choice is that a release adding tokens does not show up here on its own: check a new release's
@@ -254,7 +254,8 @@ export const TOKEN_SECTIONS: TokenSection[] = [
     tokens: [
       {
         name: '--gog-control-padding-y / -x',
-        description: 'Shared padding for form controls (buttons, fields).',
+        description:
+          'Shared padding for text fields at size md, 12px on every side by default. The horizontal one was 24px until 21.20.0.',
       },
       { name: '--gog-control-icon-offset', description: 'Icon inset shared by form controls.' },
       {
@@ -270,6 +271,11 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         name: '--gog-field-line-height / -label-line-height / -error-line-height',
         description:
           'Leading for the three things every field renders — its own text, its label and its error line — declared once here and aliased by all eight controls that draw them. The role is what sets the value, not the size: all five size steps of a field share one leading, which is why there is no per-size token to override.',
+      },
+      {
+        name: '--gog-field-{size}-padding-x',
+        description:
+          'A field’s side padding, per size step. Equal to its vertical padding since 21.20.0 (8 / 8 / 12 / 16 / 20px); it was twice that before. Set it back to keep the old look.',
       },
       {
         name: '--gog-field-label-color / -label-font-family / -label-font-size / -label-font-weight / -label-letter-spacing / -label-text-transform',
@@ -1394,6 +1400,50 @@ export const TOKEN_SECTIONS: TokenSection[] = [
     ],
   },
   {
+    id: 'popover',
+    title: 'Popover',
+    tokens: [
+      {
+        name: '--gog-popover-z',
+        description:
+          'Stacking order. Defaults to --gog-dropdown-z, and the panel takes the value its trigger inherits.',
+      },
+      {
+        name: '--gog-popover-bg / -color',
+        description: 'Panel background and text.',
+      },
+      {
+        name: '--gog-popover-font-family / -font-size / -line-height',
+        description: 'Panel text.',
+      },
+      {
+        name: '--gog-popover-border-color / -border-width / -border-style / -radius / -shadow',
+        description: 'Panel frame.',
+      },
+      {
+        name: '--gog-popover-padding',
+        description: 'Space between the panel’s edge and its content.',
+      },
+      {
+        name: '--gog-popover-panel-gap',
+        description: 'Gap between the trigger and the panel.',
+      },
+      {
+        name: '--gog-popover-min-width / -max-width',
+        description: 'Width bounds. The maximum is a measure, 52ch, capped against the viewport.',
+      },
+      {
+        name: '--gog-popover-max-height',
+        description:
+          'Height past which the content scrolls. The room beside the trigger caps it too.',
+      },
+      {
+        name: '--gog-popover-focus-ring-color / -focus-ring-width',
+        description: 'The ring on the panel itself, when nothing inside it can take focus.',
+      },
+    ],
+  },
+  {
     id: 'progressbar',
     title: 'Progress Bar',
     tokens: [
@@ -1414,16 +1464,29 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'Bar thickness, per size step (xsm/sm/md/lg/slg).',
       },
       {
+        name: '--gog-progressbar-transition-duration',
+        description: 'How long the fill takes to move to a new value.',
+      },
+      {
         name: '--gog-progressbar-indeterminate-duration / -indeterminate-easing',
         description:
           'Indeterminate animation timing. Replaced by a static stripe under prefers-reduced-motion.',
       },
       {
         name: '--gog-progressbar-stripe-color / -stripe-size',
-        description: 'The static stripe that stands in for the animation when motion is reduced.',
+        description:
+          'The stripes of animation="stripes", and the static ones an indeterminate bar shows when motion is reduced.',
       },
       {
-        name: '--gog-progressbar-value-color / -value-font-size / -value-min-width / -value-gap',
+        name: '--gog-progressbar-stripes-tile / -stripes-duration',
+        description: 'animation="stripes": the pattern, and how long it takes to travel one tile.',
+      },
+      {
+        name: '--gog-progressbar-shimmer-color / -shimmer-duration / -shimmer-easing',
+        description: 'animation="shimmer": the highlight and its timing.',
+      },
+      {
+        name: '--gog-progressbar-value-color / -value-font-family / -value-font-size / -value-line-height / -value-min-width / -value-gap',
         description: 'The percentage readout rendered when showValue is on.',
       },
       {
@@ -1488,6 +1551,121 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description: 'How long it fades once the pointer is released.',
       },
       { name: '--gog-ripple-easing', description: 'Easing curve for both phases.' },
+    ],
+  },
+  {
+    id: 'scheduler',
+    title: 'Scheduler',
+    tokens: [
+      {
+        name: '--gog-scheduler-bg / -color / -font-family',
+        description: 'The surface and its text.',
+      },
+      {
+        name: '--gog-scheduler-line-color / -line-width / -slot-line-style',
+        description:
+          'The grid’s lines. The style is that of the lines between slots inside an hour.',
+      },
+      {
+        name: '--gog-scheduler-toolbar-gap / -toolbar-padding-block',
+        description: 'The toolbar’s spacing.',
+      },
+      {
+        name: '--gog-scheduler-title-font-size / -title-font-weight / -title-line-height',
+        description: 'The period’s title.',
+      },
+      {
+        name: '--gog-scheduler-weekday-color / -weekday-font-size / -weekday-font-weight / -weekday-line-height / -weekday-text-transform / -weekday-padding-block',
+        description: 'The weekday headers.',
+      },
+      {
+        name: '--gog-scheduler-cell-padding / -cell-gap',
+        description: 'A month cell’s inset, and the gap between its rows.',
+      },
+      {
+        name: '--gog-scheduler-outside-color',
+        description: 'Days of the neighbouring months.',
+      },
+      {
+        name: '--gog-scheduler-day-hover-bg / -day-press-bg',
+        description: 'A day or an empty slot under the pointer, and under a press.',
+      },
+      {
+        name: '--gog-scheduler-day-number-size / -day-number-font-size / -day-number-line-height',
+        description: 'The day’s number.',
+      },
+      {
+        name: '--gog-scheduler-today-bg / -today-color / -today-font-weight',
+        description: 'Today’s number.',
+      },
+      {
+        name: '--gog-scheduler-event-bg / -event-color / -event-time-color / -event-border-color / -event-shadow / -event-radius',
+        description: 'An event.',
+      },
+      {
+        name: '--gog-scheduler-event-hover-bg / -event-press-bg',
+        description: 'An event under the pointer, and under a press.',
+      },
+      {
+        name: '--gog-scheduler-event-edge-width',
+        description: 'The coloured leading edge.',
+      },
+      {
+        name: '--gog-scheduler-event-accent-color / -event-success-color / -event-danger-color / -event-warning-color / -event-info-color',
+        description: 'The edge’s colour, by eventVariant.',
+      },
+      {
+        name: '--gog-scheduler-event-min-height / -event-padding-y / -event-padding-x / -event-gap',
+        description: 'An event’s metrics.',
+      },
+      {
+        name: '--gog-scheduler-event-font-size / -event-line-height / -event-title-font-weight',
+        description: 'An event’s text.',
+      },
+      {
+        name: '--gog-scheduler-more-color',
+        description: 'The +N more button.',
+      },
+      {
+        name: '--gog-scheduler-slot-height',
+        description: 'One row of the hour grid. Defaults to the 24px pointer target.',
+      },
+      {
+        name: '--gog-scheduler-body-max-height',
+        description: 'The hour grid scrolls inside this height.',
+      },
+      {
+        name: '--gog-scheduler-gutter-width / -hour-label-color / -hour-label-font-size / -hour-label-line-height',
+        description: 'The column of hours.',
+      },
+      {
+        name: '--gog-scheduler-now-color / -now-width',
+        description: 'The line that marks the current time.',
+      },
+      {
+        name: '--gog-scheduler-agenda-date-width / -agenda-time-width',
+        description: 'The agenda’s two columns.',
+      },
+      {
+        name: '--gog-scheduler-loading-opacity',
+        description: 'How far the grid dims while loading.',
+      },
+      {
+        name: '--gog-scheduler-resize-size',
+        description: 'The handle at an editable event’s end.',
+      },
+      {
+        name: '--gog-scheduler-drag-shadow',
+        description: 'An event while it is dragged.',
+      },
+      {
+        name: '--gog-scheduler-selection-bg',
+        description: 'The stretch dragged across to create an event.',
+      },
+      {
+        name: '--gog-scheduler-focus-ring-color / -focus-ring-width / -focus-ring-offset',
+        description: 'The ring on a focused day, slot or event.',
+      },
     ],
   },
   {

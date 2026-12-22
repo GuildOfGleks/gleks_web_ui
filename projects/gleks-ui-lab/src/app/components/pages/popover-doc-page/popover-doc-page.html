@@ -1,0 +1,115 @@
+<div class="popover-doc">
+  <header class="popover-doc__hero">
+    <p class="popover-doc__eyebrow">gog-popover</p>
+    <h1 class="popover-doc__title font-heading">Popover <app-since version="21.20.0" /></h1>
+    <p class="popover-doc__lead">
+      A panel of anything — text, a list, a small form — anchored to the button that opened it. It
+      is a non-modal dialog: focus moves into it, and the page behind stays usable. For a list of
+      commands use <a routerLink="/components/menu">gog-menu</a>, for a hint on hover
+      <a routerLink="/components/tooltip">gogTooltip</a>, and for something that must be answered
+      first <a routerLink="/components/dialog">gog-dialog</a>.
+    </p>
+  </header>
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <p class="doc-section__intro">
+      Import the component and its trigger directive. The trigger goes on a button of your own.
+    </p>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      The panel opens under its trigger and follows it as the page scrolls. Its width is a measure —
+      52 characters, less on a narrow screen — so longer text wraps at a readable length:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.popoverOverview" layout="row" />
+    </div>
+    <p class="doc-section__intro">
+      The panel renders into <code>&lt;body&gt;</code>, so a scroll area, a table or any
+      <code>overflow: hidden</code> ancestor does not clip it. It takes the
+      <code>--gog-dropdown-z</code> its trigger inherits, so a popover opened inside a dialog stacks
+      above it.
+    </p>
+  </section>
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+    <article class="demo-card">
+      <h3 class="demo-card__title">A small form</h3>
+      <p class="demo-card__meta">
+        Focus moves to the first field when the panel opens, and Tab walks through what is inside.
+        Hold a template reference to the popover to close it from its own content.
+      </p>
+      <app-demo [component]="examples.form" [source]="sources.popoverForm" layout="row" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Named by its heading</h3>
+      <p class="demo-card__meta">
+        When the panel has a visible title, point <code>ariaLabelledby</code> at it rather than
+        repeating the words in <code>ariaLabel</code>.
+      </p>
+      <app-demo [component]="examples.heading" [source]="sources.popoverHeading" layout="row" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Direction</h3>
+      <p class="demo-card__meta">
+        <code>auto</code> opens downwards and flips up only when there is no room below;
+        <code>down</code> and <code>up</code> fix the side.
+      </p>
+      <app-demo [component]="examples.direction" [source]="sources.popoverDirection" layout="row" />
+    </article>
+    <article class="demo-card">
+      <h3 class="demo-card__title">Events and state</h3>
+      <p class="demo-card__meta">
+        <code>gogOpened</code> and <code>gogClosed</code> fire whatever caused the change, and
+        <code>isOpen</code> is a signal the template can read.
+      </p>
+      <app-demo [component]="examples.events" [source]="sources.popoverEvents" layout="row" />
+    </article>
+  </section>
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A <code>role="dialog"</code> that is not modal: it does not trap focus or block the page.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Name</strong> — <code>ariaLabel</code>, or <code>ariaLabelledby</code> with the id
+        of a heading inside. Both are empty by default, so name every popover.
+      </li>
+      <li>
+        <strong>Trigger</strong> — states <code>aria-haspopup="dialog"</code> and
+        <code>aria-expanded</code>, and points <code>aria-controls</code> at the panel while it is
+        open.
+      </li>
+      <li>
+        <strong>Focus</strong> — moves to the first focusable element inside, or to the panel itself
+        when there is none. Escape closes the panel and returns focus to the trigger.
+      </li>
+      <li>
+        <strong>Leaving</strong> — Tab past the last element, or a press outside, closes the panel
+        and lets focus go where the reader sent it.
+      </li>
+    </ul>
+  </section>
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+    <h3 class="doc-section__subtitle">gog-popover — Inputs</h3>
+    <app-api-table [rows]="apiInputs" kind="inputs" />
+    <h3 class="doc-section__subtitle">gog-popover — Outputs</h3>
+    <app-api-table [rows]="apiOutputs" kind="outputs" />
+    <h3 class="doc-section__subtitle">gog-popover — Methods</h3>
+    <app-api-table [rows]="apiMethods" kind="methods" />
+    <h3 class="doc-section__subtitle">Directives</h3>
+    <app-api-table [rows]="apiDirectives" kind="directives" />
+  </section>
+  <app-global-config-note component="popover" />
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Every CSS custom property the popover paints with. Override any of them — on a single
+      instance, a subtree, or a theme — to restyle it. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

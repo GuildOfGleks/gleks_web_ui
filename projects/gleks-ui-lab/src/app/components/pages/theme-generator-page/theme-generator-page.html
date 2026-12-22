@@ -317,6 +317,25 @@
     </article>
 
     <article class="gallery__card">
+      <h3 class="gallery__card-title">Popover</h3>
+      <button type="button" gogButton variant="outline" [gogPopoverTrigger]="galleryPopover">
+        Shipping
+      </button>
+      <gog-popover #galleryPopover ariaLabel="Shipping">Leaves the warehouse today.</gog-popover>
+    </article>
+
+    <article class="gallery__card gallery__card--wide">
+      <h3 class="gallery__card-title">Scheduler</h3>
+      <gog-scheduler
+        view="agenda"
+        timeZone="UTC"
+        [views]="[]"
+        [date]="schedulerDate"
+        [events]="schedulerEvents"
+      />
+    </article>
+
+    <article class="gallery__card">
       <h3 class="gallery__card-title">Spinner</h3>
       <gog-spinner size="lg" ariaLabel="Loading" />
     </article>

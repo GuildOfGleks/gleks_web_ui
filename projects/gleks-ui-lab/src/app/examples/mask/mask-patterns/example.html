@@ -1,0 +1,6 @@
+@for (pattern of patterns; track pattern.label) {
+  <label>
+    {{ pattern.label }}
+    <input type="text" [gogMask]="pattern.mask" [placeholder]="pattern.placeholder" />
+  </label>
+}

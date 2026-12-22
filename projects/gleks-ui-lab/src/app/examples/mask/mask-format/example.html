@@ -1,0 +1,8 @@
+<gog-table ariaLabel="Contacts" [value]="contacts" size="sm">
+  <gog-column field="name" header="Name" />
+  <gog-column field="phone" header="Phone">
+    <ng-template gogColumnBody [gogColumnBodyTypeOf]="contacts" let-row>
+      {{ phone(row.phone) }}
+    </ng-template>
+  </gog-column>
+</gog-table>

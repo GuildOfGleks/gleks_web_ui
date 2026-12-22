@@ -8,6 +8,9 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
+  GogButtonDirective,
+  GogPopoverTriggerDirective,
+  PopoverComponent,
   AccordionComponent,
   AlertComponent,
   AutocompleteComponent,
@@ -65,6 +68,7 @@ import {
   DialogService,
   type ConfirmDialogData,
 } from '@guildofgleks/ui/dialog';
+import { SchedulerComponent } from '@guildofgleks/ui/scheduler';
 import { GogColumn, TableComponent } from '@guildofgleks/ui/table';
 import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
 import { MarkdownComponent } from '../../shared/markdown/markdown';
@@ -154,6 +158,10 @@ interface FoundationGroupView {
     ToastComponent,
     ToggleComponent,
     GogTooltipDirective,
+    GogButtonDirective,
+    GogPopoverTriggerDirective,
+    PopoverComponent,
+    SchedulerComponent,
   ],
   templateUrl: './theme-generator-page.html',
   styleUrl: './theme-generator-page.scss',
@@ -163,6 +171,17 @@ export class ThemeGeneratorPage {
   private readonly dialogService = inject(DialogService);
   private readonly fullLibraryCss = injectFullLibraryCss();
   protected readonly state = inject(ThemeGeneratorState);
+
+  protected readonly schedulerDate = new Date('2026-10-14T12:00:00Z');
+  protected readonly schedulerEvents = [
+    { title: 'Standup', start: '2026-10-14T09:00:00Z', end: '2026-10-14T09:30:00Z' },
+    {
+      title: 'Release',
+      start: '2026-10-15T14:00:00Z',
+      end: '2026-10-15T16:00:00Z',
+      variant: 'success',
+    },
+  ];
 
   // ── Foundation editor — edit one of these, everything derived from it updates at once. ──
   protected readonly foundationGroups = computed<FoundationGroupView[]>(() =>

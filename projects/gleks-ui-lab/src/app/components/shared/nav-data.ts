@@ -34,7 +34,7 @@ export const ALL_GENERAL_NAV_ITEMS: readonly NavItem[] = GENERAL_NAV_ITEMS.flatM
   ...(item.children ?? []),
 ]);
 
-// 41 entries — 38 components and the three directives (gogBadge, gogTooltip, gogRipple) — grouped by what they're for rather
+// 45 entries — 41 components and the four directives (gogBadge, gogTooltip, gogRipple, gogMask) — grouped by what they're for rather
 // than one long alphabetical run —
 // alphabetical within each group.
 const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
@@ -43,6 +43,7 @@ const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
     items: [
       { label: 'Button', path: 'components/button' },
       { label: 'Button Toggle', path: 'components/button-toggle' },
+      { label: 'Context Menu', path: 'components/context-menu' },
       { label: 'Menu', path: 'components/menu' },
       { label: 'Toggle', path: 'components/toggle' },
     ],
@@ -56,6 +57,7 @@ const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'Datepicker', path: 'components/datepicker' },
       { label: 'File Upload', path: 'components/file-upload' },
       { label: 'Input Field', path: 'components/inputfield' },
+      { label: 'Input Mask', path: 'components/mask' },
       { label: 'Multiselect', path: 'components/multiselect' },
       { label: 'Radio Group', path: 'components/radio-group' },
       { label: 'Rating', path: 'components/rating' },
@@ -75,6 +77,7 @@ const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'Paginator', path: 'components/paginator' },
       { label: 'Progress Bar', path: 'components/progressbar' },
       { label: 'Ripple', path: 'components/ripple' },
+      { label: 'Scheduler', path: 'components/scheduler' },
       { label: 'Skeleton', path: 'components/skeleton' },
       { label: 'Table', path: 'components/table' },
       { label: 'Tag', path: 'components/tag' },
@@ -99,6 +102,7 @@ const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'Alert', path: 'components/alert' },
       { label: 'Dialog', path: 'components/dialog' },
       { label: 'Empty State', path: 'components/empty-state' },
+      { label: 'Popover', path: 'components/popover' },
       { label: 'Spinner', path: 'components/spinner' },
       { label: 'Toast', path: 'components/toast' },
       { label: 'Tooltip', path: 'components/tooltip' },

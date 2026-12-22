@@ -1,0 +1,59 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { type GogSeverity } from '@guildofgleks/ui';
+import { SchedulerComponent } from '@guildofgleks/ui/scheduler';
+
+interface Booking {
+  readonly title: string;
+  readonly room: string;
+  readonly start: string;
+  readonly end: string;
+  readonly allDay?: boolean;
+  readonly variant?: GogSeverity;
+}
+
+@Component({
+  selector: 'app-example',
+  imports: [SchedulerComponent],
+  templateUrl: './example.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SchedulerAgendaExample {
+  protected readonly date = new Date('2026-10-12T12:00:00Z');
+
+  protected readonly bookings: readonly Booking[] = [
+    {
+      title: 'Offsite',
+      room: 'Lakeside',
+      start: '2026-10-12T00:00:00Z',
+      end: '2026-10-14T00:00:00Z',
+      allDay: true,
+    },
+    {
+      title: 'Standup',
+      room: 'Atrium',
+      start: '2026-10-14T09:00:00Z',
+      end: '2026-10-14T09:30:00Z',
+    },
+    {
+      title: 'Design review',
+      room: 'Loft',
+      start: '2026-10-14T10:00:00Z',
+      end: '2026-10-14T11:30:00Z',
+      variant: 'info',
+    },
+    {
+      title: 'Release',
+      room: 'Ops',
+      start: '2026-10-15T14:00:00Z',
+      end: '2026-10-15T16:00:00Z',
+      variant: 'success',
+    },
+    {
+      title: 'Incident review',
+      room: 'Ops',
+      start: '2026-10-16T15:00:00Z',
+      end: '2026-10-16T16:00:00Z',
+      variant: 'danger',
+    },
+  ];
+}

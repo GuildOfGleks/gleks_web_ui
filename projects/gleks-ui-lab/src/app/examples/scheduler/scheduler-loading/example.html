@@ -1,0 +1,8 @@
+<gog-scheduler
+  view="week"
+  timeZone="UTC"
+  [date]="date"
+  [events]="bookings()"
+  [loading]="loading()"
+  (gogRangeChange)="load($event)"
+/>

@@ -1,0 +1,8 @@
+<div>
+  <label>
+    Card number, 16 or 19 digits
+    <input type="text" autocomplete="off" [gogMask]="cardMask" (gogMaskChange)="card.set($event)" />
+  </label>
+  <code>raw: "{{ card()?.raw }}"</code>
+  <code>complete: {{ card()?.complete ?? false }}</code>
+</div>
