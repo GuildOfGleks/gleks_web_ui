@@ -409,6 +409,14 @@ test('radio buttons beside their labels, all disabled', async () => {
   );
 });
 
+test('radio buttons whose labels do what they do', async () => {
+  const one = (value: number, stop = '$event.stopPropagation()') =>
+    `<div class="flex"><p-radio-button inputId="${value}" [value]="${value}" [formControl]="c | as" (click)="$event.stopPropagation()" /><label for="${value}" (click)="${stop}">{{ 'x' }}</label></div>`;
+  const { html } = await migrate(one(1) + one(0));
+  assert.match(html, /^<gog-radio-group [^>]*\(click\)="\$event\.stopPropagation\(\)"/);
+  assert.match((await migrate(one(1) + one(0, 'other()'))).html, /more than text/);
+});
+
 test('radio buttons in a loop take its list', async () => {
   const radio =
     '<p-radiobutton [inputId]="o.key" name="k" [value]="o.key" [(ngModel)]="kind" [disabled]="o.locked" /><label [for]="o.key">{{ o.name }}</label>';
@@ -484,7 +492,12 @@ test('a context menu of an element, and one opened by a handler', async () => {
   assert.match(html, /<gog-context-menu #contextMenu>/);
   assert.match(html, /<i \[gogContextMenu\]="m">/);
   assert.match(html, /<u \(contextmenu\)="x = 1; m\.open\(\$event\)">/);
-  assert.match(html, /TODO\(gog-migrate\): items inside an item/);
+  assert.doesNotMatch(html, /TODO/);
+  assert.match(
+    html,
+    /@if \(item\.items\) {\s*<button gogMenuItem type="button" \[disabled\]="item\.disabled" \[gogMenuTrigger\]="submenu">/,
+  );
+  assert.match(html, /<gog-menu #submenu [^>]*>\s*@for \(child of item\.items; track \$index\) {/);
   assert.match(html, /@if \(item\.visible !== false\) {/);
 });
 
@@ -498,6 +511,13 @@ test('a context menu that something still PrimeNG opens stays', async () => {
     assert.match(html, /<p-contextmenu #cm \[model\]="items" \/>/);
     assert.match(html, /\[contextMenu\]="cm"/);
   }
+});
+
+test('what a table did with the row its menu opened on', async () => {
+  const { html } = await migrate(
+    `<p-contextmenu #cm [model]="items" /><p-table [value]="rows" [contextMenu]="cm" (onContextMenuSelect)="a($event.data); b($event)">${ROWS}</p-table>`,
+  );
+  assert.ok(html.includes('(gogOpened)="a($any($event)); b($any({ data: $event }))"'), html);
 });
 
 // --- Pick list --------------------------------------------------------------------------
@@ -519,7 +539,7 @@ test('a pick list', async () => {
     ' reorder ',
     '(valueChange)="save()"',
     '<ng-template gogPicklistOption [gogPicklistOptionTypeOf]="free" let-u><b>{{ u.user.name }}</b></ng-template>',
-    '"free" has to hold what "taken()" starts with',
+    '"free" has to hold what "taken()" starts with as well, the same objects, or copies with dataKey',
     'no counterpart for (onMoveAllToSource)="log($event.items)"',
   ]) {
     assert.ok(html.includes(part), `${part} in ${html}`);

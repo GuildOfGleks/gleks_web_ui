@@ -33,8 +33,11 @@ export function picklist(el: El): string | null {
     attrs.bind('value', to);
     el.todo(`[target]="${to}" was changed in place: (valueChange) has the new list`);
   }
+  const same = attrs.has('dataKey')
+    ? ''
+    : ', the same objects, or copies with dataKey naming the field that tells them apart';
   el.todo(
-    `options is both lists together here, and nothing leaves it: "${from}" has to hold what "${to}" starts with as well`,
+    `options is both lists together here, and nothing leaves it: "${from}" has to hold what "${to}" starts with as well${same}`,
   );
 
   for (const [header, label] of [
@@ -101,7 +104,7 @@ export function picklist(el: El): string | null {
   el.dropFeatures('onSourceFilter', 'onTargetFilter');
   const drag = attrs.take('dragdrop');
   if (drag && !is.isOff(drag)) el.check('its rows were dragged: they move by buttons and keys');
-  el.dropLooks('responsive', 'breakpoint', 'stripedRows', 'keepSelection', 'dataKey', 'trackBy');
+  el.dropLooks('responsive', 'breakpoint', 'stripedRows', 'keepSelection', 'trackBy');
   el.dropLooks('sourceTrackBy', 'targetTrackBy', 'buttonProps', 'filterLocale', 'filterMatchMode');
   for (const name of [
     'metaKeySelection',

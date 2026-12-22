@@ -34,6 +34,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   side, or in a loop, become one `gog-radio-group`. A `p-picklist` keeps a `TODO`: its two lists are one here.
 - **`migrate-primeng` changes a severity where the class works it out**: a `getSeverity()` that returned `'warn'` for
   a `p-tag` returns `'warning'`, when nothing else reads it.
+- **`dataKey` on `gog-picklist`**, as on `gog-select`: which option a chosen object is a copy of.
 - **`open($event, data)` on `gog-context-menu`**, for a handler that has more to do than open the menu.
 - **`migrate-primeng` converts `(onColResize)`** of a table to `(columnWidthsChange)`. A handler that read the
   old event is quoted in a `TODO`.

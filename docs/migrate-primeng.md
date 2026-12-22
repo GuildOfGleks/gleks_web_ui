@@ -59,7 +59,9 @@ Inputs that only changed the appearance (`pt`, `panelStyleClass`) are dropped an
 - **A severity is changed in the class, not in the template**: a table of old names to new ones in every tag would
   stay forever. Only where the member is read by those tags alone and every string it gives is written in it;
   otherwise it is a `TODO`, as before. A test that expects `'warn'` fails, and the report says so.
-- **A pick list is converted with a `TODO` always.** `options` has to hold both lists, and only the app knows where
+- **Items inside a context menu's item are drawn one level down**, each in a `gog-menu` of its own.
+- **A pick list is converted with a `TODO` always.** An app often keeps the chosen rows as copies, which are not the
+  options by identity: `dataKey` is on `gog-picklist` for that, and the `TODO` names it. `options` has to hold both lists, and only the app knows where
   they are filled.
 - **A stepper's panels are hidden, not taken out.** PrimeNG 21 kept every panel in the page, and what was
   typed in it. They read the step off the `gog-stepper` beside them, so the class needs no new field.

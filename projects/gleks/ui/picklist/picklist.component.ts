@@ -24,6 +24,7 @@ import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogInputfieldComponent } from '@guildofgleks/ui/inputfield';
 import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import {
+  getByPath,
   GOG_CONFIG,
   type GogErrorDisplay,
   GogErrorState,
@@ -129,9 +130,12 @@ class Side<TOption> {
   }
 }
 
-/** Forms turn ids into strings, so primitives are matched as such; objects by identity. */
-const keyOf = (value: unknown): unknown =>
-  value !== null && typeof value === 'object' ? value : String(value);
+/** Forms turn ids into strings, so primitives are matched as such; objects by `dataKey` or identity. */
+const keyOf = (value: unknown, dataKey: string): unknown => {
+  if (value === null || typeof value !== 'object') return String(value);
+  const key = dataKey ? getByPath(value, dataKey) : undefined;
+  return key == null ? value : String(key);
+};
 
 /**
  * Two lists and the moves between them: what can be chosen, and what has been, in an order.
@@ -170,6 +174,12 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
   readonly optionLabel = input<GogOptionAccessor<TOption, string>>('name');
   /** A property path, a function, or `null` for the option object itself. */
   readonly optionValue = input<GogOptionAccessor<TOption, unknown> | null>('id');
+  /**
+   * The property, or path to one, that identifies a value which is an object: `dataKey="id"` with
+   * `[optionValue]="null"`. Without it objects are compared by identity, so a chosen object that is
+   * a copy of its option is not shown as chosen.
+   */
+  readonly dataKey = input('');
   /** A disabled option stays in the list it is in. */
   readonly optionDisabled = input<GogOptionAccessor<TOption, boolean>>('disabled');
   /** The chosen values, in the order of the right list. */
@@ -255,19 +265,22 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
 
   private readonly rows = computed(() => {
     const optionValue = this.optionValue();
+    const dataKey = this.dataKey();
     return this.options().map((option, index): Row<TOption> => {
       const value = optionValue === null ? option : readOption(option, optionValue);
       return {
         option,
         value,
-        key: keyOf(value),
+        key: keyOf(value, dataKey),
         label: String(readOption(option, this.optionLabel()) ?? ''),
         disabled: !!readOption(option, this.optionDisabled()),
         id: `${this.uid}-option-${index}`,
       };
     });
   });
-  private readonly chosen = computed(() => new Set((this.value() ?? []).map(keyOf)));
+  private readonly chosen = computed(
+    () => new Set((this.value() ?? []).map((value) => keyOf(value, this.dataKey()))),
+  );
   private readonly matches = (row: Row<TOption>, query: string): boolean => {
     const match = this.filterMatch();
     return match ? match(row.option, query) : row.label.toLowerCase().includes(query.toLowerCase());
@@ -418,7 +431,7 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
 
     this.commit(
       side.target
-        ? this.value().filter((value) => !moved.has(keyOf(value)))
+        ? this.value().filter((value) => !moved.has(keyOf(value, this.dataKey())))
         : [...(this.value() ?? []), ...rows.map((row) => row.value as TValue)],
     );
     side.mark([]);
@@ -449,8 +462,11 @@ export class GogPicklistComponent<TOption = GogDropdownOption, TValue = string |
     }
     // A value no option answers to is not drawn, and keeps its place.
     const known = new Set(rows.map((row) => row.key));
-    const queue = rows.map((row) => row.value as TValue);
-    this.commit(this.value().map((value) => (known.has(keyOf(value)) ? queue.shift()! : value)));
+    // The objects that are there move, and not their options, which may be other objects.
+    const key = (value: TValue) => keyOf(value, this.dataKey());
+    const held = new Map(this.value().map((value) => [key(value), value]));
+    const queue = rows.map((row) => held.get(row.key) as TValue);
+    this.commit(this.value().map((value) => (known.has(key(value)) ? queue.shift()! : value)));
 
     const first = this.target.markedRows()[0];
     const position = this.target.rows().findIndex((row) => row.key === first.key) + 1;

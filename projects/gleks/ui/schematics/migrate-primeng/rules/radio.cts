@@ -22,6 +22,9 @@ const WRAPPERS = new Set(['div', 'span', 'label', 'li', 'p', 'ng-container']);
 const BINDINGS = ['ngModel', 'formControlName', 'formControl'];
 const EVENTS = ['onClick', 'onChange'];
 
+/** One that the label may have too: a click on either is a click on the group. */
+const CLICK = 'click';
+
 /** What the radio buttons of one group have in common. */
 function modelOf(el: El): string | null {
   const attr = BINDINGS.map((name) => el.attrs.get(name)).find((found) => found);
@@ -69,7 +72,7 @@ function group(radios: readonly El[]): string | null {
     const read = (unit: Unit): string | null | undefined => unit.radio.attrs.event(name)?.value;
     return units.every((unit) => read(unit) === read(first));
   };
-  if (!EVENTS.every(same)) return 'each has a handler of its own';
+  if (![...EVENTS, CLICK].every(same)) return 'each has a handler of its own';
 
   let options: () => void;
   if (loop) {
@@ -203,7 +206,11 @@ function unitOf(radio: El): Unit | string {
     }
     const label = template.el(only);
     const quiet = label.attrs.list.every(
-      (a) => a.kind === 'static' || a.name === 'for' || a.name === 'attr.for',
+      (a) =>
+        a.kind === 'static' ||
+        a.name === 'for' ||
+        a.name === 'attr.for' ||
+        (a.kind === 'output' && a.name === CLICK && a.value === radio.attrs.event(CLICK)?.value),
     );
     return quiet ? label.text() : null;
   }

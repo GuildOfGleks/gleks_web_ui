@@ -1155,8 +1155,10 @@ because the library has no counterpart. Additive, and none is decided.
 - **A second title row in `gog-table`** (8).
 - **A slot for the search box of a dropdown** (2): the app puts sort buttons beside it.
 - ~~**`migrate-primeng` rules** for a `severity` bound to an expression on `p-tag` (21), `p-radiobutton` (15),
-  `p-contextmenu` (12) and `p-picklist` (14).~~ Done 2026-12-22, and not yet run over that app: a `severity` read
-  off the data (`row.severity`) and radio buttons apart from each other are still left to a person.
+  `p-contextmenu` (12) and `p-picklist` (14).~~ Done 2026-12-22 and run over that app: 50 of the 62 tags, all
+  14 pick lists (each with a `TODO`), 6 of the 12 menus and 11 of the 15 radio buttons. What is left there: a
+  `severity` read off the data (12), a menu that a table left as PrimeNG opens (6), and radio buttons in a loop with a
+  tooltip around each (3) or an object for a value (1).
 
 ## What is not here
 

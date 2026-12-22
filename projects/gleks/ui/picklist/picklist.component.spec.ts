@@ -68,6 +68,26 @@ describe('GogPicklistComponent', () => {
   }
   afterEach(() => fixture?.nativeElement.remove());
 
+  it('knows a copy of an option by dataKey, and keeps the copy', async () => {
+    const copies = [
+      { id: 3, name: 'Cid', note: 'mine' },
+      { id: 1, name: 'Ann', note: 'mine' },
+    ];
+    await create({ optionValue: null, dataKey: 'id', reorder: true, value: copies });
+    expect(names(0)).toEqual(['Ben', 'Dan', 'Eve']);
+    expect(names(1)).toEqual(['Cid', 'Ann']);
+
+    options(1)[1].click();
+    await fixture.whenStable();
+    button('Move up').click();
+    await fixture.whenStable();
+    expect(picklist.value()).toEqual([copies[1], copies[0]]);
+
+    options(1)[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await fixture.whenStable();
+    expect(names(1)).toEqual(['Cid']);
+  });
+
   async function click(side: 0 | 1, name: string, init: MouseEventInit = {}, type = 'click') {
     options(side)
       .find((option) => option.textContent!.trim() === name)!

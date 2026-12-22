@@ -1329,17 +1329,18 @@ Two lists and the moves between them, for choosing many and putting them in orde
 The value is an array, as in `gog-multiselect`: the right list is the options it names, in its
 order, and the left one is the rest.
 
-| Input                                                     | Type       | Default                                                                          |
-| --------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------- |
-| `options`, `optionLabel`, `optionValue`, `optionDisabled` |            | same as `gog-select`                                                             |
-| `value` (model)                                           | `TValue[]` | `[]`                                                                             |
-| `sourceLabel`, `targetLabel`                              | `string`   | `'Available'`, `'Selected'` — the lists' titles; app-wide in `GOG_CONFIG.labels` |
-| `filter`                                                  | `boolean`  | `false` — a search box over each list                                            |
-| `filterPlaceholder`, `filterEmptyMessage`, `filterMatch`  |            | same as `gog-select`                                                             |
-| `reorder`                                                 | `boolean`  | `false` — up and down buttons, and `Alt` + arrows, for the right list            |
-| `height`                                                  | `string`   | `--gog-picklist-height` — of each list, any CSS length                           |
-| `label`, `ariaLabel`, `disabled`, `size`                  |            | same as `gog-inputfield`                                                         |
-| `errorMessage`, `errorDisplay`                            |            | see conventions                                                                  |
+| Input                                                     | Type       | Default                                                                                             |
+| --------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `options`, `optionLabel`, `optionValue`, `optionDisabled` |            | same as `gog-select`                                                                                |
+| `value` (model)                                           | `TValue[]` | `[]`                                                                                                |
+| `dataKey`                                                 | `string`   | `''` — with `[optionValue]="null"`: the field that says which option a chosen object is, for copies |
+| `sourceLabel`, `targetLabel`                              | `string`   | `'Available'`, `'Selected'` — the lists' titles; app-wide in `GOG_CONFIG.labels`                    |
+| `filter`                                                  | `boolean`  | `false` — a search box over each list                                                               |
+| `filterPlaceholder`, `filterEmptyMessage`, `filterMatch`  |            | same as `gog-select`                                                                                |
+| `reorder`                                                 | `boolean`  | `false` — up and down buttons, and `Alt` + arrows, for the right list                               |
+| `height`                                                  | `string`   | `--gog-picklist-height` — of each list, any CSS length                                              |
+| `label`, `ariaLabel`, `disabled`, `size`                  |            | same as `gog-inputfield`                                                                            |
+| `errorMessage`, `errorDisplay`                            |            | see conventions                                                                                     |
 
 Output: `(valueChange)`. Slot: `gogPicklistOption`, the row in both lists, with `$implicit` (the
 option), `label`, `marked` and `disabled`; bind `gogPicklistOptionTypeOf` to the same `options`.
