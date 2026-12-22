@@ -9,5 +9,5 @@ import { GogButtonComponent, GogSize, GogVariant } from '@guildofgleks/ui';
 })
 export class ButtonVariantsExample {
   protected readonly variants: readonly GogVariant[] = ['primary', 'secondary', 'outline', 'ghost'];
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

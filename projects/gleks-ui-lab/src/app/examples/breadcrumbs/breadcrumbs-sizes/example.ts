@@ -9,5 +9,5 @@ import { GogBreadcrumbsComponent, GogBreadcrumbDirective, type GogSize } from '@
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BreadcrumbsSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

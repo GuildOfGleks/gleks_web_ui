@@ -57,7 +57,7 @@ export const DATEPICKER_EXAMPLES = {
   },
   datepickerSizes: {
     html: '@for (size of sizes; track size) {\n  <gog-datepicker [size]="size" [label]="size" [value]="today" />\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize } from '@guildofgleks/ui';\nimport { GogDatepickerComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogDatepickerComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class DatepickerSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n  protected readonly today = new Date();\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize } from '@guildofgleks/ui';\nimport { GogDatepickerComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogDatepickerComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class DatepickerSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n  protected readonly today = new Date();\n}",
   },
   datepickerStates: {
     html: '<gog-datepicker label="Value unset" placeholder="dd.MM.yyyy" />\n<gog-datepicker label="Value set" [value]="today" />\n<gog-datepicker label="Disabled" [value]="today" disabled />\n<gog-datepicker label="Error" errorMessage="Choose a date" />',

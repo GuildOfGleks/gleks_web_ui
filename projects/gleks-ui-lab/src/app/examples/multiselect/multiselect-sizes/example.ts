@@ -8,7 +8,7 @@ import { GogMultiselectComponent, GogSize } from '@guildofgleks/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MultiselectSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly frameworks = [
     { id: 'angular', name: 'Angular' },
     { id: 'react', name: 'React' },

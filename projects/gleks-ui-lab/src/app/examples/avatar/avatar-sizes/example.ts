@@ -8,5 +8,5 @@ import { GogAvatarComponent, GogSkeletonComponent, type GogSize } from '@guildof
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

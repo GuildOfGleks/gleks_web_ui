@@ -8,5 +8,5 @@ import { GogCheckboxComponent, GogSize } from '@guildofgleks/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxStatesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

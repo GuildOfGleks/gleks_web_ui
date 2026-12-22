@@ -8,5 +8,5 @@ import { GogCardComponent, GogCardHeaderDirective, GogSize } from '@guildofgleks
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

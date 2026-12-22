@@ -8,5 +8,5 @@ import { GogChipComponent, GogSize } from '@guildofgleks/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChipStatesExample {
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

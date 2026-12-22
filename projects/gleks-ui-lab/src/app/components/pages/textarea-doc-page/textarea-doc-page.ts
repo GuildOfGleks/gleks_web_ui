@@ -127,7 +127,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "GOG_CONFIG.control.size ?? 'md'",
     description: 'Field padding and font size — shares the scale with gog-inputfield.',
   },

@@ -38,7 +38,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'md'",
     description: 'Button size.',
   },
@@ -149,7 +149,7 @@ const DIRECTIVE_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'md'",
     description: 'Also settable app-wide via GOG_CONFIG.control.size.',
   },

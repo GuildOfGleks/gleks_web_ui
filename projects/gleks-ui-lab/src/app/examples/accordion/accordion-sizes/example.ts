@@ -13,7 +13,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccordionSizesExample {
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly items: GogAccordionItem[] = [
     {
       id: 'shipping',

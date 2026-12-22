@@ -8,7 +8,7 @@ import { GogAvatarComponent, GogAvatarGroupComponent, type GogSize } from '@guil
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AvatarGroupSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   /** 140 people: the +N draws 99+, and its name keeps the exact count. */
   protected readonly members = Array.from({ length: 140 }, (_, i) => `Member ${i + 1}`);
 }

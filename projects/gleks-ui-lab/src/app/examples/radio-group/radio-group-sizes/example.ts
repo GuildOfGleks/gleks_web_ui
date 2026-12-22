@@ -8,7 +8,7 @@ import { GogRadioGroupComponent, GogRadioOption, GogSize } from '@guildofgleks/u
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RadioGroupSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly plans: readonly GogRadioOption[] = [
     { id: 'free', label: 'Free' },
     { id: 'pro', label: 'Pro' },

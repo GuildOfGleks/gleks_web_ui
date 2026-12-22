@@ -8,7 +8,7 @@ import { GogAutocompleteComponent, GogSize } from '@guildofgleks/ui';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AutocompleteSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly cities = [
     { id: 1, name: 'Amsterdam' },
     { id: 2, name: 'Athens' },

@@ -41,7 +41,7 @@ export const TEXTAREA_EXAMPLES = {
   },
   textareaSizes: {
     html: '@for (size of sizes; track size) {\n  <gog-textarea [size]="size" [label]="\'size: \' + size" placeholder="Placeholder" [rows]="2" />\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogTextareaComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogTextareaComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class TextareaSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogTextareaComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogTextareaComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class TextareaSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   textareaStates: {
     html: '<gog-textarea label="Default" placeholder="Placeholder" [rows]="2" />\n<gog-textarea label="Disabled" value="Ship on Friday." [rows]="2" disabled />\n<!-- Focusable, selectable and submitted with the form; only edits are blocked. -->\n<gog-textarea label="Readonly" value="Ship on Friday." [rows]="2" readonly />\n<gog-textarea label="Error" placeholder="Placeholder" [rows]="2" errorMessage="Required field" />',

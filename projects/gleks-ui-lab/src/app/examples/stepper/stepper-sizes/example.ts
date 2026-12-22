@@ -8,7 +8,7 @@ import { GogStepperComponent, type GogStep, type GogSize } from '@guildofgleks/u
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StepperSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly steps: readonly GogStep[] = [
     { label: 'Account', state: 'complete' },
     { label: 'Address' },

@@ -25,7 +25,7 @@ const SPINNER_API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'md'",
     description: 'Wrapper and glyph size.',
   },
@@ -61,7 +61,7 @@ const SPINNER_OVERLAY_API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'md'",
     description: 'Forwarded to the inner gog-spinner.',
   },

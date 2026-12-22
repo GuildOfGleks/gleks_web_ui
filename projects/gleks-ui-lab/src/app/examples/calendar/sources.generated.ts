@@ -33,7 +33,7 @@ export const CALENDAR_EXAMPLES = {
   },
   calendarSizes: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <p>{{ size }}</p>\n    <gog-calendar [size]="size" />\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize } from '@guildofgleks/ui';\nimport { GogCalendarComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogCalendarComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class CalendarSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize } from '@guildofgleks/ui';\nimport { GogCalendarComponent } from '@guildofgleks/ui/datepicker';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogCalendarComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class CalendarSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   calendarTime: {
     html: '<div>\n  <p>24-hour, 15-minute steps</p>\n  <gog-calendar showTime hourFormat="24" [minuteStep]="15" [(value)]="meeting" />\n</div>\n<div>\n  <p>12-hour, with seconds</p>\n  <gog-calendar showTime hourFormat="12" showSeconds [(value)]="alarm" />\n</div>\n<p>meeting: {{ show(meeting()) }} · alarm: {{ show(alarm()) }}</p>',

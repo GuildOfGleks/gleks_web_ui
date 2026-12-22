@@ -21,7 +21,7 @@ export const STEPPER_EXAMPLES = {
   },
   stepperSizes: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <span>{{ size }}</span>\n    <gog-stepper [size]="size" [steps]="steps" [activeIndex]="1" />\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogStepperComponent, type GogStep, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogStepperComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class StepperSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n  protected readonly steps: readonly GogStep[] = [\n    { label: 'Account', state: 'complete' },\n    { label: 'Address' },\n    { label: 'Review' },\n  ];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogStepperComponent, type GogStep, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogStepperComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class StepperSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n  protected readonly steps: readonly GogStep[] = [\n    { label: 'Account', state: 'complete' },\n    { label: 'Address' },\n    { label: 'Review' },\n  ];\n}",
   },
   stepperStates: {
     html: '<gog-stepper [steps]="steps" [activeIndex]="2" [linear]="false" />',

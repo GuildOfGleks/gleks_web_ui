@@ -25,7 +25,7 @@ export const PAGINATOR_EXAMPLES = {
   },
   paginatorSizes: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <span>size: {{ size }}</span>\n    <gog-paginator [size]="size" [totalPages]="5" [page]="3" [fullWidth]="false" />\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize, GogPaginatorComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogPaginatorComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class PaginatorSizesExample {\n  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize, GogPaginatorComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogPaginatorComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class PaginatorSizesExample {\n  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   paginatorStates: {
     html: '<!-- The step buttons disable themselves at the edges. -->\n<div>\n  <span>[page]="1"</span>\n  <gog-paginator [totalPages]="5" [page]="1" [fullWidth]="false" />\n</div>\n<div>\n  <span>[page]="3"</span>\n  <gog-paginator [totalPages]="5" [page]="3" [fullWidth]="false" />\n</div>\n<div>\n  <span>[page]="5"</span>\n  <gog-paginator [totalPages]="5" [page]="5" [fullWidth]="false" />\n</div>\n<div>\n  <span>disabled</span>\n  <gog-paginator [totalPages]="5" [page]="3" [fullWidth]="false" disabled />\n</div>',

@@ -53,7 +53,7 @@ export const INPUTFIELD_EXAMPLES = {
   },
   inputfieldSizes: {
     html: '@for (size of sizes; track size) {\n  <gog-inputfield [size]="size" [label]="size" placeholder="Placeholder" />\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogInputfieldComponent, GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogInputfieldComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class InputfieldSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogInputfieldComponent, GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogInputfieldComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class InputfieldSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   inputfieldStates: {
     html: '<gog-inputfield label="Default" placeholder="Placeholder" />\n<gog-inputfield label="Disabled" value="Value" disabled />\n<!-- readonly: focusable and selectable, but not editable. -->\n<gog-inputfield label="Readonly" value="Value" readonly />\n<gog-inputfield label="Error" errorMessage="Required field" />',

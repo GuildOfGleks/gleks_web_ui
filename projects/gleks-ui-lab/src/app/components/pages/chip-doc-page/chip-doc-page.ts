@@ -20,7 +20,7 @@ import { ChipWidthExample } from '../../../examples/chip/chip-width/example';
 const API_INPUTS: readonly ApiRow[] = [
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'md'",
     description: 'Font size, padding, gap, and avatar/icon size.',
   },

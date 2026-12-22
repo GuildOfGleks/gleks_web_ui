@@ -26,5 +26,5 @@ const ROWS: Row[] = [
 })
 export class TableSizesExample {
   protected readonly rows = ROWS;
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

@@ -9,6 +9,6 @@ import { GogDatepickerComponent } from '@guildofgleks/ui/datepicker';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatepickerSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly today = new Date();
 }

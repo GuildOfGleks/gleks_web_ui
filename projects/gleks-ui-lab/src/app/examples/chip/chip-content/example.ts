@@ -14,7 +14,7 @@ function avatar(initials: string, fill: string): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChipContentExample {
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly ada = avatar('AL', '%23c9b896');
   protected readonly alan = avatar('AT', '%23d4b483');
 }

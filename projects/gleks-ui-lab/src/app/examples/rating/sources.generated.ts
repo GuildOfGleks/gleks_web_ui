@@ -21,7 +21,7 @@ export const RATING_EXAMPLES = {
   },
   ratingSizes: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <span>{{ size }}</span>\n    <gog-rating ariaLabel="Score" [size]="size" [value]="3" />\n    <gog-rating readonly [size]="size" [value]="3.5" />\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogRatingComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogRatingComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class RatingSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogRatingComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogRatingComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class RatingSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   ratingStates: {
     html: '<gog-rating label="Your stay" [value]="3" />\n<gog-rating label="Your stay" [value]="3" errorMessage="Rate your stay" />\n<gog-rating label="Your stay" [value]="3" disabled />',

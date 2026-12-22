@@ -41,6 +41,6 @@ export const CHECKBOX_EXAMPLES = {
   },
   checkboxStates: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <span>{{ size }}</span>\n    <gog-checkbox [size]="size" label="Off" />\n    <gog-checkbox [size]="size" label="On" [checked]="true" />\n    <!-- indeterminate wins while both are set: the "some of them" state. -->\n    <gog-checkbox [size]="size" label="Mixed" indeterminate />\n    <gog-checkbox [size]="size" label="Disabled" disabled />\n    <gog-checkbox [size]="size" label="Disabled, on" disabled [checked]="true" />\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogCheckboxComponent, GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogCheckboxComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class CheckboxStatesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogCheckboxComponent, GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogCheckboxComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class CheckboxStatesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
 } as const satisfies Record<string, ExampleSource>;

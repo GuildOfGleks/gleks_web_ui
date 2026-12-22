@@ -9,5 +9,5 @@ import { GogCalendarComponent } from '@guildofgleks/ui/datepicker';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

@@ -8,7 +8,7 @@ import { GogIconName, GogSize, GogTagVariant, GogTagComponent } from '@guildofgl
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TagVariantsExample {
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly variants: GogTagVariant[] = ['info', 'success', 'warning', 'danger'];
   // The icon each status reads best with — a pairing, not something the tag does itself.
   protected readonly variantIcons: Record<GogTagVariant, GogIconName> = {

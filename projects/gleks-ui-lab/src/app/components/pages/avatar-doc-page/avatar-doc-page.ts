@@ -48,8 +48,7 @@ const AVATAR_INPUTS: readonly ApiRow[] = [
     name: 'size',
     type: 'GogSize',
     default: "'md'",
-    description:
-      "'xsm' | 'sm' | 'md' | 'lg' | 'slg' — 24, 32, 48, 64 and 96px, the skeleton circle's sizes.",
+    description: "'xsm' | 'sm' | 'md' | 'lg' — 24, 32, 48 and 64px, the skeleton circle's sizes.",
   },
   {
     name: 'shape',

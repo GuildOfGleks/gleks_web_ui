@@ -21,6 +21,6 @@ export const EMPTY_STATE_EXAMPLES = {
   },
   emptyStateSizes: {
     html: '@for (size of sizes; track size) {\n  <gog-empty-state iconName="search" heading="No results" live="off" [size]="size">\n    {{ size }}\n  </gog-empty-state>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogEmptyStateComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogEmptyStateComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class EmptyStateSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogEmptyStateComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogEmptyStateComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class EmptyStateSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
 } as const satisfies Record<string, ExampleSource>;

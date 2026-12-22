@@ -33,7 +33,7 @@ export const TABS_EXAMPLES = {
   },
   tabsSizes: {
     html: '<!-- Each tablist holds an active tab, an inactive one and a disabled one. -->\n@for (size of sizes; track size) {\n  <p>size: {{ size }}</p>\n  <gog-tabs [size]="size" ariaLabel="Account">\n    <gog-tab label="Profile"><p>Profile.</p></gog-tab>\n    <gog-tab label="Billing"><p>Billing.</p></gog-tab>\n    <gog-tab label="Audit" disabled><p>Audit.</p></gog-tab>\n  </gog-tabs>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize, GogTabComponent, GogTabsComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogTabComponent, GogTabsComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class TabsSizesExample {\n  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize, GogTabComponent, GogTabsComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogTabComponent, GogTabsComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class TabsSizesExample {\n  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   tabsVertical: {
     html: '<gog-tabs orientation="vertical" ariaLabel="Settings">\n  <gog-tab label="General"><p>General settings.</p></gog-tab>\n  <gog-tab label="Security"><p>Security settings.</p></gog-tab>\n  <gog-tab label="Billing"><p>Billing settings.</p></gog-tab>\n</gog-tabs>',

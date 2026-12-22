@@ -25,7 +25,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'lg'",
     description: 'Header/body padding, font size, and chevron size.',
   },

@@ -8,5 +8,5 @@ import { GogPanelHeaderDirective, GogSize, GogPanelComponent } from '@guildofgle
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PanelSizesExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

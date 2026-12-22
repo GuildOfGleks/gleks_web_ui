@@ -209,7 +209,7 @@ const TABLE_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "'lg'",
     description: 'Row density — cell padding and font size scale with it.',
   },

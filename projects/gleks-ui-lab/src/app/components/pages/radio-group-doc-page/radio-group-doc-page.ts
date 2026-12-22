@@ -83,7 +83,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "GOG_CONFIG.control.size ?? 'md'",
     description: 'Circle and label scale. Reuses gog-checkbox’s size steps.',
   },

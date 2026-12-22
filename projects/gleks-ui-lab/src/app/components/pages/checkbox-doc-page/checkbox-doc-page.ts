@@ -41,7 +41,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "GOG_CONFIG.control.size ?? 'md'",
     description:
       'Box, label and check-icon size, from the --gog-control-checkbox-* scale gog-radio-group shares.',

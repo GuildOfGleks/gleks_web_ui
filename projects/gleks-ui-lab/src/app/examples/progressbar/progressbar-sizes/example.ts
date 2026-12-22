@@ -8,6 +8,6 @@ import { GogProgressbarMode, GogSize, GogProgressbarComponent } from '@guildofgl
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProgressbarSizesExample {
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly modes: GogProgressbarMode[] = ['determinate', 'buffer', 'indeterminate'];
 }

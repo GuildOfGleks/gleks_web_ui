@@ -51,7 +51,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "GOG_CONFIG.control.size ?? 'md'",
     description:
       'Track, thumb and label scale. The track and thumb have their own scale; the label size is shared with gog-checkbox.',

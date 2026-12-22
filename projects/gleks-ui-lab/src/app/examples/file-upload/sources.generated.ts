@@ -17,7 +17,7 @@ export const FILE_UPLOAD_EXAMPLES = {
   },
   fileUploadSizes: {
     html: '@for (size of sizes; track size) {\n  <gog-file-upload label="Attachment" [hint]="size" [size]="size" />\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogFileUploadComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogFileUploadComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class FileUploadSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogFileUploadComponent, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogFileUploadComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class FileUploadSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   fileUploadStates: {
     html: '<gog-file-upload label="Contract" hint="PDF" accept=".pdf" />\n<gog-file-upload\n  label="Contract"\n  hint="PDF"\n  accept=".pdf"\n  errorMessage="Attach the signed contract"\n/>\n<gog-file-upload label="Contract" hint="PDF" accept=".pdf" disabled />',

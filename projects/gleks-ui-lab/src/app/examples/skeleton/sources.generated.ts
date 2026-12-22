@@ -25,6 +25,6 @@ export const SKELETON_EXAMPLES = {
   },
   skeletonSizes: {
     html: '<!-- text and rect fill their container\'s width; each cell here is one. -->\n@for (size of sizes; track size) {\n  @for (shape of shapes; track shape) {\n    <div>\n      <gog-skeleton [shape]="shape" [size]="size" />\n      <p>{{ size }} · {{ shape }}</p>\n    </div>\n  }\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize, GogSkeletonShape, GogSkeletonComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogSkeletonComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class SkeletonSizesExample {\n  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n  protected readonly shapes: GogSkeletonShape[] = ['text', 'circle', 'rect'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogSize, GogSkeletonShape, GogSkeletonComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogSkeletonComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class SkeletonSizesExample {\n  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n  protected readonly shapes: GogSkeletonShape[] = ['text', 'circle', 'rect'];\n}",
   },
 } as const satisfies Record<string, ExampleSource>;

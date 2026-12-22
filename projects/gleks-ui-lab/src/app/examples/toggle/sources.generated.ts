@@ -33,10 +33,10 @@ export const TOGGLE_EXAMPLES = {
   },
   toggleStates: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <span>{{ size }}</span>\n    <gog-toggle [size]="size" label="Off" />\n    <gog-toggle [size]="size" label="On" [checked]="true" />\n    <gog-toggle [size]="size" label="Disabled" disabled />\n    <gog-toggle [size]="size" label="Disabled, on" disabled [checked]="true" />\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogToggleComponent, GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogToggleComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ToggleStatesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogToggleComponent, GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogToggleComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ToggleStatesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
   toggleTrackLabels: {
-    html: '<!-- Both labels stay in the DOM, so the track is as wide as the wider one. -->\n<gog-toggle label="ON / OFF" onLabel="ON" offLabel="OFF" [checked]="true" />\n<gog-toggle label="YES / NO" onLabel="YES" offLabel="NO" />\n<gog-toggle label="Only one set" onLabel="LIVE" />\n<gog-toggle size="slg" label="slg" onLabel="ON" offLabel="OFF" [checked]="true" />',
+    html: '<!-- Both labels stay in the DOM, so the track is as wide as the wider one. -->\n<gog-toggle label="ON / OFF" onLabel="ON" offLabel="OFF" [checked]="true" />\n<gog-toggle label="YES / NO" onLabel="YES" offLabel="NO" />\n<gog-toggle label="Only one set" onLabel="LIVE" />',
     ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { GogToggleComponent } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogToggleComponent],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class ToggleTrackLabelsExample {}",
   },
 } as const satisfies Record<string, ExampleSource>;

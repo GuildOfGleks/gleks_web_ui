@@ -8,6 +8,6 @@ import { GogSize, GogSkeletonShape, GogSkeletonComponent } from '@guildofgleks/u
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SkeletonSizesExample {
-  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: GogSize[] = ['xsm', 'sm', 'md', 'lg'];
   protected readonly shapes: GogSkeletonShape[] = ['text', 'circle', 'rect'];
 }

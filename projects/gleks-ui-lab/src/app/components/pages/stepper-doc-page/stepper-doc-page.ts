@@ -44,7 +44,7 @@ const STEPPER_INPUTS: readonly ApiRow[] = [
     name: 'size',
     type: 'GogSize',
     default: "'md'",
-    description: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'.",
+    description: "'xsm' | 'sm' | 'md' | 'lg'.",
   },
   {
     name: 'ariaLabel',

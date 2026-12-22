@@ -8,5 +8,5 @@ import { GogButtonComponent, GogSize, GogIconComponent } from '@guildofgleks/ui'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ButtonContentExample {
-  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];
+  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];
 }

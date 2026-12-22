@@ -130,6 +130,62 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
     'An accessible Angular accordion with single or multiple open panels, projected headers and ' +
       'chevrons, animated height and full keyboard support.',
   ),
+  'components/drawer': component(
+    'Drawer',
+    'An Angular drawer from any edge of the window, with a footer that stays in sight, a focus trap, Escape and scroll lock shared with the dialogs, and a modeless mode.',
+  ),
+  'components/numberfield': component(
+    'Number Field',
+    'An Angular number field: currency, units and fraction digits in any locale, a plain number while edited, bounds, steps, and a value that is always number or null.',
+  ),
+  'components/otp': component(
+    'One-time Code',
+    'An Angular one-time code input that is one real text field: paste, SMS autofill, groups, letters, a masked PIN, and an event when the last cell is filled.',
+  ),
+  'components/input-group': component(
+    'Input Group',
+    'An Angular input group that joins fields, selects, date pickers, buttons and text into one row, with one size, one set of corners and each error under its own field.',
+  ),
+  'components/tree': component(
+    'Tree',
+    'An Angular tree view over your own objects: single, multiple and checkbox selection, search, lazy branches, custom rows and the full tree keyboard pattern.',
+  ),
+  'components/tree-select': component(
+    'Tree Select',
+    'An Angular tree select: a form field that opens a searchable tree of your own objects, with single, multiple or checkbox selection and branches loaded on demand.',
+  ),
+  'components/split-button': component(
+    'Split Button',
+    'An Angular split button: a main action beside a menu of the others, with every button variant, severity and size, a loading state and a joined look.',
+  ),
+  'components/menubar': component(
+    'Menubar',
+    'An Angular menubar for an application’s commands: menus and submenus under your own buttons, the full menubar keyboard pattern, and folding by its own width.',
+  ),
+  'components/nav-menu': component(
+    'Nav Menu',
+    'An Angular side navigation on your own router links: nested groups that open on the current page by themselves, icons and badges, and aria-current throughout.',
+  ),
+  'components/splitter': component(
+    'Splitter',
+    'An Angular splitter: resizable panes side by side or stacked, nested to any depth, with limits in any CSS unit, two-way sizes and full keyboard support.',
+  ),
+  'components/picklist': component(
+    'Picklist',
+    'An Angular picklist (dual listbox): move options between two lists by keyboard, pointer or touch, search each, put the chosen in order, with one array as the value.',
+  ),
+  'components/carousel': component(
+    'Carousel',
+    'An Angular carousel for photos or any template: swipe, arrows, dots and keys, several slides in view, an endless loop, and autoplay that can always be stopped.',
+  ),
+  'components/image-viewer': component(
+    'Image Viewer',
+    'An Angular image viewer (lightbox): full-window photos with zoom by wheel, pinch or keys, swipe between them, thumbnails and captions, in a native modal dialog.',
+  ),
+  'components/video-player': component(
+    'Video Player',
+    'An Angular video player on the native video element: themed controls, captions, quality and speed menus, full keyboard shortcuts, touch gestures and full screen.',
+  ),
   'components/breadcrumbs': component(
     'Breadcrumbs',
     'Angular breadcrumbs on your own router links: a named landmark, aria-current on the last item, ' +
@@ -158,7 +214,7 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
   'components/stepper': component(
     'Stepper',
     'An Angular stepper that indicates progress rather than owning a wizard: states announced in ' +
-      'words, linear reachability derived from your data, horizontal and vertical, five sizes.',
+      'words, linear reachability derived from your data, horizontal and vertical, four sizes.',
   ),
   'components/file-upload': component(
     'File Upload',

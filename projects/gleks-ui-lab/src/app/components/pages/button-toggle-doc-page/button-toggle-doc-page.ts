@@ -80,7 +80,7 @@ const API_INPUTS: readonly ApiRow[] = [
   },
   {
     name: 'size',
-    type: "'xsm' | 'sm' | 'md' | 'lg' | 'slg'",
+    type: "'xsm' | 'sm' | 'md' | 'lg'",
     default: "GOG_CONFIG.control.size ?? 'md'",
     description: 'Button padding and typography.',
   },

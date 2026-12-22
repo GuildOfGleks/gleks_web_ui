@@ -33,6 +33,6 @@ export const BREADCRUMBS_EXAMPLES = {
   },
   breadcrumbsSizes: {
     html: '@for (size of sizes; track size) {\n  <div>\n    <span>{{ size }}</span>\n    <gog-breadcrumbs [size]="size">\n      <a *gogBreadcrumb routerLink="/">Home</a>\n      <a *gogBreadcrumb routerLink="/components/breadcrumbs">Components</a>\n      <span *gogBreadcrumb>Breadcrumbs</span>\n    </gog-breadcrumbs>\n  </div>\n}',
-    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { RouterLink } from '@angular/router';\nimport { GogBreadcrumbsComponent, GogBreadcrumbDirective, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogBreadcrumbsComponent, GogBreadcrumbDirective, RouterLink],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class BreadcrumbsSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg', 'slg'];\n}",
+    ts: "import { ChangeDetectionStrategy, Component } from '@angular/core';\nimport { RouterLink } from '@angular/router';\nimport { GogBreadcrumbsComponent, GogBreadcrumbDirective, type GogSize } from '@guildofgleks/ui';\n\n@Component({\n  selector: 'app-example',\n  imports: [GogBreadcrumbsComponent, GogBreadcrumbDirective, RouterLink],\n  templateUrl: './example.html',\n  changeDetection: ChangeDetectionStrategy.OnPush,\n})\nexport class BreadcrumbsSizesExample {\n  protected readonly sizes: readonly GogSize[] = ['xsm', 'sm', 'md', 'lg'];\n}",
   },
 } as const satisfies Record<string, ExampleSource>;
