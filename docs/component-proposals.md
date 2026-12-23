@@ -16,7 +16,7 @@ gets a plan document before code, and none is started until 21.21.0 is released.
 1. **`gog-drawer`** — a panel that slides in from an edge: filters, a record, a phone's navigation. The focus trap,
    Escape, the scroll lock and the stacking are `gog-dialog`'s, and should stay one implementation.
 2. **`gog-timeline`** — events in order down a line: an order's history, an audit log. Its plan is
-   `docs/timeline.md`, approved on 2026-12-23.
+   `docs/timeline.md`, built on 2026-12-23 for 21.22.0.
 3. **`gog-descriptions`** — a "label: value" block for a record's page, in one or more columns, as `<dl>`.
 
 A copy button and a figure card were considered with them and are recipes: what is here already makes both.

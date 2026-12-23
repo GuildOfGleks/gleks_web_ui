@@ -14,6 +14,9 @@ import {
   GogAvatarGroupComponent,
   GogBreadcrumbsComponent,
   GogStepperComponent,
+  GogTimelineComponent,
+  GogTimelineEventDirective,
+  GogTimelineMarkerDirective,
   GogFileUploadComponent,
   GogRatingComponent,
   GogEmptyStateComponent,
@@ -182,6 +185,9 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogAvatarGroupComponent,
     GogBreadcrumbsComponent,
     GogStepperComponent,
+    GogTimelineComponent,
+    GogTimelineEventDirective,
+    GogTimelineMarkerDirective,
     GogFileUploadComponent,
     GogRatingComponent,
     GogEmptyStateComponent,
@@ -330,6 +336,11 @@ export class SpecimenPage {
     { label: 'Delivered' },
   ];
   protected readonly fulfilmentStep = signal(2);
+  protected readonly orderEvents = [
+    { title: 'Packed', by: 'Mila Horvat', date: '2026-09-21T09:10:00Z' },
+    { title: 'Sent', by: 'Jonas Weber', date: '2026-09-21T14:45:00Z' },
+    { title: 'Delivered', by: 'Mila Horvat', date: '2026-09-22T10:20:00Z' },
+  ];
   protected readonly email = signal('mila@');
   protected readonly phone = signal('+38 (050) 123-45-67');
   protected readonly website = signal('gleks.example');

@@ -8,6 +8,7 @@ export * from '@guildofgleks/ui/alert';
 export * from '@guildofgleks/ui/avatar';
 export * from '@guildofgleks/ui/breadcrumbs';
 export * from '@guildofgleks/ui/stepper';
+export * from '@guildofgleks/ui/timeline';
 export * from '@guildofgleks/ui/file-upload';
 export * from '@guildofgleks/ui/rating';
 export * from '@guildofgleks/ui/empty-state';

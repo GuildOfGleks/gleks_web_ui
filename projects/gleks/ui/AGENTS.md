@@ -5,7 +5,7 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.21.1`** — the version of the
+Everything below reflects the library's actual source as of **`21.22.0`** — the version of the
 package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
@@ -407,7 +407,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `control`      | `size`, `errorDisplay`, `clearable`                                                   | `size`: button, `[gogButton]`, button-toggle-group, checkbox, toggle, radio-group, inputfield, textarea, select, multiselect, autocomplete, datepicker. `errorDisplay`: inputfield, textarea, select, multiselect, autocomplete, datepicker, radio-group, slider. `clearable`: inputfield, textarea, select, multiselect, autocomplete, datepicker. Not table/accordion/paginator (density, not form size), not spinner/skeleton/tag/chip. |
 | `dropdown`     | `appendToBody`, `direction`, `filter`, `filterPosition`, `virtualize`                 | `gog-select`, `gog-multiselect`. `gog-datepicker`/`gog-autocomplete` honour `appendToBody`/`direction` too (autocomplete has no `filter` box — it filters via the trigger's own text). `virtualize` reaches all three dropdowns; not `gog-table`.                                                                                                                                                                                          |
 | `floatLabel`   | `variant`, `showPlaceholder`                                                          | inputfield, textarea, select, multiselect, autocomplete, datepicker.                                                                                                                                                                                                                                                                                                                                                                       |
-| `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler`.                                                                                                                                                                                                                                                                                                                                          |
+| `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler`, `locale` and `timeZone` also `gog-timeline`.                                                                                                                                                                                                                                                                                             |
 | `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`, `showDropdownButton`                    | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `tooltip`      | `position`, `showDelay`, `hideDelay`                                                  | the `gogTooltip` directive.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `spinner`      | `component`, `variant`                                                                | every spinner the library draws — `gog-spinner`, `gog-spinner-overlay`, and the ones inside `gog-button`, `gog-autocomplete` and `gog-table`, which have no input of their own. `component` takes **your** component and renders it in place of the built-in look. The overlay honoured neither key until 21.10.0, and `gog-table` was simply never listed.                                                                                |
@@ -3229,6 +3229,66 @@ interface GogStep {
   too. Change the state in your data to change what is said.
 - **Width**: a horizontal step is never narrower than its longest word, so a horizontal row has a
   minimum width; in a narrow container use `orientation="vertical"`.
+
+#### `gog-timeline<T>`
+
+What happened, in order: an order's history, an audit log (since 21.22.0). Your own objects, read
+through accessors; the names are `gog-scheduler`'s. Not the scheduler's `timeline` view, which draws
+bookings along the hours.
+
+```html
+<gog-timeline
+  [events]="history()"
+  eventDate="modifiedAt"
+  eventTitle="operation"
+  eventDescription="note"
+  groupByDay
+/>
+```
+
+| Input              | Type                                                                  | Default           | Notes                                                               |
+| ------------------ | --------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------- |
+| `events`           | `readonly T[]`                                                        | `[]`              | drawn in the order given, **never sorted**                          |
+| `eventDate`        | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>` | `'date'`          | none or unreadable: drawn without a time                            |
+| `eventTitle`       | `GogOptionAccessor<T, string \| null \| undefined>`                   | `'title'`         |                                                                     |
+| `eventDescription` | same                                                                  | `'description'`   |                                                                     |
+| `eventVariant`     | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`              | `'variant'`       | the mark's colour; anything else is `'accent'`                      |
+| `eventIcon`        | `GogOptionAccessor<T, GogIconName \| null \| undefined>`              | `'icon'`          | in the mark; without one it is a dot                                |
+| `groupByDay`       | `boolean`                                                             | `false`           | a heading per day, and only the hour in the rows                    |
+| `timePosition`     | `GogTimelineTimePosition` (`'above'\|'beside'`)                       | `'above'`         | `'beside'`: a column of its own before the line                     |
+| `loading`          | `boolean`                                                             | `false`           | placeholder rows, as many as there are events or three; `aria-busy` |
+| `size`             | `GogSize`                                                             | `'md'`            |                                                                     |
+| `locale`           | `string \| undefined`                                                 | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                  |
+| `timeZone`         | `string \| undefined`                                                 | the browser's own | via `GOG_CONFIG.datepicker.timeZone`; the days are read there too   |
+| `ariaLabel`        | `string`                                                              | `''`              | names the list                                                      |
+
+No outputs. Two slots on an `<ng-template>`, both with the context `GogTimelineEventContext<T>`
+(`$implicit`/`event`, `title`, `description`, `date`, `time`, `index`), typed by binding the same array to
+`gogTimelineEventTypeOf` or `gogTimelineMarkerTypeOf`:
+
+```html
+<gog-timeline [events]="audit()" eventDate="modifiedAt">
+  <ng-template gogTimelineMarker let-record [gogTimelineMarkerTypeOf]="audit()">
+    <gog-avatar size="xsm" [name]="record.author" />
+  </ng-template>
+  <ng-template gogTimelineEvent let-record [gogTimelineEventTypeOf]="audit()">
+    <a [routerLink]="record.id">{{ record.field }}</a> was {{ record.was }}
+  </ng-template>
+</gog-timeline>
+```
+
+- **`gogTimelineEvent`** replaces the title and the description, and the time stays the timeline's: do not
+  write it again. Links and buttons go here.
+- **`gogTimelineMarker`** replaces the mark. It is not hidden from assistive tech as the built-in mark is, so
+  put `aria-hidden="true"` on decoration, and an opaque background, or the line shows through.
+- **Say what happened in the title.** The colour and the icon are decoration: "Payment failed", not "Payment"
+  beside a red mark.
+- **Order and paging are yours.** With `groupByDay` an unsorted array shows a day twice. For a long history
+  append to `events` from a "Show more" button below; `loading` replaces what is shown, so it is for the first
+  load. With no events it draws nothing: use `gog-empty-state`.
+- **With SSR, set `timeZone`** (or `GOG_CONFIG.datepicker.timeZone`), or the server renders its own zone's times.
+- Tokens: `--gog-timeline-*`: `-marker-ratio` and `-dot-ratio` (of the font size), `-marker-border-*`, `-line-*`,
+  `-gap`, `-event-gap`, `-day-gap`, `-time-width` (the column of `'beside'`), and `-<severity>-bg`/`-color`.
 
 #### `gog-paginator`
 

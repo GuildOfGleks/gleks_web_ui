@@ -1,0 +1,139 @@
+<app-doc-page unit="timeline">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="A mark per event, a dot or an icon in one of five colours, and a line that starts at the first and ends at the last."
+  >
+    <h3>timePosition × size</h3>
+    <p class="timeline-page__note">
+      The first line of an event is centred on its mark: the time with <code>'above'</code>, the
+      title with <code>'beside'</code>, where the time stands on the title's baseline.
+    </p>
+    <app-doc-matrix rowAxis="size" colAxis="timePosition">
+      <ng-template appDocCell [rows]="sizes" [cols]="positions" let-size let-position="col">
+        <div class="timeline-page__cell">
+          <gog-timeline
+            timeZone="UTC"
+            [events]="order.slice(0, 3)"
+            [size]="size"
+            [timePosition]="position"
+          />
+        </div>
+      </ng-template>
+    </app-doc-matrix>
+
+    <h3>variant and icon</h3>
+    <p class="timeline-page__note">
+      With no <code>variant</code> it is <code>'accent'</code>. These events have no date, so no
+      time is drawn.
+    </p>
+    <gog-timeline [events]="variants" />
+
+    <h3>[loading]</h3>
+    <p class="timeline-page__note">
+      As many placeholder rows as there are events, or three when there are none yet.
+      <button type="button" (click)="loading.set(!loading())">loading: {{ loading() }}</button>
+    </p>
+    <div class="timeline-page__pair">
+      <gog-timeline timeZone="UTC" [events]="order.slice(0, 3)" [loading]="loading()" />
+      <gog-timeline
+        timeZone="UTC"
+        timePosition="beside"
+        [events]="order.slice(0, 3)"
+        [loading]="loading()"
+      />
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="content"
+    title="Content"
+    lead="The app's own objects, read through accessors; two slots for what a title and a description cannot say."
+  >
+    <h3>groupByDay</h3>
+    <p class="timeline-page__note">
+      The date once, over the events of that day, and only the hour beside each. The events are
+      drawn in the order given: here oldest first, in the audit below newest first.
+    </p>
+    <gog-timeline groupByDay timeZone="UTC" ariaLabel="Order history" [events]="order" />
+
+    <h3>accessors</h3>
+    <gog-timeline
+      timeZone="UTC"
+      timePosition="beside"
+      [events]="audit"
+      eventDate="modifiedAt"
+      [eventTitle]="auditTitle"
+      [eventDescription]="auditChange"
+    />
+
+    <h3>gogTimelineMarker and gogTimelineEvent</h3>
+    <p class="timeline-page__note">
+      The author on the line, and beside it whatever the record needs: a link, two values, a button.
+    </p>
+    <gog-timeline groupByDay timeZone="UTC" [events]="audit" eventDate="modifiedAt">
+      <ng-template gogTimelineMarker let-record [gogTimelineMarkerTypeOf]="audit">
+        <gog-avatar size="xsm" [name]="record.author" />
+      </ng-template>
+      <ng-template gogTimelineEvent let-record [gogTimelineEventTypeOf]="audit">
+        <a href="#content">{{ record.field }}</a> was <del>{{ record.was }}</del
+        >, became
+        <ins>{{ record.became }}</ins>
+      </ng-template>
+    </gog-timeline>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="The time is read on the app's clock: GOG_CONFIG.datepicker's locale and timeZone, as gog-datepicker and gog-scheduler read them."
+  >
+    <h3>the same events, timeZone="UTC" and timeZone="Asia/Tokyo"</h3>
+    <p class="timeline-page__note">
+      A change at 23:30 UTC on the 22nd is on the 23rd in Tokyo, and stands under that day.
+    </p>
+    <div class="timeline-page__pair">
+      <gog-timeline
+        groupByDay
+        timeZone="UTC"
+        [events]="audit"
+        eventDate="modifiedAt"
+        eventTitle="field"
+      />
+      <gog-timeline
+        groupByDay
+        timeZone="Asia/Tokyo"
+        locale="de-DE"
+        [events]="audit"
+        eventDate="modifiedAt"
+        eventTitle="field"
+      />
+    </div>
+
+    <h3>dir="rtl", and a narrow container</h3>
+    <div class="timeline-page__pair">
+      <div dir="rtl">
+        <gog-timeline timeZone="UTC" timePosition="beside" [events]="order.slice(0, 3)" />
+      </div>
+      <div class="timeline-page__narrow">
+        <gog-timeline groupByDay timeZone="UTC" [events]="order" />
+      </div>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="An ordered list, or one per day named by its date. The mark is hidden from assistive tech, so the title has to say what happened."
+  >
+    <h3>what assistive tech gets</h3>
+    <div class="timeline-page__pair">
+      <app-doc-attrs target="ol">
+        <gog-timeline timeZone="UTC" ariaLabel="Order history" [events]="order.slice(0, 2)" />
+      </app-doc-attrs>
+      <app-doc-attrs target="time">
+        <gog-timeline groupByDay timeZone="UTC" [events]="order.slice(0, 2)" />
+      </app-doc-attrs>
+    </div>
+  </app-doc-section>
+</app-doc-page>

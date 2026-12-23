@@ -1,7 +1,7 @@
 # Where to start
 
-**Branch `master`, 21.21.0 released and in the lab, last session 2026-12-23.** 21.21.1 is open (planned): documents only so
-far.
+**Branch `master`, 21.21.0 released and in the lab, last session 2026-12-23.** 21.22.0 is open (planned): `gog-timeline`,
+and corrections to the package's documents.
 `docs/primeng-migration.md` is where the released work was planned; its status table is the authority.
 
 ## Before phase 5: the owner's feedback of 2026-12-17
@@ -23,8 +23,7 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-`gog-timeline`: its plan, approved on 2026-12-23, is `docs/timeline.md`; its status table says what is left. Then
-`gog-descriptions` (`docs/component-proposals.md`), which needs a plan first.
+`gog-descriptions` (`docs/component-proposals.md`), which needs a plan first. `gog-timeline` is built.
 
 ## Done on the branch
 

@@ -1,0 +1,84 @@
+@if (loading()) {
+  <div class="gog-timeline__list" aria-hidden="true">
+    @for (width of placeholders(); track $index) {
+      <div class="gog-timeline__event">
+        <span class="gog-timeline__rail">
+          <span class="gog-timeline__marker">
+            <span class="gog-timeline__dot gog-timeline__dot--placeholder"></span>
+          </span>
+        </span>
+        <div class="gog-timeline__when">
+          <gog-skeleton class="gog-timeline__time-placeholder" shape="text" />
+        </div>
+        <div class="gog-timeline__content"><gog-skeleton shape="text" [width]="width" /></div>
+      </div>
+    }
+  </div>
+} @else if (groupByDay()) {
+  @for (day of days(); track $index) {
+    <div class="gog-timeline__day">
+      @if (day.title) {
+        <div class="gog-timeline__day-title" [id]="day.titleId">{{ day.title }}</div>
+      }
+      <!-- The role is written out: WebKit drops the list semantics of a list with no markers. -->
+      <ol
+        class="gog-timeline__list"
+        role="list"
+        [attr.aria-labelledby]="day.title ? day.titleId : null"
+      >
+        <ng-container [ngTemplateOutlet]="events" [ngTemplateOutletContext]="{ rows: day.rows }" />
+      </ol>
+    </div>
+  }
+} @else if (rows().length) {
+  <ol class="gog-timeline__list" role="list" [attr.aria-label]="ariaLabel() || null">
+    <ng-container [ngTemplateOutlet]="events" [ngTemplateOutletContext]="{ rows: rows() }" />
+  </ol>
+}
+
+<ng-template #events let-rows="rows">
+  @for (row of rows; track $index) {
+    <li class="gog-timeline__event" [class]="'gog-timeline__event--' + row.variant">
+      <span class="gog-timeline__rail">
+        @if (markerSlot(); as slot) {
+          <span class="gog-timeline__marker">
+            <ng-container
+              [ngTemplateOutlet]="slot.templateRef"
+              [ngTemplateOutletContext]="row.context"
+            />
+          </span>
+        } @else {
+          <span class="gog-timeline__marker" aria-hidden="true">
+            @if (row.icon) {
+              <span class="gog-timeline__badge"><gog-icon [name]="row.icon" /></span>
+            } @else {
+              <span class="gog-timeline__dot"></span>
+            }
+          </span>
+        }
+      </span>
+      @if (row.iso) {
+        <div class="gog-timeline__when">
+          <time class="gog-timeline__time" [attr.datetime]="row.iso">
+            @for (line of row.lines; track $index) {
+              <span class="gog-timeline__time-line">{{ line }} </span>
+            }
+          </time>
+        </div>
+      }
+      <div class="gog-timeline__content">
+        @if (eventSlot(); as slot) {
+          <ng-container
+            [ngTemplateOutlet]="slot.templateRef"
+            [ngTemplateOutletContext]="row.context"
+          />
+        } @else {
+          <div class="gog-timeline__title">{{ row.context.title }}</div>
+          @if (row.context.description) {
+            <div class="gog-timeline__description">{{ row.context.description }}</div>
+          }
+        }
+      </div>
+    </li>
+  }
+</ng-template>

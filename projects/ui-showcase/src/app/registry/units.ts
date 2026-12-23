@@ -12,6 +12,9 @@ import {
   GogFileUploadComponent,
   GogRatingComponent,
   GogEmptyStateComponent,
+  GogTimelineComponent,
+  GogTimelineEventDirective,
+  GogTimelineMarkerDirective,
   GogEmptyStateActionsDirective,
   GogEmptyStateMediaDirective,
   GogButtonComponent,
@@ -386,6 +389,17 @@ export const UNITS: readonly GogUnit[] = [
     group: 'display',
     entry: 'root',
     parts: [cmp(GogAlertComponent), dir(GogAlertIconDirective, '[gogAlertIcon]')],
+  },
+  {
+    id: 'timeline',
+    name: 'Timeline',
+    group: 'display',
+    entry: 'root',
+    parts: [
+      cmp(GogTimelineComponent),
+      dir(GogTimelineEventDirective, 'ng-template[gogTimelineEvent]'),
+      dir(GogTimelineMarkerDirective, 'ng-template[gogTimelineMarker]'),
+    ],
   },
   {
     id: 'empty-state',

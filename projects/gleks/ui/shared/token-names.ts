@@ -1980,6 +1980,42 @@ export type GogTokenName =
   | '--gog-textarea-resize-inset-bottom'
   | '--gog-textarea-resize-inset-right'
   | '--gog-textarea-scrollbar-width'
+  | '--gog-timeline-accent-bg'
+  | '--gog-timeline-accent-color'
+  | '--gog-timeline-danger-bg'
+  | '--gog-timeline-danger-color'
+  | '--gog-timeline-day-color'
+  | '--gog-timeline-day-font-weight'
+  | '--gog-timeline-day-gap'
+  | '--gog-timeline-description-color'
+  | '--gog-timeline-description-line-height'
+  | '--gog-timeline-dot-ratio'
+  | '--gog-timeline-event-gap'
+  | '--gog-timeline-font-family'
+  | '--gog-timeline-gap'
+  | '--gog-timeline-info-bg'
+  | '--gog-timeline-info-color'
+  | '--gog-timeline-lg-font-size'
+  | '--gog-timeline-line-color'
+  | '--gog-timeline-line-height'
+  | '--gog-timeline-line-thickness'
+  | '--gog-timeline-marker-border-color'
+  | '--gog-timeline-marker-border-width'
+  | '--gog-timeline-marker-ratio'
+  | '--gog-timeline-md-font-size'
+  | '--gog-timeline-placeholder-time-width'
+  | '--gog-timeline-sm-font-size'
+  | '--gog-timeline-success-bg'
+  | '--gog-timeline-success-color'
+  | '--gog-timeline-time-color'
+  | '--gog-timeline-time-font-size'
+  | '--gog-timeline-time-line-height'
+  | '--gog-timeline-time-width'
+  | '--gog-timeline-title-color'
+  | '--gog-timeline-title-font-weight'
+  | '--gog-timeline-warning-bg'
+  | '--gog-timeline-warning-color'
+  | '--gog-timeline-xsm-font-size'
   | '--gog-toast-accent-width'
   | '--gog-toast-action-font-size'
   | '--gog-toast-action-line-height'
@@ -2687,6 +2723,48 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-stepper-trigger-radius',
       '--gog-stepper-unreachable-color',
       '--gog-stepper-xsm-font-size',
+    ],
+  },
+  {
+    section: 'Timeline',
+    layer: 'component',
+    tokens: [
+      '--gog-timeline-accent-bg',
+      '--gog-timeline-accent-color',
+      '--gog-timeline-danger-bg',
+      '--gog-timeline-danger-color',
+      '--gog-timeline-day-color',
+      '--gog-timeline-day-font-weight',
+      '--gog-timeline-day-gap',
+      '--gog-timeline-description-color',
+      '--gog-timeline-description-line-height',
+      '--gog-timeline-dot-ratio',
+      '--gog-timeline-event-gap',
+      '--gog-timeline-font-family',
+      '--gog-timeline-gap',
+      '--gog-timeline-info-bg',
+      '--gog-timeline-info-color',
+      '--gog-timeline-lg-font-size',
+      '--gog-timeline-line-color',
+      '--gog-timeline-line-height',
+      '--gog-timeline-line-thickness',
+      '--gog-timeline-marker-border-color',
+      '--gog-timeline-marker-border-width',
+      '--gog-timeline-marker-ratio',
+      '--gog-timeline-md-font-size',
+      '--gog-timeline-placeholder-time-width',
+      '--gog-timeline-sm-font-size',
+      '--gog-timeline-success-bg',
+      '--gog-timeline-success-color',
+      '--gog-timeline-time-color',
+      '--gog-timeline-time-font-size',
+      '--gog-timeline-time-line-height',
+      '--gog-timeline-time-width',
+      '--gog-timeline-title-color',
+      '--gog-timeline-title-font-weight',
+      '--gog-timeline-warning-bg',
+      '--gog-timeline-warning-color',
+      '--gog-timeline-xsm-font-size',
     ],
   },
   {

@@ -31,3 +31,12 @@ it found the lab's sidebar hover label and two `code` chips under AA.
 `running-commands.instructions.md`). After a publish, `npm install` at the repo root first, so
 `node_modules/@guildofgleks/ui` is the new version rather than a stale one or a leftover local
 build.
+
+---
+
+## 21.22.0
+
+- **`gog-timeline`** (CHANGELOG 21.22.0, _Added_): a component page with live examples of `groupByDay`, `timePosition`,
+  `loading` and both slots; its row in the component lists and counts; the `--gog-timeline-*` tokens in the token reference;
+  on the Global Config page, `datepicker.locale` and `datepicker.timeZone` now reach it too; and the pages about moving
+  from PrimeNG no longer say `p-timeline` has no counterpart.

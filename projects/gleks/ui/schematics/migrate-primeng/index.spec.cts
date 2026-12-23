@@ -878,6 +878,37 @@ test('carousel: the rest of its inputs, and what has no counterpart', async () =
   }
 });
 
+test('timeline', async () => {
+  const { html, ts, report } = await migrate(
+    `<p-timeline [value]="history" align="left" styleClass="w">
+      <ng-template #marker let-e><i class="x">{{ e.by }}</i></ng-template>
+      <ng-template pTemplate="content" let-e>{{ e.status }}</ng-template>
+    </p-timeline>`,
+    { prime: ['TimelineModule from timeline'] },
+  );
+  assert.equal(
+    flat(html),
+    '<gog-timeline [events]="history" class="w"><ng-template gogTimelineMarker [gogTimelineMarkerTypeOf]="history" let-e><i class="x">{{ e.by }}</i></ng-template><ng-template gogTimelineEvent [gogTimelineEventTypeOf]="history" let-e>{{ e.status }}</ng-template></gog-timeline>',
+  );
+  assert.match(ts, /GogTimelineComponent/);
+  assert.match(ts, /GogTimelineEventDirective/);
+  assert.match(ts, /GogTimelineMarkerDirective/);
+  assert.match(ts, /from '@guildofgleks\/ui\/timeline'/);
+  assert.doesNotMatch(ts, /primeng/);
+  assert.match(report, /eventDate/);
+});
+
+test('timeline: what has no counterpart', async () => {
+  const { html } = await migrate(
+    `<p-timeline [value]="a" align="alternate"><ng-template #opposite let-e>{{ e.date }}</ng-template><ng-template #content let-e>{{ e.status }}</ng-template></p-timeline><p-timeline [value]="b" layout="horizontal"><ng-template #content let-e>{{ e }}</ng-template></p-timeline>`,
+  );
+  assert.match(html, /align="alternate"/);
+  assert.match(html, /timePosition="beside"/);
+  assert.match(html, /{{ e\.date }}/);
+  assert.match(html, /<p-timeline [^>]*layout="horizontal"/);
+  assert.match(html, /vertical only/);
+});
+
 test('splitter', async () => {
   const { html, ts } = await migrate(
     `<p-splitter [panelSizes]="[25, 75]" [minSizes]="[10, 0]" layout="vertical" [gutterSize]="4" styleClass="h" (onResizeEnd)="save($event.sizes)">

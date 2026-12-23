@@ -18,6 +18,5 @@ export const BY_HAND: Readonly<Record<string, string>> = {
   'p-editor': 'no counterpart: use Quill directly',
   'p-galleria': 'gog-carousel, and gog-image-viewer for the full screen',
   'p-image': 'an <img>, and gog-image-viewer for its preview',
-  'p-timeline': 'no counterpart',
   'p-orderlist': 'no counterpart: gog-picklist orders its right list',
 };

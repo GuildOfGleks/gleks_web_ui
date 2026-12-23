@@ -208,7 +208,8 @@ export interface GogGlobalConfig {
   };
   /**
    * Applies to `gog-datepicker` and `gog-calendar`, and `locale`, `firstDayOfWeek` and `timeZone`
-   * to `gog-scheduler` as well — they are the app's calendar, not one widget's. Every field here is
+   * to `gog-scheduler` as well, and `locale` and `timeZone` to `gog-timeline` — they are the app's
+   * calendar, not one widget's. Every field here is
    * something an app sets once rather than per field — a locale and a date format repeated on every
    * date input is exactly the boilerplate this config exists to remove.
    */

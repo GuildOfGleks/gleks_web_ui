@@ -87,16 +87,17 @@ is in `AGENTS.md`.
 
 ### Data
 
-| PrimeNG                               | Here                           | What to know                                                                                |         |
-| ------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------- | ------- |
-| `p-table`                             | `gog-table` with `gog-column`  | see below; a table whose rows and titles do not pair up stays, or becomes `table[gogTable]` | auto    |
-| `p-paginator`                         | `gog-paginator`                | pages count from 1                                                                          | auto    |
-| `p-tree`                              | `gog-tree`                     | its selection holds keys, not nodes                                                         | by hand |
-| `p-treetable`                         | `gog-table` with `rowChildren` | needs `dataKey`                                                                             | by hand |
-| `p-carousel`                          | `gog-carousel`                 | horizontal only, one slide at a time                                                        | auto    |
-| `p-galleria`                          | `gog-carousel`                 | with `gog-image-viewer` for the full screen                                                 | by hand |
-| `p-image`                             | an `<img>`                     | with `gog-image-viewer` for its preview                                                     | by hand |
-| `p-dataview`, `p-timeline`, `p-chart` | none                           | see [Recipes](#recipes)                                                                     | by hand |
+| PrimeNG                 | Here                           | What to know                                                                                |         |
+| ----------------------- | ------------------------------ | ------------------------------------------------------------------------------------------- | ------- |
+| `p-table`               | `gog-table` with `gog-column`  | see below; a table whose rows and titles do not pair up stays, or becomes `table[gogTable]` | auto    |
+| `p-paginator`           | `gog-paginator`                | pages count from 1                                                                          | auto    |
+| `p-tree`                | `gog-tree`                     | its selection holds keys, not nodes                                                         | by hand |
+| `p-treetable`           | `gog-table` with `rowChildren` | needs `dataKey`                                                                             | by hand |
+| `p-carousel`            | `gog-carousel`                 | horizontal only, one slide at a time                                                        | auto    |
+| `p-galleria`            | `gog-carousel`                 | with `gog-image-viewer` for the full screen                                                 | by hand |
+| `p-image`               | an `<img>`                     | with `gog-image-viewer` for its preview                                                     | by hand |
+| `p-timeline`            | `gog-timeline`                 | vertical, on one side of the line; it draws the time itself, from `eventDate`               | auto    |
+| `p-dataview`, `p-chart` | none                           | see [Recipes](#recipes)                                                                     | by hand |
 
 What a table is made of:
 
@@ -252,7 +253,6 @@ A new sort goes to page 1 without a `gogPageChange`, so one press is one request
 - `p-chart` is Chart.js in a wrapper: draw on your own `<canvas>`.
 - `p-editor` is Quill in a wrapper: the same.
 - `pDraggable` and `pDroppable`: `@angular/cdk/drag-drop`.
-- `p-timeline`: an `<ol>` of your own for now.
 
 ## Stylesheets
 

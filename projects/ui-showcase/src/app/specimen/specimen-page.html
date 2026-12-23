@@ -755,7 +755,21 @@
       ><p class="specimen__muted">Order 1042, paid.</p></gog-splitter-pane
     >
     <gog-splitter-pane ariaLabel="History" minSize="20%"
-      ><p class="specimen__muted">Packed, then sent.</p></gog-splitter-pane
+      ><gog-timeline
+        ariaLabel="Order 1042"
+        timeZone="UTC"
+        groupByDay
+        [events]="orderEvents"
+        [size]="size()"
+        [loading]="busy()"
+      >
+        <ng-template gogTimelineMarker let-entry [gogTimelineMarkerTypeOf]="orderEvents">
+          <gog-avatar size="xsm" [name]="entry.by" />
+        </ng-template>
+        <ng-template gogTimelineEvent let-entry [gogTimelineEventTypeOf]="orderEvents">
+          {{ entry.title }} by {{ entry.by }}
+        </ng-template>
+      </gog-timeline></gog-splitter-pane
     >
   </gog-splitter>
   <div class="specimen__gallery">
@@ -804,6 +818,21 @@
     [linear]="false"
     [(activeIndex)]="fulfilmentStep"
   />
+  <gog-timeline
+    ariaLabel="Returns"
+    timeZone="UTC"
+    timePosition="beside"
+    [events]="orderEvents"
+    [size]="size()"
+    [loading]="busy()"
+  >
+    <ng-template gogTimelineMarker let-entry [gogTimelineMarkerTypeOf]="orderEvents">
+      <gog-avatar size="xsm" [name]="entry.by" />
+    </ng-template>
+    <ng-template gogTimelineEvent let-entry [gogTimelineEventTypeOf]="orderEvents">
+      {{ entry.title }}
+    </ng-template>
+  </gog-timeline>
 
   <div class="specimen__cards">
     <gog-card [size]="size()">

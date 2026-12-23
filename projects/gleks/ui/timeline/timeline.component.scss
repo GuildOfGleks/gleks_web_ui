@@ -1,0 +1,215 @@
+/*
+ * Token layering (see styles/theme.css):
+ *   --gog-timeline-size-font-size     internal, set by the size classes below.
+ *   --gog-timeline-variant-bg/-color  internal, set by an event's variant class.
+ *   --gog-timeline-<name>             the actual values, all in styles/theme.css.
+ *
+ * Every length is drawn from the font size: the mark is a ratio of it, and the first line of an
+ * event is centred on the mark whichever of the time, the title or the consumer's markup it is.
+ */
+:host {
+  display: block;
+  color: var(--gog-timeline-title-color);
+  font-family: var(--gog-timeline-font-family);
+  font-size: var(--gog-timeline-size-font-size, var(--gog-timeline-md-font-size));
+  line-height: var(--gog-timeline-line-height);
+}
+
+.gog-timeline__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gog-timeline__event {
+  display: grid;
+  grid-template-columns: calc(1em * var(--gog-timeline-marker-ratio)) minmax(0, 1fr);
+  column-gap: var(--gog-timeline-gap);
+}
+
+.gog-timeline__event:not(:last-child) {
+  padding-block-end: var(--gog-timeline-event-gap);
+}
+
+/* As tall as the event, so the line in it can run from this mark's centre to the next one's. */
+.gog-timeline__rail {
+  position: relative;
+  grid-row: 1 / span 2;
+  grid-column: 1;
+}
+
+.gog-timeline__event:not(:last-child) .gog-timeline__rail::before {
+  position: absolute;
+  inset-block-start: calc(1em * var(--gog-timeline-marker-ratio) / 2);
+  inset-block-end: calc(
+    -1 * (var(--gog-timeline-event-gap) + 1em * var(--gog-timeline-marker-ratio) / 2)
+  );
+  inset-inline-start: calc(50% - var(--gog-timeline-line-thickness) / 2);
+  width: var(--gog-timeline-line-thickness);
+  background-color: var(--gog-timeline-line-color);
+  content: '';
+}
+
+/* Positioned, to paint over the line that ends under it. */
+.gog-timeline__marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(1em * var(--gog-timeline-marker-ratio));
+}
+
+.gog-timeline__dot,
+.gog-timeline__badge {
+  box-sizing: border-box;
+  border: var(--gog-timeline-marker-border-width) solid var(--gog-timeline-marker-border-color);
+  border-radius: 50%;
+  background-color: var(--gog-timeline-variant-bg, var(--gog-timeline-accent-bg));
+}
+
+.gog-timeline__dot {
+  width: calc(1em * var(--gog-timeline-dot-ratio));
+  height: calc(1em * var(--gog-timeline-dot-ratio));
+}
+
+.gog-timeline__dot--placeholder {
+  border-color: transparent;
+  background-color: var(--gog-timeline-line-color);
+}
+
+.gog-timeline__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--gog-timeline-variant-color, var(--gog-timeline-accent-color));
+  line-height: var(--gog-line-height-none);
+}
+
+.gog-timeline__when {
+  display: flex;
+  grid-column: 2;
+  align-items: center;
+  min-height: calc(1em * var(--gog-timeline-marker-ratio));
+}
+
+.gog-timeline__time {
+  color: var(--gog-timeline-time-color);
+  font-size: var(--gog-timeline-time-font-size);
+  line-height: var(--gog-timeline-time-line-height);
+}
+
+.gog-timeline__time-line {
+  display: block;
+}
+
+.gog-timeline__time-placeholder {
+  width: var(--gog-timeline-placeholder-time-width);
+  max-width: 100%;
+}
+
+.gog-timeline__content {
+  grid-column: 2;
+  min-width: 0;
+  /* Centres its first line on the mark, when that is the line beside it. */
+  padding-block-start: max(
+    0px,
+    1em * (var(--gog-timeline-marker-ratio) - var(--gog-timeline-line-height)) / 2
+  );
+  overflow-wrap: break-word;
+}
+
+.gog-timeline__title {
+  font-weight: var(--gog-timeline-title-font-weight);
+}
+
+.gog-timeline__description {
+  color: var(--gog-timeline-description-color);
+  line-height: var(--gog-timeline-description-line-height);
+}
+
+/* === Days === */
+
+.gog-timeline__day:not(:last-child) {
+  margin-block-end: var(--gog-timeline-day-gap);
+}
+
+.gog-timeline__day-title {
+  margin-block-end: var(--gog-timeline-gap);
+  color: var(--gog-timeline-day-color);
+  font-weight: var(--gog-timeline-day-font-weight);
+}
+
+/* === Time position === */
+
+/* The first line is the time's now, and the title follows under it. */
+:host(:not(.gog-timeline--time-beside)) .gog-timeline__when + .gog-timeline__content {
+  padding-block-start: 0;
+}
+
+:host(.gog-timeline--time-beside) .gog-timeline__event {
+  grid-template-columns:
+    var(--gog-timeline-time-width) calc(1em * var(--gog-timeline-marker-ratio))
+    minmax(0, 1fr);
+}
+
+:host(.gog-timeline--time-beside) .gog-timeline__rail {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+/* On the title's baseline, however many lines the time takes. */
+:host(.gog-timeline--time-beside) .gog-timeline__when {
+  display: block;
+  grid-row: 1;
+  grid-column: 1;
+  align-self: baseline;
+  min-height: 0;
+  text-align: end;
+}
+
+:host(.gog-timeline--time-beside) .gog-timeline__content {
+  grid-row: 1;
+  grid-column: 3;
+  align-self: baseline;
+}
+
+/* === Variants === */
+
+.gog-timeline__event--success {
+  --gog-timeline-variant-bg: var(--gog-timeline-success-bg);
+  --gog-timeline-variant-color: var(--gog-timeline-success-color);
+}
+
+.gog-timeline__event--danger {
+  --gog-timeline-variant-bg: var(--gog-timeline-danger-bg);
+  --gog-timeline-variant-color: var(--gog-timeline-danger-color);
+}
+
+.gog-timeline__event--warning {
+  --gog-timeline-variant-bg: var(--gog-timeline-warning-bg);
+  --gog-timeline-variant-color: var(--gog-timeline-warning-color);
+}
+
+.gog-timeline__event--info {
+  --gog-timeline-variant-bg: var(--gog-timeline-info-bg);
+  --gog-timeline-variant-color: var(--gog-timeline-info-color);
+}
+
+/* === Sizes ===
+   `md` needs no block: it is what the chain above falls back to. */
+
+:host(.gog-timeline--xsm) {
+  --gog-timeline-size-font-size: var(--gog-timeline-xsm-font-size);
+}
+
+:host(.gog-timeline--sm) {
+  --gog-timeline-size-font-size: var(--gog-timeline-sm-font-size);
+}
+
+/* `slg` is deprecated, and never had a step of its own here. */
+:host(.gog-timeline--lg),
+:host(.gog-timeline--slg) {
+  --gog-timeline-size-font-size: var(--gog-timeline-lg-font-size);
+}

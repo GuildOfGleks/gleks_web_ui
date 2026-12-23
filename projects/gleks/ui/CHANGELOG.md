@@ -5,7 +5,16 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
-## [21.21.1] - planned
+## [21.22.0] - planned
+
+### Added
+
+- **`gog-timeline`**: events in order down a line, for an order's history or an audit log. It reads your own objects
+  through accessors, draws the time in the app's locale and time zone, and never sorts. `groupByDay` says each date once,
+  `timePosition="beside"` gives the time a column of its own, `loading` draws placeholder rows, and `gogTimelineEvent` and
+  `gogTimelineMarker` replace what is beside the line and what is on it. In the root and in `@guildofgleks/ui/timeline`.
+- **`migrate-primeng` converts `p-timeline`**, a vertical one, with its `content` and `marker` templates. `opposite` and the
+  sides of `align` are marked for you.
 
 ### Fixed
 

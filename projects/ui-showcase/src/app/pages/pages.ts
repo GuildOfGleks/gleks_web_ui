@@ -7,6 +7,7 @@ import { AUTOCOMPLETE_API } from './autocomplete/autocomplete.api';
 import { AVATAR_API } from './avatar/avatar.api';
 import { BREADCRUMBS_API } from './breadcrumbs/breadcrumbs.api';
 import { STEPPER_API } from './stepper/stepper.api';
+import { TIMELINE_API } from './timeline/timeline.api';
 import { FILE_UPLOAD_API } from './file-upload/file-upload.api';
 import { RATING_API } from './rating/rating.api';
 import { DRAWER_API } from './drawer/drawer.api';
@@ -208,6 +209,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./stepper/stepper-page').then((m) => m.StepperPage),
     api: STEPPER_API,
     tokens: ['Stepper'],
+  },
+  timeline: {
+    load: () => import('./timeline/timeline-page').then((m) => m.TimelinePage),
+    api: TIMELINE_API,
+    tokens: ['Timeline'],
   },
   breadcrumbs: {
     load: () => import('./breadcrumbs/breadcrumbs-page').then((m) => m.BreadcrumbsPage),

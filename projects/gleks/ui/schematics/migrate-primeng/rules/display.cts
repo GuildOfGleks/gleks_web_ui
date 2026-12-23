@@ -116,6 +116,48 @@ export function carousel(el: El): string {
   return el.emit('gog-carousel', inner + el.inner());
 }
 
+/**
+ * `<p-timeline>` → `<gog-timeline>`: its content goes in as it is. The time PrimeNG had none of is
+ * drawn here when an event has a `date`, so the reader of the report is told to look.
+ */
+export function timeline(el: El): string | null {
+  const { attrs, is } = el;
+  const layout = attrs.get('layout');
+  if (layout && is.literal(layout) !== 'vertical') {
+    return el.stuck('gog-timeline is vertical only: convert it by hand');
+  }
+  common(el);
+  attrs.take('layout');
+  for (const name of ['aria-label', 'attr.aria-label']) attrs.rename(name, 'ariaLabel');
+  const events = attrs.rename('value', 'events');
+  const align = attrs.take('align');
+  if (align && is.literal(align) !== 'left') {
+    el.todo(`it had align="${align.value}": the events are on one side of the line here`);
+  }
+
+  const slot = (from: string, to: string, directive: string): string => {
+    const template = el.takeSlot(from);
+    if (!template) return '';
+    const name = template.variable();
+    const typed = events?.kind === 'input' ? ` ${write({ ...events, name: `${to}TypeOf` })}` : '';
+    el.use('timeline', directive);
+    return `<ng-template ${to}${typed}${name ? ` let-${name}` : ''}>${template.inner()}</ng-template>`;
+  };
+  const marker = slot('marker', 'gogTimelineMarker', 'GogTimelineMarkerDirective');
+  const content = slot('content', 'gogTimelineEvent', 'GogTimelineEventDirective');
+  if (el.slot('opposite')) {
+    el.todo(
+      'what was opposite the content: a time is drawn there by eventDate and timePosition="beside", anything else goes in gogTimelineEvent',
+    );
+  }
+  el.leftoverSlots();
+  el.check(
+    'an event with a date field has its time drawn: take it out of the template, or point eventDate elsewhere',
+  );
+  el.use('timeline', 'GogTimelineComponent');
+  return el.emit('gog-timeline', marker + content + el.inner());
+}
+
 export function chip(el: El): string {
   const { attrs } = el;
   common(el);

@@ -760,6 +760,52 @@
   --gog-stepper-lg-font-size: var(--gog-text-md);
   --gog-stepper-slg-font-size: var(--gog-text-lg);
 
+  /* ── Timeline ──────────────────────────────────────────────────────────────
+     Events down a line. The mark, the dot in it and the gaps follow the font size; the line is
+     decoration, and the marks are what is read. */
+  --gog-timeline-font-family: var(--gog-font-body);
+  /* A title and what is under it are one short block. */
+  --gog-timeline-line-height: var(--gog-line-height-snug);
+  --gog-timeline-gap: var(--gog-space-8);
+  --gog-timeline-event-gap: var(--gog-space-16);
+  --gog-timeline-day-gap: var(--gog-space-24);
+  /* An icon at the text's size with half an em clear on every side, and a dot a third of that. */
+  --gog-timeline-marker-ratio: 2;
+  --gog-timeline-dot-ratio: 0.75;
+  /* What shows there is a mark: a status fill alone is as pale as 1.8:1 on a light theme's page. */
+  --gog-timeline-marker-border-width: var(--gog-control-border-width);
+  --gog-timeline-marker-border-color: var(--gog-control-boundary-color);
+  --gog-timeline-line-thickness: var(--gog-control-border-width);
+  --gog-timeline-line-color: var(--gog-border-color);
+  --gog-timeline-title-color: var(--gog-text-color);
+  --gog-timeline-title-font-weight: var(--gog-font-weight-semibold);
+  --gog-timeline-description-color: var(--gog-muted-text-color);
+  /* Can run to several lines, unlike the title. */
+  --gog-timeline-description-line-height: var(--gog-line-height-normal);
+  --gog-timeline-time-color: var(--gog-muted-text-color);
+  /* One step down the type scale from the title at md, as a ratio so it follows every size. */
+  --gog-timeline-time-font-size: 0.857em;
+  --gog-timeline-time-line-height: var(--gog-line-height-snug);
+  /* The column of timePosition="beside": "Sep 30, 2026" on one line, the hour under it. */
+  --gog-timeline-time-width: 7em;
+  --gog-timeline-placeholder-time-width: 6em;
+  --gog-timeline-day-color: var(--gog-text-color);
+  --gog-timeline-day-font-weight: var(--gog-font-weight-semibold);
+  --gog-timeline-accent-bg: var(--gog-accent-color);
+  --gog-timeline-accent-color: var(--gog-accent-text-color, var(--gog-primary-color));
+  --gog-timeline-success-bg: var(--gog-success-color);
+  --gog-timeline-success-color: var(--gog-success-text-color);
+  --gog-timeline-danger-bg: var(--gog-danger-color);
+  --gog-timeline-danger-color: var(--gog-danger-text-color);
+  --gog-timeline-warning-bg: var(--gog-warning-color);
+  --gog-timeline-warning-color: var(--gog-warning-text-color);
+  --gog-timeline-info-bg: var(--gog-info-color);
+  --gog-timeline-info-color: var(--gog-info-text-color);
+  --gog-timeline-xsm-font-size: var(--gog-text-xs);
+  --gog-timeline-sm-font-size: var(--gog-text-xs);
+  --gog-timeline-md-font-size: var(--gog-text-sm);
+  --gog-timeline-lg-font-size: var(--gog-text-md);
+
   /* ── File upload ───────────────────────────────────────────────────────────
      A dashed surface around an invisible file input. The dash is the control boundary colour, so
      the zone stays visible at 3:1; hover and a drag over it tint it with the accent. */

@@ -112,19 +112,36 @@ No outputs: a history is read. A link or a button goes in the slot.
 
 ## Iterations
 
-| #   | What                                                                                                                                                         | Status |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| 1   | `@guildofgleks/ui/timeline`: events, marks, the line, time and time zone, `timePosition`, sizes, RTL, both slots, tokens, specs, showcase page, package docs |        |
-| 2   | `groupByDay` and `loading`                                                                                                                                   |        |
-| 3   | `PRIMENG.md` and the migration schematic: `p-timeline`'s `value`, `pTemplate="content"` and `"marker"` converted; `align`, `layout` and `"opposite"` by hand |        |
+| #   | What                                                                                                                                                         | Status        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- |
+| 1   | `@guildofgleks/ui/timeline`: events, marks, the line, time and time zone, `timePosition`, sizes, RTL, both slots, tokens, specs, showcase page, package docs | ✅ 2026-12-23 |
+| 2   | `groupByDay` and `loading`                                                                                                                                   | ✅ 2026-12-23 |
+| 3   | `PRIMENG.md` and the migration schematic: `p-timeline`'s `value`, `pTemplate="content"` and `"marker"` converted; `align`, `layout` and `"opposite"` by hand | ✅ 2026-12-23 |
 
 ## Geometry, colour and the gates
 
 - **The line** is decorative and reads `--gog-border-color`; the mark stands on it.
-- **The mark** is held to 3:1 against the page and a card, and its icon to 3:1 on its own fill, in
-  every theme and severity: `check:contrast` gets the pairs.
+- **The ring of a mark** is held to 3:1 against the page and a card, and its icon to 3:1 on its own fill,
+  in every theme and severity: `check:contrast` has the pairs.
 - **The time** is muted text, held to 4.5:1.
 - **A new entry point triggers `npm run check:install`**, and needs its page in that script's
   `SMOKE` table.
 - **The version.** New API is a minor, so the changelog's open `21.21.1` heading becomes `21.22.0`
   when the first code lands.
+
+## As it finished (2026-12-23)
+
+Built as planned, all three iterations. What the plan did not have:
+
+- **A mark has a ring.** The plan held the mark's colour to 3:1 against the page, and `check:contrast` failed
+  it eight times on its first run: `material`'s amber is 1.79:1 on a surface, `primeng`'s green 2.18:1. A dot has
+  nothing else to be seen by, and the library does not give a theme a second set of status colours. So the
+  mark is edged in `--gog-control-boundary-color`, computed for 3:1 in every theme, and the fill is only a hint.
+- **`timePosition="beside"` writes the date and the hour on two lines.** One string in a narrow column broke
+  as "8:12 / AM".
+- **A custom marker is not hidden from assistive tech.** An avatar's name is worth hearing.
+- **`loading` has no row count of its own**: as many rows as there are events, or three.
+- **The first line is centred on the mark** by measuring it in Chrome: within 1px in all 20 timelines on the
+  showcase page, at every size and in both time positions.
+- **`npm run check:install` passed** on 2026-12-23, after the last change: three files and one entry point more than
+  21.21.0, nothing removed, and the packed tarball installs, builds, prerenders and hydrates in a clean app.
