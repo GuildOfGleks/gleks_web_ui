@@ -21,16 +21,12 @@
   opacity: var(--gog-chart-loading-opacity);
 }
 
-.gog-chart__placeholder,
-.gog-chart__empty {
-  height: var(--gog-chart-height);
-}
-
 .gog-chart__placeholder {
   display: block;
 }
 
 .gog-chart__empty {
+  height: var(--gog-chart-height);
   display: flex;
   align-items: center;
   justify-content: center;

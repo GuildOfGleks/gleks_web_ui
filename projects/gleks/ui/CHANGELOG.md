@@ -5,6 +5,14 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
+## [21.23.1] - planned
+
+### Fixed
+
+- **`gog-chart` with `loading` and no data keeps its height.** Its placeholder was 0px tall, so nothing was seen and the page jumped when
+  the values came. It is `--gog-chart-height` now, as the plot is; the legend and the names
+  under the plot still come with the values.
+
 ## [21.23.0] - 23.12.2026
 
 ### Added

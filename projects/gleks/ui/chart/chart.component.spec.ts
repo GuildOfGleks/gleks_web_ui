@@ -194,7 +194,10 @@ describe('GogChartComponent', () => {
     expect(all('.gog-chart-bars__bar')).toHaveLength(5);
     fixture.componentInstance.data.set([]);
     await fixture.whenStable();
-    expect(all('gog-skeleton')).toHaveLength(1);
+    // The skeleton's height is an inline style, so a class cannot set it: '100%' of a host with no height was 0.
+    const placeholder = all('gog-skeleton');
+    expect(placeholder).toHaveLength(1);
+    expect((placeholder[0] as HTMLElement).style.height).toBe('var(--gog-chart-height)');
     fixture.componentInstance.loading.set(false);
     await fixture.whenStable();
     expect(texts('.gog-chart__empty')).toEqual(['No data']);

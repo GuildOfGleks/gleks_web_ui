@@ -14,13 +14,7 @@ taught is in `docs/lessons.md`.
 
 ## Defects
 
-- **`gog-chart` with `loading` and no data yet has no height** (found in the lab, 2026-12-23, in 21.23.0). Its placeholder is a
-  `gog-skeleton` with `height="100%"`, an inline style that wins over the `height: var(--gog-chart-height)` of
-  `.gog-chart__placeholder`, so it measures 0px and the page jumps when the values come. Probably `height="var(--gog-chart-height)"`
-  in `chart.component.html`, and a check in a browser, since jsdom has no layout. **The lab's Chart page leaves the placeholder out**: when
-  this is released, put it back in the _Loading_ example and in the `loading` row.
-
-The other two wait for the same thing: NVDA, JAWS and VoiceOver, each on its own platform. Orca hears neither problem (the owner, 2026-10-04).
+Both wait for the same thing: NVDA, JAWS and VoiceOver, each on its own platform. Orca hears neither problem (the owner, 2026-10-04).
 
 - **With no checkbox column, toggling a focused row of `gog-table` may be silent to a screen reader.** The state is readable: a selected
   row starts with a visually hidden "Selected", and has `aria-selected`. The change is spoken only if the screen reader honours

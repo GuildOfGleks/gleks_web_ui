@@ -1,5 +1,10 @@
 @if (showsPlaceholder()) {
-  <gog-skeleton class="gog-chart__placeholder" shape="rect" width="100%" height="100%" />
+  <gog-skeleton
+    class="gog-chart__placeholder"
+    shape="rect"
+    width="100%"
+    height="var(--gog-chart-height)"
+  />
 } @else if (!hasValues()) {
   <p class="gog-chart__empty">{{ emptyMessage() }}</p>
 } @else {
