@@ -74,11 +74,11 @@ Bound, it can change while the table is on the page, so an app can offer "freeze
 
 ## Iterations
 
-| #   | What                                                                                                                                  | State |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| 1   | `frozen`, the parts, offsets, layers, the row's colour, the shadow, the narrow screen, focus; with `stickyHeader`, selection, filters | —     |
-| 2   | Resizing and reordering with it, groups, tree, `virtualize`; a measurement of 10 000 rows with and without                            | —     |
-| 3   | `migrate-primeng` turns `pFrozenColumn` and `alignFrozen` into `frozen`; README, AGENTS, PRIMENG, the showcase, the changelog         | —     |
+| #   | What                                                                                                                                  | State         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | `frozen`, the parts, offsets, layers, the row's colour, the shadow, the narrow screen, focus; with `stickyHeader`, selection, filters | ✅ 2026-12-23 |
+| 2   | Resizing and reordering with it, groups, tree, `virtualize`; a measurement of 10 000 rows with and without                            | —             |
+| 3   | `migrate-primeng` turns `pFrozenColumn` and `alignFrozen` into `frozen`; README, AGENTS, PRIMENG, the showcase, the changelog         | —             |
 
 Done when: the table's specs, the checks and a browser run in Chrome, Firefox and WebKit pass, left to right and right to left, and a table with no
 frozen column renders the same DOM as before.

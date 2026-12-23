@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -16,6 +17,7 @@ import {
   linkedSignal,
   model,
   output,
+  type Signal,
   signal,
   TemplateRef,
   untracked,
@@ -27,7 +29,7 @@ import { GogCheckboxComponent } from '@guildofgleks/ui/checkbox';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogInputfieldComponent } from '@guildofgleks/ui/inputfield';
 import { GogPaginatorComponent } from '@guildofgleks/ui/paginator';
-import { GogScrollComponent } from '@guildofgleks/ui/scroll';
+import { GogScrollComponent, type GogScrollMetrics } from '@guildofgleks/ui/scroll';
 import { GogSpinnerComponent } from '@guildofgleks/ui/spinner';
 
 import {
@@ -51,6 +53,14 @@ import {
 } from './column-resize';
 import { applyOrder, mergeOrder, moveToGap } from './column-order';
 import { type ColumnCondition, columnMatcher, isBlankFilter, rowMatcher } from './row-filter';
+import {
+  frozenLast,
+  type GogColumnFrozen,
+  type GogTablePins,
+  type GogTableRoom,
+  NO_PINS,
+  pinCells,
+} from './frozen-columns';
 import { groupRows, runsOf } from './row-groups';
 import {
   type GogTreeCheck,
@@ -91,11 +101,11 @@ const UNSIZED_COLUMN_WIDTH = '120px';
 const FALLBACK_ROW_HEIGHT = 40;
 
 /**
- * The viewport a windowed table assumes where there is no window to ask — on the server, and for
- * a `maxHeight` in a unit that needs layout (`vh`, `%`). A typical laptop height: enough rows for
- * the first paint, and the browser's first measurement replaces it.
+ * The viewport a windowed table assumes until its scroller is measured. A typical laptop height:
+ * enough rows for the first paint. The same in the browser as on the server, and not the window's
+ * own height: with another number of rows than the server sent, hydration fails with `NG0502`.
  */
-const SERVER_VIEWPORT_HEIGHT = 800;
+const ASSUMED_VIEWPORT_HEIGHT = 800;
 
 /**
  * The tallest an element can be before the browser clamps it, measured in Chrome: a `<tr>` asked
@@ -579,13 +589,20 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   readonly gogLoadError = output<{ row: T; error: unknown }>();
 
   /** The columns as declared. `columnOrder` decides the order they are shown in. */
-  readonly columns = contentChildren(GogColumn);
+  readonly columns: Signal<readonly GogColumn[]> = computed(() =>
+    this.declaredColumns().filter((col) => col.ready()),
+  );
+  private readonly declaredColumns = contentChildren(GogColumn);
   protected readonly orderedColumns = computed<readonly GogColumn[]>(() => {
     const columns = this.columns();
     const order = this.givenColumnOrder();
-    if (!order.length) return columns;
     const byField = new Map(columns.map((col) => [col.field(), col]));
-    return applyOrder(order, [...byField.keys()]).map((field) => byField.get(field)!);
+    const ordered = order.length
+      ? applyOrder(order, [...byField.keys()]).map((field) => byField.get(field)!)
+      : columns;
+    return ordered.some((col) => col.frozen())
+      ? frozenLast(ordered, (col) => col.frozen())
+      : ordered;
   });
   /** A `gogTableEmpty` template, shown in place of `emptyMessage` when there are no rows. */
   // Not descendants, here and below: a table inside a row's detail has templates of its own.
@@ -1488,7 +1505,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
    * `maxHeight` resolved to px, as the viewport's stand-in until the scroller is measured.
    *
    * Only `px`, `%` and `vh` can be resolved from the string alone. Anything else — `rem`, `em`,
-   * `calc()` — falls back to the window's height rather than to 0: 0 reads as "no viewport" and
+   * `calc()` — falls back to the assumed height rather than to 0: 0 reads as "no viewport" and
    * the first frame rendered every row, 10 000 of them for a `20rem` table, until a scroll. The
    * server, which has no window, used to return 0 for every unit and so prerendered every row.
    *
@@ -1500,8 +1517,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   private readonly maxHeightPx = computed(() => {
     const max = this.maxHeight();
     if (!max) return 0;
-    const viewport = this.isBrowser ? window.innerHeight : SERVER_VIEWPORT_HEIGHT;
-    return resolveCssLengthPx(max, viewport) ?? viewport;
+    return resolveCssLengthPx(max, ASSUMED_VIEWPORT_HEIGHT) ?? ASSUMED_VIEWPORT_HEIGHT;
   });
 
   private readonly rowWindow = new GogVariableWindow({
@@ -1562,7 +1578,8 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   }
 
   /** `(gogScroll)` on the table's own scroller. */
-  protected onTableScroll(metrics: { scrollTop: number; clientHeight: number }): void {
+  protected onTableScroll(metrics: GogScrollMetrics): void {
+    if (this.frozenEdges().length) this.measureUnder(metrics);
     this.viewport.update((viewport) => ({
       scrollTop: metrics.scrollTop,
       // A zero is "not laid out yet", not "no viewport" -- the scroller's first emission can land
@@ -1655,6 +1672,40 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const viewportEl = host.querySelector<HTMLElement>('.gog-scroll__viewport');
     if (viewportEl) viewportEl.scrollTop = viewportEl.scrollTop + delta;
     this.viewport.update((viewport) => ({ ...viewport, scrollTop: viewport.scrollTop + delta }));
+  }
+
+  // ── Frozen columns ──────────────────────────────────────────────────────────
+
+  /** The cells of a row before the columns' own, held together with the first column. */
+  protected readonly leadCells = computed(() => this.emptyColspan() - this.orderedColumns().length);
+  /** The edge each cell of a row is to be held at; empty in a table with no frozen column. */
+  private readonly frozenEdges = computed<readonly GogColumnFrozen[]>(() => {
+    const edges = this.orderedColumns().map((col) => col.frozen());
+    if (!edges.some(Boolean)) return [];
+    const lead: GogColumnFrozen = edges[0] === 'start' ? 'start' : false;
+    return [...Array.from({ length: this.leadCells() }, () => lead), ...edges];
+  });
+  /** `null` until measured, and on the server: nothing is held then. */
+  private readonly frozenRoom = signal<GogTableRoom | null>(null, {
+    equal: (a, b) =>
+      a === b || (!!a && !!b && a.room === b.room && a.widths.join() === b.widths.join()),
+  });
+  protected readonly pins = computed<GogTablePins>(() => {
+    const room = this.frozenRoom();
+    const edges = this.frozenEdges();
+    return room && edges.length ? pinCells(edges, room) : NO_PINS;
+  });
+  /** Whether something has gone under the held cells, on either side. */
+  protected readonly scrolledUnder = signal(
+    { start: false, end: false },
+    { equal: (a, b) => a.start === b.start && a.end === b.end },
+  );
+
+  private measureUnder(viewport: { scrollLeft: number; scrollWidth: number; clientWidth: number }) {
+    // Under RTL `scrollLeft` counts down from zero.
+    const passed = Math.abs(viewport.scrollLeft);
+    const left = viewport.scrollWidth - viewport.clientWidth - passed;
+    this.scrolledUnder.set({ start: passed > 1, end: left > 1 });
   }
 
   private rowHeightSeeded = false;
@@ -1844,6 +1895,48 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     });
 
     /*
+     * The held columns. Measured, since a fixed layout shares spare room out and a stated width is not
+     * always the drawn one; from the titles, or from the first row where there are none.
+     */
+    afterRenderEffect({
+      read: (onCleanup) => {
+        const scroller = this.scroller()?.nativeElement as HTMLElement | undefined;
+        const titles = this.titleRow()?.nativeElement as HTMLElement | undefined;
+        if (!scroller || !this.frozenEdges().length) return this.frozenRoom.set(null);
+        if (!titles) this.renderedRows();
+        const row = titles ?? scroller.querySelector('.gog-table__row');
+        if (!row) return this.frozenRoom.set(null);
+
+        const viewport = scroller.querySelector('.gog-scroll__viewport')!;
+        const cells = Array.from(row.children);
+        const measure = () => {
+          this.frozenRoom.set({
+            widths: cells.map((cell) => cell.getBoundingClientRect().width),
+            room: viewport.clientWidth,
+          });
+          this.measureUnder(viewport);
+        };
+        measure();
+        if (typeof ResizeObserver === 'undefined') return;
+        const observer = new ResizeObserver(measure);
+        [viewport, ...cells].forEach((element) => observer.observe(element));
+        onCleanup(() => observer.disconnect());
+      },
+    });
+    /* What takes the focus is scrolled into sight beside the held columns, and not under them. */
+    afterRenderEffect({
+      write: (onCleanup) => {
+        const { start, end } = this.pins();
+        const viewport = (
+          this.scroller()?.nativeElement as HTMLElement | undefined
+        )?.querySelector<HTMLElement>('.gog-scroll__viewport');
+        if (!viewport || !(start + end)) return;
+        viewport.style.scrollPaddingInline = `${start}px ${end}px`;
+        onCleanup(() => (viewport.style.scrollPaddingInline = ''));
+      },
+    });
+
+    /*
      * `gogPageChange` for user navigation and clamps, but *not* for the reset that follows a new
      * sort: `currentPage` snapping back to 1 there is part of the sort, and a lazy consumer
      * refetching from both events would fire two requests for one user action. Detected by the
@@ -2022,9 +2115,10 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     return (col.headerTemplate()?.templateRef as TemplateRef<unknown> | undefined) ?? null;
   }
 
-  protected cellClass(col: GogColumn, row: T, index: number): string {
+  protected cellClass(col: GogColumn, row: T, index: number, held?: string): string {
     const cellClass = col.cellClass();
-    return typeof cellClass === 'function' ? cellClass(row, index) : cellClass;
+    const own = typeof cellClass === 'function' ? cellClass(row, index) : cellClass;
+    return held ? `${held} ${own}` : own;
   }
 
   /** Context for a `gogColumnBody` template — see `GogColumnBodyContext`. */

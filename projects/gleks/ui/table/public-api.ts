@@ -31,6 +31,7 @@ export type {
 } from './column';
 export { GogTableComponent, TableComponent } from './table.component';
 export type { GogTableExpandMode, GogTableGroupDisplay } from './table.component';
+export type { GogColumnFrozen } from './frozen-columns';
 export type { GogColumnWidths, GogTableResizeMode } from './column-resize';
 export { GogTableDirective } from './table.directive';
 export type {

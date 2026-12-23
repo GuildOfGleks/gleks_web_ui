@@ -29,6 +29,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   fit, up to the number given, and the label goes above its value where there is no room beside it. A missing value is a dash,
   read as `labels.notSpecified`; `loading` keeps the labels. In the root and in `@guildofgleks/ui/descriptions`.
 - **`fill` on `gog-scroll`**: the content is as tall as the viewport, so a child with `height: 100%` fills it.
+- **`frozen` on `gog-column`**: the column stays at the start of the table while the rest scrolls sideways, or at the end with `frozen="end"`.
+  The checkbox and the row number stay with the first one. Where a table is too narrow to leave half of its width to the other columns, nothing
+  is held. With `--gog-table-frozen-edge-size` and `--gog-table-frozen-edge-color`.
 - **`gogDropdownFilterEnd`** on `gog-select` and `gog-multiselect`: controls of your own after the search box, a button that sorts the
   options, say. With `--gog-select-filter-gap` and `--gog-multiselect-filter-gap`.
 
@@ -41,6 +44,9 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 - `gog-scroll` under `dir="rtl"`: the horizontal thumb was drawn outside its track, and `gogReachEnd` did not fire for the
   horizontal axis.
+- `gog-table`: `virtualize` with a `maxHeight` in `rem` or `vh` failed to hydrate with `NG0502` after server rendering, in a window of another
+  height than the server assumed.
+- `gog-table`: `showColumnFilters` or a `filter` with columns written in an `@for` threw `NG0950`.
 - `gog-alert`: a text that changed while the alert stayed was not announced, and a screen reader could still read the old one. It is
   announced once it has settled.
 - A dialog and a drawer with no `title`: the close button stood at the start of the header.

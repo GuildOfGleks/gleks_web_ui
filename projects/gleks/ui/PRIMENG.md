@@ -122,7 +122,8 @@ What a table is made of:
 | `[contextMenu]`                                           | `[gogContextMenu]` with `[gogContextMenuResolve]="table.rowOf"`                               |
 | `(onLazyLoad)`                                            | `lazy` with `(gogSortChange)`, `(gogPageChange)`, `(pageSizeChange)`; see [Recipes](#recipes) |
 | `[class]`, `[style]` on the `<tr>`                        | `rowClass`, `rowStyle`: functions of the row                                                  |
-| editing in place, frozen columns, `exportCSV()`           | none; editing is a [recipe](#recipes)                                                         |
+| `pFrozenColumn`, `alignFrozen="right"`                    | `frozen` on the `gog-column`, `frozen="end"`                                                  |
+| editing in place, `exportCSV()`                           | none; editing is a [recipe](#recipes)                                                         |
 
 ### Surfaces, overlays and navigation
 

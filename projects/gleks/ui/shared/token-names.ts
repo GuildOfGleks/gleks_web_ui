@@ -1959,6 +1959,8 @@ export type GogTokenName =
   | '--gog-table-font-family'
   | '--gog-table-footer-gap'
   | '--gog-table-footer-min-height'
+  | '--gog-table-frozen-edge-color'
+  | '--gog-table-frozen-edge-size'
   | '--gog-table-gap'
   | '--gog-table-group-bg'
   | '--gog-table-header-bg'
@@ -4801,6 +4803,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-table-font-family',
       '--gog-table-footer-gap',
       '--gog-table-footer-min-height',
+      '--gog-table-frozen-edge-color',
+      '--gog-table-frozen-edge-size',
       '--gog-table-gap',
       '--gog-table-group-bg',
       '--gog-table-header-bg',

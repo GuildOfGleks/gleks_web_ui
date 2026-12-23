@@ -410,6 +410,55 @@
       </ng-template>
     </gog-table>
 
+    <h3>frozen columns</h3>
+    <p class="table-page__note">
+      <code>frozen</code> holds a column at the start and <code>frozen="end"</code> at the end while
+      the rest scrolls sideways; "Component" is declared second here. The checkbox and the row
+      number are held with it. A shadow marks the side something has gone under, and in a table too
+      narrow to leave half of its width to the other columns nothing is held.
+    </p>
+    <div class="table-page__actions">
+      <button type="button" (click)="nameFrozen.set(!nameFrozen())">
+        [frozen]="{{ nameFrozen() }}" on "Component"
+      </button>
+    </div>
+    <gog-table
+      id="frozen-demo"
+      [value]="tallRows"
+      size="sm"
+      ariaLabel="Frozen columns"
+      maxHeight="280px"
+      [stickyHeader]="true"
+      [showColumnFilters]="true"
+      [striped]="true"
+      [interactiveRows]="true"
+      selectionMode="multiple"
+      [(selection)]="frozenSelection"
+    >
+      <gog-column field="status" header="Status" minWidth="180px" [sortable]="true" />
+      <gog-column
+        field="component"
+        header="Component"
+        width="200px"
+        [sortable]="true"
+        [frozen]="nameFrozen()"
+      />
+      <gog-column field="owner" header="Owner" minWidth="180px" />
+      <gog-column field="updated" header="Updated" minWidth="180px" />
+      @for (month of months; track month) {
+        <gog-column [field]="month" [header]="month" minWidth="180px" [filterable]="false">
+          <ng-template gogColumnBody let-index="index">{{
+            (index + 1) * month.length
+          }}</ng-template>
+        </gog-column>
+      }
+      <gog-column field="actions" header="Actions" width="120px" frozen="end" [filterable]="false">
+        <ng-template gogColumnBody>
+          <gog-button size="xsm" variant="ghost">Open</gog-button>
+        </ng-template>
+      </gog-column>
+    </gog-table>
+
     <h3>resizable columns</h3>
     <p class="table-page__note">
       Drag a header's edge, or Tab to it and use the arrow keys: Shift for a larger step, Home for

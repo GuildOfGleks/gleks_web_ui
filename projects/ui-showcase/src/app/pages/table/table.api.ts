@@ -128,6 +128,7 @@ export const TABLE_API: readonly DocApi[] = [
       { name: 'width', type: 'string', default: "''" },
       { name: 'minWidth', type: 'string', default: "''" },
       { name: 'maxWidth', type: 'string', default: "''" },
+      { name: 'frozen', type: 'GogColumnFrozen', default: 'false' },
       { name: 'resizable', type: 'boolean', default: 'true' },
       { name: 'filterable', type: 'boolean', default: 'true' },
       { name: 'filterMatch', type: 'GogColumnFilterMatch | null', default: "'contains'" },

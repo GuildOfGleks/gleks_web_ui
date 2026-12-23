@@ -53,5 +53,7 @@ build.
   tokens, and `labels.notSpecified` on the Global Config page.
 - **`fill` on `gog-scroll`** (CHANGELOG 21.23.0, _Added_): the Scroll page's API table. The Splitter page, if it speaks of the browser's
   scrollbar in a pane.
+- **`frozen` on `gog-column`** (CHANGELOG 21.23.0, _Added_): the Table page's column inputs and an example, `GogColumnFrozen`, the two
+  `--gog-table-frozen-edge-*` tokens, and whatever says the table has no frozen columns: the FAQ, the comparison page.
 - **`gogDropdownFilterEnd`** (CHANGELOG 21.23.0, _Added_): the Select and Multiselect pages, and the two `-filter-gap` tokens.
 - **`gog-alert` announces a changed text** (CHANGELOG 21.23.0, _Fixed_): the Alert page, if it says the copy is taken once.

@@ -3711,14 +3711,15 @@ window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **74
 
 **Nested rows** are `rowChildren`, below.
 
-**Where `gog-table` stops.** No **frozen columns**, and no collapsing of **row groups**. `[lazy]="true"` keeps the
+**Where `gog-table` stops.** No collapsing of **row groups**, no editing in place. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
-neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
+neither substitutes for the other. If a request needs more, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
 
-`stickyHeader` is not any of them in disguise: it pins the header while rows scroll under it,
-which is the vertical axis. Freezing a first column against horizontal scroll is the thing that
-does not exist.
+**Frozen columns**, since 21.23.0: `frozen` on a `gog-column` holds it at the start of the table while the rest scrolls sideways, and
+`frozen="end"` at the end. A frozen column is drawn at its edge wherever it is declared; the checkbox, the row number and the expand button are
+held with the first one. In a table too narrow to leave half of its width to the other columns nothing is held. Give the
+columns a `width` or a `minWidth`, or there is nothing to scroll. `stickyHeader` is the other axis and works with it.
 
 **`stickyHeader` needs `maxHeight`** (both since 21.6.0 for the pairing). A sticky element
 resolves against its nearest scroll container, and the table wraps itself in a `gog-scroll`;
@@ -3760,6 +3761,7 @@ Columns are declared as **projected `gog-column` children**, not an input array:
 | `header`                        | `string`                                       | `''`                 |
 | `sortable`                      | `boolean`                                      | `false`              |
 | `width`, `minWidth`, `maxWidth` | `string`, any CSS length                       | `''`                 |
+| `frozen`                        | `GogColumnFrozen`: `'start' \| 'end' \| false` | `false`              |
 | `align`                         | `GogColumnAlign`: `'start'\|'center'\|'end'`   | `'start'`            |
 | `cellClass`                     | `string \| (row, index) => string`             | `''`                 |
 | `comparator`                    | `((a: unknown, b: unknown) => number) \| null` | `null`               |

@@ -25,6 +25,8 @@
       [class.gog-table--auto-layout]="!fullWidth() && !hasSetWidths()"
       [class.gog-table--in-frame]="maxHeight()"
       [class.gog-table--reordering]="reordering()"
+      [class.gog-table--under-start]="pins().start && scrolledUnder().start"
+      [class.gog-table--under-end]="pins().end && scrolledUnder().end"
       [style.width]="tableWidth()"
       [style.min-width]="tableMinWidth()"
       [attr.aria-rowcount]="ariaRowCount()"
@@ -82,10 +84,23 @@
           <tr #titleRow class="gog-table__title-row">
             <!-- A td: the column of buttons has no title, and an empty header cell is a nameless one. -->
             @if (detailSlot()) {
-              <td class="gog-table__th gog-table__th--expand"></td>
+              @let pin = pins().cells[0];
+              <td
+                class="gog-table__th gog-table__th--expand"
+                [class]="pin?.classes"
+                [style.inset-inline-start]="pin?.start"
+                [style.inset-inline-end]="pin?.end"
+              ></td>
             }
             @if (hasSelectionColumn()) {
-              <th class="gog-table__th gog-table__th--select" scope="col">
+              @let pin = pins().cells[detailSlot() ? 1 : 0];
+              <th
+                class="gog-table__th gog-table__th--select"
+                scope="col"
+                [class]="pin?.classes"
+                [style.inset-inline-start]="pin?.start"
+                [style.inset-inline-end]="pin?.end"
+              >
                 <!--
                 Only `multiple` gets a select-all: in `single` mode there is nothing to select
                 all of, and a checkbox that can only ever check one row is a lie.
@@ -102,7 +117,16 @@
               </th>
             }
             @if (showRowNumbers()) {
-              <th class="gog-table__th gog-table__th--num" scope="col">#</th>
+              @let pin = pins().cells[leadCells() - 1];
+              <th
+                class="gog-table__th gog-table__th--num"
+                scope="col"
+                [class]="pin?.classes"
+                [style.inset-inline-start]="pin?.start"
+                [style.inset-inline-end]="pin?.end"
+              >
+                #
+              </th>
             }
             @for (col of orderedColumns(); track col.field()) {
               <!--
@@ -111,9 +135,13 @@
               than a focusable header that happens to sort. The button's hit area is stretched over
               the whole cell (`::after`), so a press on the cell's padding still sorts.
             -->
+              @let pin = pins().cells[leadCells() + $index];
               <th
                 class="gog-table__th"
                 scope="col"
+                [class]="pin?.classes"
+                [style.inset-inline-start]="pin?.start"
+                [style.inset-inline-end]="pin?.end"
                 [class.gog-table__th--sortable]="col.sortable() && !loading()"
                 [class.gog-table__th--sorted]="getSortDirection(col.field())"
                 [class.gog-table__cell--center]="col.align() === 'center'"
@@ -173,16 +201,44 @@
           @if (hasFilterRow()) {
             <tr class="gog-table__filter-row">
               @if (detailSlot()) {
-                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
+                @let pin = pins().cells[0];
+                <td
+                  class="gog-table__filter-cell"
+                  [style.top.px]="filterRowTop()"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                ></td>
               }
               @if (hasSelectionColumn()) {
-                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
+                @let pin = pins().cells[detailSlot() ? 1 : 0];
+                <td
+                  class="gog-table__filter-cell"
+                  [style.top.px]="filterRowTop()"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                ></td>
               }
               @if (showRowNumbers()) {
-                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()"></td>
+                @let pin = pins().cells[leadCells() - 1];
+                <td
+                  class="gog-table__filter-cell"
+                  [style.top.px]="filterRowTop()"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                ></td>
               }
               @for (col of orderedColumns(); track col.field()) {
-                <td class="gog-table__filter-cell" [style.top.px]="filterRowTop()">
+                @let pin = pins().cells[leadCells() + $index];
+                <td
+                  class="gog-table__filter-cell"
+                  [style.top.px]="filterRowTop()"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                >
                   @if (col.filterTemplate(); as filter) {
                     <ng-container
                       *ngTemplateOutlet="filter.templateRef; context: filterContext(col)"
@@ -269,7 +325,13 @@
               (keydown)="onRowKeydown(row, rowIndexOf(i), $event)"
             >
               @if (detailSlot()) {
-                <td class="gog-table__td gog-table__td--expand">
+                @let pin = pins().cells[0];
+                <td
+                  class="gog-table__td gog-table__td--expand"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                >
                   @if (canExpand(row)) {
                     <button
                       type="button"
@@ -284,7 +346,13 @@
                 </td>
               }
               @if (hasSelectionColumn()) {
-                <td class="gog-table__td gog-table__td--select">
+                @let pin = pins().cells[detailSlot() ? 1 : 0];
+                <td
+                  class="gog-table__td gog-table__td--select"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                >
                   <!--
                     `$event.stopPropagation()` so ticking the box does not also count as a row
                     click: with `interactiveRows` those are two different intents, and firing both
@@ -300,16 +368,25 @@
                 </td>
               }
               @if (showRowNumbers()) {
-                <td class="gog-table__td gog-table__td--num">
+                @let pin = pins().cells[leadCells() - 1];
+                <td
+                  class="gog-table__td gog-table__td--num"
+                  [class]="pin?.classes"
+                  [style.inset-inline-start]="pin?.start"
+                  [style.inset-inline-end]="pin?.end"
+                >
                   <ng-container *ngTemplateOutlet="selectedState; context: { $implicit: row }" />
                   {{ rowNumber(rowIndexOf(i)) }}
                 </td>
               }
               @for (col of orderedColumns(); track col.field()) {
                 @if (col.field() !== spanField() || run) {
+                  @let pin = pins().cells[leadCells() + $index];
                   <td
                     class="gog-table__td"
-                    [class]="cellClass(col, row, rowIndexOf(i))"
+                    [class]="cellClass(col, row, rowIndexOf(i), pin?.classes)"
+                    [style.inset-inline-start]="pin?.start"
+                    [style.inset-inline-end]="pin?.end"
                     [class.gog-table__td--group]="col.field() === spanField()"
                     [class.gog-table__td--group-last]="col.field() === spanField() && run?.last"
                     [class.gog-table__td--tree]="col.field() === treeField()"
