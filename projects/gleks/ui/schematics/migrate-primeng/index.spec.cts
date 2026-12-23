@@ -339,6 +339,54 @@ test('a table becomes columns, paired cell for cell', async () => {
   assert.match(ts, /import { GogColumn, GogColumnBodyDirective, GogTableComponent }/);
 });
 
+test('a frozen column stays frozen', async () => {
+  const frozen = (
+    head: string,
+    body = '<tr><td>{{ row.a }}</td></tr>',
+  ): Promise<{ html: string }> => migrate(table(head, body));
+  const cases: [string, RegExp][] = [
+    ['pFrozenColumn', / frozen \/>/],
+    ['pFrozenColumn alignFrozen="left"', / frozen \/>/],
+    ['pFrozenColumn alignFrozen="right"', / frozen="end" \/>/],
+    ['pFrozenColumn [frozen]="true"', / frozen \/>/],
+    ['pFrozenColumn [frozen]="kept"', / \[frozen\]="kept" \/>/],
+    [
+      'pFrozenColumn alignFrozen="right" [frozen]="kept"',
+      / \[frozen\]="\(kept\) \? 'end' : false" \/>/,
+    ],
+    [
+      'pFrozenColumn [alignFrozen]="side"',
+      / \[frozen\]="\(side\) === 'right' \? 'end' : 'start'" \/>/,
+    ],
+  ];
+  for (const [attrs, expected] of cases) {
+    const { html } = await frozen(`<th ${attrs}>A</th>`);
+    assert.match(html, expected, attrs);
+    assert.doesNotMatch(html, /pFrozenColumn|alignFrozen|TODO/, attrs);
+  }
+  assert.doesNotMatch((await frozen('<th pFrozenColumn [frozen]="false">A</th>')).html, /frozen/i);
+
+  // Said on the cell alone.
+  const { html } = await frozen(
+    '<th>A</th>',
+    '<tr><td pFrozenColumn alignFrozen="right">{{ row.a }}</td></tr>',
+  );
+  assert.match(html, /<gog-column field="a" header="A" frozen="end" \/>/);
+});
+
+test('a frozen column that would move is pointed out', async () => {
+  const three = async (...attrs: string[]): Promise<string> => {
+    const heads = attrs.map((attr, i) => `<th ${attr}>${i}</th>`).join('');
+    const cells = attrs.map((_, i) => `<td>{{ row.f${i} }}</td>`).join('');
+    return (await migrate(table(heads, `<tr>${cells}</tr>`))).html;
+  };
+  const right = 'pFrozenColumn alignFrozen="right"';
+  assert.doesNotMatch(await three('pFrozenColumn', '', right), /TODO/);
+  assert.doesNotMatch(await three('pFrozenColumn', 'pFrozenColumn', ''), /TODO/);
+  assert.match(await three('', 'pFrozenColumn', ''), /TODO\(gog-migrate\): .*check the order/);
+  assert.match(await three('', right, ''), /TODO\(gog-migrate\): .*check the order/);
+});
+
 test('the end of a column resize', async () => {
   const resized = (handler: string): Promise<{ html: string }> =>
     migrate(

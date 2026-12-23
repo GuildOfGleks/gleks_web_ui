@@ -32,6 +32,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 - **`frozen` on `gog-column`**: the column stays at the start of the table while the rest scrolls sideways, or at the end with `frozen="end"`.
   The checkbox and the row number stay with the first one. Where a table is too narrow to leave half of its width to the other columns, nothing
   is held. `reorderable` moves a header among the frozen columns or among the rest, and the heading of a group stays in sight. With `--gog-table-frozen-edge-size` and `--gog-table-frozen-edge-color`.
+- **`migrate-primeng` converts `pFrozenColumn`** with `alignFrozen` and `[frozen]`, which it used to drop. PrimeNG leaves a frozen column where it
+  is written, so one that would move to the edge is marked for you.
 - **`gogDropdownFilterEnd`** on `gog-select` and `gog-multiselect`: controls of your own after the search box, a button that sorts the
   options, say. With `--gog-select-filter-gap` and `--gog-multiselect-filter-gap`.
 

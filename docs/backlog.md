@@ -25,7 +25,6 @@ Both wait for the same thing: NVDA, JAWS and VoiceOver, each on its own platform
 
 ## Gaps — capability the library does not have
 
-- **Frozen columns in `gog-table`**: `docs/table-frozen-columns.md`, approved on 2026-12-23; its status table says how far it is.
 - **Row groups of `gog-table` cannot be collapsed.** `README.md` says so. Nobody has asked.
 - **A PDF viewer, a spreadsheet viewer and a text editor** (the owner's wish of 2026-12-23, planned for 21.24.0, in this order). The
   engines are other people's and the rest is ours: toolbar, themes, keyboard, labels. Each in an entry point of its own, with its engine

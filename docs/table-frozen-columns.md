@@ -78,7 +78,7 @@ Bound, it can change while the table is on the page, so an app can offer "freeze
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1   | `frozen`, the parts, offsets, layers, the row's colour, the shadow, the narrow screen, focus; with `stickyHeader`, selection, filters | ✅ 2026-12-23 |
 | 2   | Resizing and reordering with it, groups, tree, `virtualize`; a measurement of 10 000 rows with and without                            | ✅ 2026-12-23 |
-| 3   | `migrate-primeng` turns `pFrozenColumn` and `alignFrozen` into `frozen`; README, AGENTS, PRIMENG, the showcase, the changelog         | —             |
+| 3   | `migrate-primeng` turns `pFrozenColumn` and `alignFrozen` into `frozen`; README, AGENTS, PRIMENG, the showcase, the changelog         | ✅ 2026-12-23 |
 
 Done when: the table's specs, the checks and a browser run in Chrome, Firefox and WebKit pass, left to right and right to left, and a table with no
 frozen column renders the same DOM as before.
@@ -98,3 +98,6 @@ held cell stood against the one before it.
 - 10 000 rows, `virtualize`, eight columns of which two are held, in Chrome on the dev server, 120 frames each way, three runs of each:
   script time per frame scrolling down 6.7–8.6 ms with held columns and 7.8–8.2 ms without; sideways 4.6–4.7 and 4.6–4.8 ms. The median frame
   scrolling down was 16.7–18.0 ms with and 16.5–16.6 ms without.
+
+**Iteration 3, as it finished.** `[frozen]` with a condition and `[alignFrozen]` with an expression become one expression. PrimeNG leaves a
+frozen column where it is written, so where the converted one would move, the template gets a `TODO`.
