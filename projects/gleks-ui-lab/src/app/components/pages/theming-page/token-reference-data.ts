@@ -2311,6 +2311,61 @@ export const TOKEN_SECTIONS: TokenSection[] = [
     ],
   },
   {
+    id: 'timeline',
+    title: 'Timeline',
+    tokens: [
+      {
+        name: '--gog-timeline-font-family / -line-height',
+        description: 'The typeface, and the leading of the titles.',
+      },
+      {
+        name: '--gog-timeline-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size',
+        description: 'The text at each size. The mark follows it.',
+      },
+      {
+        name: '--gog-timeline-gap / -event-gap / -day-gap',
+        description: 'The space beside the line, between events, and between days.',
+      },
+      {
+        name: '--gog-timeline-marker-ratio / -dot-ratio',
+        description: 'The mark with an icon and the dot, as a share of the font size.',
+      },
+      {
+        name: '--gog-timeline-marker-border-width / -marker-border-color',
+        description: 'The ring that keeps a mark visible where its colour is pale.',
+      },
+      { name: '--gog-timeline-line-thickness / -line-color', description: 'The line.' },
+      {
+        name: '--gog-timeline-title-color / -title-font-weight / -description-color / -description-line-height',
+        description: 'The title, and the description under it.',
+      },
+      {
+        name: '--gog-timeline-time-color / -time-font-size / -time-line-height',
+        description: 'The time.',
+      },
+      {
+        name: '--gog-timeline-time-width',
+        description: 'The time’s column with timePosition="beside".',
+      },
+      {
+        name: '--gog-timeline-placeholder-time-width',
+        description: 'The placeholder of a time while loading.',
+      },
+      {
+        name: '--gog-timeline-day-color / -day-font-weight',
+        description: 'The heading of a day, with groupByDay.',
+      },
+      {
+        name: '--gog-timeline-accent-bg / -success-bg / -danger-bg / -warning-bg / -info-bg',
+        description: 'The mark, per variant.',
+      },
+      {
+        name: '--gog-timeline-accent-color / -success-color / -danger-color / -warning-color / -info-color',
+        description: 'The icon in the mark, per variant.',
+      },
+    ],
+  },
+  {
     id: 'toast',
     title: 'Toast',
     tokens: [

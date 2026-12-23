@@ -1,0 +1,9 @@
+<gog-timeline groupByDay timeZone="UTC" [events]="audit" eventDate="modifiedAt">
+  <ng-template gogTimelineMarker let-record [gogTimelineMarkerTypeOf]="audit">
+    <gog-avatar size="xsm" [name]="record.author" />
+  </ng-template>
+  <ng-template gogTimelineEvent let-record [gogTimelineEventTypeOf]="audit">
+    <strong>{{ record.field }}</strong> was <del>{{ record.was }}</del
+    >, became <ins>{{ record.became }}</ins>
+  </ng-template>
+</gog-timeline>

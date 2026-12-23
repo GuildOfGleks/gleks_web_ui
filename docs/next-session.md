@@ -1,7 +1,6 @@
 # Where to start
 
-**Branch `master`, 21.21.0 released and in the lab, last session 2026-12-23.** 21.22.0 is open (planned): `gog-timeline`,
-and corrections to the package's documents.
+**Branch `master`, 21.22.0 released and in the lab, last session 2026-12-23.** 21.23.0 is the branch `gantt`.
 `docs/primeng-migration.md` is where the released work was planned; its status table is the authority.
 
 ## Before phase 5: the owner's feedback of 2026-12-17
@@ -23,9 +22,8 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-`gog-gantt` (`docs/gantt.md`, approved 2026-12-23 for 21.23.0): its status table says what is left. Its code stays on the
-branch `gantt` until 21.22.0 is published, so that release cannot carry half of it. Then `gog-descriptions`
-(`docs/component-proposals.md`), which needs a plan first. `gog-timeline` is built.
+Merge the branch `gantt`, which is 21.23.0: 21.22.0 is published, so nothing holds it any longer. Its own copy of this file
+says what is left, and replaces this one.
 
 ## Done on the branch
 

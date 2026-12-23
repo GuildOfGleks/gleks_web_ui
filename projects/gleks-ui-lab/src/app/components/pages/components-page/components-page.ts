@@ -58,6 +58,7 @@ export const COMPONENT_BLURBS: Readonly<Record<string, string>> = {
   ripple: 'Press feedback for anything you can click.',
   skeleton: 'The shape of content that is still loading.',
   table: 'Sortable, paginated, selectable — and virtualized when it is long.',
+  timeline: 'What happened, in order: a history or an audit log.',
   tag: 'A short status label in a severity colour.',
   accordion: 'Stacked sections that open one or several at a time.',
   breadcrumbs: 'Where this page sits, and the way back up.',

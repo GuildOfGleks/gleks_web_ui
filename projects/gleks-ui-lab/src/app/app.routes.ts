@@ -138,6 +138,13 @@ export const routes: Routes = [
       import('./components/pages/rating-doc-page/rating-doc-page').then((m) => m.RatingDocPage),
   },
   {
+    path: 'components/timeline',
+    loadComponent: () =>
+      import('./components/pages/timeline-doc-page/timeline-doc-page').then(
+        (m) => m.TimelineDocPage,
+      ),
+  },
+  {
     path: 'components/empty-state',
     loadComponent: () =>
       import('./components/pages/empty-state-doc-page/empty-state-doc-page').then(

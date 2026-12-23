@@ -90,7 +90,7 @@ weight.
       `
 Just what you import. Every component is standalone and the package sets \`"sideEffects":
 false\`, so a production bundler tree-shakes out anything you don't reference — importing
-\`GogButtonComponent\` alone doesn't pull in the other 55 components.
+\`GogButtonComponent\` alone doesn't pull in the other 56 components.
 
 **It also splits by route**, since 21.20.0. A component used only behind a lazy route ships in that
 route's chunk, whether you import it from the root or from its own entry point
@@ -280,13 +280,13 @@ own custom CSS can use to follow the same rule.
     item(
       'How much does it add to my bundle?',
       `
-The whole library — 56 components plus the \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
-directives — is **282.2 KB gzipped** of JavaScript, plus a 41.3 KB gzipped stylesheet that
+The whole library — 57 components plus the \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
+directives — is **285.8 KB gzipped** of JavaScript, plus a 41.8 KB gzipped stylesheet that
 carries every theming token. An app using a handful
 of components pays a fraction of the first number, since the rest is tree-shaken; the stylesheet
 is loaded whole either way. For a like-for-like figure, button, select, dialog and table gzip to
 **144.7 KB** here, more than half of it the table, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
-Angular 21 — all measured on 2026-12-22, with the commands to re-measure them on the
+Angular 21 — all measured on 2026-12-22 and 23, with the commands to re-measure them on the
 [full technical comparison](/general/compare-full).
 `,
     ),

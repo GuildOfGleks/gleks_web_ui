@@ -57,6 +57,7 @@ import {
   GogTagComponent,
   GogTextareaComponent,
   GogToastComponent,
+  GogTimelineComponent,
   GogToggleComponent,
   GogTooltipDirective,
   type GogDropdownOption,
@@ -86,6 +87,7 @@ import {
   PREVIEW_SCROLL_LINES,
   PREVIEW_SELECT_OPTIONS,
   PREVIEW_TABLE_ROWS,
+  PREVIEW_TIMELINE_EVENTS,
   PREVIEW_TOAST,
 } from './preview-fixtures';
 
@@ -156,6 +158,7 @@ interface FoundationGroupView {
     GogTagComponent,
     GogTextareaComponent,
     GogToastComponent,
+    GogTimelineComponent,
     GogToggleComponent,
     GogTooltipDirective,
     GogButtonDirective,
@@ -284,6 +287,7 @@ export class ThemeGeneratorPage {
   protected readonly radioOptions = PREVIEW_RADIO_OPTIONS;
   protected readonly tableRows = PREVIEW_TABLE_ROWS;
   protected readonly scrollPreviewLines = PREVIEW_SCROLL_LINES;
+  protected readonly previewEvents = PREVIEW_TIMELINE_EVENTS;
   protected readonly previewToast = PREVIEW_TOAST;
   protected readonly stepperSteps: readonly GogStep[] = [
     { label: 'Account', state: 'complete' },

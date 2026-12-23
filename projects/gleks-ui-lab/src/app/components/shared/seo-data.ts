@@ -238,6 +238,11 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
     'An Angular star rating drawn over native radios — one tab stop, arrow keys, named stars — with ' +
       'a clearable option, forms support, and a read-only score shown to the nearest half.',
   ),
+  'components/timeline': component(
+    'Timeline',
+    'An Angular timeline for an order history or an audit log: your own objects, a heading per day, ' +
+      'times in your locale and time zone, and templates for the mark and the content.',
+  ),
   'components/empty-state': component(
     'Empty State',
     'An Angular empty state that a screen reader actually hears: announced when it appears and ' +

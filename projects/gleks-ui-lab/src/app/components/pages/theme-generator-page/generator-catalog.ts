@@ -59,6 +59,7 @@ export const GENERATOR_COMPONENTS: readonly GeneratorComponentDef[] = [
   { id: 'tabs', label: 'Tabs', prefixes: ['--gog-tabs-'] },
   { id: 'tag', label: 'Tag', prefixes: ['--gog-tag-'] },
   { id: 'textarea', label: 'Text Area', prefixes: ['--gog-textarea-'] },
+  { id: 'timeline', label: 'Timeline', prefixes: ['--gog-timeline-'] },
   { id: 'toast', label: 'Toast', prefixes: ['--gog-toast-'] },
   { id: 'toggle', label: 'Toggle', prefixes: ['--gog-toggle-'] },
   { id: 'tooltip', label: 'Tooltip', prefixes: ['--gog-tooltip-'] },

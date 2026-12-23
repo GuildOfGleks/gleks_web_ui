@@ -159,6 +159,10 @@ export const GLOBAL_CONFIG_BY_COMPONENT: Readonly<Record<string, readonly Global
     { key: 'labels.ratingStar', note: 'a formatter: (value, max) => string, each star’s name' },
     { key: 'labels.ratingValue', note: 'a formatter: (value, max) => string, the read-only name' },
   ],
+  timeline: [
+    { key: 'datepicker.locale', note: 'shared with the date components' },
+    { key: 'datepicker.timeZone', note: 'the days are read there too' },
+  ],
   'context-menu': [{ key: 'ripple.enabled', note: 'on menu items' }],
   mask: [],
   popover: [],

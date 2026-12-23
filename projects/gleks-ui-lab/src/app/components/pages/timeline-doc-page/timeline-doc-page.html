@@ -1,0 +1,190 @@
+<div class="timeline-doc">
+  <header class="timeline-doc__hero">
+    <p class="timeline-doc__eyebrow">gog-timeline</p>
+    <h1 class="timeline-doc__title font-heading">Timeline <app-since version="21.22.0" /></h1>
+    <p class="timeline-doc__lead">
+      What happened, in order: the history of an order, an audit log. It reads your own objects
+      through accessors, writes the time in your app's locale and time zone, and draws the events in
+      the order you give them. For bookings along the hours of a day, see the timeline view of the
+      <a routerLink="/components/scheduler">Scheduler</a>.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+
+    <p class="doc-section__intro">
+      Objects with a <code>title</code>, a <code>date</code> and, if you like, a
+      <code>description</code>, <code>variant</code> and <code>icon</code> need no more than
+      <code>events</code>:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.timelineOverview"
+        layout="block"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A heading per day: <code>groupByDay</code></h3>
+      <p class="demo-card__meta">
+        The date is said once, over the events of that day, and only the hour stands beside each.
+        The events are drawn in the order given, so an array that is not sorted shows a day twice.
+      </p>
+      <app-demo
+        [component]="examples.groupByDay"
+        [source]="sources.timelineGroupByDay"
+        layout="block"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">The time in a column: <code>timePosition="beside"</code></h3>
+      <p class="demo-card__meta">
+        The date and the hour stand before the line, on two lines. It takes width, so prefer the
+        default on a phone.
+      </p>
+      <app-demo [component]="examples.beside" [source]="sources.timelineBeside" layout="block" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Your own field names</h3>
+      <p class="demo-card__meta">
+        Every field is read through an accessor: a property name, or a function when the text has to
+        be put together. This is an audit log as the server returns it.
+      </p>
+      <app-demo
+        [component]="examples.accessors"
+        [source]="sources.timelineAccessors"
+        layout="block"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Your own mark and content</h3>
+      <p class="demo-card__meta">
+        <code>gogTimelineMarker</code> replaces the mark and <code>gogTimelineEvent</code> the title
+        and description; the time stays the timeline’s. Bind your array to
+        <code>gogTimelineEventTypeOf</code> and the template knows its type.
+      </p>
+      <app-demo [component]="examples.slots" [source]="sources.timelineSlots" layout="block" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Colours and icons</h3>
+      <p class="demo-card__meta">
+        <code>variant</code> colours the mark and <code>icon</code> is drawn in it; without one it
+        is a dot. These events have no date, so no time is drawn.
+      </p>
+      <app-demo
+        [component]="examples.variants"
+        [source]="sources.timelineVariants"
+        layout="block"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">
+        The mark grows with the text, and the first line of an event stays centred on it.
+      </p>
+      <app-demo [component]="examples.sizes" [source]="sources.timelineSizes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Loading</h3>
+      <p class="demo-card__meta">
+        Placeholder rows in place of the events: as many as there are events, or three when there
+        are none yet. It is for the first load; for a longer history append to
+        <code>events</code> from a button below.
+      </p>
+      <app-demo [component]="examples.loading" [source]="sources.timelineLoading" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Time zones and locales</h3>
+      <p class="demo-card__meta">
+        The hour and the day an event belongs to are both read in <code>timeZone</code>: these two
+        are on the same day in UTC, and on two days in Tokyo.
+      </p>
+      <app-demo
+        [component]="examples.timeZone"
+        [source]="sources.timelineTimeZone"
+        layout="fields"
+      />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="server-rendering" class="doc-section__title font-heading">Server rendering</h2>
+    <p class="doc-section__intro">
+      Set <code>timeZone</code>, or <code>GOG_CONFIG.datepicker.timeZone</code> for the whole app.
+      Unset, the server writes the times of its own zone and the browser those of the reader's.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">An ordered list, with nothing in it to focus but what you add.</p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The list</strong> is named by <code>ariaLabel</code>. With
+        <code>groupByDay</code> it is one list per day, each named by its date, in a group with that
+        name.
+      </li>
+      <li>
+        <strong>The title says what happened.</strong> The built-in mark is hidden from assistive
+        tech, so write "Payment failed", not "Payment" beside a red mark.
+      </li>
+      <li>
+        <strong>A mark of your own is not hidden</strong>, since an avatar's name is worth hearing.
+        Put <code>aria-hidden="true"</code> on one that is only decoration.
+      </li>
+      <li>
+        <strong>The time</strong> is a <code>&lt;time&gt;</code> with the exact instant in its
+        <code>datetime</code>.
+      </li>
+      <li>
+        <strong>Loading</strong> sets <code>aria-busy</code>, and the placeholders are hidden.
+      </li>
+      <li>
+        <strong>With no events it draws nothing.</strong> Use an
+        <a routerLink="/components/empty-state">Empty State</a> to say so.
+      </li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-timeline inputs</h3>
+    <app-api-table [rows]="timelineInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <p class="doc-section__intro">
+      Both go on an <code>&lt;ng-template&gt;</code>. The context has your object as
+      <code>$implicit</code> and <code>event</code>, with <code>title</code>,
+      <code>description</code>, <code>date</code>, <code>time</code> and <code>index</code>.
+    </p>
+    <app-api-table [rows]="timelineSlots" kind="slots" />
+  </section>
+
+  <app-global-config-note component="timeline" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Every CSS custom property the timeline paints with. Override any of them — on a single
+      instance, a subtree, or a theme — to restyle it. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

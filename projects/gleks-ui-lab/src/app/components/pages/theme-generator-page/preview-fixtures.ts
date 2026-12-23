@@ -38,6 +38,12 @@ export const PREVIEW_SCROLL_LINES: string[] = [
   'Line six — the themed thumb should be visible by now.',
 ];
 
+export const PREVIEW_TIMELINE_EVENTS = [
+  { title: 'Order placed', date: '2026-12-21T08:12:00Z' },
+  { title: 'Payment received', date: '2026-12-21T08:13:00Z', variant: 'success', icon: 'check' },
+  { title: 'Label rejected', date: '2026-12-22T13:40:00Z', variant: 'danger', icon: 'close' },
+] as const;
+
 export const PREVIEW_TOAST: Toast = {
   id: 'preview',
   message: 'Saved successfully',
