@@ -31,6 +31,7 @@ import {
 import { GogButtonDirective } from '@guildofgleks/ui/button';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogMenuTriggerDirective } from '@guildofgleks/ui/menu';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 /**
  * One entry of a `gog-menubar`, on the consumer's own `<button>` or `<a>`. With `gogMenuTrigger` on
@@ -110,7 +111,7 @@ export class GogMenubarItemDirective {
  */
 @Component({
   selector: 'gog-menubar',
-  imports: [GogButtonDirective, GogIconComponent],
+  imports: [GogButtonDirective, GogIconComponent, GogScrollComponent],
   templateUrl: './menubar.component.html',
   styleUrl: './menubar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

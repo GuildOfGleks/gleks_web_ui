@@ -70,8 +70,8 @@ import { GogButtonComponent } from '@guildofgleks/ui';
 import { GogSelectComponent } from '@guildofgleks/ui/select';
 // Both paths work: every component also has its own entry point ('@guildofgleks/ui/select'), and
 // the root only re-exports them, so a component used behind a lazy route ships with that route
-// either way (since 21.20.0). Five are on their own entry point only, not the root:
-// '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer' and '/scheduler'.
+// either way (since 21.20.0). Seven are on their own entry point only, not the root:
+// '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer', '/scheduler', '/gantt' and '/chart'.
 
 @Component({
   imports: [GogButtonComponent, GogSelectComponent],
@@ -510,11 +510,11 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Form controls       | `gog-inputfield`, `gog-numberfield`, `gog-otp`, `gog-input-group`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-tree-select`, `gog-picklist`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
 | Actions             | `gog-button`, `gog-split-button`, `gog-chip`                                                                                                                                                                                                                                                                                           |
-| Data                | `gog-table` (+ `gog-column`), `gog-tree`, `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`                                                                                                                                                                                                                                     |
+| Data                | `gog-table` (+ `gog-column`), `gog-tree`, `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`, `gog-gantt`, `gog-chart` (+ `gog-chart-series`)                                                                                                                                                                                    |
 | Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-nav-menu` (+ `gog-nav-group` / `gogNavItem`), `gog-splitter` (+ `gog-splitter-pane`), `gog-stepper`                                                              |
 | Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-drawer`, `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-menubar` (+ `gogMenubarItem`), `gog-context-menu`, `gog-popover`, `gog-image-viewer`                                                           |
 | Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                                                                                                                |
-| Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`), `gog-carousel`, `gog-video-player`, `gog-timeline`                                                                                                                                                                                                                                    |
+| Content             | `gog-icon`, `gog-avatar` (+ `gog-avatar-group`), `gog-carousel`, `gog-video-player`, `gog-timeline`, `gog-descriptions` (+ `gog-description`)                                                                                                                                                                                          |
 
 **Directives:** `gogButton` (a link that looks like a button), `gogTooltip`, `gogBadge`,
 `gogRipple` (a press wash on any element), `gogCollapsibleTrigger`, `gogCollapsibleContent`,
@@ -539,10 +539,13 @@ A few things worth knowing before you reach for a workaround:
   you give a row or a cell has to be global**: those elements belong to the table, so your component's
   own stylesheet does not match them.
 
+  A column with `frozen` stays at the start of the table while the rest scrolls sideways, and with
+  `frozen="end"` at the end.
+
   Rows with nested ones are a tree in the same columns: `rowChildren="children"`, with `dataKey` set.
 
   **And here is where it stops, so you find out now rather than halfway in.** `gog-table` has no
-  **frozen columns** and no collapsing of **row groups**.
+  editing in place and no collapsing of **row groups**.
 
   It **does** virtualize, with `virtualize` — which needs `maxHeight` and `fullWidth`, and says so
   in a dev-mode warning if either is missing. That is the DOM half: `[lazy]="true"` keeps the fetch

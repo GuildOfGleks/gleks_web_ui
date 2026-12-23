@@ -201,17 +201,17 @@ export interface GogGlobalConfig {
      */
     virtualize?: boolean;
   };
-  /** `gog-numberfield`. */
+  /** `gog-numberfield` and `gog-chart`. */
   number?: {
     /** BCP 47 tag for the separators and the place of the currency. Unset, Angular's `LOCALE_ID`. */
     locale?: string;
   };
   /**
    * Applies to `gog-datepicker` and `gog-calendar`, and `locale`, `firstDayOfWeek` and `timeZone`
-   * to `gog-scheduler` as well, and `locale` and `timeZone` to `gog-timeline` — they are the app's
-   * calendar, not one widget's. Every field here is
-   * something an app sets once rather than per field — a locale and a date format repeated on every
-   * date input is exactly the boilerplate this config exists to remove.
+   * to `gog-scheduler` and `gog-gantt` as well, and `locale` and `timeZone` to `gog-timeline` — they
+   * are the app's calendar, not one widget's. Every field here is something an app sets once rather
+   * than per field — a locale and a date format repeated on every date input is exactly the
+   * boilerplate this config exists to remove.
    */
   datepicker?: {
     /** BCP-47 tag driving month and weekday names. */
@@ -477,6 +477,10 @@ export interface GogGlobalConfig {
     videoFullscreen?: string;
     videoExitFullscreen?: string;
     videoError?: string;
+    /** What a screen reader hears for a missing value in `gog-descriptions`, and what `gog-chart` writes for one. Default `'Not specified'`. */
+    notSpecified?: string;
+    /** `gog-chart` with no values to draw. Default `'No data'`. */
+    chartEmpty?: string;
     /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
     treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */
@@ -586,6 +590,70 @@ export interface GogGlobalConfig {
     cancel?: string;
     /** `gog-scheduler`'s loading bar, while `loading` is on. Default `'Loading events'`. */
     loadingEvents?: string;
+    /**
+     * `gog-gantt`'s toolbar and header. It shares `today`, `dayView`, `weekView` and `monthView` with
+     * the scheduler. Defaults: `'Quarter'`, `'All'`, `'Scale'`, `'Expand all'`, `'Collapse all'`,
+     * `'Task'`, `` (quarter) => `Q${quarter}` ``.
+     */
+    quarterView?: string;
+    fitView?: string;
+    ganttZooms?: string;
+    expandAll?: string;
+    collapseAll?: string;
+    ganttTask?: string;
+    quarter?: (quarter: number) => string;
+    /**
+     * What `gog-gantt` reads out: the heading of the bars' column, the divider beside the list, a bar's
+     * progress, a task with no dates (this one is drawn too), and the loading bar. Defaults:
+     * `'Schedule'`, `'Task list width'`, `` (percent) => `${percent}% done` ``, `'No dates'`, `'Loading
+     * tasks'`.
+     */
+    ganttDays?: string;
+    ganttList?: string;
+    ganttProgress?: (percent: number) => string;
+    ganttNoDates?: string;
+    /**
+     * What `gog-gantt` adds to a task's name for its links: the tasks it waits for, by the kind of link,
+     * and the ones after it. `tasks` is their titles as a list. Defaults: `'waits for …'` (`'FS'`),
+     * `'starts with …'` (`'SS'`), `'finishes with …'` (`'FF'`), `'finishes once … starts'` (`'SF'`);
+     * `'followed by …'`.
+     */
+    ganttWaitsFor?: (tasks: string, type: 'FS' | 'SS' | 'FF' | 'SF') => string;
+    ganttFollowedBy?: (tasks: string) => string;
+    /**
+     * `gog-gantt` when it can be changed: its menu, beside `moveEvent`, `resizeEvent` and `cancel`, which it
+     * shares with the scheduler. Defaults: `'Task actions'`, `'Change start'`, `'Change progress'`,
+     * `'Link to…'`, `` (task) => `Remove the link to "${task}"` ``, and the four kinds of link, `'Finish to
+     * start'` and so on.
+     */
+    ganttActions?: string;
+    ganttChangeStart?: string;
+    ganttChangeProgress?: string;
+    ganttLink?: string;
+    ganttUnlink?: (task: string) => string;
+    ganttLinkType?: (type: 'FS' | 'SS' | 'FF' | 'SF') => string;
+    /**
+     * The line over `gog-gantt` while a change from the menu is under way: what is changing and what it has come to
+     * (`value`: the days, or the percent; empty for a link), the keys, the names of the two step buttons,
+     * and the one that saves. Defaults: `'Moving "…": …'` and the like, `'Arrow keys, with Shift for more.
+     * Enter saves, Escape cancels.'`, `'Earlier'`/`'Later'` (`'Less'`/`'More'` for progress), `'Save'`.
+     */
+    ganttEditing?: (
+      task: string,
+      change: 'move' | 'start' | 'end' | 'progress' | 'link',
+      value: string,
+    ) => string;
+    ganttEditHint?: string;
+    ganttStep?: (change: 'move' | 'start' | 'end' | 'progress' | 'link', more: boolean) => string;
+    ganttSave?: string;
+    /**
+     * Beside a bar until the server answers, and what is announced when it has. Defaults: `'Saving'`,
+     * `` (task) => `${task}: saved` ``, `` (task) => `${task}: not saved, and put back` ``.
+     */
+    ganttSaving?: string;
+    ganttSaved?: (task: string) => string;
+    ganttNotSaved?: (task: string) => string;
+    loadingTasks?: string;
   };
   /**
    * Applies to `ThemeService`. Every field is off/neutral by default, so an app that configures

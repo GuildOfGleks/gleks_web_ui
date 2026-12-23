@@ -6,8 +6,12 @@ import {
   inject,
   input,
   booleanAttribute,
+  type OnInit,
+  signal,
 } from '@angular/core';
 import type { GogSize } from '@guildofgleks/ui/shared';
+
+import { frozenAttribute, type GogColumnFrozen } from './frozen-columns';
 
 /** Case-insensitive, numeric-aware (`"item2" < "item10"`) — the sensible default for text. */
 const defaultCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
@@ -266,7 +270,15 @@ export class GogRowGroupDirective<T = unknown> {
   // eslint-disable-next-line @angular-eslint/directive-selector -- see above
   selector: 'gog-column',
 })
-export class GogColumn {
+export class GogColumn implements OnInit {
+  /**
+   * Whether the inputs are set. A column from an `@for` is in the table's query before they are, and reading
+   * its `field` then throws.
+   *
+   * @internal
+   */
+  readonly ready = signal(false);
+
   /** Field name, or a dot-path into a nested property (e.g. `"address.city"`). */
   readonly field = input.required<string>();
   readonly header = input<string>('');
@@ -280,6 +292,12 @@ export class GogColumn {
   readonly minWidth = input<string>('');
   /** Max width, e.g. "300px" */
   readonly maxWidth = input<string>('');
+  /**
+   * Holds the column at the table's edge while the rest scrolls sideways: `'start'`, which the bare
+   * attribute means, or `'end'`. It is drawn at that edge wherever it is declared. Nothing is held in a
+   * table too narrow to leave half of its width to the other columns.
+   */
+  readonly frozen = input<GogColumnFrozen, unknown>(false, { transform: frozenAttribute });
   /** Whether the reader can drag this column's edge, in a table that is `resizable`. */
   readonly resizable = input(true, { transform: booleanAttribute });
   /**
@@ -309,4 +327,8 @@ export class GogColumn {
   readonly bodyTemplate = contentChild(GogColumnBodyDirective, { descendants: false });
   readonly headerTemplate = contentChild(GogColumnHeaderDirective, { descendants: false });
   readonly filterTemplate = contentChild(GogColumnFilterDirective, { descendants: false });
+
+  ngOnInit(): void {
+    this.ready.set(true);
+  }
 }

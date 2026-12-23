@@ -1,0 +1,52 @@
+@use './ink';
+
+/* Nothing here is pressed: the chart asks which line is nearest, and bars under a line still answer for themselves. */
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gog-chart-lines__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The rows go the other way, and a path has no start and end to go by. */
+:host-context([dir='rtl']) .gog-chart-lines__drawing {
+  transform: scaleX(-1);
+}
+
+.gog-chart-lines__line,
+.gog-chart-lines__edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--gog-chart-series-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.gog-chart-lines__edge {
+  stroke: var(--gog-chart-bg);
+  stroke-width: calc(var(--gog-chart-series-width) + 2 * var(--gog-chart-bar-gap));
+}
+
+.gog-chart-lines__line--dashed {
+  stroke-dasharray: var(--gog-chart-series-dash);
+}
+
+.gog-chart-lines__area {
+  fill: var(--ink);
+  opacity: var(--gog-chart-area-opacity);
+}
+
+:host(.gog-chart-lines--stacked) .gog-chart-lines__area {
+  opacity: var(--gog-chart-stacked-area-opacity);
+}
+
+@include ink.dot;
+@include ink.inks;

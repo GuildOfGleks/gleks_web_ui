@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import {
+  GogButtonComponent,
   GogCheckboxComponent,
   GogEmptyStateComponent,
   GogInputfieldComponent,
@@ -85,6 +86,7 @@ interface A11yRow {
     GogRowGroupDirective,
     GogTableEmptyDirective,
     GogEmptyStateComponent,
+    GogButtonComponent,
     GogTableComponent,
     GogTableDirective,
     DocAttrs,
@@ -99,6 +101,10 @@ interface A11yRow {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TablePage {
+  protected readonly nameFrozen = signal(true);
+  protected readonly frozenSelection = signal<DemoRow[]>([]);
+  protected readonly months = ['January', 'February', 'March', 'April', 'May', 'June'];
+
   protected readonly rows = ROWS;
   protected readonly tallRows = TALL_ROWS;
   protected readonly manyRows = MANY_ROWS;

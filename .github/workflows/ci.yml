@@ -111,6 +111,11 @@ jobs:
       - name: OKLCH palette check
         run: npm run check:oklch
 
+      # `gog-chart`: every theme declares its series colours, they show on its ground, and neighbours
+      # stay two colours for a colour-blind reader.
+      - name: Chart palette check
+        run: npm run check:chart-palette
+
       # RTL guard. A `padding`/`margin` shorthand that sets the two horizontal sides
       # differently is physical, so it does not mirror under `dir="rtl"` — and because the
       # sidedness lives in a value's *position* rather than in a `left`/`right` keyword, no
@@ -118,6 +123,11 @@ jobs:
       # gutter for their trailing chrome on the opposite side from the chrome itself.
       - name: Logical-property check
         run: npm run check:logical-properties
+
+      # A scrollbar of the browser's own is the one strip of a component no token reaches. The rule was prose
+      # until 21.23.0, and two components had shipped without it.
+      - name: Native-scroll check
+        run: npm run check:native-scroll
 
       # The three global stylesheets land on elements the *consumer* owns, and Angular stamps
       # `[_ngcontent-…]` onto every rule in a component stylesheet — so an app's plainest

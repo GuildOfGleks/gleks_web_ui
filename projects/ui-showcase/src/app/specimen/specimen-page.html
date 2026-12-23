@@ -231,7 +231,7 @@
               </gog-inputfield>
               <gog-select
                 label="Country"
-                [options]="countries"
+                [options]="orderedCountries()"
                 [filter]="true"
                 [size]="size()"
                 [disabled]="disabled()"
@@ -252,6 +252,17 @@
                   let-label="label"
                 >
                   <code class="specimen__code">{{ option.id }}</code> {{ label }}
+                </ng-template>
+                <ng-template gogDropdownFilterEnd>
+                  <gog-button
+                    size="sm"
+                    variant="ghost"
+                    ariaLabel="From Z to A"
+                    [ariaPressed]="reversed()"
+                    (gogClick)="reversed.set(!reversed())"
+                  >
+                    <gog-icon name="sort" />
+                  </gog-button>
                 </ng-template>
                 <ng-template gogDropdownChevron><gog-icon name="chevron-down" /></ng-template>
               </gog-select>
@@ -275,12 +286,24 @@
               />
               <gog-multiselect
                 label="Languages"
-                [options]="languages"
+                [options]="orderedLanguages()"
                 [showControls]="true"
+                filter
                 [size]="size()"
                 [disabled]="disabled()"
                 [(value)]="spoken"
               >
+                <ng-template gogDropdownFilterEnd>
+                  <gog-button
+                    size="sm"
+                    variant="ghost"
+                    ariaLabel="From Z to A"
+                    [ariaPressed]="reversed()"
+                    (gogClick)="reversed.set(!reversed())"
+                  >
+                    <gog-icon name="sort" />
+                  </gog-button>
+                </ng-template>
                 <ng-template gogMultiselectClearIcon><gog-icon name="trash" /></ng-template>
               </gog-multiselect>
               <gog-datepicker
@@ -661,6 +684,33 @@
 
   <gog-card [size]="size()">
     <h3 gogCardHeader>Time off</h3>
+    <gog-gantt
+      ariaLabel="Warehouse move"
+      timeZone="UTC"
+      [tasks]="moves"
+      [size]="size()"
+      [loading]="busy()"
+    >
+      <gog-gantt-column field="lead" header="Lead">
+        <ng-template gogGanttCell let-value="value">{{ value }}</ng-template>
+      </gog-gantt-column>
+      <ng-template gogGanttBar let-move [gogGanttBarTypeOf]="moves">{{ move.lead }}</ng-template>
+      <ng-template gogGanttTooltip let-dates="dates">{{ dates }}</ng-template>
+    </gog-gantt>
+    <gog-gantt
+      ariaLabel="Warehouse move, all of it"
+      zoom="fit"
+      timeZone="UTC"
+      [tasks]="moves"
+      [size]="size()"
+      [loading]="busy()"
+    >
+      <gog-gantt-column field="title" header="Step">
+        <ng-template gogGanttCell let-value="value">{{ value }}</ng-template>
+      </gog-gantt-column>
+      <ng-template gogGanttBar let-move [gogGanttBarTypeOf]="moves">{{ move.lead }}</ng-template>
+      <ng-template gogGanttTooltip let-dates="dates">{{ dates }}</ng-template>
+    </gog-gantt>
     <gog-scheduler [events]="timeOff" [views]="['month', 'week']">
       <ng-template gogSchedulerEvent let-entry [gogSchedulerEventTypeOf]="timeOff">
         <gog-icon [name]="entry.icon" /> {{ entry.title }}
@@ -751,9 +801,15 @@
     </gog-nav-group>
   </gog-nav-menu>
   <gog-splitter class="specimen__split" orientation="vertical">
-    <gog-splitter-pane ariaLabel="Order" minSize="20%"
-      ><p class="specimen__muted">Order 1042, paid.</p></gog-splitter-pane
-    >
+    <gog-splitter-pane ariaLabel="Order" minSize="20%">
+      <gog-descriptions ariaLabel="Order 1042" [size]="size()" [loading]="busy()">
+        <gog-description label="Order" value="1042" />
+        <gog-description label="Status" value="Paid"
+          ><gog-tag [size]="size()" variant="success">Paid</gog-tag></gog-description
+        >
+        <gog-description label="Courier" [value]="null" />
+      </gog-descriptions>
+    </gog-splitter-pane>
     <gog-splitter-pane ariaLabel="History" minSize="20%"
       ><gog-timeline
         ariaLabel="Order 1042"
@@ -818,6 +874,34 @@
     [linear]="false"
     [(activeIndex)]="fulfilmentStep"
   />
+  <gog-chart ariaLabel="Orders by month" category="month" [data]="byMonth" [loading]="busy()">
+    <gog-chart-series value="paid" label="Paid" />
+    <gog-chart-series value="returned" label="Returned" />
+  </gog-chart>
+  <gog-chart
+    ariaLabel="Orders by month, together"
+    category="month"
+    [data]="byMonth"
+    [loading]="busy()"
+    horizontal
+    stacked
+  >
+    <gog-chart-series value="paid" label="Paid" />
+    <gog-chart-series value="returned" label="Returned" />
+  </gog-chart>
+  <gog-descriptions
+    ariaLabel="Order 1042, in columns"
+    [size]="size()"
+    [loading]="busy()"
+    dividers
+    [columns]="3"
+  >
+    <gog-description label="Order" value="1042" />
+    <gog-description label="Status" value="Paid"
+      ><gog-tag [size]="size()" variant="success">Paid</gog-tag></gog-description
+    >
+    <gog-description label="Courier" [value]="null" />
+  </gog-descriptions>
   <gog-timeline
     ariaLabel="Returns"
     timeZone="UTC"

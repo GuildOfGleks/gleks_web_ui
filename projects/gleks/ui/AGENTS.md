@@ -5,7 +5,7 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.22.0`** — the version of the
+Everything below reflects the library's actual source as of **`21.23.0`** — the version of the
 package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
@@ -407,7 +407,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `control`      | `size`, `errorDisplay`, `clearable`                                                   | `size`: button, `[gogButton]`, button-toggle-group, checkbox, toggle, radio-group, inputfield, textarea, select, multiselect, autocomplete, datepicker. `errorDisplay`: inputfield, textarea, select, multiselect, autocomplete, datepicker, radio-group, slider. `clearable`: inputfield, textarea, select, multiselect, autocomplete, datepicker. Not table/accordion/paginator (density, not form size), not spinner/skeleton/tag/chip. |
 | `dropdown`     | `appendToBody`, `direction`, `filter`, `filterPosition`, `virtualize`                 | `gog-select`, `gog-multiselect`. `gog-datepicker`/`gog-autocomplete` honour `appendToBody`/`direction` too (autocomplete has no `filter` box — it filters via the trigger's own text). `virtualize` reaches all three dropdowns; not `gog-table`.                                                                                                                                                                                          |
 | `floatLabel`   | `variant`, `showPlaceholder`                                                          | inputfield, textarea, select, multiselect, autocomplete, datepicker.                                                                                                                                                                                                                                                                                                                                                                       |
-| `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler`, `locale` and `timeZone` also `gog-timeline`.                                                                                                                                                                                                                                                                                             |
+| `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler` and `gog-gantt`, `locale` and `timeZone` also `gog-timeline`.                                                                                                                                                                                                                                                                             |
 | `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`, `showDropdownButton`                    | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `tooltip`      | `position`, `showDelay`, `hideDelay`                                                  | the `gogTooltip` directive.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `spinner`      | `component`, `variant`                                                                | every spinner the library draws — `gog-spinner`, `gog-spinner-overlay`, and the ones inside `gog-button`, `gog-autocomplete` and `gog-table`, which have no input of their own. `component` takes **your** component and renders it in place of the built-in look. The overlay honoured neither key until 21.10.0, and `gog-table` was simply never listed.                                                                                |
@@ -415,7 +415,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `button`       | `debounce`                                                                            | `gog-button`.                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `ripple`       | `enabled`                                                                             | the press ripple on `gog-button`, `[gogButton]`, `gog-button-toggle-group`, `gog-chip`, `gog-tabs`, `gog-accordion`, `gogCollapsibleTrigger`, `gogMenuItem` and the `gog-select`/`gog-multiselect`/`gog-autocomplete` options. **Off by default.** Each of those takes a `ripple` input that wins over it. Not the `gogRipple` directive — writing that attribute is already the per-element decision.                                     |
 | `inputfield`   | `showSpinButtons`                                                                     | `gog-inputfield`.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `number`       | `locale`                                                                              | `gog-numberfield` (since 21.21.0).                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `number`       | `locale`                                                                              | `gog-numberfield` (since 21.21.0), `gog-chart`.                                                                                                                                                                                                                                                                                                                                                                                            |
 | `textarea`     | `resize`                                                                              | `gog-textarea`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `table`        | `size`                                                                                | `gog-table`'s row density (since 21.21.0). Its own key: a table's `'lg'` default is not a control's `'md'`, so `control.size` does not reach it.                                                                                                                                                                                                                                                                                           |
 | `accordion`    | `size`                                                                                | `gog-accordion` (since 21.21.0), for the same reason.                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -423,7 +423,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `scheduler`    | `monthEventLimit`, `moreEventsAction`, `readonly`                                     | `gog-scheduler` (since 21.20.0). Its `locale`, `firstDayOfWeek` and `timeZone` come from `datepicker`.                                                                                                                                                                                                                                                                                                                                     |
 | `toast`        | `position`, `duration`                                                                | `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`, `attribute`  | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, `DialogService`, `ToastService`.                                                                                                                                                                                                                                      |
+| `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, gantt, chart, descriptions, `DialogService`, `ToastService`.                                                                                                                                                                                                          |
 
 Anything visual does **not** belong here — override the `--gog-*` token instead.
 
@@ -571,6 +571,45 @@ provideGogConfig({
     agendaView: 'Agenda',
     timelineView: 'Zeitachse', // these two views only when `views` lists them
     yearView: 'Jahr',
+    notSpecified: 'Keine Angabe', // a missing value in gog-chart, and in gog-descriptions for a screen reader
+    chartEmpty: 'Keine Werte', // gog-chart with nothing to draw; an instance's emptyText wins
+    // gog-gantt; its other scales are the scheduler's `dayView`, `weekView` and `monthView`
+    quarterView: 'Quartal',
+    fitView: 'Alles',
+    ganttZooms: 'Maßstab',
+    expandAll: 'Alle aufklappen',
+    collapseAll: 'Alle zuklappen',
+    ganttTask: 'Aufgabe',
+    quarter: (quarter) => `Q${quarter}`,
+    ganttDays: 'Zeitplan',
+    ganttList: 'Breite der Aufgabenliste',
+    ganttProgress: (percent) => `${percent} % erledigt`,
+    ganttNoDates: 'Ohne Termin',
+    ganttWaitsFor: (tasks, type) =>
+      ({
+        FS: `wartet auf ${tasks}`,
+        SS: `beginnt mit ${tasks}`,
+        FF: `endet mit ${tasks}`,
+        SF: `endet, sobald ${tasks} beginnt`,
+      })[type],
+    ganttFollowedBy: (tasks) => `danach ${tasks}`,
+    ganttActions: 'Aktionen für die Aufgabe',
+    ganttChangeStart: 'Beginn ändern',
+    ganttChangeProgress: 'Fortschritt ändern',
+    ganttLink: 'Verknüpfen mit …',
+    ganttUnlink: (task) => `Verknüpfung mit „${task}“ entfernen`,
+    ganttLinkType: (type) =>
+      ({ FS: 'Ende–Anfang', SS: 'Anfang–Anfang', FF: 'Ende–Ende', SF: 'Anfang–Ende' })[type],
+    ganttEditing: (task, change, value) =>
+      change === 'link' ? `„${task}“: Nachfolger wählen` : `„${task}“: ${value}`,
+    ganttEditHint: 'Pfeiltasten, mit Umschalt mehr. Eingabe speichert, Esc bricht ab.',
+    ganttStep: (change, more) =>
+      change === 'progress' ? (more ? 'Mehr' : 'Weniger') : more ? 'Später' : 'Früher',
+    ganttSave: 'Speichern',
+    ganttSaving: 'Wird gespeichert',
+    ganttSaved: (task) => `${task}: gespeichert`,
+    ganttNotSaved: (task) => `${task}: nicht gespeichert und zurückgesetzt`,
+    loadingTasks: 'Aufgaben werden geladen',
     allDay: 'Ganztägig',
     moreEvents: (count) => `+${count} weitere`,
     eventCount: (count) => (count === 1 ? '1 Termin' : `${count} Termine`), // a day of the year
@@ -828,8 +867,8 @@ export class EditDialogComponent {
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
 **except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`,
-`gog-drawer`, and `gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
-`/dialog`, (since 21.20.0) `/scheduler` and (since 21.21.0) `/drawer`. They are the components heavy enough to be worth
+`gog-drawer`, `gog-scheduler`, `gog-gantt` and `gog-chart`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
+`/dialog`, (since 21.20.0) `/scheduler`, (since 21.21.0) `/drawer` and (since 21.23.0) `/gantt` and `/chart`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
 exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
@@ -1277,7 +1316,8 @@ custom one draws its open state from `open`, the rule `gogAccordionChevron` foll
 `<ng-template gogDropdownOption [gogDropdownOptionTypeOf]="options" let-opt let-selected="selected" let-label="label">`
 (custom option row, on all three — the `TypeOf` binding types `opt`). `gog-select` also takes
 `<ng-template gogDropdownValue [gogDropdownValueTypeOf]="options" let-opt let-label="label">`, since
-21.21.0: what the closed field shows for the chosen option, in place of its label. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
+21.21.0: what the closed field shows for the chosen option, in place of its label. Both take `<ng-template gogDropdownFilterEnd>`,
+since 21.23.0: controls of your own after the search box, shown with `filter` on; a press in it leaves the panel open. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
 
 Outputs, since 21.21.0, on every dropdown field (`gog-tree-select` too): `gogOpened: void` and
 `gogClosed: void`, whatever opened or closed the panel. Load options in `gogOpened` when they are not
@@ -2207,6 +2247,9 @@ alert mounts, which is the only way it works: a live region filled in the same p
 creation announces nothing — the trap `gog-toast-container`'s permanently-mounted regions exist to
 avoid. Do not "simplify" this by putting `aria-live` on the alert itself.
 
+Since 21.23.0 a text that changes while the alert stays is announced again, once it has stood still for a second and a half, so a
+countdown is not read at every tick. Before, the change was not announced; render the alert again there.
+
 `GOG_CONFIG.labels.closeAlert` names the dismiss button.
 
 #### `gog-tag`
@@ -2754,6 +2797,199 @@ hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-col
 `-drag-shadow`, `-selection-bg` (the stretch dragged across to create), `-closed-bg`, `-blocked-*`,
 `-refused-color`, `-resource-*`, `-timeline-*`, `-year-*`.
 
+#### `gog-gantt<T, L>`
+
+**Import from `@guildofgleks/ui/gantt`** (since 21.23.0): `GogGanttComponent`, `GogGanttColumnComponent`, the three
+slot directives, and the types `GogGanttZoom`, `GogGanttLinkType`, `GogGanttBarContext`, `GogGanttCellContext`,
+`GogGanttChange`, `GogGanttChangeKind`, `GogGanttPlace`, `GogGanttSaveResult`. The root does not export it.
+
+A plan of work: a tree of tasks and their bars along the days. Read-only unless you say otherwise.
+
+```html
+<gog-gantt
+  ariaLabel="Project plan"
+  [tasks]="tasks()"
+  taskKey="taskId"
+  taskParent="parentTaskId"
+  taskTitle="name"
+  taskStart="startDate"
+  taskEnd="finishDate"
+  taskProgress="progressPct"
+  [closedDays]="[0, 6]"
+  [(zoom)]="zoom"
+  (gogTaskClick)="open($event)"
+>
+  <gog-gantt-column field="lead.name" header="Assignee" width="10rem" />
+  <gog-gantt-column field="status" header="Status">
+    <ng-template gogGanttCell let-task [gogGanttCellTypeOf]="tasks()">
+      <gog-tag size="sm">{{ task.status }}</gog-tag>
+    </ng-template>
+  </gog-gantt-column>
+</gog-gantt>
+```
+
+| Input            | Type                                                                   | Default           | Notes                                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `tasks`          | `readonly T[]`                                                         | `[]`              | **a flat list**, siblings in the order given; never sorted or changed                                                                |
+| `taskKey`        | `GogOptionAccessor<T, unknown>`                                        | `'id'`            | unique; what `taskParent` and `expanded` hold                                                                                        |
+| `taskParent`     | `GogOptionAccessor<T, unknown>`                                        | `'parent'`        | the parent's key; one not in the list, or a circle, puts the task at the top                                                         |
+| `taskTitle`      | `GogOptionAccessor<T, string \| null \| undefined>`                    | `'title'`         | the first column                                                                                                                     |
+| `taskStart`      | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>`  | `'start'`         | the first day                                                                                                                        |
+| `taskEnd`        | same                                                                   | `'end'`           | **the last day, included**; missing: one day                                                                                         |
+| `taskProgress`   | `GogOptionAccessor<T, number \| null \| undefined>`                    | `'progress'`      | 0 to 100                                                                                                                             |
+| `taskMilestone`  | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'milestone'`     | a diamond on its day; only `true` counts                                                                                             |
+| `taskVariant`    | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`               | `'variant'`       | the bar's colour; anything else is `'accent'`                                                                                        |
+| `taskColor`      | `GogOptionAccessor<T, string \| null \| undefined> \| null`            | `null`            | a CSS colour from the server, over `taskVariant`                                                                                     |
+| `taskReadonly`   | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'readonly'`      | this one cannot be changed while the rest can; only `true` counts                                                                    |
+| `links`          | `readonly L[]`                                                         | `[]`              | what waits for what; see below                                                                                                       |
+| `linkFrom`       | `GogOptionAccessor<L, unknown>`                                        | `'from'`          | the key of the task that goes first                                                                                                  |
+| `linkTo`         | `GogOptionAccessor<L, unknown>`                                        | `'to'`            |                                                                                                                                      |
+| `linkType`       | `GogOptionAccessor<L, GogGanttLinkType \| null \| undefined>`          | `'type'`          | `'FS'`, `'SS'`, `'FF'` or `'SF'`; anything else is `'FS'`                                                                            |
+| `titleHeader`    | `string \| undefined`                                                  | `'Task'`          | via `GOG_CONFIG.labels.ganttTask`                                                                                                    |
+| `titleWidth`     | `string`                                                               | `'16rem'`         | the first column's                                                                                                                   |
+| `zoom`           | `GogGanttZoom` (`'day'\|'week'\|'month'\|'quarter'\|'fit'`), **model** | `'week'`          | `'fit'`: the whole plan in the width there is                                                                                        |
+| `zooms`          | `readonly GogGanttZoom[]`                                              | all five          | the toolbar's switch; one or none hides it                                                                                           |
+| `expanded`       | `readonly unknown[] \| null`, **model**                                | `null`            | keys of the open tasks; `null` is all of them                                                                                        |
+| `closedDays`     | `readonly number[]`                                                    | `[]`              | weekdays shaded, 0 = Sunday; a bar still counts them                                                                                 |
+| `readonly`       | `boolean`                                                              | `true`            | editing needs it off **and** a `saveChange`                                                                                          |
+| `changes`        | `readonly GogGanttChangeKind[]`                                        | all four          | what is offered, of `'move'`, `'resize'`, `'progress'`, `'link'` (making and removing); an app without links leaves the last one out |
+| `canPlace`       | `((place: GogGanttPlace<T>) => boolean) \| null`                       | `null`            | `{ change, task, start, end }`; `false` refuses as the bar moves                                                                     |
+| `saveChange`     | `((change: GogGanttChange<T, L>) => GogGanttSaveResult) \| null`       | `null`            | asks the server; see below                                                                                                           |
+| `loading`        | `boolean`                                                              | `false`           | the chart inert and dim, a bar on the toolbar, `aria-busy`                                                                           |
+| `virtualize`     | `boolean`                                                              | `false`           | draws only the rows in sight; for many hundreds of tasks                                                                             |
+| `size`           | `GogSize`                                                              | `'md'`            |                                                                                                                                      |
+| `locale`         | `string \| undefined`                                                  | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                                                                                   |
+| `firstDayOfWeek` | `number \| undefined`                                                  | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                                                                           |
+| `timeZone`       | `string \| undefined`                                                  | the browser's own | via `GOG_CONFIG.datepicker.timeZone`                                                                                                 |
+| `ariaLabel`      | `string`                                                               | `''`              | names the grid; give it one                                                                                                          |
+
+Outputs: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed, or Enter on its row; `gogLinkClick` (`L`): a
+link's line was pressed; `gogSaveError` (`{ change, error }`): `saveChange` failed. Methods:
+`expandAll()`, `collapseAll()`, `scrollToToday()`.
+
+`gog-gantt-column`: `field` (a property path), `header`, `width` (`'8rem'`), `align` (`'start'|'center'|'end'`), and a
+`gogGanttCell` template with `$implicit` (the task) and `value`.
+
+**Slots on the chart**, both with `GogGanttBarContext<T>` (`$implicit`/`task`, `title`, `start`, `end`, `dates`, `progress`,
+`milestone`, `summary`): `gogGanttBar` is what stands in a bar, an icon or a word, since the bar is a button, and its progress is then a strip along the bottom, so the words can be read;
+`gogGanttTooltip` is what a pointer or focus on it shows, its dates and progress by default. Type them with
+`gogGanttBarTypeOf`, `gogGanttTooltipTypeOf` and `gogGanttCellTypeOf`, bound to `tasks`.
+
+- **Days, not hours, and the end is included**, unlike `gog-scheduler`, whose end is exclusive. For hours use its
+  `timeline` view.
+- **`'2026-12-25'` is that day in every time zone.** A `Date`, a number or a string with an hour is an instant, read on `timeZone`'s
+  clock: send date-only strings if the server keeps dates.
+- **A task with no dates keeps its row and says "No dates".** If there are tasks under it that have some, it spans them as a
+  bracket (`summary`). A parent with dates of its own is drawn by them.
+- **Links**: `[links]="relations()"`, read by the tasks' keys. `'FS'`, the second task starts when the first finishes; `'SS'`, they start
+  together; `'FF'`, they finish together; `'SF'`, the second finishes when the first starts. Map a server's own words with a function:
+  `[linkType]="typeOf"`. A line is drawn when both tasks are in sight and have a bar; under a closed parent it is not.
+- **`gogLinkClick` is for the pointer alone**: the lines are not in the tab order. Every task's name says what it waits for and what follows
+  it, so offer whatever the press opens from the task as well.
+- **The server confirms every change.** `saveChange` gets what the reader asked for and returns a promise or an observable. Until it
+  answers, the bar stays where it was dropped, marked "Saving", and that task takes no other change. **Put the new `tasks` in place before
+  the answer ends**: the chart then draws them, whatever the server made of them. An error puts the bar back and comes out of
+  `gogSaveError`, for your toast. An observable is never unsubscribed from; its first value or its completion is a yes.
+
+  ```ts
+  save = (change: GogGanttChange<Task, Relation>) =>
+    this.api.apply(change).pipe(tap((tasks) => this.tasks.set(tasks)));
+  ```
+
+  `change.change` is `'move'` or `'resize'` (`task`, `start`, `end`, `previousStart`, `previousEnd`), `'progress'` (`task`, `progress`,
+  `previousProgress`), `'link'` (`from`, `to`: the tasks; `type`) or `'unlink'` (`link`). A `Date` is the start of its day, and `end` is
+  **the last day**.
+
+- **With a mouse or a pen**: drag the bar, its ends, or the knob under it; from the dot beside it to another bar for a link. **From the
+  keyboard and by touch**: the menu key, a right-click or a long press on the task, then arrow keys or the buttons over the chart.
+- **What cannot be dragged**: a parent with no dates of its own, a task with no dates, the ends of a milestone, and a progress that is not
+  there: a task gets a knob once its progress is a number, 0 included.
+- **One link from one task to another.** Circles are the server's to refuse.
+- **`virtualize` from about 500 tasks.** Measured with 1000 links: 2000 tasks open in 67 ms instead of 900, and scroll without losing
+  frames. It needs a chart with a height, so not `--gog-gantt-max-height: none`. The browser's own search finds only the rows
+  that are drawn, which is why it is yours to turn on.
+- **It opens on today**, or on the end of the plan nearest to it, and keeps the day in the middle when the scale changes.
+- **It computes no schedule**: no critical path, no shifting of what depends on what. Mark a critical task with `taskVariant`.
+- **Colour is never the only sign**: put the status in a column too.
+- **A plan on a page of its own**: `--gog-gantt-max-height` caps the chart, `none` lets it grow. The title row and the list stay in
+  sight. The reader moves the divider beside the list; until then the list takes at most half the chart.
+
+Labels (`GOG_CONFIG.labels`): `today`, `dayView`, `weekView`, `monthView`, `quarterView`, `fitView`, `ganttZooms`, `expandAll`,
+`collapseAll`, `ganttTask`, `ganttDays`, `ganttList`, `ganttProgress(percent)`, `ganttNoDates`, `ganttWaitsFor(tasks, type)`, `ganttFollowedBy(tasks)`, `quarter(quarter)`,
+and when it can be changed `moveEvent`, `resizeEvent`, `cancel`, `placeUnavailable`, `ganttActions`, `ganttChangeStart`, `ganttChangeProgress`,
+`ganttLink`, `ganttUnlink(task)`, `ganttLinkType(type)`, `ganttEditing(task, change, value)`, `ganttEditHint`, `ganttStep(change, more)`, `ganttSave`,
+`ganttSaving`, `ganttSaved(task)`, `ganttNotSaved(task)`,
+`loadingTasks`. Tokens: `--gog-gantt-*`: `-<scale>-zoom-day-width`, `-<size>-row-height`, `-bar-*`, `-milestone-size`,
+`-summary-*`, `-handle-color`, `-refused-color`, `-today-*`, `-closed-bg`, `-line-*`, `-indent`.
+
+Keyboard: ↑/↓/Home/End between tasks, ←/→ close and open, Enter chooses, Tab goes to the task's bar. The menu key or Shift+F10 offers
+the changes; in one, ←/→ go by a day or 5% (Shift: a week, 20%), Enter saves, Escape cancels.
+
+#### `gog-chart<T>` and `gog-chart-series`
+
+**Import from `@guildofgleks/ui/chart`** (since 21.23.0): `GogChartComponent`, `GogChartSeriesComponent`, and the types
+`GogChartColor`, `GogChartPoint`, `GogChartType`, `GogChartSeriesType`. The root does not export it.
+
+Bars, lines, areas and the parts of a whole, from your own objects. `data` is an array of them, `category` says what a row is, and each `gog-chart-series` names one of its values.
+
+```html
+<gog-chart
+  ariaLabel="Results by test"
+  [data]="tests()"
+  category="testName"
+  stacked
+  [loading]="tests.isLoading()"
+  (gogPointClick)="open($event.item)"
+>
+  <gog-chart-series value="passedCount" label="Passed" color="success" />
+  <gog-chart-series value="failedCount" label="Failed" color="danger" />
+</gog-chart>
+```
+
+| `gog-chart`     | Type                                                                                     | Default  | Notes                                                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`          | `GogChartType`: `'bar' \| 'line' \| 'area' \| 'doughnut' \| 'pie' \| 'polar' \| 'radar'` | `'bar'`  | for every series with no `type` of its own                                                                                                        |
+| `data`          | `readonly T[]`                                                                           | `[]`     | drawn in the order given; it never sorts or groups                                                                                                |
+| `category`      | `GogOptionAccessor<T, string \| number \| null \| undefined>`                            | `'name'` | a name, or a day already written as you want it                                                                                                   |
+| `horizontal`    | `boolean`                                                                                | `false`  | bars lying down, for long names; as tall as its rows need; ignored with a line or an area                                                         |
+| `stacked`       | `boolean`                                                                                | `false`  | a row's bars, or areas, on top of each other; never lines                                                                                         |
+| `smooth`        | `boolean`                                                                                | `false`  | lines and areas as curves, which never go past the values they join                                                                               |
+| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null \| undefined> \| null`                       | `null`   | a colour per row: a slice, or a bar where there is one series. With statuses give every row one, or a grey: a theme colour may look like a status |
+| `valueFormat`   | `((value: number) => string) \| undefined`                                               | a number | on the scale, in the tooltip and in the table                                                                                                     |
+| `legend`        | `boolean`                                                                                | `true`   | never for a single series; beside a round chart it lists the rows                                                                                 |
+| `loading`       | `boolean`                                                                                | `false`  | what is drawn dims; with nothing yet, a placeholder; `aria-busy`                                                                                  |
+| `emptyText`     | `string`                                                                                 | `''`     | no values at all; unset, `labels.chartEmpty`                                                                                                      |
+| `locale`        | `string \| undefined`                                                                    | unset    | `GOG_CONFIG.number.locale`, then `LOCALE_ID`                                                                                                      |
+| `ariaLabel`     | `string`                                                                                 | `''`     | names the chart; always give one                                                                                                                  |
+
+Output: `gogPointClick` `GogChartPoint<T>` = `{ item, series, value, index }`, `series` being its label. With one series a press anywhere over the row counts; with several lines, one within 24px of a line.
+
+`gog-chart-series`: `value` (required, an accessor; missing or not a number is a gap and never a zero), `label` (required), `color`,
+a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour (unset, the theme's next colour in the order the series are written), `type`
+(unset, the chart's; `type="line"` is a line over the bars) and `dashed`, a broken line for what is planned or expected.
+
+- **Eight colours, and no ninth**: development mode warns. Put the smallest together as "Other", or draw two charts. Give a series
+  its own `color` number when some can be switched off, or the ones left change theirs.
+- `success` and `danger` are for what is good and bad, not for a second series.
+- **A round chart, `'doughnut'` or `'pie'`, draws its rows** by the values of its first series, clockwise from twelve in the order given. A doughnut has
+  the total in the middle, the one sum the chart makes. No slice for a missing value, a zero or one below zero. Up to eight slices, and
+  for more than five or six a bar chart is easier to read. `stacked`, `horizontal`, `smooth` and a series' `type` do nothing in it.
+- **`'polar'`** gives every row the same turn and shows its value, of the first series, by the **area** of the slice. No shares and no total, since the rows are not parts of
+  anything; they are listed with their values. A bar chart compares better.
+- **`'radar'`** has a side for each row and a shape for each series, on one scale from the middle. For five to eight rows measured the same way, and up to three
+  series. A series with `type="line"` is not filled, and a missing value opens the shape.
+- **One scale.** Two measures, visits and people, are two charts. Zero is on it wherever there are bars or areas; lines alone start
+  higher when all their values are far from zero.
+- A missing value breaks a line. Send `0` only where it was measured.
+- Your own CSS colour is not checked: it needs 3:1 against `--gog-chart-bg`.
+- Tokens: `--gog-chart-*`. `-height` is the plot, without the names and the legend, and does not apply to `horizontal`, and for a round chart it is its width too; `-color-1` to `-color-8`
+  and `-success-color`, `-danger-color`, `-warning-color`, `-info-color`; `-bg`, `-padding`, `-bar-size`, `-line-color` (the grid), `-series-width`, `-area-opacity`, `-total-font-size`. **A theme of your own declares all
+  twelve colours**, computed against its ground.
+- 1000 rows are drawn in about 0.1 s. There is no zoom: past a few hundred bars, send fewer rows or draw a line.
+
+Keyboard: ←/→ go over the rows and ↑/↓ over the series (the other way round when `horizontal`; every arrow over the slices of a round one; a radar as upright), Home/End, Enter is a press, Escape puts the tooltip
+away. A screen reader gets a table with the same values.
+
 #### `gog-tree`
 
 Since 21.21.0. A tree of your own objects: name the fields, as on `gog-select`, and change nothing in the
@@ -3290,6 +3526,47 @@ No outputs. Two slots on an `<ng-template>`, both with the context `GogTimelineE
 - Tokens: `--gog-timeline-*`: `-marker-ratio` and `-dot-ratio` (of the font size), `-marker-border-*`, `-line-*`,
   `-gap`, `-event-gap`, `-day-gap`, `-time-width` (the column of `'beside'`), and `-<severity>-bg`/`-color`.
 
+#### `gog-descriptions` and `gog-description`
+
+A record as labels and values: an employee, an order (since 21.23.0). A `<dl>`, with a dash for what is missing.
+
+```html
+<gog-descriptions [columns]="2" [loading]="employee.isLoading()">
+  <gog-description label="Department" [value]="person()?.department" />
+  <gog-description label="Hired" [value]="person()?.hired | date" />
+  <gog-description label="Status" [value]="person()?.status">
+    <gog-tag>{{ person()?.status }}</gog-tag>
+  </gog-description>
+  <gog-description label="Notes" [value]="person()?.notes" wide />
+</gog-descriptions>
+```
+
+| `gog-descriptions` | Type                                                 | Default    | Notes                                                            |
+| ------------------ | ---------------------------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `columns`          | `number`                                             | `1`        | the most there can be; fewer when they do not fit                |
+| `labelPosition`    | `GogDescriptionsLabelPosition` (`'beside'\|'above'`) | `'beside'` | `'beside'` becomes `'above'` by itself where there is no room    |
+| `dividers`         | `boolean`                                            | `false`    | a line under each row                                            |
+| `loading`          | `boolean`                                            | `false`    | the labels stay, a placeholder for each value; `aria-busy`       |
+| `emptyText`        | `string`                                             | `''`       | for a missing value; unset, a dash read as `labels.notSpecified` |
+| `size`             | `GogSize`                                            | `'md'`     |                                                                  |
+| `ariaLabel`        | `string`                                             | `''`       | names the list, where no heading does                            |
+
+| `gog-description` | Type                                    | Default   | Notes                                                           |
+| ----------------- | --------------------------------------- | --------- | --------------------------------------------------------------- |
+| `label`           | `string`                                | required  | no colon                                                        |
+| `value`           | `string \| number \| null \| undefined` | not bound | the text; `null`, `undefined` and blank are missing, `0` is not |
+| `wide`            | `boolean`                               | `false`   | takes the whole row                                             |
+
+- **Content between the tags takes the place of the text**: a tag, a link, a button. Bind `value` as well and a missing
+  one is a dash, with no `@if` around the tag. Content without `value` is always drawn.
+- **Each `gog-description` is a direct child**, inside `@if` or `@for` as well, and not inside a `<div>` or a component of yours.
+  It is not in the document itself, so a class on it does nothing.
+- **Dates are yours to format**, with a pipe. **No title and no border**: put it in a `gog-panel` or a `gog-card`.
+- With `dividers` and several columns give a tag `size="sm"`: a taller one stands lower than the text beside it.
+- Several records compared field by field are `gog-table`.
+- Tokens: `--gog-descriptions-*`: `-label-width`, `-value-min-width` and `-column-min-width` (in em, what decides when a label
+  moves and a column goes), `-gap`, `-row-gap`, `-column-gap`, `-label-*`, `-value-*`, `-empty-color`, `-divider-*`.
+
 #### `gog-paginator`
 
 | Input                           | Type                                             | Default                                            |
@@ -3434,14 +3711,18 @@ window. There is a ceiling: Chrome clamps an element at 33 554 426px, about **74
 
 **Nested rows** are `rowChildren`, below.
 
-**Where `gog-table` stops.** No **frozen columns**, and no collapsing of **row groups**. `[lazy]="true"` keeps the
+**Where `gog-table` stops.** No collapsing of **row groups**, no editing in place. `[lazy]="true"` keeps the
 _fetch_ small, which is usually the half that hurts; `virtualize` above is the DOM half, and
-neither substitutes for the other. If a request needs one of the rest, it needs a data grid, and
+neither substitutes for the other. If a request needs more, it needs a data grid, and
 this is not one — say so rather than reaching for `::ng-deep`.
 
-`stickyHeader` is not any of them in disguise: it pins the header while rows scroll under it,
-which is the vertical axis. Freezing a first column against horizontal scroll is the thing that
-does not exist.
+**Frozen columns**, since 21.23.0: `frozen` on a `gog-column` holds it at the start of the table while the rest scrolls sideways, and
+`frozen="end"` at the end. A frozen column is drawn at its edge wherever it is declared; the checkbox, the row number and the expand button are
+held with the first one. In a table too narrow to leave half of its width to the other columns nothing is held. Give the
+columns a `width` or a `minWidth`, or there is nothing to scroll. `stickyHeader` is the other axis and works with it.
+With `reorderable`, a header moves among the frozen columns or among the rest, never from one to the other, and `columnOrder` keeps the place a
+frozen column would have if it were not. With `resizable`, a frozen column stops growing at the point where the table would let go of it, and one
+held at the end has its handle at its start. The heading of a group stays in sight.
 
 **`stickyHeader` needs `maxHeight`** (both since 21.6.0 for the pairing). A sticky element
 resolves against its nearest scroll container, and the table wraps itself in a `gog-scroll`;
@@ -3483,6 +3764,7 @@ Columns are declared as **projected `gog-column` children**, not an input array:
 | `header`                        | `string`                                       | `''`                 |
 | `sortable`                      | `boolean`                                      | `false`              |
 | `width`, `minWidth`, `maxWidth` | `string`, any CSS length                       | `''`                 |
+| `frozen`                        | `GogColumnFrozen`: `'start' \| 'end' \| false` | `false`              |
 | `align`                         | `GogColumnAlign`: `'start'\|'center'\|'end'`   | `'start'`            |
 | `cellClass`                     | `string \| (row, index) => string`             | `''`                 |
 | `comparator`                    | `((a: unknown, b: unknown) => number) \| null` | `null`               |
@@ -3933,6 +4215,9 @@ region — the library's official recommendation over a raw `overflow-x`/`overfl
 | `showTrack`          | `boolean \| undefined`                                                   | `true`; via `GOG_CONFIG.scroll.showTrack`                                                                                                                    |
 | `horizontalWheel`    | `boolean \| undefined`                                                   | `false`; via `GOG_CONFIG.scroll.horizontalWheel`                                                                                                             |
 
+**`fill`** (`boolean`, `false`, since 21.23.0) gives the content the viewport's height, so that a child with `height: 100%`
+fills it; taller content still scrolls. Without it a percentage has nothing to be a part of.
+
 **`horizontalWheel` turns a vertical wheel into horizontal scrolling** (21.9.0), for the case a
 consumer hits first: hover a horizontal-only row, turn the wheel, and the _page_ moves. That is
 the browser's own behaviour and the component deliberately did nothing about it until now.
@@ -4198,7 +4483,8 @@ Since 21.21.0. Two panes or more, with handles between them that the reader drag
   without one is as tall as its panes.
 - **`(sizesChange)` fires once per drag, at its end**, and after each key. Nothing is stored for you: save it
   and bind it back.
-- A handle moves the edge between its two neighbours only. A pane scrolls by itself; put a splitter in a pane
+- A handle moves the edge between its two neighbours only. A pane scrolls by itself, in a `gog-scroll` since 21.23.0
+  (so a `position: fixed` element inside one is placed by the pane: see README, _Overlays and the viewport_); put a splitter in a pane
   to divide it further.
 - Keys on a handle: the arrows along the splitter, Shift for a larger step, Home and End for the limits,
   Escape to drop a drag. Under RTL they turn round.

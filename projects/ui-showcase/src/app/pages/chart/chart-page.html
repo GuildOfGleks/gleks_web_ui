@@ -1,0 +1,293 @@
+<app-doc-page unit="chart">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Bars, lines and areas on one scale, and the parts of a whole, in the theme’s colours."
+  >
+    <h3>side by side, and [stacked]</h3>
+    <div class="chart-page__pair">
+      <gog-chart ariaLabel="Results by test" [data]="results" category="test">
+        <gog-chart-series value="passed" label="Passed" />
+        <gog-chart-series value="failed" label="Failed" />
+      </gog-chart>
+      <gog-chart ariaLabel="Results by test, stacked" [data]="results" category="test" stacked>
+        <gog-chart-series value="passed" label="Passed" color="success" />
+        <gog-chart-series value="failed" label="Failed" color="danger" />
+      </gog-chart>
+    </div>
+
+    <h3>[horizontal]</h3>
+    <p class="chart-page__note">As tall as its rows need, with room for long names.</p>
+    <div class="chart-page__pair">
+      <gog-chart
+        ariaLabel="Average score by test"
+        [data]="results"
+        category="test"
+        horizontal
+        [valueFormat]="percent"
+      >
+        <gog-chart-series value="score" label="Average score" />
+      </gog-chart>
+      <gog-chart
+        ariaLabel="Results by test, lying down"
+        [data]="results"
+        category="test"
+        horizontal
+        stacked
+      >
+        <gog-chart-series value="passed" label="Passed" color="success" />
+        <gog-chart-series value="failed" label="Failed" color="danger" />
+      </gog-chart>
+    </div>
+
+    <h3>type="line", and [smooth]</h3>
+    <p class="chart-page__note">
+      A missing value is a gap. A curve never goes past the values it joins. Lines alone may start
+      above zero.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart type="line" ariaLabel="Visitors by month" [data]="visits" category="month">
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+        <gog-chart-series value="desk" label="Service desk" />
+      </gog-chart>
+      <gog-chart
+        type="line"
+        smooth
+        ariaLabel="Visitors by month, curved"
+        [data]="visits"
+        category="month"
+      >
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+        <gog-chart-series value="desk" label="Service desk" />
+      </gog-chart>
+      <gog-chart
+        type="line"
+        ariaLabel="Availability"
+        [data]="uptime"
+        category="month"
+        [valueFormat]="percent"
+      >
+        <gog-chart-series value="share" label="Availability" />
+      </gog-chart>
+    </div>
+
+    <h3>type="area", and [stacked]</h3>
+    <div class="chart-page__pair">
+      <gog-chart
+        type="area"
+        smooth
+        ariaLabel="Visitors to the site"
+        [data]="visits"
+        category="month"
+      >
+        <gog-chart-series value="site" label="Site" />
+      </gog-chart>
+      <gog-chart
+        type="area"
+        stacked
+        ariaLabel="Visitors, together"
+        [data]="visits"
+        category="month"
+      >
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+      </gog-chart>
+    </div>
+
+    <h3>type="doughnut", and type="pie"</h3>
+    <p class="chart-page__note">
+      The rows are the slices, and the names beside them have the values and the shares.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart
+        type="doughnut"
+        ariaLabel="Outcomes, as parts"
+        [data]="outcomes"
+        categoryColor="color"
+      >
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+      <gog-chart type="pie" ariaLabel="Passed, by test" [data]="results" category="test">
+        <gog-chart-series value="passed" label="Passed" />
+      </gog-chart>
+      <gog-chart type="doughnut" ariaLabel="Seven parts" [data]="regions">
+        <gog-chart-series value="count" label="Orders" />
+      </gog-chart>
+      <gog-chart type="doughnut" ariaLabel="One part" [data]="regions.slice(0, 1)" [legend]="false">
+        <gog-chart-series value="count" label="Orders" />
+      </gog-chart>
+    </div>
+
+    <h3>type="polar", and type="radar"</h3>
+    <p class="chart-page__note">
+      A polar chart shows a value by the area of its slice. A radar has a side for each row and a
+      shape for each series; one with
+      <code>type="line"</code> is not filled, and a missing value opens the shape.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart type="polar" ariaLabel="Orders, compared" [data]="regions">
+        <gog-chart-series value="count" label="Orders" />
+      </gog-chart>
+      <gog-chart type="radar" ariaLabel="Skills" [data]="skills" category="skill">
+        <gog-chart-series value="now" label="Now" />
+        <gog-chart-series value="goal" label="Goal" type="line" dashed />
+      </gog-chart>
+      <gog-chart type="radar" ariaLabel="Skills of two teams" [data]="skills" category="skill">
+        <gog-chart-series value="now" label="Support" />
+        <gog-chart-series value="other" label="Operations" />
+      </gog-chart>
+    </div>
+
+    <h3>the eight colours, in their order</h3>
+    <gog-chart ariaLabel="Eight series" [data]="eight" category="region">
+      @for (slot of slots; track slot) {
+        <gog-chart-series [value]="nth(slot)" label="Series {{ slot + 1 }}" />
+      }
+    </gog-chart>
+
+    <h3>[loading], and nothing to draw</h3>
+    <p class="chart-page__note">
+      With values on it a chart stays and dims; without, a placeholder of the same height.
+      <button type="button" (click)="loading.set(!loading())">loading: {{ loading() }}</button>
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart ariaLabel="Outcomes, kept" [data]="outcomes" [loading]="loading()">
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+      <gog-chart ariaLabel="Outcomes, late" [data]="late()" [loading]="loading()">
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+      <gog-chart ariaLabel="Nothing" [data]="[]" emptyText="Nobody has taken a test yet">
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="content"
+    title="Content"
+    lead="Your own objects: category says what a row is, and each series names one of its values."
+  >
+    <h3>[categoryColor]</h3>
+    <p class="chart-page__note">
+      For one series whose rows are states. Without it, one series is one colour.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart ariaLabel="Outcomes" [data]="outcomes" categoryColor="color">
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+      <gog-chart
+        ariaLabel="Outcomes, lying down"
+        [data]="outcomes"
+        categoryColor="color"
+        horizontal
+      >
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+    </div>
+
+    <h3>a series with a type of its own, and [dashed]</h3>
+    <p class="chart-page__note">
+      Bars and a line on the same scale. A broken line is for what is planned or expected.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart ariaLabel="Visitors and the plan" [data]="visits" category="month">
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+        <gog-chart-series value="plan" label="Plan" type="line" dashed />
+      </gog-chart>
+      <gog-chart type="line" ariaLabel="The site and its plan" [data]="visits" category="month">
+        <gog-chart-series value="site" label="Site" type="area" />
+        <gog-chart-series value="plan" label="Plan" dashed />
+      </gog-chart>
+    </div>
+
+    <h3>below zero</h3>
+    <div class="chart-page__pair">
+      <gog-chart ariaLabel="Income and expense" [data]="balance" category="month" stacked>
+        <gog-chart-series value="income" label="Income" />
+        <gog-chart-series value="expense" label="Expense" />
+      </gog-chart>
+      <gog-chart
+        ariaLabel="Income and expense, lying down"
+        [data]="balance"
+        category="month"
+        horizontal
+      >
+        <gog-chart-series value="income" label="Income" />
+        <gog-chart-series value="expense" label="Expense" />
+      </gog-chart>
+    </div>
+
+    <h3>ninety days</h3>
+    <p class="chart-page__note">
+      The names thin out, and every day is still in the tooltip and in the table for a screen
+      reader.
+    </p>
+    <gog-chart ariaLabel="Visits by day" [data]="days" category="day">
+      <gog-chart-series value="visits" label="Visits" />
+    </gog-chart>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="The tooltip shows the whole row, wherever over it the pointer is."
+  >
+    <h3>(gogPointClick)</h3>
+    <p class="chart-page__note">Pressed: {{ pressed() }}</p>
+    <gog-chart
+      ariaLabel="Results by test, to press"
+      [data]="results"
+      category="test"
+      (gogPointClick)="show($event)"
+    >
+      <gog-chart-series value="passed" label="Passed" />
+      <gog-chart-series value="failed" label="Failed" />
+    </gog-chart>
+
+    <h3>dir="rtl", and a narrow place</h3>
+    <div class="chart-page__pair">
+      <div dir="rtl">
+        <gog-chart ariaLabel="Results, RTL" [data]="results" category="test" stacked>
+          <gog-chart-series value="passed" label="Passed" />
+          <gog-chart-series value="failed" label="Failed" />
+        </gog-chart>
+        <gog-chart ariaLabel="Results, RTL, lying down" [data]="results" category="test" horizontal>
+          <gog-chart-series value="passed" label="Passed" />
+        </gog-chart>
+        <gog-chart type="area" ariaLabel="Visitors, RTL" [data]="visits" category="month">
+          <gog-chart-series value="site" label="Site" />
+          <gog-chart-series value="desk" label="Service desk" type="line" />
+        </gog-chart>
+      </div>
+      <div class="chart-page__narrow">
+        <gog-chart type="radar" ariaLabel="Skills, narrow" [data]="skills" category="skill">
+          <gog-chart-series value="now" label="Now" />
+        </gog-chart>
+        <gog-chart type="doughnut" ariaLabel="Seven parts, narrow" [data]="regions">
+          <gog-chart-series value="count" label="Orders" />
+        </gog-chart>
+        <gog-chart ariaLabel="Results, narrow" [data]="results" category="test">
+          <gog-chart-series value="passed" label="Passed" />
+          <gog-chart-series value="failed" label="Failed" />
+        </gog-chart>
+      </div>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A table with the same values for a screen reader. The arrow keys go over the rows and, across them, the series; Enter is a press."
+  >
+    <h3>what assistive tech gets</h3>
+    <app-doc-attrs target="[role=slider]">
+      <gog-chart ariaLabel="Outcomes" [data]="outcomes">
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+    </app-doc-attrs>
+  </app-doc-section>
+</app-doc-page>

@@ -363,6 +363,9 @@ const PLAIN = /^(type|class|style|value|pInputText|pSize|autocomplete)$/;
 class Columns {
   private readonly fields = new Set<string>();
   private count = 0;
+  /** The edge the column before was held at. */
+  private held: 'start' | 'end' | null | undefined;
+  private moved = false;
 
   constructor(
     private readonly table: El,
@@ -388,6 +391,45 @@ class Columns {
       if (isToggler(pair.body, this.plan.variables.expanded) || isSelector(pair.body)) return [];
       return [this.column(pair, loop, block)];
     });
+  }
+
+  /** `pFrozenColumn` with its two inputs. The heading and the cell each have them, for one column. */
+  private frozen(
+    cells: (El | null | undefined)[],
+    add: (kind: Attr['kind'], name: string, value?: string | null) => void,
+  ): void {
+    const { is } = this.table;
+    const [first] = cells.flatMap((cell) => {
+      const [own, align, on] = ['pFrozenColumn', 'alignFrozen', 'frozen'].map((name) =>
+        cell?.attrs.take(name),
+      );
+      return own ? [{ align, on }] : [];
+    });
+    const on = first?.on;
+    const known = on ? is.literal(on) : true;
+    if (!first || known === false || known === 'false') return this.follows(null);
+
+    const side = first.align ? is.literal(first.align) : 'left';
+    const edge = side === 'right' ? 'end' : 'start';
+    const asked =
+      side === undefined ? `(${first.align?.value}) === 'right' ? 'end' : 'start'` : `'${edge}'`;
+    if (known === undefined) {
+      const value = on?.value ?? '';
+      add('input', 'frozen', asked === "'start'" ? value : `(${value}) ? ${asked} : false`);
+    } else if (side === undefined) add('input', 'frozen', asked);
+    else add('static', 'frozen', edge === 'end' ? edge : null);
+    this.follows(edge);
+  }
+
+  /** PrimeNG leaves a frozen column where it is written; here it is drawn at its edge. */
+  private follows(edge: 'start' | 'end' | null): void {
+    const { held } = this;
+    this.held = edge;
+    if (this.moved || held === undefined) return;
+    if ((edge === 'start' && held !== 'start') || (edge !== 'end' && held === 'end')) {
+      this.moved = true;
+      this.table.todo('a frozen column is drawn at the edge of the table: check the order');
+    }
   }
 
   private column(
@@ -470,19 +512,12 @@ class Columns {
       ]) {
         head.attrs.take(name);
       }
-      head.dropLooks('pFrozenColumn', 'alignFrozen', 'frozen');
       this.widths(head, add);
     }
+    this.frozen([head, body], add);
     template.applyDirectives(body);
     this.dropPadding(body);
-    for (const name of [
-      'pRowToggler',
-      'pFrozenColumn',
-      'alignFrozen',
-      'frozen',
-      'role',
-      'data-label',
-    ]) {
+    for (const name of ['pRowToggler', 'role', 'data-label']) {
       body.attrs.take(name);
     }
     for (const inside of body.descendants()) inside.attrs.take('pRowToggler');

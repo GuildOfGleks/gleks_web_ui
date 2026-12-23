@@ -1,0 +1,35 @@
+@use './ink';
+
+:host {
+  position: absolute;
+  inset: 0;
+}
+
+.gog-chart-slices__drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The gap between two slices is their edge, half of it on each. */
+.gog-chart-slices__slice {
+  fill: var(--ink);
+  stroke: var(--gog-chart-bg);
+  stroke-width: var(--gog-chart-bar-gap);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.gog-chart-slices__edge {
+  fill: none;
+  stroke: var(--gog-chart-line-color);
+  stroke-width: var(--gog-chart-line-width);
+  vector-effect: non-scaling-stroke;
+}
+
+.gog-chart-slices__slice--active {
+  transform: scale(var(--gog-chart-slice-active-scale));
+  transform-origin: 50% 50%;
+}
+
+@include ink.inks;

@@ -1,25 +1,14 @@
 # Component proposals
 
-Written 2026-12-16. **Nothing here is approved, except the three chosen below.** Each entry is a shape to show the owner and ask about;
+Written 2026-12-16. **Nothing here is approved.** Each entry is a shape to show the owner and ask about;
 once one is approved it gets its own plan document and leaves this file. The order is the order to take
 them in.
 
 The rule they were drawn by: convenient for whoever uses the library, not a copy of PrimeNG. Where an entry
 differs from PrimeNG, it says so.
 
-## Chosen for the minor after 21.21.0
-
-The owner chose these three on 2026-12-22, in this order. The choice is of the components, not of their API: each
-gets a plan document before code, and none is started until 21.21.0 is released. **Later that day the owner took
-`gog-drawer` into 21.21.0**; its plan is `docs/drawer.md`. The other two still wait.
-
-1. **`gog-drawer`** — a panel that slides in from an edge: filters, a record, a phone's navigation. The focus trap,
-   Escape, the scroll lock and the stacking are `gog-dialog`'s, and should stay one implementation.
-2. **`gog-timeline`** — events in order down a line: an order's history, an audit log. Its plan is
-   `docs/timeline.md`, built on 2026-12-23 for 21.22.0.
-3. **`gog-descriptions`** — a "label: value" block for a record's page, in one or more columns, as `<dl>`.
-
-A copy button and a figure card were considered with them and are recipes: what is here already makes both.
+The three chosen on 2026-12-22 have left it: `gog-drawer` (21.21.0), `gog-timeline` (21.22.0) and `gog-descriptions` (21.23.0). A copy button and a
+figure card were considered with them and are recipes: what is here already makes both.
 
 ## Needed for the migration
 

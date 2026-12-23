@@ -7,11 +7,14 @@ import { AUTOCOMPLETE_API } from './autocomplete/autocomplete.api';
 import { AVATAR_API } from './avatar/avatar.api';
 import { BREADCRUMBS_API } from './breadcrumbs/breadcrumbs.api';
 import { STEPPER_API } from './stepper/stepper.api';
+import { DESCRIPTIONS_API } from './descriptions/descriptions.api';
 import { TIMELINE_API } from './timeline/timeline.api';
 import { FILE_UPLOAD_API } from './file-upload/file-upload.api';
 import { RATING_API } from './rating/rating.api';
 import { DRAWER_API } from './drawer/drawer.api';
 import { SCHEDULER_API } from './scheduler/scheduler.api';
+import { CHART_API } from './chart/chart.api';
+import { GANTT_API } from './gantt/gantt.api';
 import { EMPTY_STATE_API } from './empty-state/empty-state.api';
 import { BADGE_API } from './badge/badge.api';
 import { BUTTON_API } from './button/button.api';
@@ -209,6 +212,21 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./stepper/stepper-page').then((m) => m.StepperPage),
     api: STEPPER_API,
     tokens: ['Stepper'],
+  },
+  chart: {
+    load: () => import('./chart/chart-page').then((m) => m.ChartPage),
+    api: CHART_API,
+    tokens: ['Chart'],
+  },
+  gantt: {
+    load: () => import('./gantt/gantt-page').then((m) => m.GanttPage),
+    api: GANTT_API,
+    tokens: ['Gantt'],
+  },
+  descriptions: {
+    load: () => import('./descriptions/descriptions-page').then((m) => m.DescriptionsPage),
+    api: DESCRIPTIONS_API,
+    tokens: ['Descriptions'],
   },
   timeline: {
     load: () => import('./timeline/timeline-page').then((m) => m.TimelinePage),

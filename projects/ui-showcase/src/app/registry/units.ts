@@ -12,6 +12,8 @@ import {
   GogFileUploadComponent,
   GogRatingComponent,
   GogEmptyStateComponent,
+  GogDescriptionComponent,
+  GogDescriptionsComponent,
   GogTimelineComponent,
   GogTimelineEventDirective,
   GogTimelineMarkerDirective,
@@ -42,6 +44,7 @@ import {
   GogCollapsibleContentDirective,
   GogCollapsibleTriggerDirective,
   GogDropdownChevronDirective,
+  GogDropdownFilterEndDirective,
   GogDropdownOptionDirective,
   GogDropdownValueDirective,
   GogInputAddonEndDirective,
@@ -128,9 +131,18 @@ import {
 } from '@guildofgleks/ui/table';
 import { GogDrawerComponent, GogDrawerFooterDirective } from '@guildofgleks/ui/drawer';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
+import {
+  GogGanttBarDirective,
+  GogGanttCellDirective,
+  GogGanttColumnComponent,
+  GogGanttComponent,
+  GogGanttTooltipDirective,
+} from '@guildofgleks/ui/gantt';
+import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
 
 export type GogUnitGroup = 'actions' | 'form' | 'display' | 'layout' | 'overlay';
-export type GogEntryPoint = 'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler';
+export type GogEntryPoint =
+  'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler' | 'gantt' | 'chart';
 
 export type GogPart =
   | { readonly kind: 'component'; readonly type: Type<unknown> }
@@ -288,6 +300,7 @@ export const UNITS: readonly GogUnit[] = [
       dir(GogDropdownOptionDirective, '[gogDropdownOption]'),
       dir(GogDropdownValueDirective, '[gogDropdownValue]'),
       dir(GogDropdownChevronDirective, '[gogDropdownChevron]'),
+      dir(GogDropdownFilterEndDirective, '[gogDropdownFilterEnd]'),
     ],
   },
   {
@@ -346,6 +359,26 @@ export const UNITS: readonly GogUnit[] = [
     entry: 'scheduler',
     parts: [cmp(GogSchedulerComponent), dir(GogSchedulerEventDirective, '[gogSchedulerEvent]')],
   },
+  {
+    id: 'chart',
+    name: 'Chart',
+    group: 'display',
+    entry: 'chart',
+    parts: [cmp(GogChartComponent), cmp(GogChartSeriesComponent)],
+  },
+  {
+    id: 'gantt',
+    name: 'Gantt',
+    group: 'display',
+    entry: 'gantt',
+    parts: [
+      cmp(GogGanttComponent),
+      cmp(GogGanttColumnComponent),
+      dir(GogGanttCellDirective, 'ng-template[gogGanttCell]'),
+      dir(GogGanttBarDirective, 'ng-template[gogGanttBar]'),
+      dir(GogGanttTooltipDirective, 'ng-template[gogGanttTooltip]'),
+    ],
+  },
 
   // Display & feedback
   {
@@ -389,6 +422,13 @@ export const UNITS: readonly GogUnit[] = [
     group: 'display',
     entry: 'root',
     parts: [cmp(GogAlertComponent), dir(GogAlertIconDirective, '[gogAlertIcon]')],
+  },
+  {
+    id: 'descriptions',
+    name: 'Descriptions',
+    group: 'display',
+    entry: 'root',
+    parts: [cmp(GogDescriptionsComponent), cmp(GogDescriptionComponent)],
   },
   {
     id: 'timeline',

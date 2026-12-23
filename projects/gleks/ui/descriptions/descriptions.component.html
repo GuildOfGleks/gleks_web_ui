@@ -1,0 +1,24 @@
+<dl class="gog-descriptions__list">
+  @for (item of items(); track item) {
+    <div class="gog-descriptions__item" [class.gog-descriptions__item--wide]="item.wide()">
+      <dt class="gog-descriptions__label">{{ item.label() }}</dt>
+      <dd class="gog-descriptions__value">
+        @if (loading()) {
+          <span class="gog-descriptions__placeholder">
+            <gog-skeleton
+              shape="text"
+              [width]="placeholderWidths[$index % placeholderWidths.length]"
+            />
+          </span>
+        } @else if (!item.missing()) {
+          <ng-container [ngTemplateOutlet]="item.template()" />
+        } @else if (emptyText()) {
+          <span class="gog-descriptions__empty">{{ emptyText() }}</span>
+        } @else {
+          <span class="gog-descriptions__empty" aria-hidden="true">—</span>
+          <span class="gog-visually-hidden">{{ notSpecified }}</span>
+        }
+      </dd>
+    </div>
+  }
+</dl>

@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import {
   GogAutocompleteComponent,
+  GogButtonComponent,
   GogDropdownChevronDirective,
+  GogDropdownFilterEndDirective,
   GogDropdownOptionDirective,
   GogDropdownValueDirective,
   GogIconComponent,
@@ -26,7 +28,9 @@ interface Member {
   selector: 'app-dropdown-templates-page',
   imports: [
     GogAutocompleteComponent,
+    GogButtonComponent,
     GogDropdownChevronDirective,
+    GogDropdownFilterEndDirective,
     GogDropdownOptionDirective,
     GogDropdownValueDirective,
     GogIconComponent,
@@ -49,6 +53,13 @@ export class DropdownTemplatesPage {
     { id: 'vue', name: 'Vue' },
     { id: 'svelte', name: 'Svelte (deprecated here)', disabled: true },
   ];
+
+  /** From Z to A: the page's own state, turned by a button in the panel. */
+  protected readonly reversed = signal(false);
+  protected readonly sorted = computed(() => {
+    const order = this.reversed() ? -1 : 1;
+    return [...this.frameworks].sort((a, b) => order * a.name.localeCompare(b.name));
+  });
 
   protected readonly members: Member[] = [
     { uuid: 'u1', profile: { fullName: 'Ada Lovelace', role: 'Maintainer' }, suspended: false },

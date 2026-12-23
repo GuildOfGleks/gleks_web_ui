@@ -1,0 +1,37 @@
+/* The theme's colours as classes, for a mark and for its key. A colour of the app's own sets `--ink` itself. */
+@mixin inks {
+  @for $slot from 1 through 8 {
+    .gog-chart-ink--#{$slot} {
+      --ink: var(--gog-chart-color-#{$slot});
+    }
+  }
+
+  .gog-chart-ink--accent {
+    --ink: var(--gog-accent-color);
+  }
+
+  @each $status in success, danger, warning, info {
+    .gog-chart-ink--#{$status} {
+      --ink: var(--gog-chart-#{$status}-color);
+    }
+  }
+}
+
+/* A value on a line, with a ring of the ground around it where lines cross. */
+@mixin dot {
+  .gog-chart-dot {
+    position: absolute;
+    inset-block-end: var(--at);
+    inset-inline-start: calc(100% * (var(--row) + 0.5) / var(--rows));
+    box-sizing: border-box;
+    width: var(--gog-chart-dot-size);
+    height: var(--gog-chart-dot-size);
+    margin-block-end: calc(var(--gog-chart-dot-size) / -2);
+    margin-inline-start: calc(var(--gog-chart-dot-size) / -2);
+    border: var(--gog-chart-bar-gap) solid var(--gog-chart-bg);
+    border-radius: 50%;
+    background-color: var(--ink);
+    forced-color-adjust: none;
+    print-color-adjust: exact;
+  }
+}

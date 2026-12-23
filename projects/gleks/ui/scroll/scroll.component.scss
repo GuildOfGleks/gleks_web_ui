@@ -69,6 +69,12 @@
   }
 }
 
+/* `flow-root`, or a first child's margin would push the box down and be scrolled to. */
+.gog-scroll__content--fill {
+  display: flow-root;
+  height: 100%;
+}
+
 .gog-scroll__viewport:focus-visible {
   outline: var(--gog-scroll-focus-ring-width) solid var(--gog-scroll-focus-ring);
   outline-offset: calc(var(--gog-scroll-focus-ring-width) * -1);

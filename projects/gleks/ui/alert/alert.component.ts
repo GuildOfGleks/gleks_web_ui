@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   ElementRef,
   TemplateRef,
@@ -47,6 +48,12 @@ const SEVERITY_ICONS: Record<GogSeverity, GogIconName> = {
   info: 'info',
 };
 
+/**
+ * How long, in ms, a changed text has to stand still before it is announced. Longer than a second, so that a countdown is heard
+ * once, when it stops, and not at every tick.
+ */
+const SETTLE = 1500;
+
 /** Severities whose default announcement interrupts. See `GogAlertLive`. */
 const ASSERTIVE_SEVERITIES: readonly GogSeverity[] = ['danger', 'warning'];
 
@@ -63,7 +70,8 @@ const ASSERTIVE_SEVERITIES: readonly GogSeverity[] = ['danger', 'warning'];
  * screen reader routinely skips that — the exact trap `gog-toast-container` exists to work
  * around, and the reason its regions are permanently mounted. So the visible alert renders
  * normally and a visually-hidden region beside it, empty at first, takes a copy of the text one
- * render later. The mutation inside an existing region is what gets announced.
+ * render later. The mutation inside an existing region is what gets announced. A text that changes
+ * while the alert stays is copied again, once it has settled.
  *
  * That is also why the copy is read off the DOM rather than from an input: the body is projected
  * content, and the component has no other way to know what it says.
@@ -152,10 +160,26 @@ export class GogAlertComponent {
   protected readonly announcement = signal('');
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      if (this.resolvedLive() === 'off') return;
-      const text = this.contentEl()?.nativeElement.textContent?.trim() ?? '';
-      if (text) this.announcement.set(text);
+      const element = this.contentEl()!.nativeElement;
+      const copy = () =>
+        this.announcement.set(
+          this.resolvedLive() === 'off'
+            ? ''
+            : (element.textContent?.replace(/\s+/g, ' ').trim() ?? ''),
+        );
+      copy();
+      let settled: ReturnType<typeof setTimeout> | undefined;
+      const observer = new MutationObserver(() => {
+        clearTimeout(settled);
+        settled = setTimeout(copy, SETTLE);
+      });
+      observer.observe(element, { childList: true, subtree: true, characterData: true });
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+        clearTimeout(settled);
+      });
     });
   }
 

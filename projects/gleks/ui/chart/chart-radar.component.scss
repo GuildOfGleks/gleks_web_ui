@@ -1,0 +1,60 @@
+@use './ink';
+
+:host {
+  position: absolute;
+  inset: 0;
+  width: var(--side);
+  height: var(--side);
+  margin: auto;
+  pointer-events: none;
+}
+
+.gog-chart-radar__drawing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.gog-chart-radar__grid,
+.gog-chart-radar__side,
+.gog-chart-radar__line,
+.gog-chart-radar__dot {
+  fill: none;
+  stroke: var(--gog-chart-line-color);
+  stroke-width: var(--gog-chart-line-width);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.gog-chart-radar__side {
+  stroke: var(--gog-chart-zero-color);
+}
+
+.gog-chart-radar__line {
+  stroke: var(--ink);
+  stroke-width: var(--gog-chart-series-width);
+  stroke-linecap: round;
+}
+
+.gog-chart-radar__line--dashed {
+  stroke-dasharray: var(--gog-chart-series-dash);
+}
+
+.gog-chart-radar__area {
+  fill: var(--ink);
+  opacity: var(--gog-chart-area-opacity);
+}
+
+.gog-chart-radar__dot {
+  stroke: var(--ink);
+  stroke-width: calc(var(--gog-chart-dot-size) - 2 * var(--gog-chart-bar-gap));
+  stroke-linecap: round;
+}
+
+.gog-chart-radar__dot--edge {
+  stroke: var(--gog-chart-bg);
+  stroke-width: var(--gog-chart-dot-size);
+}
+
+@include ink.inks;

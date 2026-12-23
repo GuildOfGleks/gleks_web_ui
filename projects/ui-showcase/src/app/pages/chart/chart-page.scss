@@ -1,0 +1,18 @@
+.chart-page__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--gog-space-24);
+  margin-block-end: var(--gog-space-16);
+}
+
+.chart-page__narrow {
+  width: 18rem;
+  max-width: 100%;
+}
+
+.chart-page__note {
+  margin-block: 0 var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}

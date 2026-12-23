@@ -1,5 +1,7 @@
 # Feedback triage — the 21.6.1 hands-on pass
 
+**Closed: all 30 items are done**, the last of them, input masking, in 21.20.0 (2026-11-08). Kept as a record.
+
 **Source:** three hours in the lab against the published 21.6.1, Chrome 150 with animations
 forced off, plus a phone check in Samsung Internet. 30 items. This file sorts them by _what
 release can carry them and why_, and records the four findings that changed the sorting.
@@ -142,13 +144,13 @@ it means actually loading the lab in an older browser rather than trusting a sup
 
 ---
 
-## 21.8.0 — new API, each needs a decision first
+## 21.8.0 — new API, each needed a decision first — ✅ all done
 
 | #   | Item                                                                   | Why it is a minor                                                                                                                                                                                                                                                                                                                                                                                                            | Size |
 | --- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | 1   | ~~`gog-button` `severity` (warning / success / …)~~ **done, 21.9.0**   | Shipped as `severity`, orthogonal to `variant` — one ingredient set per status rather than a token family per severity per variant. The real cost was not the tokens: the status colours could not carry a label, which turned out to be a shipped `gogBadge` defect first                                                                                                                                                   | M    |
 | 2   | ~~`gog-button` pressed state~~ **done, 21.9.0**                        | Shipped as the `:active` colour, per variant, plus the eight other pressable surfaces. The `aria-pressed` toggle _look_ shipped in the same release — an inset ring, `--gog-button-<variant>-toggled-shadow` — so it is closed too; what is still open is the same gap on `gog-chip`, see `docs/backlog.md`                                                                                                                  | S–M  |
-| 3   | Input masking (phone, barcode, …)                                      | **Needs a plan before code** — see below                                                                                                                                                                                                                                                                                                                                                                                     | L    |
+| 3   | ~~Input masking (phone, barcode, …)~~ **done, 21.20.0**                | **Needs a plan before code** — see below                                                                                                                                                                                                                                                                                                                                                                                     | L    |
 | 4   | ~~Horizontal wheel handling in `gog-scroll`~~ **done, 21.9.0**         | Shipped as `horizontalWheel`, opt-in. The scroll-chaining trap is handled by the condition that turned out to be the feature's core: at the content's end the event is left alone, so the wheel never goes dead. Also skipped for a horizontal delta, for `ctrlKey`, and whenever the viewport can still scroll vertically                                                                                                   | M    |
 | 5   | ~~Whole-row click when `gog-table` selection is on~~ **done, 21.15.0** | Shipped as a new input, `selectOnRowClick`, rather than a change to `interactiveRows` — which is what dissolved the conflict: `gogRowClick` still fires, and a table whose rows navigate keeps its behaviour. It implies interactive rows, so it cannot ship mouse-only. Building it found a real defect beside it: Space on a row's checkbox in an `interactiveRows` table never ticked the box (fixed in the same release) | M    |
 
@@ -159,9 +161,7 @@ mask is a value transform, not a control — so it wants to be a directive (`gog
 on `gog-inputfield` **and** on a consumer's own `<input>`, the same argument that made
 `[gogButton]` a directive. But that is a plan to write, not a conclusion to act on.
 
-**One item left, since 2026-09-13**: input masking, which still needs a written plan first. The
-whole-row click shipped in 21.15.0 as `selectOnRowClick`. The owner deferred the mask on 2026-09-13
-until the next batch of new components, which is when new API is being designed anyway.
+**None left.** The mask shipped in 21.20.0 as `input[gogMask]` and `gog-inputfield`'s `mask`; its plan is `docs/input-mask.md`.
 
 ---
 
@@ -190,8 +190,7 @@ bug fixed directly in `@gleks/ui` (see both rows below); neither needed a `gleks
 | +   | Padding at the bottom of the component list, so the browser's status bar does not cover it | **done**              | **Fixed 2026-09-01.** `.nav-scroll .nav-list` gains `calc(24px + env(safe-area-inset-bottom, 0px))`. On the scrolled content rather than on `.nav-scroll`: `gog-scroll` measures its host to size the viewport and thumb, so padding there would move the scrollbar, not the last row.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 **All items in this table are done as of 2026-09-02.** The lab-side worklist from the 21.6.1
-hands-on pass is closed; what remains on the project is the 21.8.0 new-API items in the section
-above, tracked separately.
+hands-on pass is closed; and so are the new-API items in the section above.
 
 Q1 and Q3 must be reproduced in `ui-showcase` first: if they reproduce there, they are library
 bugs and belong in 21.7.1, not in the lab queue.

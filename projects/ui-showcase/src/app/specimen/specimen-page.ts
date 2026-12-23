@@ -14,6 +14,8 @@ import {
   GogAvatarGroupComponent,
   GogBreadcrumbsComponent,
   GogStepperComponent,
+  GogDescriptionComponent,
+  GogDescriptionsComponent,
   GogTimelineComponent,
   GogTimelineEventDirective,
   GogTimelineMarkerDirective,
@@ -44,6 +46,7 @@ import {
   GogCollapsibleTriggerDirective,
   type GogDateRange,
   GogDropdownChevronDirective,
+  GogDropdownFilterEndDirective,
   GogDropdownOptionDirective,
   GogDropdownValueDirective,
   GogInputAddonEndDirective,
@@ -133,6 +136,14 @@ import {
   GogTableComponent,
   GogTableDirective,
 } from '@guildofgleks/ui/table';
+import {
+  GogGanttBarDirective,
+  GogGanttCellDirective,
+  GogGanttColumnComponent,
+  GogGanttComponent,
+  GogGanttTooltipDirective,
+} from '@guildofgleks/ui/gantt';
+import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 import {
@@ -166,6 +177,8 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
 @Component({
   selector: 'app-specimen-page',
   imports: [
+    GogChartComponent,
+    GogChartSeriesComponent,
     DecimalPipe,
     GogAccordionComponent,
     GogAccordionPanelComponent,
@@ -185,6 +198,8 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogAvatarGroupComponent,
     GogBreadcrumbsComponent,
     GogStepperComponent,
+    GogDescriptionComponent,
+    GogDescriptionsComponent,
     GogTimelineComponent,
     GogTimelineEventDirective,
     GogTimelineMarkerDirective,
@@ -220,6 +235,11 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogRowDetailDirective,
     GogRowGroupDirective,
     GogTableEmptyDirective,
+    GogGanttBarDirective,
+    GogGanttCellDirective,
+    GogGanttColumnComponent,
+    GogGanttComponent,
+    GogGanttTooltipDirective,
     GogSchedulerEventDirective,
     GogSchedulerComponent,
     GogPopoverComponent,
@@ -229,6 +249,7 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogContextMenuTriggerDirective,
     GogColumnHeaderDirective,
     GogDropdownChevronDirective,
+    GogDropdownFilterEndDirective,
     GogDropdownOptionDirective,
     GogDropdownValueDirective,
     GogInputAddonEndDirective,
@@ -292,6 +313,20 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpecimenPage {
+  /** The order of the options in the two fields that have a button for it. */
+  protected readonly reversed = signal(false);
+  protected readonly orderedCountries = computed(() =>
+    this.reversed() ? [...COUNTRIES].reverse() : COUNTRIES,
+  );
+  protected readonly orderedLanguages = computed(() =>
+    this.reversed() ? [...LANGUAGES].reverse() : LANGUAGES,
+  );
+
+  protected readonly byMonth = [
+    { month: 'October', paid: 31, returned: 4 },
+    { month: 'November', paid: 44, returned: 2 },
+    { month: 'December', paid: 27, returned: 6 },
+  ];
   private readonly dialogs = inject(DialogService);
   private readonly questions = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
@@ -398,6 +433,20 @@ export class SpecimenPage {
     if (person) this.toasts.info(`Message to ${person}`);
   }
 
+  protected readonly moves = [
+    { id: 1, title: 'Warehouse move' },
+    {
+      id: 2,
+      parent: 1,
+      title: 'Pack',
+      start: '2026-09-21',
+      end: '2026-09-25',
+      progress: 60,
+      lead: 'Mila',
+    },
+    { id: 3, parent: 1, title: 'Carry', start: '2026-09-28', end: '2026-10-02', lead: 'Jonas' },
+    { id: 4, parent: 1, title: 'Open', start: '2026-10-05', milestone: true },
+  ];
   protected readonly timeOff: readonly {
     title: string;
     icon: GogIconName;

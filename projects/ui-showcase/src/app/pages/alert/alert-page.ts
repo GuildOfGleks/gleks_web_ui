@@ -47,6 +47,8 @@ interface Labelled<T> {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AlertPage {
+  protected readonly attempt = signal(1);
+
   protected readonly severities: readonly GogSeverity[] = [
     'accent',
     'info',

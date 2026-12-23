@@ -15,15 +15,23 @@
 }
 
 <!-- One element in both shapes: the items are projected once, and a menu open from one stays open. -->
-<div
-  #list
-  [id]="listId"
-  class="gog-menubar__list"
-  [class.gog-menubar__list--collapsed]="collapsed()"
-  [class.gog-menubar__list--open]="expanded()"
-  role="menubar"
-  [attr.aria-orientation]="collapsed() ? 'vertical' : null"
-  [attr.aria-label]="ariaLabel() || null"
+<gog-scroll
+  class="gog-menubar__scroll"
+  [class.gog-menubar__scroll--collapsed]="collapsed()"
+  [class.gog-menubar__scroll--open]="expanded()"
+  size="thin"
+  [focusable]="false"
+  overscrollBehavior="contain"
 >
-  <ng-content />
-</div>
+  <div
+    #list
+    [id]="listId"
+    class="gog-menubar__list"
+    [class.gog-menubar__list--collapsed]="collapsed()"
+    role="menubar"
+    [attr.aria-orientation]="collapsed() ? 'vertical' : null"
+    [attr.aria-label]="ariaLabel() || null"
+  >
+    <ng-content />
+  </div>
+</gog-scroll>

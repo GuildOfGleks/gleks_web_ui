@@ -91,7 +91,7 @@ what this component should own:
 | `zoom`                                 | `GogGanttZoom`, **model**                                           | `'week'` | `'day'`, `'week'`, `'month'`, `'quarter'`, `'fit'`: the whole plan in the width there is. |
 | `zooms`                                | `readonly GogGanttZoom[]`                                           | all five | The toolbar's switch; one or none hides it.                                               |
 | `expanded`                             | `readonly unknown[] \| null`, **model**                             | `null`   | Keys of the open tasks; `null` is all of them.                                            |
-| `hiddenDays`                           | `readonly number[]`                                                 | `[]`     | As on `gog-scheduler`, but shaded, not left out: a bar's length stays true.               |
+| `hiddenDays`                           | `readonly number[]`                                                 | `[]`     | Weekdays shaded, 0 = Sunday. Not left out: a bar's length stays true.                     |
 | `readonly`                             | `boolean`                                                           | `true`   |                                                                                           |
 | `canPlace`                             | `((place: GogGanttPlace<T>) => boolean) \| null`                    | `null`   | As on `gog-scheduler`: refuses as the pointer moves.                                      |
 | `saveChange`                           | `((change: GogGanttChange<T, L>) => Promise \| Observable) \| null` | `null`   | See _The server confirms_.                                                                |
@@ -170,12 +170,12 @@ are `aria-hidden`. The title column stays in sight when the days scroll.
 
 ## Iterations
 
-| #   | What                                                                                                                                                           | Status |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots |        |
-| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    |        |
-| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          |        |
-| 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   |        |
+| #   | What                                                                                                                                                           | Status        |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots | ✅ 2026-12-23 |
+| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    | ✅ 2026-12-23 |
+| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          | ✅ 2026-12-23 |
+| 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   | ✅ 2026-12-23 |
 
 Iteration 1 is enough for an app that only shows a plan, and each later one leaves the earlier ones as they were.
 
@@ -184,3 +184,95 @@ Iteration 1 is enough for an app that only shows a plan, and each later one leav
 - `check:contrast` gets the bar's edge, the progress on its bar in every severity, the lines and "today".
 - A new entry point triggers **`npm run check:install`**, with a page in its `SMOKE` table: a heavy one, like the scheduler.
 - A DOM budget, measured in iteration 1: weekends and grid lines are one background, not a cell per task and day.
+
+## Iteration 1, as it finished (2026-12-23)
+
+Built as planned, on the branch `gantt`. What differs, or was not in the plan:
+
+- **`hiddenDays` is `closedDays`.** The scheduler's `hiddenDays` leaves days out; these are shaded. One name for two things would
+  be wrong in one of them.
+- **`titleHeader` and `titleWidth`** for the first column, which is not a `gog-gantt-column`.
+- **`gogGanttBar` does stand in the bar.** The app that fills it knows its own colours; what the chart writes itself, the percent, is
+  beside the bar.
+  With content in it, the progress is a strip along the bottom and the colour is paler: no one ink can be read on both the done and
+  the undone half, and 0.2 of the colour is what keeps 4.5:1 in all twelve themes.
+- **One button for "Collapse all" and "Expand all"**, whichever there is something left to do.
+- **One scroller, the list `sticky` in it**, not two kept in step: the halves cannot come apart. The divider cuts the
+  last columns off, and the titles stay.
+- **A day is an integer** in `gantt-layout.ts`, so summer time has nothing to get wrong.
+- **The middle day is what a change of scale keeps**, and only the reader's own scrolling moves it. Remembering the
+  chart's own, stopped by an edge at the scale of months, lost today on the way back to days.
+- **`'fit'` chooses its units by the width it has**, measured, so labels never run together.
+- **`taskReadonly`, `readonly`, `canPlace` and `saveChange`** come with iteration 3, the links with iteration 2: an input that does
+  nothing yet is not shipped.
+- **DOM**: about 11 elements a task with two columns, and the days are one layer behind all the rows.
+- **It opens on today, or on the end of the plan nearest to it**: a finished plan opened on empty days at first.
+- **`check:install` passed on 2026-12-23**: `/gantt` is a new entry point, 27.4 kB as a lazy load, and nothing was removed.
+
+## Iteration 2, as it finished (2026-12-23)
+
+- **The lines are one SVG under the bars**, its paths in px from a day's width measured in the browser: an arrow and the 12px a line
+  goes before it turns are not a number of days. A page rendered on the server has none until it hydrates.
+- **The rows let the pointer through** where nothing is drawn, so the lines under them can be pressed: 12px wide, however thin they look.
+- **A link under a closed parent is not drawn, and is still said** in the names of its tasks. It is not moved to the parent: that would
+  draw a link the plan does not have.
+- **A percent makes way** for a line that leaves the bar's end, and a line that goes straight on passes behind it.
+- **`gogLinkClick` is for the pointer alone.** Removing a link from the keyboard comes with the menu, in iteration 3.
+- **The chart scrolls in a `gog-scroll`**, which iteration 1 had missed, though the rule was written down. The owner saw it. Two older components had
+  missed it too (`gog-splitter-pane`, the folded `gog-menubar`), so `npm run check:native-scroll` now holds the rule.
+
+## Iteration 3, as it finished (2026-12-23)
+
+- **`changes`, which the plan did not have.** One of the two apps has no links, and a menu offering it "Link to…" would be wrong there.
+- **Editing is on only with a `saveChange`**: with nobody to ask, there is nothing a drag could end in.
+- **The task being changed is changed in the tree**, by key, before anything is drawn from it. So its parent's bracket, its links and the days all
+  follow, and new `tasks` may arrive in the middle of a drag.
+- **The days only grow while a change lasts.** A plan whose first bar moved on lost a week at its start, and every bar jumped under the pointer. At
+  the scale of `'fit'` they do not even grow until the drop: the whole chart would shrink away from the pointer.
+- **The handles are drawn on one row**, the one the pointer is over, and the listeners exist while a button is down. Five more elements on each of
+  hundreds of bars would be there for a pointer that is somewhere else.
+- **From the menu, an edit is a line over the chart** with the days in it, two step buttons, "Save" and "Cancel": the same thing for the arrow keys
+  and for a finger. Days are not cells here, so there is no place to press as there is in the scheduler.
+- **A new link takes the other bar's start, and its end only on the last third**: a bar is mostly dropped on in the middle, and what is meant
+  is nearly always "then this one".
+- **An observable is not unsubscribed from** when the chart goes: that would abort the request.
+- **A link cannot be removed by a right-click on its line**: the menu's resolver is handed HTML elements only. It is in the menu of both its
+  tasks, and `gogLinkClick` is there for an app that wants more.
+
+## Iteration 4, as it finished (2026-12-23)
+
+Measured in Chrome on a production build, with two columns, editing on and 1000 links. In ms, script and layout:
+
+|                       | 500, before | 500, now | 500, `virtualize` | 2000, before | 2000, now | 2000, `virtualize` |
+| --------------------- | ----------- | -------- | ----------------- | ------------ | --------- | ------------------ |
+| opening               | 242         | 207      | 38                | 875          | 897       | **67**             |
+| another scale         | 156         | 113      | 11                | 493          | 523       | 16                 |
+| one day of a drag     | **42**      | **15**   | 8                 | **151**      | 37        | **16**             |
+| new `tasks`           | 41          | 13       | 7                 | 168          | 44        | 19                 |
+| the pointer on a bar  | 6           | 7        | 1                 | 23           | 32        | 1                  |
+| a frame of scrolling  | 17          | 17       | 17                | 32           | 34        | 17                 |
+| elements in the chart | 9179        | 9179     | 551               | 27 469       | 27 469    | 589                |
+
+- **Most of a drag was `Intl`**: a profile gave 60% of it to formatting the same few dates and reading the same few days on the zone's clock.
+  Each is worked out once now. That is what 500 tasks needed, and it is on for everyone.
+- **`virtualize` is what 2000 need**, and it is off by default for the reason it is on the other collections: the browser's own search and a
+  reader's list of rows see only what is drawn, and that must not depend on how much data came.
+- **A fixed row height, decided in the plan, made it small**: `GogVirtualWindow` as it was, a spacer above and one below.
+- **A link is drawn when any part of it can be in sight**, its two tasks drawn or not.
+- **A focused row that is scrolled away hands the focus to the grid**, which then is the tab stop. The next arrow key goes back to that row.
+- **Until it is measured, 30 rows are drawn**: all of them would be the very cost it is there to avoid, and on a server there is no height.
+- **`check:install` passed again on 2026-12-23**, with all four iterations in: `/gantt` is 40.4 kB as a lazy load, and the initial bundle is still
+  115.33 kB.
+
+## Tried on a real app (2026-12-23)
+
+Both charts of the surveyed app, which drew them with Highcharts, beside the originals on the same made-up data; not yet with the app's own server.
+
+- **Its two components are 752 lines instead of 1607**, templates and styles included. What went is the tree, the dates of parents, the timers that restored the
+  scale, and the colours of a progress.
+- **506 tasks open in 0.7 s instead of 1.5 to 2.3**, the page's own load included, with 494 elements instead of 5318.
+- **Found here and fixed in the library**: with `'fit'`, a plan that ends with its last week had the last percent, a milestone's half and the lines around them cut off
+  by the edge; and on a phone the scales were cut to a letter, since the rule that makes them smaller set tokens that only one `size` reads.
+- **Not here, and there**: a menu that saves the chart as a picture, a PDF or a spreadsheet, and opens it on the full screen; choosing a stretch of time with the mouse.
+  Nobody has asked for them yet.
+- **A task with no dates says so.** The original drew it for one day at the start of the project, which nobody had planned.

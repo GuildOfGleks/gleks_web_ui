@@ -1,4 +1,13 @@
-import { Directive, Signal, computed, contentChild, input, signal } from '@angular/core';
+import {
+  Directive,
+  Signal,
+  TemplateRef,
+  computed,
+  contentChild,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 
 import {
   configurableBooleanAttribute,
@@ -14,6 +23,23 @@ import {
 /** Built-in defaults, used when neither the instance input nor `GOG_CONFIG` supplies one. */
 const DEFAULT_FILTER = false;
 const DEFAULT_FILTER_POSITION: GogDropdownFilterPosition = 'top';
+
+/**
+ * Controls of your own after the search box of a `gog-select` or a `gog-multiselect`, a button that sorts the options, say. Shown
+ * with `filter` on; a press in it leaves the panel open:
+ *
+ * ```html
+ * <gog-select [options]="sorted()" filter>
+ *   <ng-template gogDropdownFilterEnd>
+ *     <gog-button size="xsm" variant="ghost" ariaLabel="Sort" (gogClick)="turn()"><gog-icon name="sort" /></gog-button>
+ *   </ng-template>
+ * </gog-select>
+ * ```
+ */
+@Directive({ selector: '[gogDropdownFilterEnd]' })
+export class GogDropdownFilterEndDirective {
+  readonly templateRef = inject<TemplateRef<void>>(TemplateRef);
+}
 
 /**
  * `GogDropdownBase` plus what a control whose trigger is a button needs on top of it: a search
@@ -53,6 +79,9 @@ export abstract class GogFilterableDropdownBase<
 
   /** Projected `gogDropdownChevron` template, replacing the built-in chevron. */
   protected readonly chevronSlot = contentChild(GogDropdownChevronDirective);
+
+  /** Projected `gogDropdownFilterEnd` template, after the search box. */
+  protected readonly filterEndSlot = contentChild(GogDropdownFilterEndDirective);
 
   protected readonly resolvedFilter = computed(() =>
     resolveConfigured(this.filter(), this.globalConfig.dropdown?.filter, DEFAULT_FILTER),

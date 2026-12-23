@@ -20,7 +20,8 @@ export interface GogMeasuredColumn {
   max: number;
 }
 
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+export const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 /**
  * Every column's width after the one at `index` changes by `delta` px. All of them and not only

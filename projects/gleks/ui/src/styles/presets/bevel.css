@@ -40,6 +40,19 @@
   --gog-info-color: #005a6e;
 
   --gog-control-boundary-color: #656565;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #3563e2;
+  --gog-chart-color-2: #893718;
+  --gog-chart-color-3: #0d8367;
+  --gog-chart-color-4: #875a04;
+  --gog-chart-color-5: #a81d87;
+  --gog-chart-color-6: #028831;
+  --gog-chart-color-7: #633cc5;
+  --gog-chart-color-8: #d22d34;
+  --gog-chart-success-color: #1e8361;
+  --gog-chart-danger-color: #a00116;
+  --gog-chart-warning-color: #92701d;
+  --gog-chart-info-color: #0e74dc;
   /* No blur: a drop shadow of this era was a solid offset rectangle. */
   --gog-elevation-ink: 0 0 0;
   --gog-elevation-key-alpha: 0.35;

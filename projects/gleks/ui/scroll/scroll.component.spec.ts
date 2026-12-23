@@ -411,6 +411,32 @@ describe('GogScrollComponent', () => {
     });
   });
 
+  it('puts the horizontal thumb at the right-hand end under RTL, and moves it left', async () => {
+    (fixture.nativeElement as HTMLElement).dir = 'rtl';
+    viewport.style.direction = 'rtl';
+    fixture.componentRef.setInput('axis', 'horizontal');
+    mockMetrics(viewport, { scrollWidth: 400, clientWidth: 200 });
+    const left = async (scrollLeft: number): Promise<string> => {
+      Object.defineProperty(viewport, 'scrollLeft', { value: scrollLeft, configurable: true });
+      viewport.dispatchEvent(new Event('scroll'));
+      await settleMeasure(fixture);
+      return (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(
+        '.gog-scroll__thumb--h',
+      )!.style.left;
+    };
+    expect(await left(0)).toBe('50%');
+    expect(await left(-100)).toBe('25%');
+    expect(await left(-200)).toBe('0%');
+  });
+
+  it('gives the content the height of the viewport with fill', async () => {
+    const content = viewport.querySelector('.gog-scroll__content')!;
+    expect(content.classList).not.toContain('gog-scroll__content--fill');
+    fixture.componentRef.setInput('fill', true);
+    await fixture.whenStable();
+    expect(content.classList).toContain('gog-scroll__content--fill');
+  });
+
   describe('overscroll behavior', () => {
     function dispatchScroll(): void {
       viewport.dispatchEvent(new Event('scroll'));

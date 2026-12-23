@@ -1,5 +1,6 @@
 import {
   GogDropdownChevronDirective,
+  GogDropdownFilterEndDirective,
   GogDropdownOptionDirective,
   GogDropdownValueDirective,
 } from '@guildofgleks/ui';
@@ -34,4 +35,5 @@ export const DROPDOWN_TEMPLATES_API: readonly DocApi[] = [
     outputs: [],
   },
   { type: GogDropdownChevronDirective, inputs: [], outputs: [] },
+  { type: GogDropdownFilterEndDirective, inputs: [], outputs: [] },
 ];

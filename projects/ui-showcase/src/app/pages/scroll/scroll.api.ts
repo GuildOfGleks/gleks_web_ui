@@ -46,6 +46,7 @@ export const SCROLL_API: readonly DocApi[] = [
         default: 'false',
         config: 'GOG_CONFIG.scroll.horizontalWheel',
       },
+      { name: 'fill', type: 'boolean', default: 'false' },
     ],
     outputs: [
       { name: 'gogScroll', payload: 'GogScrollMetrics' },

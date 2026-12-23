@@ -1,0 +1,477 @@
+@use './ink';
+
+/*
+ * The frame is a grid: the values of the scale, the plot, and the names of the rows under it. Lying down, the names
+ * are before the plot and the values under it. Places along the scale are `--at`, and along the rows `--row` of `--rows`.
+ */
+:host {
+  position: relative;
+  display: block;
+  padding: var(--gog-chart-padding);
+  border-radius: var(--gog-chart-radius);
+  background-color: var(--gog-chart-bg);
+  color: var(--gog-chart-color);
+  font-family: var(--gog-chart-font-family);
+  font-size: var(--gog-chart-font-size);
+  line-height: var(--gog-chart-line-height);
+}
+
+:host(.gog-chart--loading) .gog-chart__frame,
+:host(.gog-chart--loading) .gog-chart__legend {
+  opacity: var(--gog-chart-loading-opacity);
+}
+
+.gog-chart__placeholder,
+.gog-chart__empty {
+  height: var(--gog-chart-height);
+}
+
+.gog-chart__placeholder {
+  display: block;
+}
+
+.gog-chart__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--gog-chart-muted-color);
+}
+
+/* === Legend === */
+
+.gog-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gog-chart-legend-row-gap) var(--gog-chart-legend-gap);
+  margin-block: 0 var(--gog-chart-gap);
+  margin-inline: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gog-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-chart-key-gap);
+}
+
+.gog-chart__key {
+  flex: none;
+  width: var(--gog-chart-key-size);
+  height: var(--gog-chart-key-size);
+  border-radius: var(--gog-chart-key-radius);
+  background-color: var(--ink);
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+/* A piece of the line itself. */
+.gog-chart__key--line {
+  width: var(--gog-chart-key-line-size);
+  height: 0;
+  border-block-start: var(--gog-chart-series-width) solid var(--ink);
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.gog-chart__key--dashed {
+  border-block-start-style: dashed;
+}
+
+/* === Frame === */
+
+.gog-chart__frame {
+  display: grid;
+  grid-template-areas:
+    'values plot'
+    '. categories';
+  grid-template-rows: auto auto;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--gog-chart-axis-gap);
+  /* Half a line, for the topmost value, which is centred on the edge of the plot. */
+  padding-block-start: calc(0.5em * var(--gog-chart-line-height));
+}
+
+.gog-chart__plot {
+  position: relative;
+  grid-area: plot;
+  height: var(--gog-chart-height);
+  outline: none;
+  touch-action: pan-y;
+}
+
+.gog-chart__plot:focus-visible {
+  outline: var(--gog-chart-focus-ring-width) solid var(--gog-chart-focus-ring-color);
+  outline-offset: var(--gog-chart-focus-ring-offset);
+}
+
+/* All in one cell, which is as wide as the widest of them. */
+.gog-chart__values {
+  display: grid;
+  grid-area: values;
+  color: var(--gog-chart-muted-color);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.gog-chart__value {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  bottom: var(--at);
+  transform: translateY(50%);
+  white-space: nowrap;
+}
+
+.gog-chart__line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--at);
+  height: var(--gog-chart-line-width);
+  margin-block-end: calc(var(--gog-chart-line-width) / -2);
+  background-color: var(--gog-chart-line-color);
+}
+
+.gog-chart__line--zero {
+  background-color: var(--gog-chart-zero-color);
+}
+
+.gog-chart__active {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(100% * var(--row) / var(--rows));
+  width: calc(100% / var(--rows));
+  min-width: 1px;
+  background-color: var(--gog-chart-active-bg);
+}
+
+/* With no bars to stand behind, a line down to the name. */
+.gog-chart__active--line {
+  inset-inline-start: calc(100% * (var(--row) + 0.5) / var(--rows));
+  width: var(--gog-chart-line-width);
+  margin-inline-start: calc(var(--gog-chart-line-width) / -2);
+  background-color: var(--gog-chart-zero-color);
+}
+
+.gog-chart__categories {
+  position: relative;
+  display: grid;
+  grid-area: categories;
+  grid-template-columns: repeat(var(--rows), minmax(0, 1fr));
+  color: var(--gog-chart-muted-color);
+}
+
+/* As wide as the rows it stands for, and centred on its own. */
+.gog-chart__category {
+  display: -webkit-box;
+  grid-row: 1;
+  grid-column: calc(var(--row) + 1);
+  justify-self: center;
+  box-sizing: border-box;
+  width: calc(100% * var(--every));
+  padding-inline: var(--gog-chart-category-gap);
+  overflow: hidden;
+  text-align: center;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* From the end of the name before it to the end of the plot. */
+.gog-chart__category--last {
+  grid-column: 1 / -1;
+  justify-self: end;
+  width: calc(100% * (var(--rows) - var(--row) + (var(--every) - 1) / 2) / var(--rows));
+  padding-inline-end: 0;
+  text-align: end;
+}
+
+/* A background is left out there, and these are drawn with one. */
+@media (forced-colors: active) {
+  .gog-chart__line {
+    background-color: GrayText;
+    forced-color-adjust: none;
+  }
+}
+
+/* === Lying down === */
+
+:host(.gog-chart--horizontal) .gog-chart__frame {
+  grid-template-areas:
+    'categories plot'
+    '. values';
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  padding-block-start: 0;
+  /* For the last value, centred on the edge as well. */
+  padding-inline-end: var(--gog-chart-end-padding);
+}
+
+:host(.gog-chart--horizontal) .gog-chart__plot {
+  height: calc(
+    var(--rows) *
+      (
+        var(--slots) * (var(--gog-chart-bar-size) + var(--gog-chart-bar-gap)) +
+          var(--gog-chart-band-padding)
+      )
+  );
+}
+
+:host(.gog-chart--horizontal) .gog-chart__value {
+  bottom: auto;
+  inset-inline-start: var(--at);
+  justify-self: start;
+  width: 0;
+  transform: none;
+  display: flex;
+  justify-content: center;
+}
+
+:host(.gog-chart--horizontal) .gog-chart__line {
+  inset-block: 0;
+  inset-inline: var(--at) auto;
+  width: var(--gog-chart-line-width);
+  height: auto;
+  margin-block-end: 0;
+  margin-inline-start: calc(var(--gog-chart-line-width) / -2);
+}
+
+:host(.gog-chart--horizontal) .gog-chart__active {
+  inset-block: calc(100% * var(--row) / var(--rows)) auto;
+  inset-inline: 0;
+  width: auto;
+  height: calc(100% / var(--rows));
+}
+
+:host(.gog-chart--horizontal) .gog-chart__categories {
+  grid-template-rows: repeat(var(--rows), minmax(0, 1fr));
+  grid-template-columns: auto;
+}
+
+:host(.gog-chart--horizontal) .gog-chart__category {
+  grid-row: calc(var(--row) + 1);
+  grid-column: 1;
+  align-self: center;
+  justify-self: end;
+  width: auto;
+  text-align: end;
+}
+
+/* === Round === */
+
+/* The names go under the chart where there is no room for them beside it. */
+:host(.gog-chart--round) .gog-chart__frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gog-chart-gap) var(--gog-chart-parts-gap);
+  padding-block-start: 0;
+}
+
+:host(.gog-chart--round) .gog-chart__plot {
+  flex: 0 1 var(--gog-chart-height);
+  aspect-ratio: 1;
+  height: auto;
+  min-width: 0;
+}
+
+/* The total, or the slice that is pointed at. Over the hole, and the slices around it are still pressed. */
+.gog-chart__total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gog-chart__total-value {
+  font-size: var(--gog-chart-total-font-size);
+  line-height: var(--gog-chart-total-line-height);
+  font-weight: var(--gog-chart-tooltip-value-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.gog-chart__total-label {
+  max-width: 50%;
+  color: var(--gog-chart-muted-color);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* Name, value, share: the last two in columns of numbers. */
+.gog-chart__parts {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gog-chart__part {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-chart-key-gap);
+  padding: var(--gog-chart-part-padding);
+  border-radius: var(--gog-chart-key-radius);
+}
+
+.gog-chart__part--active {
+  background-color: var(--gog-chart-active-bg);
+}
+
+.gog-chart__part-name {
+  flex: 1;
+  min-width: 0;
+  margin-inline-end: var(--gog-chart-key-gap);
+  overflow-wrap: anywhere;
+}
+
+.gog-chart__part-value,
+.gog-chart__part-share {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.gog-chart__part-value {
+  font-weight: var(--gog-chart-tooltip-value-font-weight);
+}
+
+.gog-chart__part-share {
+  /* Room for `100.0%`, so that the values before it are in a column. */
+  min-width: 4em;
+  color: var(--gog-chart-muted-color);
+}
+
+/* === Radar === */
+
+/* The drawing is a square in the middle of the plot, with room for the names beside it. */
+:host(.gog-chart--radar) .gog-chart__frame {
+  display: block;
+  padding-block-start: 0;
+}
+
+:host(.gog-chart--radar) .gog-chart__plot {
+  container-type: size;
+}
+
+.gog-chart__ring,
+.gog-chart__name,
+gog-chart-radar {
+  --side: min(100cqh, 65cqw);
+}
+
+/* Beside the first side, on the ground and under the shapes. */
+.gog-chart__ring {
+  position: absolute;
+  top: calc(50% - var(--y) * var(--side) / 100);
+  right: calc(50% + var(--gog-chart-category-gap));
+  background-color: var(--gog-chart-bg);
+  color: var(--gog-chart-muted-color);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+.gog-chart__name {
+  position: absolute;
+  top: calc(50% + var(--y) * var(--side) / 100);
+  left: calc(50% + var(--x) * var(--side) / 100);
+  display: -webkit-box;
+  width: max-content;
+  /* Up to the edge of the chart. */
+  max-width: calc(
+    (50cqw + var(--gog-chart-padding) - var(--away) * var(--side) / 100) / var(--lean)
+  );
+  overflow: hidden;
+  color: var(--gog-chart-muted-color);
+  text-align: center;
+  overflow-wrap: break-word;
+  transform: translate(calc(var(--back-x) * 1%), calc(var(--back-y) * 1%));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gog-chart__name--active {
+  color: var(--gog-chart-color);
+}
+
+/* === Tooltip === */
+
+/* Beside the row, on the side with more room, and inside the plot: nothing around the chart can cut it off. */
+.gog-chart__tooltip {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline-start: calc(100% * (var(--row) + 1) / var(--rows) + var(--gog-chart-tooltip-gap));
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 50%;
+  padding: var(--gog-tooltip-padding);
+  border: var(--gog-tooltip-border-width) var(--gog-tooltip-border-style)
+    var(--gog-tooltip-border-color);
+  border-radius: var(--gog-tooltip-radius);
+  background-color: var(--gog-tooltip-bg);
+  box-shadow: var(--gog-tooltip-shadow);
+  color: var(--gog-tooltip-color);
+  pointer-events: none;
+}
+
+.gog-chart__tooltip--before {
+  inset-inline: auto calc(100% * (1 - var(--row) / var(--rows)) + var(--gog-chart-tooltip-gap));
+}
+
+:host(.gog-chart--horizontal) .gog-chart__tooltip {
+  inset-block-start: calc(100% * (var(--row) + 1) / var(--rows) + var(--gog-chart-tooltip-gap));
+  inset-inline: auto 0;
+  max-width: 100%;
+}
+
+:host(.gog-chart--horizontal) .gog-chart__tooltip--before {
+  inset-block: auto calc(100% * (1 - var(--row) / var(--rows)) + var(--gog-chart-tooltip-gap));
+}
+
+/* Under the middle of a slice in the upper half and over it in the lower, and never past a side of the chart. */
+:host(.gog-chart--round) .gog-chart__tooltip {
+  inset: calc(1% * var(--y) + var(--gog-chart-tooltip-gap)) auto auto calc(1% * var(--x));
+  max-width: 100%;
+  transform: translateX(calc(-1% * var(--x)));
+}
+
+:host(.gog-chart--round) .gog-chart__tooltip--above {
+  inset-block: auto calc(100% - 1% * var(--y) + var(--gog-chart-tooltip-gap));
+}
+
+/* All of it inside, however near to a corner. */
+:host(.gog-chart--radar) .gog-chart__tooltip {
+  inset: calc(1% * var(--y)) auto auto calc(1% * var(--x));
+  transform: translate(calc(-1% * var(--x)), calc(-1% * var(--y)));
+}
+
+.gog-chart__tooltip-title {
+  margin-block-end: var(--gog-chart-legend-row-gap);
+  overflow-wrap: break-word;
+}
+
+.gog-chart__tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-chart-key-gap);
+}
+
+.gog-chart__tooltip-value {
+  font-weight: var(--gog-chart-tooltip-value-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.gog-chart__tooltip-label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.gog-chart__tooltip-row--current .gog-chart__tooltip-label {
+  text-decoration: underline;
+}
+
+@include ink.dot;
+@include ink.inks;

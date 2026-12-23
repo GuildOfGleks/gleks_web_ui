@@ -5,6 +5,54 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
+## [21.23.0] - planned
+
+### Added
+
+- **`gog-gantt`**, from its own entry point, `@guildofgleks/ui/gantt`: a plan of work along the days. A flat list of your own
+  tasks with a parent's key becomes a tree, with your columns beside the titles (`gog-gantt-column`), and bars with progress,
+  milestones and brackets over parents that have no dates of their own. Five scales, the whole plan in the width there is among
+  them; weekends shaded; a colour per task from the theme or from the server; `gogGanttBar`, `gogGanttTooltip` and
+  `gogGanttCell` slots. `links` draws what waits for what, in the four usual kinds, and says it in the tasks' names.
+  Dates are whole days, and the end is the last one.
+- **`gog-gantt` can be changed**, with `[readonly]="false"` and a `saveChange`: bars are dragged, stretched and linked, their progress is
+  set, and a menu does the same from the keyboard and by touch. **The server confirms**: a change is drawn as waiting until
+  `saveChange` answers, then the chart draws your `tasks` again, or puts the bar back and emits `gogSaveError`. `changes`,
+  `taskReadonly` and `canPlace` say what is offered and where a bar may go. It never moves what depends on a moved task.
+- **`virtualize` on `gog-gantt`** draws only the rows in sight, off by default: 2000 tasks with 1000 links open in 67 ms instead of 900.
+- **`gog-chart`**, from its own entry point, `@guildofgleks/ui/chart`: bars side by side, `stacked` or `horizontal`, lines and areas, straight or
+  `smooth`, a `doughnut`, a `pie`, a `polar` or a `radar`, from an array of your own objects, with a `gog-chart-series` for each value. A series can have a `type` of its own, a line over
+  bars, and be `dashed`. No charting library behind it. Eight colours a colour-blind reader can tell apart,
+  computed for every theme, and status colours; a tooltip with the whole row, the arrow keys, a table for a screen reader, `loading`, and
+  `gogPointClick`. **A theme of your own needs the twelve `--gog-chart-*-color` values**, or it draws with those of `light` or `dark`.
+- **`gog-descriptions`**, with a `gog-description` for each field: a record as labels and values, in a `<dl>`. As many `columns` as
+  fit, up to the number given, and the label goes above its value where there is no room beside it. A missing value is a dash,
+  read as `labels.notSpecified`; `loading` keeps the labels. In the root and in `@guildofgleks/ui/descriptions`.
+- **`fill` on `gog-scroll`**: the content is as tall as the viewport, so a child with `height: 100%` fills it.
+- **`frozen` on `gog-column`**: the column stays at the start of the table while the rest scrolls sideways, or at the end with `frozen="end"`.
+  The checkbox and the row number stay with the first one. Where a table is too narrow to leave half of its width to the other columns, nothing
+  is held. `reorderable` moves a header among the frozen columns or among the rest, and the heading of a group stays in sight. With `--gog-table-frozen-edge-size` and `--gog-table-frozen-edge-color`.
+- **`migrate-primeng` converts `pFrozenColumn`** with `alignFrozen` and `[frozen]`, which it used to drop. PrimeNG leaves a frozen column where it
+  is written, so one that would move to the edge is marked for you.
+- **`gogDropdownFilterEnd`** on `gog-select` and `gog-multiselect`: controls of your own after the search box, a button that sorts the
+  options, say. With `--gog-select-filter-gap` and `--gog-multiselect-filter-gap`.
+
+### Changed
+
+- **`gog-splitter-pane` and the folded list of `gog-menubar` scroll in a `gog-scroll`**, not with the browser's own scrollbar.
+  A `gog-scroll` contains its layout, so a `position: fixed` element of your own inside a pane is now placed by the pane.
+
+### Fixed
+
+- `gog-scroll` under `dir="rtl"`: the horizontal thumb was drawn outside its track, and `gogReachEnd` did not fire for the
+  horizontal axis.
+- `gog-table`: `virtualize` with a `maxHeight` in `rem` or `vh` failed to hydrate with `NG0502` after server rendering, in a window of another
+  height than the server assumed.
+- `gog-table`: `showColumnFilters` or a `filter` with columns written in an `@for` threw `NG0950`.
+- `gog-alert`: a text that changed while the alert stayed was not announced, and a screen reader could still read the old one. It is
+  announced once it has settled.
+- A dialog and a drawer with no `title`: the close button stood at the start of the header.
+
 ## [21.22.0] - 23.12.2026
 
 ### Added

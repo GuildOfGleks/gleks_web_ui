@@ -581,6 +581,61 @@ export type GogTokenName =
   | '--gog-carousel-toggle-font-size'
   | '--gog-carousel-toggle-line-height'
   | '--gog-carousel-toggle-size'
+  | '--gog-chart-active-bg'
+  | '--gog-chart-area-opacity'
+  | '--gog-chart-axis-gap'
+  | '--gog-chart-band-padding'
+  | '--gog-chart-bar-gap'
+  | '--gog-chart-bar-radius'
+  | '--gog-chart-bar-size'
+  | '--gog-chart-bg'
+  | '--gog-chart-category-gap'
+  | '--gog-chart-color'
+  | '--gog-chart-color-1'
+  | '--gog-chart-color-2'
+  | '--gog-chart-color-3'
+  | '--gog-chart-color-4'
+  | '--gog-chart-color-5'
+  | '--gog-chart-color-6'
+  | '--gog-chart-color-7'
+  | '--gog-chart-color-8'
+  | '--gog-chart-danger-color'
+  | '--gog-chart-dot-size'
+  | '--gog-chart-end-padding'
+  | '--gog-chart-focus-ring-color'
+  | '--gog-chart-focus-ring-offset'
+  | '--gog-chart-focus-ring-width'
+  | '--gog-chart-font-family'
+  | '--gog-chart-font-size'
+  | '--gog-chart-gap'
+  | '--gog-chart-height'
+  | '--gog-chart-info-color'
+  | '--gog-chart-key-gap'
+  | '--gog-chart-key-line-size'
+  | '--gog-chart-key-radius'
+  | '--gog-chart-key-size'
+  | '--gog-chart-legend-gap'
+  | '--gog-chart-legend-row-gap'
+  | '--gog-chart-line-color'
+  | '--gog-chart-line-height'
+  | '--gog-chart-line-width'
+  | '--gog-chart-loading-opacity'
+  | '--gog-chart-muted-color'
+  | '--gog-chart-padding'
+  | '--gog-chart-part-padding'
+  | '--gog-chart-parts-gap'
+  | '--gog-chart-radius'
+  | '--gog-chart-series-dash'
+  | '--gog-chart-series-width'
+  | '--gog-chart-slice-active-scale'
+  | '--gog-chart-stacked-area-opacity'
+  | '--gog-chart-success-color'
+  | '--gog-chart-tooltip-gap'
+  | '--gog-chart-tooltip-value-font-weight'
+  | '--gog-chart-total-font-size'
+  | '--gog-chart-total-line-height'
+  | '--gog-chart-warning-color'
+  | '--gog-chart-zero-color'
   | '--gog-checkbox-bg'
   | '--gog-checkbox-border-color'
   | '--gog-checkbox-border-style'
@@ -775,6 +830,26 @@ export type GogTokenName =
   | '--gog-datepicker-toggle-icon-size'
   | '--gog-datepicker-transition-duration'
   | '--gog-density'
+  | '--gog-descriptions-above-column-min-width'
+  | '--gog-descriptions-column-gap'
+  | '--gog-descriptions-column-min-width'
+  | '--gog-descriptions-divider-color'
+  | '--gog-descriptions-divider-width'
+  | '--gog-descriptions-empty-color'
+  | '--gog-descriptions-font-family'
+  | '--gog-descriptions-gap'
+  | '--gog-descriptions-label-color'
+  | '--gog-descriptions-label-font-weight'
+  | '--gog-descriptions-label-width'
+  | '--gog-descriptions-lg-font-size'
+  | '--gog-descriptions-line-height'
+  | '--gog-descriptions-md-font-size'
+  | '--gog-descriptions-row-gap'
+  | '--gog-descriptions-sm-font-size'
+  | '--gog-descriptions-value-color'
+  | '--gog-descriptions-value-font-weight'
+  | '--gog-descriptions-value-min-width'
+  | '--gog-descriptions-xsm-font-size'
   | '--gog-dialog-backdrop-bg'
   | '--gog-dialog-backdrop-blur'
   | '--gog-dialog-backdrop-fade-duration'
@@ -995,6 +1070,78 @@ export type GogTokenName =
   | '--gog-font-weight-medium'
   | '--gog-font-weight-regular'
   | '--gog-font-weight-semibold'
+  | '--gog-gantt-arrow-color'
+  | '--gog-gantt-bar-accent-color'
+  | '--gog-gantt-bar-border-color'
+  | '--gog-gantt-bar-border-width'
+  | '--gog-gantt-bar-color'
+  | '--gog-gantt-bar-danger-color'
+  | '--gog-gantt-bar-height'
+  | '--gog-gantt-bar-hover-opacity'
+  | '--gog-gantt-bar-info-color'
+  | '--gog-gantt-bar-min-width'
+  | '--gog-gantt-bar-press-opacity'
+  | '--gog-gantt-bar-radius'
+  | '--gog-gantt-bar-rest-opacity'
+  | '--gog-gantt-bar-strip-height'
+  | '--gog-gantt-bar-success-color'
+  | '--gog-gantt-bar-warning-color'
+  | '--gog-gantt-bar-worded-opacity'
+  | '--gog-gantt-bg'
+  | '--gog-gantt-cell-padding-x'
+  | '--gog-gantt-closed-bg'
+  | '--gog-gantt-color'
+  | '--gog-gantt-day-zoom-day-width'
+  | '--gog-gantt-divider-active-width'
+  | '--gog-gantt-divider-color'
+  | '--gog-gantt-divider-press-color'
+  | '--gog-gantt-edit-padding-block'
+  | '--gog-gantt-edit-padding-inline'
+  | '--gog-gantt-focus-ring-color'
+  | '--gog-gantt-font-family'
+  | '--gog-gantt-handle-color'
+  | '--gog-gantt-head-color'
+  | '--gog-gantt-head-font-weight'
+  | '--gog-gantt-indent'
+  | '--gog-gantt-lg-font-size'
+  | '--gog-gantt-lg-row-height'
+  | '--gog-gantt-line-color'
+  | '--gog-gantt-line-height'
+  | '--gog-gantt-line-width'
+  | '--gog-gantt-link-color'
+  | '--gog-gantt-link-hover-color'
+  | '--gog-gantt-link-press-color'
+  | '--gog-gantt-link-width'
+  | '--gog-gantt-loading-opacity'
+  | '--gog-gantt-max-height'
+  | '--gog-gantt-md-font-size'
+  | '--gog-gantt-md-row-height'
+  | '--gog-gantt-milestone-size'
+  | '--gog-gantt-month-zoom-day-width'
+  | '--gog-gantt-note-color'
+  | '--gog-gantt-quarter-zoom-day-width'
+  | '--gog-gantt-refused-color'
+  | '--gog-gantt-row-hover-bg'
+  | '--gog-gantt-row-press-bg'
+  | '--gog-gantt-sm-font-size'
+  | '--gog-gantt-sm-row-height'
+  | '--gog-gantt-summary-color'
+  | '--gog-gantt-summary-width'
+  | '--gog-gantt-today-bg'
+  | '--gog-gantt-today-color'
+  | '--gog-gantt-today-text-color'
+  | '--gog-gantt-today-width'
+  | '--gog-gantt-toolbar-gap'
+  | '--gog-gantt-toolbar-padding-block'
+  | '--gog-gantt-transition-duration'
+  | '--gog-gantt-unit-color'
+  | '--gog-gantt-unit-font-size'
+  | '--gog-gantt-unit-font-weight'
+  | '--gog-gantt-unit-line-height'
+  | '--gog-gantt-unit-padding-x'
+  | '--gog-gantt-week-zoom-day-width'
+  | '--gog-gantt-xsm-font-size'
+  | '--gog-gantt-xsm-row-height'
   | '--gog-hover-color'
   | '--gog-icon-fallback-size'
   | '--gog-icon-size'
@@ -1148,6 +1295,7 @@ export type GogTokenName =
   | '--gog-multiselect-filter-border-width'
   | '--gog-multiselect-filter-empty-color'
   | '--gog-multiselect-filter-empty-padding'
+  | '--gog-multiselect-filter-gap'
   | '--gog-multiselect-filter-input-bg'
   | '--gog-multiselect-filter-input-border'
   | '--gog-multiselect-filter-input-color'
@@ -1566,6 +1714,7 @@ export type GogTokenName =
   | '--gog-select-filter-border-width'
   | '--gog-select-filter-empty-color'
   | '--gog-select-filter-empty-padding'
+  | '--gog-select-filter-gap'
   | '--gog-select-filter-input-bg'
   | '--gog-select-filter-input-border'
   | '--gog-select-filter-input-color'
@@ -1810,6 +1959,8 @@ export type GogTokenName =
   | '--gog-table-font-family'
   | '--gog-table-footer-gap'
   | '--gog-table-footer-min-height'
+  | '--gog-table-frozen-edge-color'
+  | '--gog-table-frozen-edge-size'
   | '--gog-table-gap'
   | '--gog-table-group-bg'
   | '--gog-table-header-bg'
@@ -2441,6 +2592,18 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-accent-text-color',
       '--gog-background-color',
       '--gog-border-color',
+      '--gog-chart-color-1',
+      '--gog-chart-color-2',
+      '--gog-chart-color-3',
+      '--gog-chart-color-4',
+      '--gog-chart-color-5',
+      '--gog-chart-color-6',
+      '--gog-chart-color-7',
+      '--gog-chart-color-8',
+      '--gog-chart-danger-color',
+      '--gog-chart-info-color',
+      '--gog-chart-success-color',
+      '--gog-chart-warning-color',
       '--gog-control-boundary-color',
       '--gog-danger-color',
       '--gog-elevation-ambient-alpha',
@@ -2765,6 +2928,81 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-timeline-warning-bg',
       '--gog-timeline-warning-color',
       '--gog-timeline-xsm-font-size',
+    ],
+  },
+  {
+    section: 'Descriptions',
+    layer: 'component',
+    tokens: [
+      '--gog-descriptions-above-column-min-width',
+      '--gog-descriptions-column-gap',
+      '--gog-descriptions-column-min-width',
+      '--gog-descriptions-divider-color',
+      '--gog-descriptions-divider-width',
+      '--gog-descriptions-empty-color',
+      '--gog-descriptions-font-family',
+      '--gog-descriptions-gap',
+      '--gog-descriptions-label-color',
+      '--gog-descriptions-label-font-weight',
+      '--gog-descriptions-label-width',
+      '--gog-descriptions-lg-font-size',
+      '--gog-descriptions-line-height',
+      '--gog-descriptions-md-font-size',
+      '--gog-descriptions-row-gap',
+      '--gog-descriptions-sm-font-size',
+      '--gog-descriptions-value-color',
+      '--gog-descriptions-value-font-weight',
+      '--gog-descriptions-value-min-width',
+      '--gog-descriptions-xsm-font-size',
+    ],
+  },
+  {
+    section: 'Chart',
+    layer: 'component',
+    tokens: [
+      '--gog-chart-active-bg',
+      '--gog-chart-area-opacity',
+      '--gog-chart-axis-gap',
+      '--gog-chart-band-padding',
+      '--gog-chart-bar-gap',
+      '--gog-chart-bar-radius',
+      '--gog-chart-bar-size',
+      '--gog-chart-bg',
+      '--gog-chart-category-gap',
+      '--gog-chart-color',
+      '--gog-chart-dot-size',
+      '--gog-chart-end-padding',
+      '--gog-chart-focus-ring-color',
+      '--gog-chart-focus-ring-offset',
+      '--gog-chart-focus-ring-width',
+      '--gog-chart-font-family',
+      '--gog-chart-font-size',
+      '--gog-chart-gap',
+      '--gog-chart-height',
+      '--gog-chart-key-gap',
+      '--gog-chart-key-line-size',
+      '--gog-chart-key-radius',
+      '--gog-chart-key-size',
+      '--gog-chart-legend-gap',
+      '--gog-chart-legend-row-gap',
+      '--gog-chart-line-color',
+      '--gog-chart-line-height',
+      '--gog-chart-line-width',
+      '--gog-chart-loading-opacity',
+      '--gog-chart-muted-color',
+      '--gog-chart-padding',
+      '--gog-chart-part-padding',
+      '--gog-chart-parts-gap',
+      '--gog-chart-radius',
+      '--gog-chart-series-dash',
+      '--gog-chart-series-width',
+      '--gog-chart-slice-active-scale',
+      '--gog-chart-stacked-area-opacity',
+      '--gog-chart-tooltip-gap',
+      '--gog-chart-tooltip-value-font-weight',
+      '--gog-chart-total-font-size',
+      '--gog-chart-total-line-height',
+      '--gog-chart-zero-color',
     ],
   },
   {
@@ -3660,6 +3898,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-multiselect-filter-border-width',
       '--gog-multiselect-filter-empty-color',
       '--gog-multiselect-filter-empty-padding',
+      '--gog-multiselect-filter-gap',
       '--gog-multiselect-filter-input-bg',
       '--gog-multiselect-filter-input-border',
       '--gog-multiselect-filter-input-color',
@@ -4245,6 +4484,84 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     ],
   },
   {
+    section: 'Gantt',
+    layer: 'component',
+    tokens: [
+      '--gog-gantt-arrow-color',
+      '--gog-gantt-bar-accent-color',
+      '--gog-gantt-bar-border-color',
+      '--gog-gantt-bar-border-width',
+      '--gog-gantt-bar-color',
+      '--gog-gantt-bar-danger-color',
+      '--gog-gantt-bar-height',
+      '--gog-gantt-bar-hover-opacity',
+      '--gog-gantt-bar-info-color',
+      '--gog-gantt-bar-min-width',
+      '--gog-gantt-bar-press-opacity',
+      '--gog-gantt-bar-radius',
+      '--gog-gantt-bar-rest-opacity',
+      '--gog-gantt-bar-strip-height',
+      '--gog-gantt-bar-success-color',
+      '--gog-gantt-bar-warning-color',
+      '--gog-gantt-bar-worded-opacity',
+      '--gog-gantt-bg',
+      '--gog-gantt-cell-padding-x',
+      '--gog-gantt-closed-bg',
+      '--gog-gantt-color',
+      '--gog-gantt-day-zoom-day-width',
+      '--gog-gantt-divider-active-width',
+      '--gog-gantt-divider-color',
+      '--gog-gantt-divider-press-color',
+      '--gog-gantt-edit-padding-block',
+      '--gog-gantt-edit-padding-inline',
+      '--gog-gantt-focus-ring-color',
+      '--gog-gantt-font-family',
+      '--gog-gantt-handle-color',
+      '--gog-gantt-head-color',
+      '--gog-gantt-head-font-weight',
+      '--gog-gantt-indent',
+      '--gog-gantt-lg-font-size',
+      '--gog-gantt-lg-row-height',
+      '--gog-gantt-line-color',
+      '--gog-gantt-line-height',
+      '--gog-gantt-line-width',
+      '--gog-gantt-link-color',
+      '--gog-gantt-link-hover-color',
+      '--gog-gantt-link-press-color',
+      '--gog-gantt-link-width',
+      '--gog-gantt-loading-opacity',
+      '--gog-gantt-max-height',
+      '--gog-gantt-md-font-size',
+      '--gog-gantt-md-row-height',
+      '--gog-gantt-milestone-size',
+      '--gog-gantt-month-zoom-day-width',
+      '--gog-gantt-note-color',
+      '--gog-gantt-quarter-zoom-day-width',
+      '--gog-gantt-refused-color',
+      '--gog-gantt-row-hover-bg',
+      '--gog-gantt-row-press-bg',
+      '--gog-gantt-sm-font-size',
+      '--gog-gantt-sm-row-height',
+      '--gog-gantt-summary-color',
+      '--gog-gantt-summary-width',
+      '--gog-gantt-today-bg',
+      '--gog-gantt-today-color',
+      '--gog-gantt-today-text-color',
+      '--gog-gantt-today-width',
+      '--gog-gantt-toolbar-gap',
+      '--gog-gantt-toolbar-padding-block',
+      '--gog-gantt-transition-duration',
+      '--gog-gantt-unit-color',
+      '--gog-gantt-unit-font-size',
+      '--gog-gantt-unit-font-weight',
+      '--gog-gantt-unit-line-height',
+      '--gog-gantt-unit-padding-x',
+      '--gog-gantt-week-zoom-day-width',
+      '--gog-gantt-xsm-font-size',
+      '--gog-gantt-xsm-row-height',
+    ],
+  },
+  {
     section: 'Scroll',
     layer: 'component',
     tokens: [
@@ -4296,6 +4613,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-select-filter-border-width',
       '--gog-select-filter-empty-color',
       '--gog-select-filter-empty-padding',
+      '--gog-select-filter-gap',
       '--gog-select-filter-input-bg',
       '--gog-select-filter-input-border',
       '--gog-select-filter-input-color',
@@ -4485,6 +4803,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-table-font-family',
       '--gog-table-footer-gap',
       '--gog-table-footer-min-height',
+      '--gog-table-frozen-edge-color',
+      '--gog-table-frozen-edge-size',
       '--gog-table-gap',
       '--gog-table-group-bg',
       '--gog-table-header-bg',

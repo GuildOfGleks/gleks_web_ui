@@ -217,6 +217,50 @@
         <gog-select label="built-in (turns)" [options]="frameworks" />
       </div>
     </div>
+
+    <h3>after the search box: <code>gogDropdownFilterEnd</code></h3>
+    <p class="dropdown-templates-page__note">
+      Controls of your own beside the search, on <code>gog-select</code> and
+      <code>gog-multiselect</code> with <code>filter</code> on. A press leaves the panel open, and
+      Escape closes it as it does from the search box. The order here is the page's own state.
+    </p>
+    <div class="dropdown-templates-page__row">
+      <div class="dropdown-templates-page__field">
+        <gog-select label="gog-select" [options]="sorted()" filter>
+          <ng-template gogDropdownFilterEnd>
+            <gog-button
+              size="sm"
+              variant="ghost"
+              ariaLabel="From Z to A"
+              [ariaPressed]="reversed()"
+              (gogClick)="reversed.set(!reversed())"
+            >
+              <gog-icon name="sort" />
+            </gog-button>
+          </ng-template>
+        </gog-select>
+      </div>
+      <div class="dropdown-templates-page__field">
+        <gog-multiselect
+          label="gog-multiselect, at the bottom"
+          [options]="sorted()"
+          filter
+          filterPosition="bottom"
+        >
+          <ng-template gogDropdownFilterEnd>
+            <gog-button
+              size="sm"
+              variant="ghost"
+              ariaLabel="From Z to A"
+              [ariaPressed]="reversed()"
+              (gogClick)="reversed.set(!reversed())"
+            >
+              <gog-icon name="sort" />
+            </gog-button>
+          </ng-template>
+        </gog-multiselect>
+      </div>
+    </div>
   </app-doc-section>
 
   <app-doc-section

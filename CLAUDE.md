@@ -151,6 +151,10 @@ exception to the semver rule, taken by the owner on 2026-12-14:** the dialog out
 `<gog-dialog />` → `<gog-dynamic-dialog />` in this minor, because all three consumers run the
 package in test environments only. It is not a precedent — ask before another.
 
+**21.22.0 is released** (2026-12-23): `gog-timeline` (`docs/timeline.md`), and corrections to the package's documents.
+**21.23.0 is `master`, not yet released**: `gog-gantt`, `gog-chart` (an entry point each) and `gog-descriptions`
+(`docs/gantt.md`, `docs/chart.md`, `docs/descriptions.md`), and frozen columns in `gog-table`.
+
 ### The release sequence
 
 | Version | State                     | What it must carry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -209,31 +213,13 @@ could not be filled _at all_. `markdown-renderer.ts` now adds the class on the w
 The three raw spans that were left in Angular templates became `<app-since>`. Verified against the
 built site: 21.12.0's chips render filled, older ones outlined.
 
-**`docs/feedback-triage.md`'s LAB table is fully closed** (2026-09-02); what is left in that file
-is its **21.8.0 section — now two items, not five**: the button's pressed state, its `severity` and
-`gog-scroll`'s horizontal wheel all shipped in 21.9.0, leaving input masking (which needs a
-written plan first) and the whole-row click. The heading is misnamed either way — 21.8.0 shipped with none of them, so read it as
-the next-minor list rather than as a version's payload, the same way a plan's filename with a
-version in it becomes a lie.
+**`docs/feedback-triage.md` is fully closed**: the last of its 30 items, input masking, shipped in 21.20.0.
 
-**Read `docs/backlog.md`'s Defects and Gaps sections before anything new** — the project's own
-rule is fixes and polish first. **As of 2026-09-10 the whole geometry-and-colour programme is
-closed and gated**: all five laws, L7, D7's overlay caps, D5's elevation ladder, `check:contrast`
-at 3883 pairs, `check:oklch`, and `suggest:color` so a failing check can name the value that
-would pass. Eleven of the workspace's checks are CI steps.
-
-**What is left of the colour entry is reach, not the gate** — `*-shadow` colours are still
-unmeasured (smaller than it was: since the ladder, that is eleven per-theme knob sets rather than
-31 tokens), `.gog-btn` is outside the boundary sweep because what identifies a button depends on
-its variant, large text is held to 4.5:1 rather than SC 1.4.3's 3:1, and adjacent non-text pairs
-have no general rule. Three smaller entries came out of
-the geometry work and are decisions rather than bugs — the chip avatar's drift against its icon
-(1.27 to 1.56 across five sizes), and four dropdowns on one base carrying two panel-radius answers
-and three panel interiors. It had emptied twice on 2026-09-03 — the two entries it
-opened with shipped in 21.8.0, and the three filed while building 21.9.0 (nine surfaces with no
-press feedback, a disabled dropdown option answering the pointer, a ghost button's hover label
-under AA) were all closed in it. Gaps is not empty either; `gog-chip`'s missing `selected` came
-off it in 21.9.0, and what leads it now is the unbuilt-component list.
+**Read `docs/backlog.md` before anything new** — the project's own rule is fixes and polish first. It was cleared of closed
+entries on 2026-12-23 and holds only what is open; `git show 5b5eb50c:docs/backlog.md` has the rest, which older documents and
+comments cite. **What closed work taught is in `docs/lessons.md`**: read it before writing a check or measuring in a browser.
+**The geometry-and-colour programme is closed and gated**: all five laws, L7, D7's overlay caps, D5's elevation ladder,
+`check:contrast`, `check:oklch`, and `suggest:color` so a failing check can name the value that would pass.
 
 **`themes.md` is done except one scope decision.** Iterations 1, 2, 3, 5 and 6 are ✅, and so is
 4b; iteration 4 is partial only because five theme slots across three families are unbuilt, which
@@ -299,25 +285,11 @@ shape, set by the owner as the priority on 2026-10-03. It is a record now; the r
 live in `gleks-ui-lab.instructions.md`. Work comes off the backlog below again.
 
 **`docs/backlog.md` is the live list** — everything known to be worth doing and not yet done, in
-one file. Read it before proposing anything. It replaced two separate backlog sections buried in
-completed plan documents, one of which had been carrying an item that shipped two minors earlier
-without anyone noticing.
+one file. Read it before proposing anything, and delete an entry when it is done.
 
 **The order it comes off the list is fixed: fixes and polish of what already ships, before
 anything new.** A defect is something a consumer is hitting today; an unbuilt component is only
-an absence. **As of 2026-09-02 the defects section holds one entry and the Gaps section opens
-with another**, both found by doing lab work rather than by looking for them, and both wanting a
-library session: `shared/config.ts`'s `GogGlobalConfig` JSDoc names too few components on four of
-its keys (JSDoc-only, no behaviour change), and `gog-button` exposes `ariaLabel` and no other ARIA
-input, so a toggle or disclosure button silently ships without a state assistive tech can read.
-
-The section was empty before that, and how it got empty is the part worth keeping: three defects
-found while planning 21.7.0 (a `var(--gog-…)` with no fallback naming a property nothing declares,
-which silently drops the whole declaration) were fixed and closed the same day, as iteration 0 of
-`docs/token-prefix-removal.md`, ahead of the removal itself — the removal's mechanical rule would
-otherwise have copied one of them forward verbatim. That iteration also added a permanent check
-for the family (`check-tokens.mjs` rule F), so the next instance fails a build instead of waiting
-a month, and see `docs/backlog.md` for the fourth, related defect it was found alongside.
+an absence.
 
 A plan is not a backlog item — it is a decision already taken about how something gets built.
 Update the status table in whichever you are working from, as you go.
@@ -341,18 +313,9 @@ Update the status table in whichever you are working from, as you go.
     in Part 2 over the prose** — two "Still open: D5" lines survived the close by a day, which is
     the failure mode this document keeps producing.
 
-- `docs/feedback-triage.md` — **30 items from a hands-on pass over the published 21.6.1**, sorted
-  by which release can carry each and why, with four of the reported symptoms traced to a
-  different cause than the report assumed. Read it before picking up any of that feedback. **Its
-  21.7.1 and LAB tables are closed** (2026-08-29 and 2026-09-02); the live part is its **21.8.0
-  section** — `gog-button` severity, `gog-button` pressed state, input masking, horizontal wheel
-  handling in `gog-scroll`, whole-row click on `gog-table`. Each is new public API and the file
-  says why each needs a decision before code; the mask needs a written plan first. Its closing
-  section, "the theme running under all of it", argues that four of those are one observation —
-  the library's feedback story is opt-in and degrades to nothing rather than to something — and
-  is the better starting point than the table. `docs/release-21.7.0.md` is gone: 21.7.0 shipped
-  on 2026-08-29 and a close-out checklist that outlives its release is the trap
-  `lab-after-publish.md` warns about.
+- `docs/feedback-triage.md` — **30 items from a hands-on pass over the published 21.6.1, all closed.** A record: four of the
+  reported symptoms had a different cause than the report assumed, and its closing section, "the theme running under all of
+  it", argues that feedback must degrade to something rather than to nothing.
 
 - `docs/token-prefix-removal.md` — **the plan for 21.7.0's mandatory payload**, in six iterations
   with a status table. It began as a pure per-file checklist on the view that a mechanical removal

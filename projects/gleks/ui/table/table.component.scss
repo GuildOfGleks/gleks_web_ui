@@ -125,7 +125,7 @@
 .gog-table--sticky-header .gog-table__th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
 }
 
 .gog-table__th--num {
@@ -253,6 +253,17 @@
   background-color: var(--gog-table-group-bg);
   border-bottom: var(--gog-table-row-border-width) var(--gog-table-border-style)
     var(--gog-table-border-color);
+}
+
+/* As wide as what is seen of the table and at its start, while the row it heads scrolls by. */
+.gog-table__group-text--held {
+  /* The template sets it inline, from the width measured. */
+  --gog-table-heading-room: 100%;
+
+  position: sticky;
+  inset-inline-start: var(--gog-table-padding-h);
+  box-sizing: border-box;
+  width: calc(var(--gog-table-heading-room) - 2 * var(--gog-table-padding-h));
 }
 
 /* The cell that spans a group: no one row's, so it takes none of their tints. */
@@ -509,7 +520,7 @@
 /* `top` is bound from the titles' measured height. */
 .gog-table--sticky-header .gog-table__filter-cell {
   position: sticky;
-  z-index: 1;
+  z-index: 2;
 }
 
 .gog-table__td--num {
@@ -628,6 +639,91 @@
 .gog-table--col-borders .gog-table__td:not(:last-child) {
   border-inline-end: var(--gog-table-row-border-width) var(--gog-table-border-style)
     var(--gog-table-border-color);
+}
+
+/* === Frozen columns ===
+   Over the cells that scroll, under a pinned header; and over it where the two cross. */
+.gog-table .gog-table__cell--frozen {
+  position: sticky;
+  z-index: 1;
+}
+
+.gog-table--sticky-header.gog-table .gog-table__th.gog-table__cell--frozen,
+.gog-table--sticky-header.gog-table .gog-table__filter-cell.gog-table__cell--frozen {
+  z-index: 3;
+}
+
+/* A row's colour can be translucent, and the cells passing below would show through it. So the
+   surface goes under the row's own colour, whichever stylesheet that comes from. No specificity, for
+   an app's `cellClass` to win. */
+:where(.gog-table__td.gog-table__cell--frozen) {
+  background-color: inherit;
+}
+
+.gog-table__cell--frozen::before,
+.gog-table__cell--frozen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gog-table__cell--frozen::before {
+  z-index: -2;
+  background-color: var(--gog-table-surface);
+}
+
+.gog-table__cell--frozen::after {
+  z-index: -1;
+  background-color: inherit;
+}
+
+/* The row's own ring is under the held cells, so they carry it on. */
+.gog-table__row--interactive:focus-visible .gog-table__cell--frozen::after {
+  border-block: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+}
+
+.gog-table__row--interactive:focus-visible .gog-table__cell--frozen:first-child::after {
+  border-inline-start: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+}
+
+.gog-table__row--interactive:focus-visible .gog-table__cell--frozen:last-child::after {
+  border-inline-end: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
+}
+
+/* A column held at the end grows towards the start. */
+.gog-table__resize-handle--start,
+.gog-table__resize-handle--start::after {
+  inset-inline: 0 auto;
+}
+
+/* Of this table only: one in a row's detail scrolls by itself. The line is for the dark themes, where a shadow does not show. */
+.gog-table--under-start > * > tr > .gog-table__cell--frozen-start-edge {
+  box-shadow:
+    1px 0 0 var(--gog-table-border-color),
+    var(--gog-table-frozen-edge-size) 0 var(--gog-table-frozen-edge-size)
+      calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
+}
+
+.gog-table--under-end > * > tr > .gog-table__cell--frozen-end-edge {
+  box-shadow:
+    -1px 0 0 var(--gog-table-border-color),
+    calc(var(--gog-table-frozen-edge-size) * -1) 0 var(--gog-table-frozen-edge-size)
+      calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
+}
+
+:host-context([dir='rtl']) .gog-table--under-start > * > tr > .gog-table__cell--frozen-start-edge {
+  box-shadow:
+    -1px 0 0 var(--gog-table-border-color),
+    calc(var(--gog-table-frozen-edge-size) * -1) 0 var(--gog-table-frozen-edge-size)
+      calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
+}
+
+:host-context([dir='rtl']) .gog-table--under-end > * > tr > .gog-table__cell--frozen-end-edge {
+  box-shadow:
+    1px 0 0 var(--gog-table-border-color),
+    var(--gog-table-frozen-edge-size) 0 var(--gog-table-frozen-edge-size)
+      calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
 }
 
 .gog-table__footer {

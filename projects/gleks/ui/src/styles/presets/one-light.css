@@ -53,6 +53,19 @@
   --gog-info-color: #0175a6;
 
   --gog-control-boundary-color: #8d8c8d;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #4b7dfe;
+  --gog-chart-color-2: #ec5407;
+  --gog-chart-color-3: #05968c;
+  --gog-chart-color-4: #875a04;
+  --gog-chart-color-5: #a11381;
+  --gog-chart-color-6: #239521;
+  --gog-chart-color-7: #592eb7;
+  --gog-chart-color-8: #981a30;
+  --gog-chart-success-color: #1c9870;
+  --gog-chart-danger-color: #a00116;
+  --gog-chart-warning-color: #c37015;
+  --gog-chart-info-color: #1085fc;
   --gog-elevation-ink: 56 58 66;
   --gog-elevation-key-alpha: 0.12;
   --gog-elevation-ambient-alpha: 0.06;

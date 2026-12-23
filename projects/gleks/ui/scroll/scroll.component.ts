@@ -153,6 +153,13 @@ export class GogScrollComponent {
     transform: configurableBooleanAttribute,
   });
 
+  /**
+   * Gives the content the viewport's own height, so that a child with `height: 100%` fills it, as it
+   * would in a plain `overflow: auto` box. Taller content still scrolls. Without it the content is as
+   * tall as what is in it, and a percentage has nothing to be a part of.
+   */
+  readonly fill = input(false, { transform: booleanAttribute });
+
   readonly gogScroll = output<GogScrollMetrics>();
   readonly gogReachStart = output<GogScrollDirection>();
   readonly gogReachEnd = output<GogScrollDirection>();
@@ -327,6 +334,7 @@ export class GogScrollComponent {
     effect(() => {
       this.axis();
       this.resolvedSize();
+      this.fill();
       if (!this.resizeObserver) return;
       this.watchChildren();
       this.refreshTokens();
@@ -515,11 +523,12 @@ export class GogScrollComponent {
 
   /**
    * Sideways, the content's own box says nothing: it stays as wide as the viewport while a child
-   * grows past it. So the projected elements are observed too, where the axis can scroll that way.
+   * grows past it. So the projected elements are observed too, where the axis can scroll that way, or
+   * where `fill` holds the height still as well.
    */
   private watchChildren(): void {
     const observer = this.resizeObserver;
-    if (!observer || this.childObserver || this.axis() === 'vertical') return;
+    if (!observer || this.childObserver || (this.axis() === 'vertical' && !this.fill())) return;
     const contentEl = this.contentRef().nativeElement;
     for (const child of Array.from(contentEl.children)) observer.observe(child);
     this.childObserver = new MutationObserver((records) => {
@@ -570,7 +579,9 @@ export class GogScrollComponent {
       const scrollableH = scrollWidth - clientWidth;
       const ratioH = scrollableH > 0 ? scrollLeft / scrollableH : 0;
       this.thumbSizeH.set(sizePct);
-      this.thumbPosH.set(ratioH * (100 - sizePct));
+      // Under RTL `scrollLeft` counts down from zero, and zero is the right-hand end.
+      const fromLeft = getComputedStyle(el).direction === 'rtl' ? 1 + ratioH : ratioH;
+      this.thumbPosH.set(fromLeft * (100 - sizePct));
     }
 
     this.gogScroll.emit({
@@ -584,7 +595,8 @@ export class GogScrollComponent {
     // Only for axes this instance actually scrolls — otherwise the disabled axis is
     // trivially "at both ends" on the very first measurement and fires once for free.
     if (canV) this.checkReach('vertical', scrollTop, scrollHeight, clientHeight, overflowV);
-    if (canH) this.checkReach('horizontal', scrollLeft, scrollWidth, clientWidth, overflowH);
+    if (canH)
+      this.checkReach('horizontal', Math.abs(scrollLeft), scrollWidth, clientWidth, overflowH);
   }
 
   private checkReach(

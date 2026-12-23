@@ -222,6 +222,19 @@
      deliberately faint decorative hairline. Each theme's value is computed to clear 3:1 (WCAG
      1.4.11) against both page and surface while keeping its own hue. */
   --gog-control-boundary-color: #96866d;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #4b7dfe;
+  --gog-chart-color-2: #ec5407;
+  --gog-chart-color-3: #05968c;
+  --gog-chart-color-4: #875a04;
+  --gog-chart-color-5: #a11381;
+  --gog-chart-color-6: #239521;
+  --gog-chart-color-7: #592eb7;
+  --gog-chart-color-8: #981a30;
+  --gog-chart-success-color: #1c9870;
+  --gog-chart-danger-color: #a00116;
+  --gog-chart-warning-color: #c37015;
+  --gog-chart-info-color: #1085fc;
   --gog-spinner-overlay-bg: rgba(247, 243, 235, 0.85);
 }
 
@@ -253,6 +266,19 @@
   --gog-info-color: #2b5c8f;
 
   --gog-control-boundary-color: #96866d;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #4b7dfe;
+  --gog-chart-color-2: #ec5407;
+  --gog-chart-color-3: #05968c;
+  --gog-chart-color-4: #875a04;
+  --gog-chart-color-5: #a11381;
+  --gog-chart-color-6: #239521;
+  --gog-chart-color-7: #592eb7;
+  --gog-chart-color-8: #981a30;
+  --gog-chart-success-color: #1c9870;
+  --gog-chart-danger-color: #a00116;
+  --gog-chart-warning-color: #c37015;
+  --gog-chart-info-color: #1085fc;
   --gog-spinner-overlay-bg: rgba(247, 243, 235, 0.85);
 
   /* A theme states all ten elevation knobs, not just the ones it changes: custom properties inherit,
@@ -313,6 +339,19 @@
   --gog-elevation-highlight-ink: 255 255 255;
   --gog-elevation-highlight-alpha: 0.07;
   --gog-control-boundary-color: #716353;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #3968e8;
+  --gog-chart-color-2: #c35408;
+  --gog-chart-color-3: #09aa93;
+  --gog-chart-color-4: #ca8a10;
+  --gog-chart-color-5: #c13b9f;
+  --gog-chart-color-6: #168b49;
+  --gog-chart-color-7: #9e71fd;
+  --gog-chart-color-8: #f44f62;
+  --gog-chart-success-color: #12b382;
+  --gog-chart-danger-color: #d7323e;
+  --gog-chart-warning-color: #c88b0c;
+  --gog-chart-info-color: #0c84fa;
   --gog-spinner-overlay-bg: rgba(13, 11, 8, 0.85);
 }
 
@@ -805,6 +844,89 @@
   --gog-timeline-sm-font-size: var(--gog-text-xs);
   --gog-timeline-md-font-size: var(--gog-text-sm);
   --gog-timeline-lg-font-size: var(--gog-text-md);
+
+  /* ── Descriptions ─────────────────────────────────────────────────────────
+     A record as labels and values. The widths are in em, so they follow the size. */
+  --gog-descriptions-font-family: var(--gog-font-body);
+  /* Values run to several lines: an address, a note. */
+  --gog-descriptions-line-height: var(--gog-line-height-normal);
+  /* Between a label and its value. */
+  --gog-descriptions-gap: var(--gog-space-8);
+  --gog-descriptions-row-gap: var(--gog-space-8);
+  --gog-descriptions-column-gap: var(--gog-space-24);
+  --gog-descriptions-label-width: 12em;
+  /* With less than this left for it, a value goes under its label. */
+  --gog-descriptions-value-min-width: 10em;
+  /* A label, the gap and a value of the least width, and a little over: columns go before labels move. */
+  --gog-descriptions-column-min-width: 24em;
+  --gog-descriptions-above-column-min-width: 12em;
+  --gog-descriptions-label-color: var(--gog-muted-text-color);
+  --gog-descriptions-label-font-weight: var(--gog-font-weight-regular);
+  --gog-descriptions-value-color: var(--gog-text-color);
+  --gog-descriptions-value-font-weight: var(--gog-font-weight-regular);
+  --gog-descriptions-empty-color: var(--gog-muted-text-color);
+  --gog-descriptions-divider-width: var(--gog-control-border-width);
+  --gog-descriptions-divider-color: var(--gog-border-color);
+  --gog-descriptions-xsm-font-size: var(--gog-text-xs);
+  --gog-descriptions-sm-font-size: var(--gog-text-xs);
+  --gog-descriptions-md-font-size: var(--gog-text-sm);
+  --gog-descriptions-lg-font-size: var(--gog-text-md);
+
+  /* ── Chart ────────────────────────────────────────────────────────────────
+     On a ground of its own, which its colours are computed against. */
+  --gog-chart-bg: var(--gog-surface-color);
+  --gog-chart-color: var(--gog-text-color);
+  --gog-chart-muted-color: var(--gog-muted-text-color);
+  --gog-chart-font-family: var(--gog-font-body);
+  --gog-chart-font-size: var(--gog-text-xs);
+  --gog-chart-line-height: var(--gog-line-height-snug);
+  --gog-chart-padding: var(--gog-space-16);
+  --gog-chart-radius: var(--gog-panel-radius);
+  /* Of the plot, without the names and the legend. Bars lying down are as tall as their rows need. */
+  --gog-chart-height: calc(var(--gog-space-32) * 8);
+  --gog-chart-gap: var(--gog-space-16);
+  --gog-chart-axis-gap: var(--gog-space-8);
+  --gog-chart-line-width: var(--gog-border-width);
+  --gog-chart-line-color: var(--gog-border-color);
+  /* The line the bars stand on. */
+  --gog-chart-zero-color: var(--gog-control-boundary-color);
+  --gog-chart-active-bg: var(--gog-hover-color);
+  --gog-chart-loading-opacity: 0.7;
+  /* The most a bar is thick. */
+  --gog-chart-bar-size: 24px;
+  /* Of the ground, between bars that touch. */
+  --gog-chart-bar-gap: 2px;
+  --gog-chart-bar-radius: min(var(--gog-radius), 4px);
+  /* A line of values, and its dashes. */
+  --gog-chart-series-width: 2px;
+  --gog-chart-series-dash: 6 4;
+  /* What is under a line, and in a stack what is between two. */
+  --gog-chart-area-opacity: 0.16;
+  --gog-chart-stacked-area-opacity: 0.55;
+  /* The ring of the ground around it included. */
+  --gog-chart-dot-size: 12px;
+  /* The slice under the pointer. */
+  --gog-chart-slice-active-scale: 1.04;
+  --gog-chart-total-font-size: var(--gog-text-2xl);
+  --gog-chart-total-line-height: var(--gog-line-height-tight);
+  /* Between a round chart and its names, and around each of them. */
+  --gog-chart-parts-gap: var(--gog-space-16);
+  --gog-chart-part-padding: var(--gog-space-4) var(--gog-space-8);
+  /* Of a row, left empty around its bars. */
+  --gog-chart-band-padding: var(--gog-space-8);
+  --gog-chart-category-gap: var(--gog-space-4);
+  --gog-chart-end-padding: var(--gog-space-24);
+  --gog-chart-legend-gap: var(--gog-space-16);
+  --gog-chart-legend-row-gap: var(--gog-space-4);
+  --gog-chart-key-gap: var(--gog-space-8);
+  --gog-chart-key-size: 12px;
+  --gog-chart-key-line-size: 16px;
+  --gog-chart-key-radius: min(var(--gog-radius), 2px);
+  --gog-chart-tooltip-gap: var(--gog-space-4);
+  --gog-chart-tooltip-value-font-weight: var(--gog-font-weight-semibold);
+  --gog-chart-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-chart-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-chart-focus-ring-color: var(--gog-accent-color);
 
   /* ── File upload ───────────────────────────────────────────────────────────
      A dashed surface around an invisible file input. The dash is the control boundary colour, so
@@ -1811,6 +1933,7 @@
   --gog-multiselect-controls-padding: var(--gog-space-8) var(--gog-space-12);
   --gog-multiselect-actions-gap: var(--gog-space-8);
   --gog-multiselect-filter-padding: var(--gog-space-8);
+  --gog-multiselect-filter-gap: var(--gog-space-8);
   --gog-multiselect-filter-input-padding-y: var(--gog-space-8);
   --gog-multiselect-filter-input-padding-x: var(--gog-space-8);
   --gog-multiselect-filter-input-bg: var(--gog-background-color);
@@ -2384,6 +2507,87 @@
   --gog-scheduler-year-mark-offset: var(--gog-space-4);
   --gog-scheduler-year-mark-height: calc(var(--gog-control-border-width) * 2);
 
+  /* ── Gantt ─────────────────────────────────────────────────────────────────
+     A surface, like the scheduler. How wide a day is belongs to the scale, not to the size. */
+  --gog-gantt-bg: var(--gog-surface-color);
+  --gog-gantt-color: var(--gog-text-color);
+  --gog-gantt-font-family: var(--gog-font-body);
+  --gog-gantt-line-height: var(--gog-line-height-snug);
+  --gog-gantt-line-color: var(--gog-border-color);
+  --gog-gantt-line-width: var(--gog-border-width);
+  /* The chart scrolls inside this; `none` lets it be as tall as the plan. */
+  --gog-gantt-max-height: calc(var(--gog-space-48) * 12);
+  --gog-gantt-toolbar-gap: var(--gog-space-8);
+  --gog-gantt-toolbar-padding-block: var(--gog-space-12);
+  --gog-gantt-loading-opacity: 0.7;
+  --gog-gantt-head-color: var(--gog-text-color);
+  --gog-gantt-head-font-weight: var(--gog-font-weight-semibold);
+  --gog-gantt-unit-color: var(--gog-muted-text-color);
+  --gog-gantt-unit-font-size: var(--gog-text-xs);
+  --gog-gantt-unit-line-height: var(--gog-line-height-none);
+  --gog-gantt-unit-font-weight: var(--gog-font-weight-regular);
+  --gog-gantt-unit-padding-x: var(--gog-space-4);
+  --gog-gantt-cell-padding-x: var(--gog-space-8);
+  --gog-gantt-indent: var(--gog-space-16);
+  --gog-gantt-arrow-color: var(--gog-muted-text-color);
+  --gog-gantt-transition-duration: var(--gog-duration-base);
+  --gog-gantt-row-hover-bg: var(--gog-hover-color);
+  --gog-gantt-row-press-bg: var(--gog-border-color);
+  --gog-gantt-focus-ring-color: var(--gog-accent-color);
+  --gog-gantt-divider-color: var(--gog-control-boundary-color);
+  --gog-gantt-divider-active-width: var(--gog-space-4);
+  --gog-gantt-divider-press-color: var(--gog-text-color);
+  --gog-gantt-closed-bg: var(--gog-hover-color);
+  --gog-gantt-today-color: var(--gog-danger-color);
+  --gog-gantt-today-width: calc(var(--gog-control-border-width) * 2);
+  --gog-gantt-today-bg: var(--gog-accent-dim);
+  --gog-gantt-today-text-color: var(--gog-accent-text-color);
+  --gog-gantt-note-color: var(--gog-text-color);
+  /* The pointer target, at every size. */
+  --gog-gantt-bar-height: var(--gog-space-24);
+  --gog-gantt-bar-min-width: var(--gog-space-4);
+  /* The progress of a bar that carries the app's own content. */
+  --gog-gantt-bar-strip-height: var(--gog-space-4);
+  --gog-gantt-bar-radius: var(--gog-radius);
+  --gog-gantt-bar-color: var(--gog-text-color);
+  --gog-gantt-bar-border-width: var(--gog-control-border-width);
+  --gog-gantt-bar-border-color: var(--gog-control-boundary-color);
+  /* What is still to be done, against the part that is. */
+  --gog-gantt-bar-rest-opacity: 0.3;
+  --gog-gantt-bar-hover-opacity: 0.45;
+  --gog-gantt-bar-press-opacity: 0.6;
+  /* Under the app's own words. 0.21 is the most at which they keep 4.5:1 in every theme here. */
+  --gog-gantt-bar-worded-opacity: 0.2;
+  --gog-gantt-bar-accent-color: var(--gog-accent-color);
+  --gog-gantt-bar-success-color: var(--gog-success-color);
+  --gog-gantt-bar-danger-color: var(--gog-danger-color);
+  --gog-gantt-bar-warning-color: var(--gog-warning-color);
+  --gog-gantt-bar-info-color: var(--gog-info-color);
+  --gog-gantt-link-color: var(--gog-muted-text-color);
+  --gog-gantt-link-hover-color: var(--gog-accent-color);
+  --gog-gantt-link-press-color: var(--gog-text-color);
+  --gog-gantt-link-width: var(--gog-control-border-width);
+  /* What a bar is taken hold of by, and the outline of a place it may not go to. */
+  --gog-gantt-handle-color: var(--gog-text-color);
+  --gog-gantt-refused-color: var(--gog-danger-color);
+  --gog-gantt-edit-padding-block: var(--gog-space-8);
+  --gog-gantt-edit-padding-inline: var(--gog-space-16);
+  --gog-gantt-milestone-size: var(--gog-space-16);
+  --gog-gantt-summary-color: var(--gog-text-color);
+  --gog-gantt-summary-width: var(--gog-space-4);
+  --gog-gantt-day-zoom-day-width: 32px;
+  --gog-gantt-week-zoom-day-width: 16px;
+  --gog-gantt-month-zoom-day-width: 6px;
+  --gog-gantt-quarter-zoom-day-width: 2px;
+  --gog-gantt-xsm-font-size: var(--gog-text-xs);
+  --gog-gantt-sm-font-size: var(--gog-text-xs);
+  --gog-gantt-md-font-size: var(--gog-text-sm);
+  --gog-gantt-lg-font-size: var(--gog-text-md);
+  --gog-gantt-xsm-row-height: var(--gog-space-32);
+  --gog-gantt-sm-row-height: calc(var(--gog-space-4) * 9);
+  --gog-gantt-md-row-height: var(--gog-space-40);
+  --gog-gantt-lg-row-height: var(--gog-space-48);
+
   /* ── Scroll ────────────────────────────────────────────────────────────────── */
   --gog-scroll-track-bg: transparent;
   --gog-scroll-track-radius: var(--gog-radius);
@@ -2449,6 +2653,7 @@
   --gog-select-panel-max-width: 420px;
   /* Filter box, rendered only when `filter` is on. */
   --gog-select-filter-padding: var(--gog-space-8);
+  --gog-select-filter-gap: var(--gog-space-8);
   --gog-select-filter-input-padding-y: var(--gog-space-8);
   --gog-select-filter-input-padding-x: var(--gog-space-8);
   --gog-select-filter-input-bg: var(--gog-background-color);
@@ -2667,6 +2872,9 @@
   --gog-table-drop-line-width: 4px;
   /* The header that follows the pointer while its column is dragged. */
   --gog-table-drag-shadow: var(--gog-elevation-4);
+  /* The shadow a frozen column casts on what has scrolled under it. */
+  --gog-table-frozen-edge-size: var(--gog-space-4);
+  --gog-table-frozen-edge-color: rgb(var(--gog-elevation-ink) / 0.35);
   --gog-table-filter-padding-v: var(--gog-space-4);
   --gog-table-filter-padding-h: var(--gog-space-8);
   --gog-table-th-inner-gap: var(--gog-space-8);

@@ -21,25 +21,27 @@
 .gog-menubar__list--collapsed {
   --gog-menubar-item-radius: var(--gog-menu-item-radius);
 
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--gog-menu-gap);
+  padding: var(--gog-menu-padding);
+}
+
+.gog-menubar__scroll--collapsed {
   position: absolute;
   inset-block-start: calc(100% + var(--gog-menu-panel-gap));
   inset-inline-start: 0;
   z-index: var(--gog-menu-z);
   box-sizing: border-box;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--gog-menu-gap);
   min-width: var(--gog-menu-min-width);
   max-width: var(--gog-menu-max-width);
   max-height: 80vh;
-  overflow-y: auto;
-  padding: var(--gog-menu-padding);
   border: var(--gog-menu-border-width) var(--gog-menu-border-style) var(--gog-menu-border-color);
   border-radius: var(--gog-menu-radius);
   background-color: var(--gog-menu-bg);
   box-shadow: var(--gog-menu-shadow);
 
-  &:not(.gog-menubar__list--open) {
+  &:not(.gog-menubar__scroll--open) {
     display: none;
   }
 }
