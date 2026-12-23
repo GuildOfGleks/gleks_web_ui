@@ -6,9 +6,9 @@
 
 # @guildofgleks/ui
 
-An Angular 21 and 22 component library with **no CDK and no Material**. 36 components, 5
-directives and 3 services, all standalone, all signal-based, themed entirely through CSS custom
-properties.
+An Angular 21 and 22 component library with **no CDK and no Material**. More than 50
+components, with directives and services beside them, all standalone, all signal-based, themed
+entirely through CSS custom properties.
 
 ```bash
 npm install @guildofgleks/ui

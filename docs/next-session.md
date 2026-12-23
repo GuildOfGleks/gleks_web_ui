@@ -1,6 +1,7 @@
 # Where to start
 
-**Branch `master`, 21.21.0 released and in the lab, last session 2026-12-22.** No version is open.
+**Branch `master`, 21.21.0 released and in the lab, last session 2026-12-23.** 21.21.1 is open (planned): documents only so
+far.
 `docs/primeng-migration.md` is where the released work was planned; its status table is the authority.
 
 ## Before phase 5: the owner's feedback of 2026-12-17
@@ -22,8 +23,7 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-The first defect in `docs/backlog.md`: five statements in the package's documents that 21.21.0 left out of date.
-Then `gog-timeline` and `gog-descriptions` (`docs/component-proposals.md`), each of which needs a plan first.
+`gog-timeline` and `gog-descriptions` (`docs/component-proposals.md`), each of which needs a plan first.
 
 ## Done on the branch
 

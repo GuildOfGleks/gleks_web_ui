@@ -5,6 +5,16 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
+## [21.21.1] - planned
+
+### Fixed
+
+- **Five statements in the package's documents that 21.21.0 left out of date.** `AGENTS.md` said `gog-table` has no
+  row-selection API, which it has had since 21.4.0 (`selectionMode` and `[(selection)]`); it and this changelog gave the
+  wrong split of the icons, which is 39 with every component and 103 loaded on first use; and it left
+  `GogSize 'slg'` out of what `GOG_DEPRECATIONS` lists. `README.md` still counted 36 components, and `PRIMENG.md`
+  offered the deprecated `slg`. Documents only, no code.
+
 ## [21.21.0] - 22.12.2026
 
 ### Added
@@ -299,8 +309,8 @@ title="…">…</gog-dialog>`, the shape of PrimeNG's `<p-dialog [(visible)]>`. 
   renamed above.
 - **Built-in icons no longer all land in an app's initial bundle.** Any component that drew one
   icon used to carry all 136 glyphs — 51 KB raw, 7.2 KB gzipped — because `gog-icon` read them from
-  `@guildofgleks/ui/shared`, which every component loads. Now the 27 glyphs library components draw
-  themselves stay there, and the other 109 load from `@guildofgleks/ui/icons` the first time an icon
+  `@guildofgleks/ui/shared`, which every component loads. Now the 39 glyphs library components draw
+  themselves stay there, and the other 103 load from `@guildofgleks/ui/icons` the first time an icon
   names one. Measured in a clean SSR app: 111.6 → 107.7 kB initial transfer. Nothing to change in
   an app; what it can notice:
   - without server rendering, such an icon appears one chunk request after the first render —

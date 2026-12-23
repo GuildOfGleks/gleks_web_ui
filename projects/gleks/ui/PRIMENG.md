@@ -22,7 +22,7 @@ is in `AGENTS.md`.
 | PrimeNG                                  | Here                                                                                |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
 | `styleClass`                             | `class`                                                                             |
-| `size="small"`, `"large"`                | `size="sm"`, `"lg"`; there are `xsm`, `md` and `slg` too                            |
+| `size="small"`, `"large"`                | `size="sm"`, `"lg"`; there are `xsm` and `md` too                                   |
 | `severity="warn"`                        | `"warning"`                                                                         |
 | `severity="secondary"`, `"contrast"`     | not a status: `variant="secondary"` on a button, `"neutral"` on a badge             |
 | `(onClick)`, `(onChange)`, `(onRemove)`  | `(gogClick)`, `(valueChange)` or `(checkedChange)`, `(gogRemove)`                   |

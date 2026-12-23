@@ -5,7 +5,7 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.21.0`** — the version of the
+Everything below reflects the library's actual source as of **`21.21.1`** — the version of the
 package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
@@ -1852,9 +1852,9 @@ almost nothing needs. If you want a filled variant of something else, register i
 `Object.keys(ICON_DEFS)` is the runtime list, if you need to enumerate them (an icon picker, a
 gallery). Do not hand-copy the names into an array — that is what goes stale.
 
-**Most glyphs load on first use** (since 21.21.0). The 27 that library components draw themselves
+**Most glyphs load on first use** (since 21.21.0). The 39 that library components draw themselves
 — chevrons, `close`, `check`, the statuses, the sort arrows, the password eye — ship with every
-component. The other 109 live in `@guildofgleks/ui/icons`, which `gog-icon` imports the first time
+component. The other 103 live in `@guildofgleks/ui/icons`, which `gog-icon` imports the first time
 it is asked for one of them, so an app that never names one never downloads them (about 5.5 kB
 over the wire). What that means in practice:
 
@@ -3852,9 +3852,6 @@ makes the header say what the server did; without it a `lazy` table with a serve
 order shows unsorted headers. A header press still moves the sort, and setting `sort` does not
 fire `gogSortChange`, so `[sort]="sort()" (gogSortChange)="sort.set($event)"` is a two-way binding.
 
-There is **no typed row-selection API** in the current version — if you need it, track
-selection yourself (e.g. a `Set` keyed by row id) and render a `gogColumnBody` checkbox column.
-
 #### `gog-scroll`
 
 Drop-in replacement for `overflow: auto` — content still scrolls natively (wheel, touch,
@@ -4360,17 +4357,18 @@ Everything the package currently deprecates, as data:
 ```ts
 import { GOG_DEPRECATIONS, type GogDeprecation } from '@guildofgleks/ui';
 
-GOG_DEPRECATIONS; // 46 entries, one per unprefixed component class name
+GOG_DEPRECATIONS; // 47 entries: 46 unprefixed component class names and one value, GogSize 'slg'
 ```
 
-`kind` is `'symbol'` for an export or input and `'token'` for a `--gog-*` custom property. The
-list is generated from the library's source — tags for symbols, stylesheets for tokens — so it
+`kind` is `'symbol'` for an export or input, `'token'` for a `--gog-*` custom property and `'value'`
+for one value of a type that itself stays. The list is generated from the library's source, so it
 matches what actually still resolves in the version you installed.
 
 **As of 21.21.0 the symbol half holds the 46 component class names without the `Gog` prefix** —
 `ButtonComponent` for `GogButtonComponent`, and so on: `name` is the old spelling,
 `replacement` the new one, `removedIn` `22.0.0`. Migrating is a rename of the identifier and
-nothing else; the selector, inputs and behaviour are the same class's. The token half is empty:
+nothing else; the selector, inputs and behaviour are the same class's. The one `'value'` is
+`GogSize 'slg'`, also removed in `22.0.0`: use `'lg'`. The token half is empty:
 the three abbreviated token prefixes that used to fill it are gone rather than deprecated — see the
 removal table below. (From 21.16.0 to 21.20.0 the list was empty on both halves.)
 
