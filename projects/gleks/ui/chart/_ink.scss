@@ -1,0 +1,18 @@
+/* The theme's colours as classes, for a mark and for its key. A colour of the app's own sets `--ink` itself. */
+@mixin inks {
+  @for $slot from 1 through 8 {
+    .gog-chart-ink--#{$slot} {
+      --ink: var(--gog-chart-color-#{$slot});
+    }
+  }
+
+  .gog-chart-ink--accent {
+    --ink: var(--gog-accent-color);
+  }
+
+  @each $status in success, danger, warning, info {
+    .gog-chart-ink--#{$status} {
+      --ink: var(--gog-chart-#{$status}-color);
+    }
+  }
+}

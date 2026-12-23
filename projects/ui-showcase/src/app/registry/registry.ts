@@ -5,6 +5,7 @@ import * as dialog from '@guildofgleks/ui/dialog';
 import * as drawer from '@guildofgleks/ui/drawer';
 import * as scheduler from '@guildofgleks/ui/scheduler';
 import * as gantt from '@guildofgleks/ui/gantt';
+import * as chart from '@guildofgleks/ui/chart';
 import * as table from '@guildofgleks/ui/table';
 
 import { PAGES } from '../pages/pages';
@@ -44,6 +45,7 @@ export const ENTRY_POINTS: Readonly<Record<GogUnit['entry'], Readonly<Record<str
   drawer,
   scheduler,
   gantt,
+  chart,
 };
 
 /** Names the library still exports but has deprecated — the old spellings of renamed classes. */

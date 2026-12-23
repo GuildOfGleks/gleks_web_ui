@@ -111,6 +111,11 @@ jobs:
       - name: OKLCH palette check
         run: npm run check:oklch
 
+      # `gog-chart`: every theme declares its series colours, they show on its ground, and neighbours
+      # stay two colours for a colour-blind reader.
+      - name: Chart palette check
+        run: npm run check:chart-palette
+
       # RTL guard. A `padding`/`margin` shorthand that sets the two horizontal sides
       # differently is physical, so it does not mirror under `dir="rtl"` — and because the
       # sidedness lives in a value's *position* rather than in a `left`/`right` keyword, no

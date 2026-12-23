@@ -201,7 +201,7 @@ export interface GogGlobalConfig {
      */
     virtualize?: boolean;
   };
-  /** `gog-numberfield`. */
+  /** `gog-numberfield` and `gog-chart`. */
   number?: {
     /** BCP 47 tag for the separators and the place of the currency. Unset, Angular's `LOCALE_ID`. */
     locale?: string;
@@ -477,8 +477,10 @@ export interface GogGlobalConfig {
     videoFullscreen?: string;
     videoExitFullscreen?: string;
     videoError?: string;
-    /** What a screen reader hears for a missing value in `gog-descriptions`. Default `'Not specified'`. */
+    /** What a screen reader hears for a missing value in `gog-descriptions`, and what `gog-chart` writes for one. Default `'Not specified'`. */
     notSpecified?: string;
+    /** `gog-chart` with no values to draw. Default `'No data'`. */
+    chartEmpty?: string;
     /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
     treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */

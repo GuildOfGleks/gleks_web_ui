@@ -851,6 +851,21 @@
     [linear]="false"
     [(activeIndex)]="fulfilmentStep"
   />
+  <gog-chart ariaLabel="Orders by month" category="month" [data]="byMonth" [loading]="busy()">
+    <gog-chart-series value="paid" label="Paid" />
+    <gog-chart-series value="returned" label="Returned" />
+  </gog-chart>
+  <gog-chart
+    ariaLabel="Orders by month, together"
+    category="month"
+    [data]="byMonth"
+    [loading]="busy()"
+    horizontal
+    stacked
+  >
+    <gog-chart-series value="paid" label="Paid" />
+    <gog-chart-series value="returned" label="Returned" />
+  </gog-chart>
   <gog-descriptions
     ariaLabel="Order 1042, in columns"
     [size]="size()"

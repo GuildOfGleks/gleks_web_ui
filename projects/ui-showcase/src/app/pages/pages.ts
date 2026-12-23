@@ -13,6 +13,7 @@ import { FILE_UPLOAD_API } from './file-upload/file-upload.api';
 import { RATING_API } from './rating/rating.api';
 import { DRAWER_API } from './drawer/drawer.api';
 import { SCHEDULER_API } from './scheduler/scheduler.api';
+import { CHART_API } from './chart/chart.api';
 import { GANTT_API } from './gantt/gantt.api';
 import { EMPTY_STATE_API } from './empty-state/empty-state.api';
 import { BADGE_API } from './badge/badge.api';
@@ -211,6 +212,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./stepper/stepper-page').then((m) => m.StepperPage),
     api: STEPPER_API,
     tokens: ['Stepper'],
+  },
+  chart: {
+    load: () => import('./chart/chart-page').then((m) => m.ChartPage),
+    api: CHART_API,
+    tokens: ['Chart'],
   },
   gantt: {
     load: () => import('./gantt/gantt-page').then((m) => m.GanttPage),

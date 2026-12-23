@@ -1,0 +1,416 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  LOCALE_ID,
+  NgZone,
+  afterRenderEffect,
+  booleanAttribute,
+  computed,
+  contentChildren,
+  inject,
+  input,
+  isDevMode,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+
+import {
+  GOG_CONFIG,
+  type GogOptionAccessor,
+  gogWarnIfUnnamed,
+  readOption,
+} from '@guildofgleks/ui/shared';
+import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
+
+import { type ChartBand, GogChartBarsComponent } from './chart-bars.component';
+import { barsOf, chartScale, extentsOf, placeOf } from './chart-scale';
+import { GogChartSeriesComponent } from './chart-series.component';
+import {
+  type ChartInk,
+  type GogChartColor,
+  type GogChartPoint,
+  PALETTE_SIZE,
+  inkOf,
+} from './chart-types';
+
+interface ChartRow<T> {
+  readonly item: T;
+  readonly category: string;
+  /** One for each series. */
+  readonly values: readonly (number | null)[];
+}
+
+/** From here the values on the scale are written short: 20K. */
+const LONG_VALUE = 10_000;
+/** Until there is a width to go by, and on a server. */
+const ASSUMED_WIDTH = 640;
+/** The room a category asks for, in characters: a short name or a date whole, and a longer one on two lines. */
+const MIN_CHARACTERS = 4;
+const MAX_CHARACTERS = 10;
+
+/**
+ * Bars from your own objects: `data` is an array of them, `category` says what a row is, and each `gog-chart-series`
+ * names one of its values. `docs/chart.md` has the argument.
+ *
+ * **It never sums, sorts or groups**: the rows are drawn in the order given. **There is one scale**, and it always
+ * holds zero, because the length of a bar is what is read.
+ *
+ * What the eye gets from the picture a screen reader gets from a table with the same values. The arrow keys move over
+ * the rows, and the tooltip follows them as it follows the pointer.
+ */
+@Component({
+  selector: 'gog-chart',
+  imports: [GogChartBarsComponent, GogSkeletonComponent],
+  templateUrl: './chart.component.html',
+  styleUrl: './chart.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '[class]': 'hostClasses()',
+    '[attr.aria-busy]': 'loading() ? "true" : null',
+    '[attr.inert]': 'loading() ? "" : null',
+  },
+})
+export class GogChartComponent<T = unknown> {
+  /** Your own objects, drawn in the order given. */
+  readonly data = input<readonly T[]>([]);
+  /** What a row is: a name, or a day already written as you want it. */
+  readonly category = input<GogOptionAccessor<T, string | number | null | undefined>>('name');
+  /** Bars lying down, for long names. The chart is then as tall as its rows need. */
+  readonly horizontal = input(false, { transform: booleanAttribute });
+  /** The values of a row on top of each other, where their sum means something. */
+  readonly stacked = input(false, { transform: booleanAttribute });
+  /** A colour per row, for a chart with one series. */
+  readonly categoryColor = input<GogOptionAccessor<T, GogChartColor | null | undefined> | null>(
+    null,
+  );
+  /** On the scale, in the tooltip and in the table. Unset, a number in the app's locale. */
+  readonly valueFormat = input<((value: number) => string) | undefined>(undefined);
+  /** Never drawn for a single series. */
+  readonly legend = input(true, { transform: booleanAttribute });
+  /** What is shown stays, dimmed; with nothing shown yet, a placeholder of the same height. */
+  readonly loading = input(false, { transform: booleanAttribute });
+  /** Unset, `GOG_CONFIG.labels.chartEmpty`. */
+  readonly emptyText = input('');
+  /** A BCP 47 tag. Unset, `GOG_CONFIG.number.locale`, then Angular's `LOCALE_ID`. */
+  readonly locale = input<string | undefined>(undefined);
+  /** Names the chart. */
+  readonly ariaLabel = input('');
+
+  /** A bar pressed, or Enter on the row and the series the arrow keys are at. */
+  readonly gogPointClick = output<GogChartPoint<T>>();
+
+  protected readonly series = contentChildren<GogChartSeriesComponent<T>>(GogChartSeriesComponent);
+
+  private readonly config = inject(GOG_CONFIG);
+  private readonly appLocale = inject(LOCALE_ID);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly plot = viewChild<ElementRef<HTMLElement>>('plot');
+
+  private readonly rows = computed<readonly ChartRow<T>[]>(() => {
+    const accessors = this.series().map((one) => one.value());
+    return this.data().map((item) => ({
+      item,
+      category: String(readOption(item, this.category()) ?? ''),
+      values: accessors.map((accessor) => {
+        const value = readOption(item, accessor);
+        return typeof value === 'number' && Number.isFinite(value) ? value : null;
+      }),
+    }));
+  });
+  /**
+   * The rows in sight. All of them, today: everything below is drawn from this and nothing from `rows`, so a zoom would
+   * be another range here (docs/chart.md, Decisions).
+   */
+  private readonly range = computed(() => ({ start: 0, end: this.rows().length }));
+  protected readonly shown = computed(() => {
+    const { start, end } = this.range();
+    return this.rows().slice(start, end);
+  });
+
+  protected readonly hasValues = computed(() =>
+    this.rows().some(({ values }) => values.some((value) => value !== null)),
+  );
+  protected readonly showsPlaceholder = computed(() => this.loading() && !this.hasValues());
+  protected readonly emptyMessage = computed(
+    () => this.emptyText() || (this.config.labels?.chartEmpty ?? 'No data'),
+  );
+
+  protected readonly keys = computed(() =>
+    this.series().map((one, index) => ({
+      label: one.label(),
+      ink: inkOf(one.color() ?? String((index % PALETTE_SIZE) + 1)),
+    })),
+  );
+  protected readonly slots = computed(() =>
+    this.stacked() ? 1 : Math.max(1, this.series().length),
+  );
+
+  private readonly scale = computed(() => chartScale(extentsOf(this.shown(), this.stacked())));
+  protected readonly bands = computed<ChartBand[]>(() => {
+    const [scale, stacked, keys] = [this.scale(), this.stacked(), this.keys()];
+    return this.shown().map(({ item, values }) => {
+      const ink = this.ownInk(item);
+      return {
+        bars: barsOf(values, scale, stacked).map((bar) => ({
+          ...bar,
+          ink: ink ?? keys[bar.series].ink,
+        })),
+      };
+    });
+  });
+
+  /** A row's colour, where the chart has one series and the row says one. */
+  private ownInk(item: T): ChartInk | null {
+    const color = this.categoryColor();
+    const own = color && this.series().length === 1 ? readOption(item, color) : null;
+    return own ? inkOf(own) : null;
+  }
+
+  private readonly formats = computed(() => {
+    const locale = this.locale() ?? this.config.number?.locale ?? this.appLocale;
+    const { min, max } = this.scale();
+    const own = this.valueFormat();
+    const whole = new Intl.NumberFormat(locale);
+    const short = new Intl.NumberFormat(locale, { notation: 'compact' });
+    const long = Math.max(-min, max) >= LONG_VALUE;
+    return {
+      value: own ?? ((value: number) => whole.format(value)),
+      tick: own ?? ((value: number) => (long ? short : whole).format(value)),
+    };
+  });
+  protected readonly ticks = computed(() => {
+    const scale = this.scale();
+    const { tick } = this.formats();
+    return scale.ticks.map((value) => ({
+      value,
+      text: tick(value),
+      at: `${+(placeOf(value, scale) * 100).toFixed(3)}%`,
+    }));
+  });
+  protected textOf(value: number | null): string {
+    return value === null
+      ? (this.config.labels?.notSpecified ?? 'Not specified')
+      : this.formats().value(value);
+  }
+
+  // ── The names under the bars ──────────────────────────────────────────────────
+
+  /** The plot's width in characters. */
+  private readonly characters = signal(ASSUMED_WIDTH / 7);
+  /** Every how many rows a name is written: the names keep the room they need, and there are fewer of them. */
+  protected readonly every = computed(() => {
+    const rows = this.shown();
+    if (this.horizontal()) return 1;
+    let longest = 0;
+    for (const { category } of rows) longest = Math.max(longest, category.length);
+    const needed = Math.min(MAX_CHARACTERS, Math.max(MIN_CHARACTERS, longest)) + 1;
+    return Math.max(1, Math.ceil((needed * rows.length) / this.characters()));
+  });
+  protected readonly categoryLabels = computed(() => {
+    const every = this.every();
+    const rows = this.shown();
+    return rows
+      .map(({ category }, row) => ({
+        row,
+        text: category,
+        // Centred on its row, it would reach past the end of the plot.
+        last: row + (1 + every) / 2 > rows.length,
+      }))
+      .filter(({ row }) => row % every === 0);
+  });
+
+  // ── The row under the pointer or the keyboard ─────────────────────────────────
+
+  private readonly activeIndex = signal<number | null>(null);
+  protected readonly active = computed(() => {
+    const index = this.activeIndex();
+    return index !== null && index < this.shown().length ? index : null;
+  });
+  protected readonly activeRow = computed(() => {
+    const index = this.active();
+    return index === null ? null : this.shown()[index];
+  });
+  protected readonly rowInk = computed(() => {
+    const row = this.activeRow();
+    return row && this.ownInk(row.item);
+  });
+  private readonly activeSeries = signal<number | null>(null);
+  /** The series the keyboard is at, where there are several to be at. */
+  protected readonly currentSeries = computed(() => {
+    const series = this.activeSeries();
+    return series === null || this.series().length < 2 ? null : series;
+  });
+  /** On the side of the row where there is more room. */
+  protected readonly tooltipBefore = computed(
+    () => (this.active() ?? 0) >= this.shown().length / 2,
+  );
+  protected readonly activeText = computed(() => {
+    const row = this.activeRow() ?? this.shown()[0];
+    if (!row) return null;
+    const keys = this.keys();
+    const current = this.currentSeries();
+    const said = row.values
+      .map((value, index) => ({ index, text: `${keys[index].label} ${this.textOf(value)}` }))
+      .filter(({ index }) => current === null || index === current);
+    return `${row.category}: ${said.map(({ text }) => text).join(', ')}`;
+  });
+
+  protected readonly hostClasses = computed(() => {
+    const classes = ['gog-chart'];
+    if (this.horizontal()) classes.push('gog-chart--horizontal');
+    if (this.loading()) classes.push('gog-chart--loading');
+    return classes.join(' ');
+  });
+
+  constructor() {
+    const zone = inject(NgZone);
+    let release: (() => void) | null = null;
+    // The plot comes and goes with the data, and its listeners with it.
+    afterRenderEffect(() => {
+      const plot = this.plot()?.nativeElement;
+      release?.();
+      release = plot ? zone.runOutsideAngular(() => this.follow(plot)) : null;
+      if (plot) gogWarnIfUnnamed(plot, 'gog-chart', 'Give it an `ariaLabel`.');
+    });
+    inject(DestroyRef).onDestroy(() => release?.());
+
+    if (isDevMode()) {
+      afterRenderEffect(() => {
+        if (this.series().length > PALETTE_SIZE) {
+          console.warn(
+            `[gog-chart] ${this.series().length} series, and a theme has ${PALETTE_SIZE} colours that can be told apart, so some are now the same. Put the smallest together as "Other", or draw two charts.`,
+          );
+        }
+      });
+    }
+  }
+
+  /** Outside the zone: a pointer passing over costs nothing until it is over another row. */
+  private follow(plot: HTMLElement): () => void {
+    const onMove = (event: PointerEvent): void => {
+      this.activeSeries.set(null);
+      this.activeIndex.set(this.rowAt(plot, event));
+    };
+    const onLeave = (event: PointerEvent): void => {
+      // A finger is lifted at the end of a tap, and what it asked for stays until the next one.
+      if (event.pointerType !== 'touch') this.leave();
+    };
+    plot.addEventListener('pointermove', onMove, { passive: true });
+    plot.addEventListener('pointerdown', onMove, { passive: true });
+    plot.addEventListener('pointerleave', onLeave, { passive: true });
+    const measure = (): void => {
+      const size = parseFloat(getComputedStyle(plot).fontSize) || 12;
+      // A character of running text is a little over half as wide as it is tall.
+      if (plot.clientWidth > 0) this.characters.set(plot.clientWidth / (size * 0.56));
+    };
+    const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    resized?.observe(plot);
+    return () => {
+      resized?.disconnect();
+      plot.removeEventListener('pointermove', onMove);
+      plot.removeEventListener('pointerdown', onMove);
+      plot.removeEventListener('pointerleave', onLeave);
+    };
+  }
+
+  private rowAt(plot: HTMLElement, event: MouseEvent): number | null {
+    const box = plot.getBoundingClientRect();
+    const count = this.shown().length;
+    let along = this.horizontal()
+      ? (event.clientY - box.top) / box.height
+      : (event.clientX - box.left) / box.width;
+    if (!this.horizontal() && this.isRtl()) along = 1 - along;
+    return along >= 0 && along <= 1 ? Math.min(count - 1, Math.floor(along * count)) : null;
+  }
+
+  private isRtl(): boolean {
+    return getComputedStyle(this.host).direction === 'rtl';
+  }
+
+  protected leave(): void {
+    this.activeIndex.set(null);
+    this.activeSeries.set(null);
+  }
+
+  protected onFocus(): void {
+    // Pressed with a pointer, it is already at a row.
+    if (this.active() === null) this.activeIndex.set(0);
+  }
+
+  protected onClick(event: MouseEvent): void {
+    const plot = this.plot()!.nativeElement;
+    // Enter on a focused element with this role makes no click, so this is a pointer.
+    const bar = (event.target as Element).closest<HTMLElement>('[data-series]');
+    // One series: anywhere over the row will do, a bar can be a sliver.
+    const series = bar ? Number(bar.dataset['series']) : this.series().length === 1 ? 0 : null;
+    const index = this.rowAt(plot, event);
+    if (series !== null && index !== null) this.press(index, series);
+  }
+
+  private press(index: number, series: number): void {
+    const { item, values } = this.shown()[index];
+    const value = values[series];
+    if (value === null) return;
+    this.gogPointClick.emit({
+      item,
+      series: this.keys()[series].label,
+      value,
+      index: this.range().start + index,
+    });
+  }
+
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const rows = this.shown().length;
+    const at = this.active() ?? 0;
+    const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
+    const back = this.isRtl() ? 'ArrowRight' : 'ArrowLeft';
+    const [next, previous, nextSeries, previousSeries] = this.horizontal()
+      ? ['ArrowDown', 'ArrowUp', forward, back]
+      : [forward, back, 'ArrowDown', 'ArrowUp'];
+    const go = (index: number): void =>
+      this.activeIndex.set(Math.min(rows - 1, Math.max(0, index)));
+    const turn = (step: number): void => {
+      const last = this.series().length - 1;
+      const from = this.activeSeries();
+      this.activeSeries.set(
+        from === null ? (step > 0 ? 0 : last) : Math.min(last, Math.max(0, from + step)),
+      );
+    };
+    switch (event.key) {
+      case next:
+        go(at + 1);
+        break;
+      case previous:
+        go(at - 1);
+        break;
+      case nextSeries:
+        turn(1);
+        break;
+      case previousSeries:
+        turn(-1);
+        break;
+      case 'Home':
+        go(0);
+        break;
+      case 'End':
+        go(rows - 1);
+        break;
+      case 'Enter':
+        this.press(at, this.activeSeries() ?? 0);
+        break;
+      case 'Escape':
+        // Only when there is something to put away: a dialog around it has a use for this key.
+        if (this.active() === null) return;
+        this.leave();
+        event.stopPropagation();
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+  }
+}

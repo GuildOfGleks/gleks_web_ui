@@ -44,7 +44,7 @@ The component owns the first four by how it is built, and takes the array as it 
 
 | Input           | Type                                          | Default  | Notes                                                                             |
 | --------------- | --------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
-| `type`          | `'bar' \| 'line' \| 'area' \| 'doughnut'`     | `'bar'`  | Can change while it is shown: the data is the same.                               |
+| `type`          | `'bar' \| 'line' \| 'area' \| 'doughnut'`     | `'bar'`  | Arrives with iteration 2. Can change while it is shown: the data is the same.     |
 | `data`          | `readonly T[]`                                | `[]`     | Your own objects, drawn in the order given.                                       |
 | `category`      | `GogOptionAccessor<T, string \| number>`      | `'name'` | What a row is: a name, a day already written as you want it.                      |
 | `horizontal`    | `boolean`                                     | `false`  | Bars lying down, for long names.                                                  |
@@ -92,9 +92,42 @@ The component owns the first four by how it is built, and takes the array as it 
 
 | #   | What                                                                                                                                              | Status |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | The palette and its check. Bars: side by side, stacked, lying down; scale, grid, legend, tooltip, keyboard, table, `loading`, SSR, RTL            |        |
+| 1   | The palette and its check. Bars: side by side, stacked, lying down; scale, grid, legend, tooltip, keyboard, table, `loading`, SSR, RTL            | ✅     |
 | 2   | Lines and areas, with gaps; labels that thin out when there are many                                                                              |        |
 | 3   | The doughnut, with the total in the middle                                                                                                        |        |
 | 4   | Tried on the surveyed app's own dashboard beside the original; size and speed measured; the recipe for `p-chart` in `PRIMENG.md`; `check:install` |        |
 
 Each is a commit of its own, and 21.23.0 can go out after any of them.
+
+## Iteration 1, as it finished
+
+**What 1000 and 5000 rows cost**, two series side by side, the production build in Chrome on a desktop:
+
+| Rows | Elements | Open   | New data | A move of the pointer, with its frame |
+| ---- | -------- | ------ | -------- | ------------------------------------- |
+| 100  | 740      | 26 ms  | 25 ms    | 18 ms                                 |
+| 1000 | 7021     | 97 ms  | 101 ms   | 22 ms                                 |
+| 5000 | 34 939   | 489 ms | 535 ms   | 33 ms                                 |
+
+So a thousand rows need nothing done. At five thousand the time goes on elements, seven for a row, and bars are then thinner than a pixel anyway. Every
+part is drawn from `shown()`, a slice of the rows by `range()`: a zoom is another range and the way to choose it, with no change to the scale, the bars, the
+keyboard or the table. A line over many rows will be one path and not an element for each, so iteration 2 is cheaper than this one.
+
+**8.2 kB compressed**, without the skeleton it shows while loading.
+
+What came out differently from the plan:
+
+- **Bars are boxes, not SVG.** A bar is a rectangle with a place in percent, so it is right on a server, at any width and in RTL with nothing measured, and has a
+  gap of exactly 2px. SVG that stretches would stretch its rounded ends too. Lines and arcs will be SVG.
+- **The chart has a ground of its own**, `--gog-chart-bg`, the theme's surface. Colours can be computed against a known ground and not against wherever it is put.
+- **Three sets of colours and not two.** The grey of `bevel` is neither light nor dark enough for either. Every theme declares all twelve: custom properties
+  inherit, and a dark part of a light page would draw with the light set. `check:chart-palette` holds that, the contrast and the distances. Only neighbours are
+  held apart, since no eight colours keep all 28 pairs apart.
+- **The four statuses are the chart's own tokens.** The theme's fills are made to have text on them, and `material`'s amber is 1.8:1 against its surface.
+- **`locale`** is an input, as on `gog-numberfield`.
+- **`loading` keeps what is drawn**, dimmed, and shows the placeholder only when there is nothing yet.
+- **Names thin out already here**: ninety bars need it as much as ninety points.
+- **The plot is a `slider` to assistive tech**: one stop, the arrow keys choose a row, and its text says the row's values.
+
+Seen and not by any test: the bars of one row were first drawn over each other, the calculation of their place standing on an element that did not know which
+bar it was for. The specs have no layout, so **the bars are looked at**, in Chrome, after a change to that stylesheet.

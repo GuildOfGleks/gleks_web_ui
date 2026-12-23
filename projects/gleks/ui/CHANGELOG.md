@@ -20,6 +20,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `saveChange` answers, then the chart draws your `tasks` again, or puts the bar back and emits `gogSaveError`. `changes`,
   `taskReadonly` and `canPlace` say what is offered and where a bar may go. It never moves what depends on a moved task.
 - **`virtualize` on `gog-gantt`** draws only the rows in sight, off by default: 2000 tasks with 1000 links open in 67 ms instead of 900.
+- **`gog-chart`**, from its own entry point, `@guildofgleks/ui/chart`: bars side by side, `stacked` or `horizontal`, from an array of your own
+  objects, with a `gog-chart-series` for each value. No charting library behind it. Eight colours a colour-blind reader can tell apart,
+  computed for every theme, and status colours; a tooltip with the whole row, the arrow keys, a table for a screen reader, `loading`, and
+  `gogPointClick`. **A theme of your own needs the twelve `--gog-chart-*-color` values**, or it draws with those of `light` or `dark`.
 - **`gog-descriptions`**, with a `gog-description` for each field: a record as labels and values, in a `<dl>`. As many `columns` as
   fit, up to the number given, and the label goes above its value where there is no room beside it. A missing value is a dash,
   read as `labels.notSpecified`; `loading` keeps the labels. In the root and in `@guildofgleks/ui/descriptions`.

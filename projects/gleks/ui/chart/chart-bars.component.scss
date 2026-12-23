@@ -1,0 +1,92 @@
+@use './ink';
+
+/*
+ * `--start` and `--size` run along the scale from its low end, `--slot` is a bar's place among those beside it, and
+ * `--slots` how many places there are. Upright, the low end is the bottom; lying down, it is where a line of text starts.
+ */
+:host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.gog-chart-bars__band {
+  /* How thick a bar is: its share of the band, up to the most a bar may be. */
+  --share: calc((100% - min(var(--gog-chart-band-padding), 25%)) / var(--slots));
+  --thickness: max(1px, min(var(--gog-chart-bar-size), var(--share) - var(--gog-chart-bar-gap)));
+  --pitch: min(var(--gog-chart-bar-size) + var(--gog-chart-bar-gap), var(--share));
+
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Lighter or darker than the ground by calculation, and printed: a browser leaves backgrounds out otherwise. */
+.gog-chart-bars__bar {
+  /* Here and not on the band, which has no `--slot` to calculate it from. */
+  --offset: calc(50% + (var(--slot) - var(--slots) / 2) * var(--pitch));
+  --from: var(--start);
+  --length: max(1px, var(--size));
+
+  position: absolute;
+  inset-block-end: var(--from);
+  inset-inline-start: var(--offset);
+  width: var(--thickness);
+  height: var(--length);
+  background-color: var(--ink);
+  forced-color-adjust: none;
+  print-color-adjust: exact;
+}
+
+.gog-chart-bars__bar--gap-high,
+.gog-chart-bars__bar--gap-low {
+  --length: max(1px, var(--size) - var(--gog-chart-bar-gap));
+}
+
+.gog-chart-bars__bar--gap-low {
+  --from: calc(var(--start) + var(--gog-chart-bar-gap));
+}
+
+.gog-chart-bars__bar--end-high {
+  border-start-start-radius: var(--gog-chart-bar-radius);
+  border-start-end-radius: var(--gog-chart-bar-radius);
+}
+
+.gog-chart-bars__bar--end-low {
+  border-end-start-radius: var(--gog-chart-bar-radius);
+  border-end-end-radius: var(--gog-chart-bar-radius);
+}
+
+/* === Lying down === */
+
+:host(.gog-chart-bars--horizontal) {
+  flex-direction: column;
+}
+
+:host(.gog-chart-bars--horizontal) .gog-chart-bars__bar {
+  inset-block: var(--offset) auto;
+  inset-inline-start: var(--from);
+  width: var(--length);
+  height: var(--thickness);
+}
+
+:host(.gog-chart-bars--horizontal) .gog-chart-bars__bar--end-high {
+  border-radius: 0;
+  border-start-end-radius: var(--gog-chart-bar-radius);
+  border-end-end-radius: var(--gog-chart-bar-radius);
+}
+
+:host(.gog-chart-bars--horizontal) .gog-chart-bars__bar--end-low {
+  border-radius: 0;
+  border-start-start-radius: var(--gog-chart-bar-radius);
+  border-end-start-radius: var(--gog-chart-bar-radius);
+}
+
+/* === Stacked === */
+
+:host(.gog-chart-bars--stacked) .gog-chart-bars__bar {
+  --offset: calc(50% - var(--pitch) / 2);
+}
+
+@include ink.inks;

@@ -1,0 +1,81 @@
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  GogChartComponent,
+  GogChartSeriesComponent,
+  type GogChartColor,
+  type GogChartPoint,
+} from '@guildofgleks/ui/chart';
+
+import { DocAttrs } from '../../doc/doc-attrs';
+import { DocPage } from '../../doc/doc-page';
+import { DocSection } from '../../doc/doc-section';
+
+interface TestResult {
+  readonly test: string;
+  readonly passed: number;
+  readonly failed: number | null;
+  readonly score: number;
+}
+
+interface Outcome {
+  readonly name: string;
+  readonly count: number;
+  readonly color: GogChartColor;
+}
+
+@Component({
+  selector: 'app-chart-page',
+  imports: [DocAttrs, DocPage, DocSection, GogChartComponent, GogChartSeriesComponent],
+  templateUrl: './chart-page.html',
+  styleUrl: './chart-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ChartPage {
+  protected readonly results: readonly TestResult[] = [
+    { test: 'Fire safety', passed: 148, failed: 12, score: 86.5 },
+    { test: 'First aid', passed: 121, failed: 34, score: 74.2 },
+    { test: 'Working at height', passed: 64, failed: 9, score: 81 },
+    { test: 'Handling chemicals', passed: 37, failed: null, score: 92.8 },
+    { test: 'Data protection', passed: 210, failed: 41, score: 78.3 },
+  ];
+  protected readonly outcomes: readonly Outcome[] = [
+    { name: 'Excellent', count: 96, color: 'success' },
+    { name: 'Passed', count: 214, color: 'info' },
+    { name: 'Repeat', count: 71, color: 'warning' },
+    { name: 'Failed', count: 38, color: 'danger' },
+  ];
+  protected readonly eight = ['North', 'South', 'East'].map((region, row) => ({
+    region,
+    values: Array.from({ length: 8 }, (_, i) => 20 + ((i * 37 + row * 23) % 60)),
+  }));
+  protected readonly slots = Array.from({ length: 8 }, (_, i) => i);
+  protected readonly nth =
+    (index: number) =>
+    (row: { readonly values: readonly number[] }): number =>
+      row.values[index];
+
+  protected readonly balance = [
+    { month: 'Jul', income: 42, expense: -31 },
+    { month: 'Aug', income: 38, expense: -44 },
+    { month: 'Sep', income: 57, expense: -29 },
+    { month: 'Oct', income: 49, expense: -52 },
+    { month: 'Nov', income: 61, expense: -36 },
+    { month: 'Dec', income: 0, expense: -18 },
+  ];
+  protected readonly days = Array.from({ length: 90 }, (_, i) => ({
+    day: new Date(Date.UTC(2026, 8, 24 + i)).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      timeZone: 'UTC',
+    }),
+    visits: Math.round(12000 + 7000 * Math.sin(i / 9) + ((i * 7919) % 4000)),
+  }));
+
+  protected readonly percent = (value: number): string => `${value}%`;
+  protected readonly loading = signal(false);
+  protected readonly late = computed(() => (this.loading() ? [] : this.outcomes));
+  protected readonly pressed = signal('nothing yet');
+  protected show({ item, series, value }: GogChartPoint<TestResult>): void {
+    this.pressed.set(`${item.test}, ${series}: ${value}`);
+  }
+}

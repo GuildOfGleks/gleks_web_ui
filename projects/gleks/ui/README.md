@@ -70,8 +70,8 @@ import { GogButtonComponent } from '@guildofgleks/ui';
 import { GogSelectComponent } from '@guildofgleks/ui/select';
 // Both paths work: every component also has its own entry point ('@guildofgleks/ui/select'), and
 // the root only re-exports them, so a component used behind a lazy route ships with that route
-// either way (since 21.20.0). Six are on their own entry point only, not the root:
-// '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer', '/scheduler' and '/gantt'.
+// either way (since 21.20.0). Seven are on their own entry point only, not the root:
+// '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer', '/scheduler', '/gantt' and '/chart'.
 
 @Component({
   imports: [GogButtonComponent, GogSelectComponent],
@@ -510,7 +510,7 @@ Each is a standalone class named `Gog<Name>Component` — `gog-button` is `GogBu
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Form controls       | `gog-inputfield`, `gog-numberfield`, `gog-otp`, `gog-input-group`, `gog-textarea`, `gog-select`, `gog-multiselect`, `gog-tree-select`, `gog-picklist`, `gog-autocomplete`, `gog-checkbox`, `gog-radio-group`, `gog-toggle`, `gog-slider`, `gog-datepicker`, `gog-calendar`, `gog-button-toggle-group`, `gog-file-upload`, `gog-rating` |
 | Actions             | `gog-button`, `gog-split-button`, `gog-chip`                                                                                                                                                                                                                                                                                           |
-| Data                | `gog-table` (+ `gog-column`), `gog-tree`, `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`, `gog-gantt`                                                                                                                                                                                                                        |
+| Data                | `gog-table` (+ `gog-column`), `gog-tree`, `gog-paginator`, `gog-badge`, `gog-tag`, `gog-scheduler`, `gog-gantt`, `gog-chart` (+ `gog-chart-series`)                                                                                                                                                                                    |
 | Layout & disclosure | `gog-accordion` (+ `gog-accordion-panel`), `gog-tabs` (+ `gog-tab`), `gog-collapsible`, `gog-card`, `gog-panel`, `gog-divider`, `gog-scroll`, `gog-breadcrumbs`, `gog-nav-menu` (+ `gog-nav-group` / `gogNavItem`), `gog-splitter` (+ `gog-splitter-pane`), `gog-stepper`                                                              |
 | Overlays            | `gog-dialog` (+ the `gog-dynamic-dialog` outlet), `gog-drawer`, `gog-confirmation-dialog`, `gog-toast` (+ `gog-toast-container`), `gog-menu` (+ `gogMenuTrigger` / `gogMenuItem`), `gog-menubar` (+ `gogMenubarItem`), `gog-context-menu`, `gog-popover`, `gog-image-viewer`                                                           |
 | Feedback            | `gog-spinner`, `gog-spinner-overlay`, `gog-progressbar`, `gog-skeleton`, `gog-alert`, `gog-empty-state`                                                                                                                                                                                                                                |

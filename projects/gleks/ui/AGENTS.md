@@ -415,7 +415,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `button`       | `debounce`                                                                            | `gog-button`.                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `ripple`       | `enabled`                                                                             | the press ripple on `gog-button`, `[gogButton]`, `gog-button-toggle-group`, `gog-chip`, `gog-tabs`, `gog-accordion`, `gogCollapsibleTrigger`, `gogMenuItem` and the `gog-select`/`gog-multiselect`/`gog-autocomplete` options. **Off by default.** Each of those takes a `ripple` input that wins over it. Not the `gogRipple` directive — writing that attribute is already the per-element decision.                                     |
 | `inputfield`   | `showSpinButtons`                                                                     | `gog-inputfield`.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `number`       | `locale`                                                                              | `gog-numberfield` (since 21.21.0).                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `number`       | `locale`                                                                              | `gog-numberfield` (since 21.21.0), `gog-chart`.                                                                                                                                                                                                                                                                                                                                                                                            |
 | `textarea`     | `resize`                                                                              | `gog-textarea`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `table`        | `size`                                                                                | `gog-table`'s row density (since 21.21.0). Its own key: a table's `'lg'` default is not a control's `'md'`, so `control.size` does not reach it.                                                                                                                                                                                                                                                                                           |
 | `accordion`    | `size`                                                                                | `gog-accordion` (since 21.21.0), for the same reason.                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -423,7 +423,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `scheduler`    | `monthEventLimit`, `moreEventsAction`, `readonly`                                     | `gog-scheduler` (since 21.20.0). Its `locale`, `firstDayOfWeek` and `timeZone` come from `datepicker`.                                                                                                                                                                                                                                                                                                                                     |
 | `toast`        | `position`, `duration`                                                                | `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`, `attribute`  | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, gantt, descriptions, `DialogService`, `ToastService`.                                                                                                                                                                                                                 |
+| `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, gantt, chart, descriptions, `DialogService`, `ToastService`.                                                                                                                                                                                                          |
 
 Anything visual does **not** belong here — override the `--gog-*` token instead.
 
@@ -571,7 +571,8 @@ provideGogConfig({
     agendaView: 'Agenda',
     timelineView: 'Zeitachse', // these two views only when `views` lists them
     yearView: 'Jahr',
-    notSpecified: 'Keine Angabe', // a missing value in gog-descriptions, for a screen reader
+    notSpecified: 'Keine Angabe', // a missing value in gog-chart, and in gog-descriptions for a screen reader
+    chartEmpty: 'Keine Werte', // gog-chart with nothing to draw; an instance's emptyText wins
     // gog-gantt; its other scales are the scheduler's `dayView`, `weekView` and `monthView`
     quarterView: 'Quartal',
     fitView: 'Alles',
@@ -866,8 +867,8 @@ export class EditDialogComponent {
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
 **except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`,
-`gog-drawer`, `gog-scheduler` and `gog-gantt`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
-`/dialog`, (since 21.20.0) `/scheduler`, (since 21.21.0) `/drawer` and (since 21.23.0) `/gantt`. They are the components heavy enough to be worth
+`gog-drawer`, `gog-scheduler`, `gog-gantt` and `gog-chart`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
+`/dialog`, (since 21.20.0) `/scheduler`, (since 21.21.0) `/drawer` and (since 21.23.0) `/gantt` and `/chart`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
 exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
@@ -2919,6 +2920,59 @@ and when it can be changed `moveEvent`, `resizeEvent`, `cancel`, `placeUnavailab
 
 Keyboard: ↑/↓/Home/End between tasks, ←/→ close and open, Enter chooses, Tab goes to the task's bar. The menu key or Shift+F10 offers
 the changes; in one, ←/→ go by a day or 5% (Shift: a week, 20%), Enter saves, Escape cancels.
+
+#### `gog-chart<T>` and `gog-chart-series`
+
+**Import from `@guildofgleks/ui/chart`** (since 21.23.0): `GogChartComponent`, `GogChartSeriesComponent`, and the types
+`GogChartColor`, `GogChartPoint`. The root does not export it.
+
+Bars from your own objects. `data` is an array of them, `category` says what a row is, and each `gog-chart-series` names one of its values.
+
+```html
+<gog-chart
+  ariaLabel="Results by test"
+  [data]="tests()"
+  category="testName"
+  stacked
+  [loading]="tests.isLoading()"
+  (gogPointClick)="open($event.item)"
+>
+  <gog-chart-series value="passedCount" label="Passed" color="success" />
+  <gog-chart-series value="failedCount" label="Failed" color="danger" />
+</gog-chart>
+```
+
+| `gog-chart`     | Type                                                               | Default  | Notes                                                            |
+| --------------- | ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------- |
+| `data`          | `readonly T[]`                                                     | `[]`     | drawn in the order given; it never sums, sorts or groups         |
+| `category`      | `GogOptionAccessor<T, string \| number \| null \| undefined>`      | `'name'` | a name, or a day already written as you want it                  |
+| `horizontal`    | `boolean`                                                          | `false`  | bars lying down, for long names; as tall as its rows need        |
+| `stacked`       | `boolean`                                                          | `false`  | a row's values on top of each other                              |
+| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null \| undefined> \| null` | `null`   | a colour per row; only with one series                           |
+| `valueFormat`   | `((value: number) => string) \| undefined`                         | a number | on the scale, in the tooltip and in the table                    |
+| `legend`        | `boolean`                                                          | `true`   | never drawn for a single series                                  |
+| `loading`       | `boolean`                                                          | `false`  | what is drawn dims; with nothing yet, a placeholder; `aria-busy` |
+| `emptyText`     | `string`                                                           | `''`     | no values at all; unset, `labels.chartEmpty`                     |
+| `locale`        | `string \| undefined`                                              | unset    | `GOG_CONFIG.number.locale`, then `LOCALE_ID`                     |
+| `ariaLabel`     | `string`                                                           | `''`     | names the chart; always give one                                 |
+
+Output: `gogPointClick` `GogChartPoint<T>` = `{ item, series, value, index }`, `series` being its label. With one series a press anywhere over the row counts.
+
+`gog-chart-series`: `value` (required, an accessor; missing or not a number is a gap and never a zero), `label` (required) and `color`,
+a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour. Unset, the theme's next colour in the order the series are written.
+
+- **Eight colours, and no ninth**: development mode warns. Put the smallest together as "Other", or draw two charts. Give a series
+  its own `color` number when some can be switched off, or the ones left change theirs.
+- `success` and `danger` are for what is good and bad, not for a second series.
+- **One scale, and zero is always on it.** Two measures, visits and people, are two charts.
+- Your own CSS colour is not checked: it needs 3:1 against `--gog-chart-bg`.
+- Tokens: `--gog-chart-*`. `-height` is the plot, without the names and the legend, and does not apply to `horizontal`; `-color-1` to `-color-8`
+  and `-success-color`, `-danger-color`, `-warning-color`, `-info-color`; `-bg`, `-padding`, `-bar-size`, `-line-color`. **A theme of your own declares all
+  twelve colours**, computed against its ground.
+- 1000 rows are drawn in about 0.1 s. There is no zoom: past a few hundred bars, send fewer rows.
+
+Keyboard: ←/→ go over the rows and ↑/↓ over the series (the other way round when `horizontal`), Home/End, Enter is a press, Escape puts the tooltip
+away. A screen reader gets a table with the same values.
 
 #### `gog-tree`
 

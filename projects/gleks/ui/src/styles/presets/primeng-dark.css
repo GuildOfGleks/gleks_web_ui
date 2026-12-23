@@ -56,6 +56,19 @@
   --gog-warning-color: #fbbf24;
   --gog-info-color: #38bdf8;
   --gog-control-boundary-color: #71717a;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #3968e8;
+  --gog-chart-color-2: #c35408;
+  --gog-chart-color-3: #09aa93;
+  --gog-chart-color-4: #ca8a10;
+  --gog-chart-color-5: #c13b9f;
+  --gog-chart-color-6: #168b49;
+  --gog-chart-color-7: #9e71fd;
+  --gog-chart-color-8: #f44f62;
+  --gog-chart-success-color: #12b382;
+  --gog-chart-danger-color: #d7323e;
+  --gog-chart-warning-color: #c88b0c;
+  --gog-chart-info-color: #0c84fa;
   /* A dark ground: a tight dark key, a hairline ring for overlays and a faint top catch light. */
   --gog-elevation-ink: 0 0 0;
   --gog-elevation-key-alpha: 0.5;

@@ -55,6 +55,7 @@ export const HEAVY_ENTRY_POINTS = [
   'drawer',
   'scheduler',
   'gantt',
+  'chart',
   'primeng-compat',
 ];
 

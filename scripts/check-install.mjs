@@ -221,6 +221,18 @@ const SMOKE = {
       });
     },
   },
+  [`${PACKAGE}/chart`]: {
+    imports: { [`${PACKAGE}/chart`]: ['GogChartComponent', 'GogChartSeriesComponent'] },
+    components: ['GogChartComponent', 'GogChartSeriesComponent'],
+    fields: `protected readonly rows = [{ name: 'Check row', count: 1234 }, { name: 'Check other', count: 7 }];`,
+    template: `<gog-chart ariaLabel="Check chart" [data]="rows"><gog-chart-series value="count" label="Count" /></gog-chart>`,
+    expectHtml: ['Check row', '1,234', 'gog-chart-bars__bar'],
+    minLazyBytes: 2048,
+    async interact(page) {
+      await page.focus('.gog-chart__plot');
+      await page.waitForSelector('.gog-chart__tooltip', { timeout: 5000 });
+    },
+  },
   // A built-in no library component renders comes from `/icons`, loaded by `gog-icon` with a
   // dynamic import (docs/icon-entry-point.md). The page imports only `/icon`: the glyph must still
   // be in the prerendered HTML (the server waits for the chunk), survive hydration with no console

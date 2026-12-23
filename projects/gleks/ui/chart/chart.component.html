@@ -1,0 +1,129 @@
+@if (showsPlaceholder()) {
+  <gog-skeleton class="gog-chart__placeholder" shape="rect" width="100%" height="100%" />
+} @else if (!hasValues()) {
+  <p class="gog-chart__empty">{{ emptyMessage() }}</p>
+} @else {
+  @if (legend() && series().length > 1) {
+    <ul class="gog-chart__legend" role="list" aria-hidden="true">
+      @for (one of keys(); track $index) {
+        <li class="gog-chart__legend-item">
+          <span
+            class="gog-chart__key"
+            [class]="one.ink.name && 'gog-chart-ink--' + one.ink.name"
+            [style.--ink]="one.ink.css"
+          ></span>
+          {{ one.label }}
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="gog-chart__frame" [style.--rows]="shown().length" [style.--slots]="slots()">
+    <div class="gog-chart__values" aria-hidden="true">
+      @for (tick of ticks(); track tick.text) {
+        <span class="gog-chart__value" [style.--at]="tick.at">{{ tick.text }}</span>
+      }
+    </div>
+
+    <!-- A slider in what it does: the arrow keys choose one row of many, and its text is read. -->
+    <div
+      #plot
+      class="gog-chart__plot"
+      role="slider"
+      tabindex="0"
+      [attr.aria-label]="ariaLabel() || null"
+      [attr.aria-orientation]="horizontal() ? 'vertical' : 'horizontal'"
+      aria-valuemin="1"
+      [attr.aria-valuemax]="shown().length"
+      [attr.aria-valuenow]="(active() ?? 0) + 1"
+      [attr.aria-valuetext]="activeText()"
+      (keydown)="onKeydown($event)"
+      (focus)="onFocus()"
+      (blur)="leave()"
+      (click)="onClick($event)"
+    >
+      @if (active() !== null) {
+        <span class="gog-chart__active" [style.--row]="active()"></span>
+      }
+      @for (tick of ticks(); track tick.text) {
+        <span
+          class="gog-chart__line"
+          [class.gog-chart__line--zero]="tick.value === 0"
+          [style.--at]="tick.at"
+        ></span>
+      }
+      <gog-chart-bars
+        [bands]="bands()"
+        [slots]="slots()"
+        [horizontal]="horizontal()"
+        [stacked]="stacked()"
+      />
+      @if (activeRow(); as row) {
+        <div
+          class="gog-chart__tooltip"
+          [class.gog-chart__tooltip--before]="tooltipBefore()"
+          [style.--row]="active()"
+          aria-hidden="true"
+        >
+          <div class="gog-chart__tooltip-title">{{ row.category }}</div>
+          @for (one of keys(); track $index) {
+            @let ink = rowInk() ?? one.ink;
+            <div
+              class="gog-chart__tooltip-row"
+              [class.gog-chart__tooltip-row--current]="$index === currentSeries()"
+            >
+              <span
+                class="gog-chart__key"
+                [class]="ink.name && 'gog-chart-ink--' + ink.name"
+                [style.--ink]="ink.css"
+              ></span>
+              <span class="gog-chart__tooltip-value">{{ textOf(row.values[$index]) }}</span>
+              <span class="gog-chart__tooltip-label">{{ one.label }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="gog-chart__categories" aria-hidden="true">
+      @for (label of categoryLabels(); track label.row) {
+        <span
+          class="gog-chart__category"
+          [class.gog-chart__category--last]="label.last"
+          [style.--row]="label.row"
+          [style.--every]="every()"
+          >{{ label.text }}</span
+        >
+      }
+    </div>
+  </div>
+
+  <!-- In a box of its own: a table is never narrower than its text, hidden or not. -->
+  <div class="gog-visually-hidden">
+    <table>
+      <caption>
+        {{
+          ariaLabel()
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <td></td>
+          @for (one of keys(); track $index) {
+            <th scope="col">{{ one.label }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of shown(); track $index) {
+          <tr>
+            <th scope="row">{{ row.category }}</th>
+            @for (value of row.values; track $index) {
+              <td>{{ textOf(value) }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

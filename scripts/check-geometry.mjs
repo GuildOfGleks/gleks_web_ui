@@ -164,6 +164,10 @@ const HIT_AREA = new Map([
  * Same category as `--gog-focus-ring-offset`, which is skipped for the same reason.
  */
 const OPTICAL_CHROME = new Map([
+  [
+    '--gog-chart-bar-gap',
+    'the ground between two bars that touch: enough to part them, and no more',
+  ],
   ['--gog-toggle-thumb-inset', "the thumb's clearance inside its own track: 2px on a 24px track"],
   [
     '--gog-scroll-thumb-inset',

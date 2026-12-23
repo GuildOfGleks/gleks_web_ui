@@ -137,10 +137,11 @@ import {
   GogGanttComponent,
   GogGanttTooltipDirective,
 } from '@guildofgleks/ui/gantt';
+import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
 
 export type GogUnitGroup = 'actions' | 'form' | 'display' | 'layout' | 'overlay';
 export type GogEntryPoint =
-  'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler' | 'gantt';
+  'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler' | 'gantt' | 'chart';
 
 export type GogPart =
   | { readonly kind: 'component'; readonly type: Type<unknown> }
@@ -355,6 +356,13 @@ export const UNITS: readonly GogUnit[] = [
     group: 'display',
     entry: 'scheduler',
     parts: [cmp(GogSchedulerComponent), dir(GogSchedulerEventDirective, '[gogSchedulerEvent]')],
+  },
+  {
+    id: 'chart',
+    name: 'Chart',
+    group: 'display',
+    entry: 'chart',
+    parts: [cmp(GogChartComponent), cmp(GogChartSeriesComponent)],
   },
   {
     id: 'gantt',

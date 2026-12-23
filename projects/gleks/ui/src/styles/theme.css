@@ -222,6 +222,19 @@
      deliberately faint decorative hairline. Each theme's value is computed to clear 3:1 (WCAG
      1.4.11) against both page and surface while keeping its own hue. */
   --gog-control-boundary-color: #96866d;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #4b7dfe;
+  --gog-chart-color-2: #ec5407;
+  --gog-chart-color-3: #05968c;
+  --gog-chart-color-4: #875a04;
+  --gog-chart-color-5: #a11381;
+  --gog-chart-color-6: #239521;
+  --gog-chart-color-7: #592eb7;
+  --gog-chart-color-8: #981a30;
+  --gog-chart-success-color: #1c9870;
+  --gog-chart-danger-color: #a00116;
+  --gog-chart-warning-color: #c37015;
+  --gog-chart-info-color: #1085fc;
   --gog-spinner-overlay-bg: rgba(247, 243, 235, 0.85);
 }
 
@@ -253,6 +266,19 @@
   --gog-info-color: #2b5c8f;
 
   --gog-control-boundary-color: #96866d;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #4b7dfe;
+  --gog-chart-color-2: #ec5407;
+  --gog-chart-color-3: #05968c;
+  --gog-chart-color-4: #875a04;
+  --gog-chart-color-5: #a11381;
+  --gog-chart-color-6: #239521;
+  --gog-chart-color-7: #592eb7;
+  --gog-chart-color-8: #981a30;
+  --gog-chart-success-color: #1c9870;
+  --gog-chart-danger-color: #a00116;
+  --gog-chart-warning-color: #c37015;
+  --gog-chart-info-color: #1085fc;
   --gog-spinner-overlay-bg: rgba(247, 243, 235, 0.85);
 
   /* A theme states all ten elevation knobs, not just the ones it changes: custom properties inherit,
@@ -313,6 +339,19 @@
   --gog-elevation-highlight-ink: 255 255 255;
   --gog-elevation-highlight-alpha: 0.07;
   --gog-control-boundary-color: #716353;
+  /* `gog-chart`: eight series in one order of hues, and the four statuses. Computed; `check:chart-palette` holds them. */
+  --gog-chart-color-1: #3968e8;
+  --gog-chart-color-2: #c35408;
+  --gog-chart-color-3: #09aa93;
+  --gog-chart-color-4: #ca8a10;
+  --gog-chart-color-5: #c13b9f;
+  --gog-chart-color-6: #168b49;
+  --gog-chart-color-7: #9e71fd;
+  --gog-chart-color-8: #f44f62;
+  --gog-chart-success-color: #12b382;
+  --gog-chart-danger-color: #d7323e;
+  --gog-chart-warning-color: #c88b0c;
+  --gog-chart-info-color: #0c84fa;
   --gog-spinner-overlay-bg: rgba(13, 11, 8, 0.85);
 }
 
@@ -832,6 +871,46 @@
   --gog-descriptions-sm-font-size: var(--gog-text-xs);
   --gog-descriptions-md-font-size: var(--gog-text-sm);
   --gog-descriptions-lg-font-size: var(--gog-text-md);
+
+  /* ── Chart ────────────────────────────────────────────────────────────────
+     On a ground of its own, which its colours are computed against. */
+  --gog-chart-bg: var(--gog-surface-color);
+  --gog-chart-color: var(--gog-text-color);
+  --gog-chart-muted-color: var(--gog-muted-text-color);
+  --gog-chart-font-family: var(--gog-font-body);
+  --gog-chart-font-size: var(--gog-text-xs);
+  --gog-chart-line-height: var(--gog-line-height-snug);
+  --gog-chart-padding: var(--gog-space-16);
+  --gog-chart-radius: var(--gog-panel-radius);
+  /* Of the plot, without the names and the legend. Bars lying down are as tall as their rows need. */
+  --gog-chart-height: calc(var(--gog-space-32) * 8);
+  --gog-chart-gap: var(--gog-space-16);
+  --gog-chart-axis-gap: var(--gog-space-8);
+  --gog-chart-line-width: var(--gog-border-width);
+  --gog-chart-line-color: var(--gog-border-color);
+  /* The line the bars stand on. */
+  --gog-chart-zero-color: var(--gog-control-boundary-color);
+  --gog-chart-active-bg: var(--gog-hover-color);
+  --gog-chart-loading-opacity: 0.7;
+  /* The most a bar is thick. */
+  --gog-chart-bar-size: 24px;
+  /* Of the ground, between bars that touch. */
+  --gog-chart-bar-gap: 2px;
+  --gog-chart-bar-radius: min(var(--gog-radius), 4px);
+  /* Of a row, left empty around its bars. */
+  --gog-chart-band-padding: var(--gog-space-8);
+  --gog-chart-category-gap: var(--gog-space-4);
+  --gog-chart-end-padding: var(--gog-space-24);
+  --gog-chart-legend-gap: var(--gog-space-16);
+  --gog-chart-legend-row-gap: var(--gog-space-4);
+  --gog-chart-key-gap: var(--gog-space-8);
+  --gog-chart-key-size: 12px;
+  --gog-chart-key-radius: min(var(--gog-radius), 2px);
+  --gog-chart-tooltip-gap: var(--gog-space-4);
+  --gog-chart-tooltip-value-font-weight: var(--gog-font-weight-semibold);
+  --gog-chart-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-chart-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-chart-focus-ring-color: var(--gog-accent-color);
 
   /* ── File upload ───────────────────────────────────────────────────────────
      A dashed surface around an invisible file input. The dash is the control boundary colour, so

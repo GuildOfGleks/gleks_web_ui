@@ -648,6 +648,15 @@ const WASH_PAIRS = [
     ['--gog-surface-color'],
     4.5,
   ],
+  // A chart's words, and the line its bars stand on. Its colours have a check of their own.
+  ...['--gog-chart-color', '--gog-chart-muted-color'].map((ink) => [
+    `chart ${ink}`,
+    ink,
+    '--gog-chart-bg',
+    ['--gog-chart-bg'],
+    4.5,
+  ]),
+  ['chart zero line', '--gog-chart-zero-color', '--gog-chart-bg', ['--gog-chart-bg'], 3],
   // A gantt's words over its rows and its shaded days, the lines that mean something, and today's date.
   ...[
     '--gog-gantt-color',

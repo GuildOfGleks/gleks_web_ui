@@ -142,6 +142,7 @@ import {
   GogGanttComponent,
   GogGanttTooltipDirective,
 } from '@guildofgleks/ui/gantt';
+import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 import {
@@ -175,6 +176,8 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
 @Component({
   selector: 'app-specimen-page',
   imports: [
+    GogChartComponent,
+    GogChartSeriesComponent,
     DecimalPipe,
     GogAccordionComponent,
     GogAccordionPanelComponent,
@@ -308,6 +311,11 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpecimenPage {
+  protected readonly byMonth = [
+    { month: 'October', paid: 31, returned: 4 },
+    { month: 'November', paid: 44, returned: 2 },
+    { month: 'December', paid: 27, returned: 6 },
+  ];
   private readonly dialogs = inject(DialogService);
   private readonly questions = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
