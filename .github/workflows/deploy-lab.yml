@@ -272,14 +272,16 @@ jobs:
         run: docker logout ghcr.io
 
   # Only after a healthy PROD deploy, and only once you switch it on:
-  #   gh variable set INDEXNOW_ENABLED --env production --body true
+  #   gh variable set INDEXNOW_ENABLED --body true
+  # A repository variable: a job's `if` is read before its environment, whose variables it cannot see.
+  # No `environment: production` here either: that would ask for a second approval, and this only
+  # announces public URLs of a deploy that has already been approved.
   # Runs on a GitHub-hosted runner so the servers don't need Node installed.
   # See scripts/ping-indexnow.mjs.
   announce:
     needs: deploy
     if: inputs.target == 'prod' && vars.INDEXNOW_ENABLED == 'true'
     runs-on: ubuntu-latest
-    environment: production
     permissions:
       contents: read
     continue-on-error: true

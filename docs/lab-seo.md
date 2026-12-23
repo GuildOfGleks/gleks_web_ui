@@ -137,7 +137,8 @@ challenge.
 
 IndexNow inverts the direction — the site declares which URLs changed and the engine comes to
 fetch them. `deploy-lab.yml` runs `scripts/ping-indexnow.mjs` **after** the health check passes,
-so only a deploy that actually came up is announced.
+so only a deploy that actually came up is announced. It runs after a production deploy while the
+repository variable `INDEXNOW_ENABLED` is `true`; turned back on 2026-12-23.
 
 **The key is public on purpose.** `public/7d22960d75bad291fda7e1e64064d410.txt` contains that
 string and nothing else, and the engine fetches it at `https://ui.guildofgleks.com/<key>.txt` to
