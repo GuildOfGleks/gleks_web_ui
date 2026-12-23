@@ -344,4 +344,119 @@ describe('GogGanttComponent, editing', () => {
     await fixture.whenStable();
     expect(all('.gog-gantt__edit--open')).toHaveLength(0);
   });
+
+  it('follows the pointer and the arrow keys the other way under RTL', async () => {
+    await create();
+    host().style.direction = 'rtl';
+    // To the left is later here.
+    await drag(bar('Screens'), -3);
+    expect(noteOf('Screens')).toBe('Dec 24 – 28, 2026');
+    await key(row('Screens'), 'Escape');
+
+    await choose('Screens', 'Move');
+    await key(row('Screens'), 'ArrowLeft');
+    expect(status()).toBe('Moving "Screens": Dec 22 – 26, 2026');
+    await key(row('Screens'), 'ArrowRight');
+    expect(status()).toBe('Moving "Screens": Dec 21 – 25, 2026');
+  });
+
+  it('sets the progress with the arrow keys, between 0 and 100, and saves only a new one', async () => {
+    await create();
+    await choose('Screens', 'Change progress');
+    await key(row('Screens'), 'Enter');
+    expect(changes).toEqual([]);
+
+    await choose('Screens', 'Change progress');
+    await key(row('Screens'), 'ArrowRight');
+    expect(noteOf('Screens')).toBe('45%');
+    for (let i = 0; i < 4; i++) await key(row('Screens'), 'ArrowLeft', true);
+    expect(noteOf('Screens')).toBe('0%');
+    for (let i = 0; i < 6; i++) await key(row('Screens'), 'ArrowRight', true);
+    expect(noteOf('Screens')).toBe('100%');
+    await key(row('Screens'), 'Enter');
+    expect(changes).toEqual([
+      { change: 'progress', task: TASKS[1], progress: 100, previousProgress: 40 },
+    ]);
+  });
+
+  it('goes between tasks with the arrows while a link’s other end is chosen, and takes the kind', async () => {
+    await create();
+    await choose('Screens', 'Link to…');
+    const kinds = all('.gog-gantt__edit--open gog-button-toggle-group button');
+    expect(kinds).toHaveLength(4);
+    kinds[1].click();
+    await fixture.whenStable();
+    await key(row('Screens'), 'ArrowDown');
+    expect(row('Approved').tabIndex).toBe(0);
+    await key(row('Approved'), 'ArrowDown');
+    await key(row('Build'), 'Enter');
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toMatchObject({ change: 'link', from: TASKS[1], to: TASKS[3] });
+    expect((changes[0] as { type: string }).type).not.toBe('FS');
+  });
+
+  it('keeps a key it has no use for from ending the edit', async () => {
+    await create();
+    await choose('Screens', 'Move');
+    await key(row('Screens'), 'ArrowDown');
+    await key(row('Screens'), 'x');
+    expect(all('.gog-gantt__edit--open')).toHaveLength(1);
+    expect(row('Screens').tabIndex).toBe(0);
+  });
+
+  it('names a link by the ends it joins', async () => {
+    await create();
+    // The last days of "Build": in its last third, where a link enters its end.
+    const from = Number(/\* (\d+)/.exec(bar('Build').style.insetInlineStart)![1]);
+    const dot = await handle('Screens', 'link-start');
+    Object.assign(document, { elementsFromPoint: () => [bar('Build')] });
+    try {
+      dot.dispatchEvent(pointer('pointerdown', 0));
+      document.dispatchEvent(pointer('pointermove', (from + 11) * DAY));
+      await fixture.whenStable();
+      await drop();
+    } finally {
+      Reflect.deleteProperty(document, 'elementsFromPoint');
+    }
+    expect(changes).toEqual([{ change: 'link', from: TASKS[1], to: TASKS[3], type: 'SF' }]);
+  });
+
+  it('puts the bar back when the browser takes the pointer away', async () => {
+    await create();
+    await drag(bar('Screens'), 3);
+    document.dispatchEvent(pointer('pointercancel', 0, { pointerId: 2 }));
+    await fixture.whenStable();
+    expect(noteOf('Screens')).toBe('Dec 24 – 28, 2026');
+    document.dispatchEvent(pointer('pointercancel', 0));
+    await fixture.whenStable();
+    expect(nameOf('Screens')).toContain('Dec 21 – 25, 2026');
+    await drop();
+    expect(changes).toEqual([]);
+  });
+
+  it('is not dragged by a finger, another button or a second pointer', async () => {
+    await create();
+    for (const more of [{ pointerType: 'touch' }, { button: 2 }]) {
+      bar('Screens').dispatchEvent(pointer('pointerdown', 500, more));
+      document.dispatchEvent(pointer('pointermove', 530, more));
+      await drop();
+    }
+    bar('Screens').dispatchEvent(pointer('pointerdown', 500));
+    document.dispatchEvent(pointer('pointermove', 530, { pointerId: 2 }));
+    await drop();
+    expect(changes).toEqual([]);
+  });
+
+  it('asks for nothing when the task is gone by the time the bar is let go', async () => {
+    await create();
+    await drag(bar('Screens'), 3);
+    fixture.componentRef.setInput(
+      'tasks',
+      TASKS.filter(({ id }) => id !== 2),
+    );
+    await fixture.whenStable();
+    await drop();
+    expect(changes).toEqual([]);
+    expect(host().classList).not.toContain('gog-gantt--refused');
+  });
 });

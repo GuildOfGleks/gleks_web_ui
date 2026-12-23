@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 
 import { provideGogConfig } from '@guildofgleks/ui/shared';
 
@@ -69,6 +70,8 @@ const press = async (
 };
 
 describe('GogGanttComponent', () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it('is a treegrid of the tasks, nested by parent', async () => {
     const fixture = await create();
     expect(all(fixture, '[role=treegrid]')[0].getAttribute('aria-label')).toBe('Plan');
@@ -180,6 +183,104 @@ describe('GogGanttComponent', () => {
     expect(rows(fixture)).toHaveLength(4);
     await press(fixture, rows(fixture)[2], 'ArrowLeft');
     expect(stops()).toEqual(['Design']);
+  });
+
+  it('swaps the arrows that open and close under RTL', async () => {
+    const fixture = await create();
+    (fixture.nativeElement as HTMLElement).style.direction = 'rtl';
+    await press(fixture, rows(fixture)[0], 'ArrowRight');
+    expect(rows(fixture)).toHaveLength(2);
+    await press(fixture, rows(fixture)[0], 'ArrowLeft');
+    expect(rows(fixture)).toHaveLength(4);
+  });
+
+  it('leaves the keys of the browser and of the app alone', async () => {
+    const fixture = await create();
+    const row = rows(fixture)[0];
+    for (const init of [
+      { key: 'ArrowDown', altKey: true },
+      { key: 'End', ctrlKey: true },
+      { key: 'ArrowDown', metaKey: true },
+      { key: 'x' },
+    ]) {
+      const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
+      row.dispatchEvent(event);
+      await fixture.whenStable();
+      expect(event.defaultPrevented).toBe(false);
+      expect(row.tabIndex).toBe(0);
+    }
+  });
+
+  describe('the edge of the list', () => {
+    /** jsdom lays nothing out: the list is as wide as it was last set to, and its columns take 500px. */
+    async function divided(): Promise<{
+      divider: HTMLElement;
+      width: () => number;
+      send: (event: Event) => Promise<void>;
+    }> {
+      const fixture = await create();
+      let width = 300;
+      const list = all(fixture, '.gog-gantt__list')[0];
+      vi.spyOn(list, 'getBoundingClientRect').mockImplementation(
+        () => new DOMRect(0, 0, width, 40),
+      );
+      vi.spyOn(list, 'scrollWidth', 'get').mockReturnValue(500);
+      const component = fixture.componentInstance as unknown as { listSize: () => number | null };
+      return {
+        divider: all(fixture, '[role=separator]')[0],
+        width: () => width,
+        send: async (event) => {
+          all(fixture, '[role=separator]')[0].dispatchEvent(event);
+          await fixture.whenStable();
+          width = component.listSize() ?? width;
+        },
+      };
+    }
+    const key = (name: string, more: KeyboardEventInit = {}): KeyboardEvent =>
+      new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...more });
+    const pointer = (type: string, clientX: number, more: PointerEventInit = {}): PointerEvent =>
+      new PointerEvent(type, { bubbles: true, pointerId: 1, button: 0, clientX, ...more });
+
+    it('moves with the arrow keys, between its least and what the columns take', async () => {
+      const { width, send } = await divided();
+      await send(key('ArrowRight'));
+      expect(width()).toBe(310);
+      await send(key('ArrowLeft', { shiftKey: true }));
+      expect(width()).toBe(260);
+      await send(key('ArrowRight', { ctrlKey: true }));
+      await send(key('ArrowUp'));
+      expect(width()).toBe(260);
+      for (let i = 0; i < 6; i++) await send(key('ArrowRight', { shiftKey: true }));
+      expect(width()).toBe(500);
+      for (let i = 0; i < 10; i++) await send(key('ArrowLeft', { shiftKey: true }));
+      expect(width()).toBe(96);
+    });
+
+    it('follows the pointer that took it, and no other', async () => {
+      const { width, send } = await divided();
+      await send(pointer('pointerdown', 300, { button: 2 }));
+      await send(pointer('pointermove', 340));
+      expect(width()).toBe(300);
+      await send(pointer('pointerdown', 300));
+      await send(pointer('pointermove', 340, { pointerId: 2 }));
+      expect(width()).toBe(300);
+      await send(pointer('pointermove', 340));
+      await send(pointer('pointerup', 340, { pointerId: 2 }));
+      expect(width()).toBe(340);
+      await send(pointer('pointerup', 340));
+      await send(pointer('pointermove', 400));
+      expect(width()).toBe(340);
+    });
+
+    it('goes the other way under RTL', async () => {
+      const { divider, width, send } = await divided();
+      divider.closest<HTMLElement>('gog-gantt, .gog-gantt')!.style.direction = 'rtl';
+      await send(key('ArrowLeft'));
+      expect(width()).toBe(310);
+      await send(pointer('pointerdown', 300));
+      await send(pointer('pointermove', 280));
+      expect(width()).toBe(330);
+    });
   });
 
   it('answers Enter on a row', async () => {
