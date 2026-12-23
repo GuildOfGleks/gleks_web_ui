@@ -77,7 +77,7 @@ Bound, it can change while the table is on the page, so an app can offer "freeze
 | #   | What                                                                                                                                  | State         |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1   | `frozen`, the parts, offsets, layers, the row's colour, the shadow, the narrow screen, focus; with `stickyHeader`, selection, filters | ✅ 2026-12-23 |
-| 2   | Resizing and reordering with it, groups, tree, `virtualize`; a measurement of 10 000 rows with and without                            | —             |
+| 2   | Resizing and reordering with it, groups, tree, `virtualize`; a measurement of 10 000 rows with and without                            | ✅ 2026-12-23 |
 | 3   | `migrate-primeng` turns `pFrozenColumn` and `alignFrozen` into `frozen`; README, AGENTS, PRIMENG, the showcase, the changelog         | —             |
 
 Done when: the table's specs, the checks and a browser run in Chrome, Firefox and WebKit pass, left to right and right to left, and a table with no
@@ -88,3 +88,13 @@ frozen column renders the same DOM as before.
 - **Frozen rows**, a total under the table for one. A different feature, and nobody has asked.
 - **A menu for the reader to freeze a column.** The app has the input for it.
 - **`gogTable`**, the directive for a table the app writes itself: its cells are the app's to pin.
+
+**Iteration 2, as it finished.** Checked by dragging in Chrome, Firefox and WebKit, and right to left in Chrome: in every frame of a resize each
+held cell stood against the one before it.
+
+- `columnOrder` holds the order as if nothing were frozen, so that a column let go of returns to its own place.
+- A held column stops growing where the table would let go of all of them. A column held at the end has its handle at its start, as that
+  is the side it grows to; in `resizeMode="fit"` the edge is shared with the next column, and the handle stays where it was.
+- 10 000 rows, `virtualize`, eight columns of which two are held, in Chrome on the dev server, 120 frames each way, three runs of each:
+  script time per frame scrolling down 6.7–8.6 ms with held columns and 7.8–8.2 ms without; sideways 4.6–4.7 and 4.6–4.8 ms. The median frame
+  scrolling down was 16.7–18.0 ms with and 16.5–16.6 ms without.

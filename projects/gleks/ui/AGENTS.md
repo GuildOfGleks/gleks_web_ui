@@ -3720,6 +3720,9 @@ this is not one — say so rather than reaching for `::ng-deep`.
 `frozen="end"` at the end. A frozen column is drawn at its edge wherever it is declared; the checkbox, the row number and the expand button are
 held with the first one. In a table too narrow to leave half of its width to the other columns nothing is held. Give the
 columns a `width` or a `minWidth`, or there is nothing to scroll. `stickyHeader` is the other axis and works with it.
+With `reorderable`, a header moves among the frozen columns or among the rest, never from one to the other, and `columnOrder` keeps the place a
+frozen column would have if it were not. With `resizable`, a frozen column stops growing at the point where the table would let go of it, and one
+held at the end has its handle at its start. The heading of a group stays in sight.
 
 **`stickyHeader` needs `maxHeight`** (both since 21.6.0 for the pairing). A sticky element
 resolves against its nearest scroll container, and the table wraps itself in a `gog-scroll`;

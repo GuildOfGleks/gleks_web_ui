@@ -180,6 +180,7 @@
                   <span
                     class="gog-table__resize-handle"
                     [class.gog-table__resize-handle--active]="resizingField() === col.field()"
+                    [class.gog-table__resize-handle--start]="resizesFromStart($index)"
                     role="separator"
                     tabindex="0"
                     aria-orientation="vertical"
@@ -296,16 +297,22 @@
             @if (run && !spanField()) {
               <tr class="gog-table__group-row">
                 <th class="gog-table__group" scope="colgroup" [attr.colspan]="emptyColspan()">
-                  @if (groupSlot(); as slot) {
-                    <ng-container
-                      *ngTemplateOutlet="
-                        slot.templateRef;
-                        context: { $implicit: run.value, rows: run.rows }
-                      "
-                    />
-                  } @else {
-                    {{ run.value ?? emptyPlaceholder() }}
-                  }
+                  <div
+                    class="gog-table__group-text"
+                    [class.gog-table__group-text--held]="headingRoom()"
+                    [style.--gog-table-heading-room]="headingRoom()"
+                  >
+                    @if (groupSlot(); as slot) {
+                      <ng-container
+                        *ngTemplateOutlet="
+                          slot.templateRef;
+                          context: { $implicit: run.value, rows: run.rows }
+                        "
+                      />
+                    } @else {
+                      {{ run.value ?? emptyPlaceholder() }}
+                    }
+                  </div>
                 </th>
               </tr>
             }

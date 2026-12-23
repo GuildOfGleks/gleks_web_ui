@@ -255,6 +255,17 @@
     var(--gog-table-border-color);
 }
 
+/* As wide as what is seen of the table and at its start, while the row it heads scrolls by. */
+.gog-table__group-text--held {
+  /* The template sets it inline, from the width measured. */
+  --gog-table-heading-room: 100%;
+
+  position: sticky;
+  inset-inline-start: var(--gog-table-padding-h);
+  box-sizing: border-box;
+  width: calc(var(--gog-table-heading-room) - 2 * var(--gog-table-padding-h));
+}
+
 /* The cell that spans a group: no one row's, so it takes none of their tints. */
 .gog-table__td.gog-table__td--group {
   vertical-align: top;
@@ -680,29 +691,35 @@
   border-inline-end: var(--gog-table-focus-ring-width) solid var(--gog-table-focus-ring);
 }
 
-/* The line is for the dark themes, where a shadow does not show. */
-.gog-table--under-start .gog-table__cell--frozen-start-edge {
+/* A column held at the end grows towards the start. */
+.gog-table__resize-handle--start,
+.gog-table__resize-handle--start::after {
+  inset-inline: 0 auto;
+}
+
+/* Of this table only: one in a row's detail scrolls by itself. The line is for the dark themes, where a shadow does not show. */
+.gog-table--under-start > * > tr > .gog-table__cell--frozen-start-edge {
   box-shadow:
     1px 0 0 var(--gog-table-border-color),
     var(--gog-table-frozen-edge-size) 0 var(--gog-table-frozen-edge-size)
       calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
 }
 
-.gog-table--under-end .gog-table__cell--frozen-end-edge {
+.gog-table--under-end > * > tr > .gog-table__cell--frozen-end-edge {
   box-shadow:
     -1px 0 0 var(--gog-table-border-color),
     calc(var(--gog-table-frozen-edge-size) * -1) 0 var(--gog-table-frozen-edge-size)
       calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
 }
 
-:host-context([dir='rtl']) .gog-table--under-start .gog-table__cell--frozen-start-edge {
+:host-context([dir='rtl']) .gog-table--under-start > * > tr > .gog-table__cell--frozen-start-edge {
   box-shadow:
     -1px 0 0 var(--gog-table-border-color),
     calc(var(--gog-table-frozen-edge-size) * -1) 0 var(--gog-table-frozen-edge-size)
       calc(var(--gog-table-frozen-edge-size) / -2) var(--gog-table-frozen-edge-color);
 }
 
-:host-context([dir='rtl']) .gog-table--under-end .gog-table__cell--frozen-end-edge {
+:host-context([dir='rtl']) .gog-table--under-end > * > tr > .gog-table__cell--frozen-end-edge {
   box-shadow:
     1px 0 0 var(--gog-table-border-color),
     var(--gog-table-frozen-edge-size) 0 var(--gog-table-frozen-edge-size)

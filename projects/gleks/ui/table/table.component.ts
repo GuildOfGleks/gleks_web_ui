@@ -44,6 +44,7 @@ import {
 } from '@guildofgleks/ui/shared';
 import { boundedColumnWidth, tableMinWidth } from './column-min-width';
 import {
+  clamp,
   type GogColumnWidths,
   type GogMeasuredColumn,
   type GogTableResizeMode,
@@ -593,16 +594,20 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     this.declaredColumns().filter((col) => col.ready()),
   );
   private readonly declaredColumns = contentChildren(GogColumn);
-  protected readonly orderedColumns = computed<readonly GogColumn[]>(() => {
+  private readonly arrangedColumns = computed<readonly GogColumn[]>(() => {
     const columns = this.columns();
     const order = this.givenColumnOrder();
     const byField = new Map(columns.map((col) => [col.field(), col]));
-    const ordered = order.length
+    return order.length
       ? applyOrder(order, [...byField.keys()]).map((field) => byField.get(field)!)
       : columns;
-    return ordered.some((col) => col.frozen())
-      ? frozenLast(ordered, (col) => col.frozen())
-      : ordered;
+  });
+  /** As drawn: the frozen ones at their edges. */
+  protected readonly orderedColumns = computed<readonly GogColumn[]>(() => {
+    const columns = this.arrangedColumns();
+    return columns.some((col) => col.frozen())
+      ? frozenLast(columns, (col) => col.frozen())
+      : columns;
   });
   /** A `gogTableEmpty` template, shown in place of `emptyMessage` when there are no rows. */
   // Not descendants, here and below: a table inside a row's detail has templates of its own.
@@ -1168,14 +1173,38 @@ export class GogTableComponent<T extends object, TKey = unknown> {
   protected resizeLimits(col: GogColumn): { min: number; max: number } {
     const available = this.availableWidth();
     const min = resolveCssLengthPx(col.minWidth(), available) || MIN_COLUMN_WIDTH;
-    const max = resolveCssLengthPx(col.maxWidth(), available) || MAX_COLUMN_WIDTH;
+    const max = Math.min(
+      resolveCssLengthPx(col.maxWidth(), available) || MAX_COLUMN_WIDTH,
+      this.widestHeld(col),
+    );
     return { min, max: Math.max(min, max) };
+  }
+
+  /** A held column stops where the table, dragged further, would let go of all of them. */
+  private widestHeld(col: GogColumn): number {
+    const place = this.leadCells() + this.orderedColumns().indexOf(col);
+    const { cells, start, end } = this.pins();
+    const measured = this.frozenRoom();
+    if (!measured || !cells[place]) return Infinity;
+    return Math.floor(measured.widths[place] + measured.room / 2 - start - end);
+  }
+
+  /**
+   * A column held at the end grows towards the start, so that is the side its handle is on. Not in
+   * `'fit'` mode, where the edge is one shared with the next column.
+   */
+  protected resizesFromStart(index: number): boolean {
+    return this.resizeMode() === 'expand' && !!this.pins().cells[this.leadCells() + index]?.end;
+  }
+
+  private resizeDirection(handle: HTMLElement, index: number): 1 | -1 {
+    return this.readsRightToLeft(handle) === this.resizesFromStart(index) ? 1 : -1;
   }
 
   private measureColumns(): GogMeasuredColumn[] {
     this.availableWidth.set((this.elRef.nativeElement as HTMLElement).clientWidth);
     const row = this.titleRow()?.nativeElement as HTMLElement | undefined;
-    const lead = this.emptyColspan() - this.orderedColumns().length;
+    const lead = this.leadCells();
     return this.orderedColumns().map((col, index) => ({
       field: col.field(),
       width: row?.children[index + lead]?.getBoundingClientRect().width ?? 0,
@@ -1198,7 +1227,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       field: col.field(),
       pointerId: event.pointerId,
       startX: event.clientX,
-      direction: this.readsRightToLeft(handle) ? -1 : 1,
+      direction: this.resizeDirection(handle, index),
       index,
       columns,
       widths: this.givenColumnWidths(),
@@ -1239,7 +1268,7 @@ export class GogTableComponent<T extends object, TKey = unknown> {
       return;
     }
     const step = event.shiftKey ? RESIZE_LARGE_STEP : RESIZE_STEP;
-    const direction = this.readsRightToLeft(event.currentTarget as HTMLElement) ? -1 : 1;
+    const direction = this.resizeDirection(event.currentTarget as HTMLElement, index);
     const deltas: Partial<Record<string, number>> = {
       ArrowRight: step * direction,
       ArrowLeft: -step * direction,
@@ -1294,13 +1323,15 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const rightToLeft = this.readsRightToLeft(header);
     const listeners = new AbortController();
     const viewport = header.closest<HTMLElement>('.gog-scroll__viewport');
+    const part = this.partOf(col);
 
     const update = () => {
       const wrapper = this.wrapper().nativeElement;
       const around = wrapper.getBoundingClientRect();
       const within = (offset: number, most: number) => Math.max(0, Math.min(offset, most));
       const { width, height } = grabbed;
-      const gap = this.gapAt(pointerX, rightToLeft);
+      const seen = this.partInSight(col, viewport?.getBoundingClientRect() ?? around, rightToLeft);
+      const gap = this.gapAt(clamp(pointerX, seen.left, seen.right), rightToLeft, part);
       this.reordering.set({
         col,
         gap,
@@ -1313,13 +1344,14 @@ export class GogTableComponent<T extends object, TKey = unknown> {
         line:
           gap === index || gap === index + 1
             ? null
-            : this.dropLine(gap, rightToLeft, around, viewport?.getBoundingClientRect() ?? around),
+            : this.dropLine(gap, rightToLeft, around, seen, part),
       });
     };
     const scrollAtEdge = () => {
       frame = null;
-      if (!viewport) return;
-      const { left, right } = viewport.getBoundingClientRect();
+      // The held columns are all in sight.
+      if (!viewport || (col.frozen() && this.pins().cells.length)) return;
+      const { left, right } = this.partInSight(col, viewport.getBoundingClientRect(), rightToLeft);
       const before = viewport.scrollLeft;
       if (pointerX < left + DRAG_SCROLL_EDGE) viewport.scrollLeft -= DRAG_SCROLL_STEP;
       else if (pointerX > right - DRAG_SCROLL_EDGE) viewport.scrollLeft += DRAG_SCROLL_STEP;
@@ -1391,7 +1423,8 @@ export class GogTableComponent<T extends object, TKey = unknown> {
 
     const forward = (event.key === 'ArrowRight') !== this.readsRightToLeft(header);
     const gap = forward ? index + 2 : index - 1;
-    if (gap < 0 || gap > this.orderedColumns().length) return;
+    const part = this.partOf(col);
+    if (gap < part.from || gap > part.to) return;
     this.moveColumn(col, gap);
     // Moving the cell in the document drops its focus, and the next press needs it.
     afterNextRender(() => target.focus(), { injector: this.injector });
@@ -1415,10 +1448,31 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     return Array.from(row?.children ?? []).slice(-this.orderedColumns().length);
   }
 
+  /** The gaps a column can be moved to: the frozen ones stay among themselves, and so do the rest. */
+  private partOf(col: GogColumn): { from: number; to: number } {
+    const edges = this.orderedColumns().map((column) => column.frozen());
+    return { from: edges.indexOf(col.frozen()), to: edges.lastIndexOf(col.frozen()) + 1 };
+  }
+
+  /** `seen` without what the held columns cover, for a column that scrolls under them. */
+  private partInSight(col: GogColumn, seen: DOMRect, rightToLeft: boolean): DOMRect {
+    if (col.frozen()) return seen;
+    const { start, end } = this.pins();
+    const left = seen.left + (rightToLeft ? end : start);
+    return new DOMRect(left, seen.top, seen.width - start - end, seen.height);
+  }
+
   /** The line at `gap`, as tall as what is in sight of the table. */
-  private dropLine(gap: number, rightToLeft: boolean, around: DOMRect, seen: DOMRect) {
+  private dropLine(
+    gap: number,
+    rightToLeft: boolean,
+    around: DOMRect,
+    seen: DOMRect,
+    part: { to: number },
+  ) {
     const cells = this.titleCells();
-    const after = gap === cells.length;
+    // The cell after the last of a part is held elsewhere.
+    const after = gap === part.to;
     const { left, width } = cells[after ? gap - 1 : gap].getBoundingClientRect();
     const edge = after === rightToLeft ? left : left + width;
     return {
@@ -1428,13 +1482,20 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     };
   }
 
-  /** The gap between columns nearest the pointer, 0 being before the first. */
-  private gapAt(pointerX: number, rightToLeft: boolean): number {
-    return this.titleCells().filter((cell) => {
-      const { left, width } = cell.getBoundingClientRect();
-      const middle = left + width / 2;
-      return rightToLeft ? pointerX < middle : pointerX > middle;
-    }).length;
+  /** The gap of `part` nearest the pointer, 0 being before the first column. */
+  private gapAt(
+    pointerX: number,
+    rightToLeft: boolean,
+    { from, to }: { from: number; to: number },
+  ): number {
+    const passed = this.titleCells()
+      .slice(from, to)
+      .filter((cell) => {
+        const { left, width } = cell.getBoundingClientRect();
+        const middle = left + width / 2;
+        return rightToLeft ? pointerX < middle : pointerX > middle;
+      });
+    return from + passed.length;
   }
 
   private moveColumn(col: GogColumn, gap: number): void {
@@ -1442,7 +1503,13 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     const from = fields.indexOf(col.field());
     if (from < 0 || gap === from || gap === from + 1) return;
     const moved = moveToGap(fields, from, gap);
-    this.columnOrder.set(mergeOrder(moved, this.givenColumnOrder()));
+    // The order as if nothing were frozen, so that a column let go of returns to its own place.
+    const { from: first, to } = this.partOf(col);
+    const part = moved.slice(first, to);
+    const arranged = this.arrangedColumns().map((column) => column.field());
+    const places = new Set(part);
+    const order = arranged.map((field) => (places.has(field) ? part.shift()! : field));
+    this.columnOrder.set(mergeOrder(order, this.givenColumnOrder()));
     this.moveAnnouncement.set(
       `${this.headerName(col)}: ${moved.indexOf(col.field()) + 1} / ${moved.length}`,
     );
@@ -1690,6 +1757,10 @@ export class GogTableComponent<T extends object, TKey = unknown> {
     equal: (a, b) =>
       a === b || (!!a && !!b && a.room === b.room && a.widths.join() === b.widths.join()),
   });
+  /** What a group's heading has to stay in; `null` where nothing is held. */
+  protected readonly headingRoom = computed(() =>
+    this.pins().cells.length ? `${this.frozenRoom()!.room}px` : null,
+  );
   protected readonly pins = computed<GogTablePins>(() => {
     const room = this.frozenRoom();
     const edges = this.frozenEdges();

@@ -415,7 +415,9 @@
       <code>frozen</code> holds a column at the start and <code>frozen="end"</code> at the end while
       the rest scrolls sideways; "Component" is declared second here. The checkbox and the row
       number are held with it. A shadow marks the side something has gone under, and in a table too
-      narrow to leave half of its width to the other columns nothing is held.
+      narrow to leave half of its width to the other columns nothing is held. A header is dragged
+      among the frozen ones or among the rest, and a column held at the end has its resize handle at
+      its start.
     </p>
     <div class="table-page__actions">
       <button type="button" (click)="nameFrozen.set(!nameFrozen())">
@@ -427,6 +429,8 @@
       [value]="tallRows"
       size="sm"
       ariaLabel="Frozen columns"
+      [resizable]="true"
+      [reorderable]="true"
       maxHeight="280px"
       [stickyHeader]="true"
       [showColumnFilters]="true"
@@ -457,6 +461,26 @@
           <gog-button size="xsm" variant="ghost">Open</gog-button>
         </ng-template>
       </gog-column>
+    </gog-table>
+
+    <h3>frozen columns with groupBy</h3>
+    <p class="table-page__note">
+      The name of a group stays in sight while its rows scroll sideways.
+    </p>
+    <gog-table
+      id="frozen-group"
+      [value]="rows"
+      size="sm"
+      ariaLabel="Frozen columns with groups"
+      groupBy="status"
+      [showRowNumbers]="false"
+    >
+      <gog-column field="component" header="Component" width="160px" frozen />
+      <gog-column field="owner" header="Owner" minWidth="200px" />
+      <gog-column field="updated" header="Updated" minWidth="200px" />
+      @for (month of months; track month) {
+        <gog-column [field]="month" [header]="month" minWidth="200px" />
+      }
     </gog-table>
 
     <h3>resizable columns</h3>
