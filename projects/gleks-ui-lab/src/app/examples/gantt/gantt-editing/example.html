@@ -1,0 +1,12 @@
+<gog-gantt
+  ariaLabel="A plan to change"
+  timeZone="UTC"
+  [tasks]="tasks()"
+  [links]="links()"
+  [closedDays]="[0, 6]"
+  [readonly]="false"
+  [canPlace]="startsOnWorkday"
+  [saveChange]="save"
+  (gogSaveError)="answer.set('' + $event.error)"
+/>
+<p>Last answer: {{ answer() }}</p>

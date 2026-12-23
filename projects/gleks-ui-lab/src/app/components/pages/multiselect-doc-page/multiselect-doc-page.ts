@@ -22,6 +22,7 @@ import { MultiselectSlotsExample } from '../../../examples/multiselect/multisele
 import { MultiselectStatesExample } from '../../../examples/multiselect/multiselect-states/example';
 import { MultiselectVirtualizeExample } from '../../../examples/multiselect/multiselect-virtualize/example';
 import { MultiselectWidthExample } from '../../../examples/multiselect/multiselect-width/example';
+import { MultiselectFilterEndExample } from '../../../examples/multiselect/multiselect-filter-end/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -286,6 +287,13 @@ const API_SLOTS: readonly ApiRow[] = [
     since: '21.15.0',
   },
   {
+    name: 'gogDropdownFilterEnd',
+    type: '—',
+    description:
+      'Controls of your own after the search box, shown with filter on. A press leaves the panel open.',
+    since: '21.23.0',
+  },
+  {
     name: 'gogMultiselectClearIcon',
     type: '—',
     description:
@@ -343,6 +351,7 @@ export class MultiselectDocPage {
     floatLabel: MultiselectFloatLabelExample,
     forms: MultiselectFormsExample,
     config: MultiselectConfigExample,
+    filterEnd: MultiselectFilterEndExample,
   };
 
   protected readonly importSnippet =

@@ -29,6 +29,7 @@ import { TableFilterExample } from '../../../examples/table/table-filter/example
 import { TableColumnFiltersExample } from '../../../examples/table/table-column-filters/example';
 import { TableResizableExample } from '../../../examples/table/table-resizable/example';
 import { TableReorderableExample } from '../../../examples/table/table-reorderable/example';
+import { TableFrozenExample } from '../../../examples/table/table-frozen/example';
 import { TableDetailExample } from '../../../examples/table/table-detail/example';
 import { TableGroupsExample } from '../../../examples/table/table-groups/example';
 import { TableGroupSpanExample } from '../../../examples/table/table-group-span/example';
@@ -517,6 +518,14 @@ const COLUMN_INPUTS: readonly ApiRow[] = [
     since: '21.21.0',
   },
   {
+    name: 'frozen',
+    type: "GogColumnFrozen: 'start' | 'end' | false",
+    default: 'false',
+    description:
+      'Holds the column at that edge while the rest scrolls sideways. The bare attribute is the start.',
+    since: '21.23.0',
+  },
+  {
     name: 'filterable',
     type: 'boolean',
     default: 'true',
@@ -662,6 +671,7 @@ export class TableDocPage {
     columnFilters: TableColumnFiltersExample,
     resizable: TableResizableExample,
     reorderable: TableReorderableExample,
+    frozen: TableFrozenExample,
     detail: TableDetailExample,
     groups: TableGroupsExample,
     groupSpan: TableGroupSpanExample,

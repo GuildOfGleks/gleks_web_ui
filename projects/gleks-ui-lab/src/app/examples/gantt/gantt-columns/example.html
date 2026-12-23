@@ -1,0 +1,16 @@
+<gog-gantt
+  ariaLabel="Project plan"
+  timeZone="UTC"
+  titleWidth="11rem"
+  [tasks]="tasks"
+  [taskVariant]="variantOf"
+>
+  <gog-gantt-column field="lead" header="Assignee" width="7rem" />
+  <gog-gantt-column field="status" header="Status" width="7rem">
+    <ng-template gogGanttCell let-task [gogGanttCellTypeOf]="tasks">
+      @if (task.status) {
+        <gog-tag size="sm">{{ task.status }}</gog-tag>
+      }
+    </ng-template>
+  </gog-gantt-column>
+</gog-gantt>

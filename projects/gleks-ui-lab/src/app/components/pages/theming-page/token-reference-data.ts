@@ -1632,6 +1632,11 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       { name: '--gog-multiselect-focus-border / -focus-ring', description: 'Focus state.' },
       {
+        name: '--gog-multiselect-filter-gap',
+        description:
+          'Between the search box and what gogDropdownFilterEnd puts after it, since 21.23.0.',
+      },
+      {
         name: '--gog-multiselect-panel-bg / -panel-border / -panel-shadow / -panel-max-width',
         description:
           'Dropdown panel surface, and the cap on a panel that sizes to its own content rather than to the trigger.',
@@ -2077,6 +2082,11 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       },
       { name: '--gog-select-focus-border / -focus-ring', description: 'Focus state.' },
       {
+        name: '--gog-select-filter-gap',
+        description:
+          'Between the search box and what gogDropdownFilterEnd puts after it, since 21.23.0.',
+      },
+      {
         name: '--gog-select-panel-bg / -panel-shadow / -panel-max-width',
         description:
           'Dropdown panel surface, and the cap on a panel that sizes to its own content rather than to the trigger.',
@@ -2211,6 +2221,11 @@ export const TOKEN_SECTIONS: TokenSection[] = [
         description:
           'An interactiveRows row under the finger, since 21.13.0 — a colour rather than a ripple, so it survives prefers-reduced-motion. A plain row does not use it.',
       },
+      {
+        name: '--gog-table-frozen-edge-size / -frozen-edge-color',
+        description:
+          'The shadow beside a frozen column that something has gone under, since 21.23.0.',
+      },
       { name: '--gog-table-muted-color', description: 'Secondary text (e.g. empty state).' },
       {
         name: '--gog-table-header-letter-spacing / -text-transform',
@@ -2307,6 +2322,189 @@ export const TOKEN_SECTIONS: TokenSection[] = [
       {
         name: '--gog-tag-{size}-font-size / -padding-block / -padding-inline / -gap / -icon-size',
         description: 'Full sizing scale, per size step (xsm/sm/md/lg).',
+      },
+    ],
+  },
+  {
+    id: 'chart',
+    title: 'Chart',
+    tokens: [
+      {
+        name: '--gog-chart-color-1 / -color-2 / -color-3 / -color-4 / -color-5 / -color-6 / -color-7 / -color-8',
+        description:
+          'The colours of the series, in their order. A theme of your own declares all of them and the four below.',
+      },
+      {
+        name: '--gog-chart-success-color / -danger-color / -warning-color / -info-color',
+        description: 'A severity as a colour of a series or a row.',
+      },
+      {
+        name: '--gog-chart-bg / -color / -muted-color / -font-family / -font-size / -line-height',
+        description: 'The ground the colours are computed against, and the text.',
+      },
+      {
+        name: '--gog-chart-padding / -radius / -height',
+        description:
+          'The box, and the height of the plot without the names and the legend. A horizontal chart is as tall as its rows; a round one is as wide as this too.',
+      },
+      {
+        name: '--gog-chart-gap / -axis-gap / -band-padding / -category-gap / -end-padding',
+        description: 'The space between the plot, the scale, the names and the rows.',
+      },
+      {
+        name: '--gog-chart-line-width / -line-color / -zero-color',
+        description: 'The grid, and the line at zero.',
+      },
+      {
+        name: '--gog-chart-bar-size / -bar-gap / -bar-radius',
+        description: 'The bars.',
+      },
+      {
+        name: '--gog-chart-series-width / -series-dash / -dot-size',
+        description: 'Lines, their dashes, and the dot under the pointer.',
+      },
+      {
+        name: '--gog-chart-area-opacity / -stacked-area-opacity',
+        description: 'How much of the colour an area takes.',
+      },
+      {
+        name: '--gog-chart-slice-active-scale / -parts-gap / -part-padding',
+        description: 'A round chart’s slice under the pointer, and the list beside it.',
+      },
+      {
+        name: '--gog-chart-total-font-size / -total-line-height',
+        description: 'The total in a doughnut.',
+      },
+      {
+        name: '--gog-chart-legend-gap / -legend-row-gap / -key-gap / -key-size / -key-line-size / -key-radius',
+        description: 'The legend.',
+      },
+      {
+        name: '--gog-chart-active-bg / -tooltip-gap / -tooltip-value-font-weight',
+        description: 'The row under the pointer, and its tooltip.',
+      },
+      {
+        name: '--gog-chart-loading-opacity / -focus-ring-width / -focus-ring-offset / -focus-ring-color',
+        description: 'Loading, and focus.',
+      },
+    ],
+  },
+  {
+    id: 'descriptions',
+    title: 'Descriptions',
+    tokens: [
+      {
+        name: '--gog-descriptions-font-family / -line-height',
+        description: 'The typeface, and the leading of labels and values.',
+      },
+      {
+        name: '--gog-descriptions-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size',
+        description: 'The text at each size. The widths follow it.',
+      },
+      {
+        name: '--gog-descriptions-gap / -row-gap / -column-gap',
+        description: 'The space between a label and its value, between rows, and between columns.',
+      },
+      {
+        name: '--gog-descriptions-label-width / -value-min-width',
+        description:
+          'The labels’ column, and the least a value needs beside it. With less, the label goes above.',
+      },
+      {
+        name: '--gog-descriptions-column-min-width / -above-column-min-width',
+        description:
+          'The least width of a column, with the label beside the value and above it. It decides how many fit.',
+      },
+      {
+        name: '--gog-descriptions-label-color / -label-font-weight / -value-color / -value-font-weight',
+        description: 'The label and the value.',
+      },
+      {
+        name: '--gog-descriptions-empty-color',
+        description: 'The dash, or emptyText.',
+      },
+      {
+        name: '--gog-descriptions-divider-width / -divider-color',
+        description: 'The line under a row, with dividers.',
+      },
+    ],
+  },
+  {
+    id: 'gantt',
+    title: 'Gantt',
+    tokens: [
+      {
+        name: '--gog-gantt-bg / -color / -font-family / -line-height / -max-height',
+        description: 'The box and its text. max-height caps the chart; none lets it grow.',
+      },
+      {
+        name: '--gog-gantt-xsm-font-size / -sm-font-size / -md-font-size / -lg-font-size',
+        description: 'The text at each size.',
+      },
+      {
+        name: '--gog-gantt-xsm-row-height / -sm-row-height / -md-row-height / -lg-row-height',
+        description: 'A row at each size.',
+      },
+      {
+        name: '--gog-gantt-day-zoom-day-width / -week-zoom-day-width / -month-zoom-day-width / -quarter-zoom-day-width',
+        description: 'The width of a day at each scale.',
+      },
+      {
+        name: '--gog-gantt-line-color / -line-width / -closed-bg',
+        description: 'The grid, and the closed days.',
+      },
+      {
+        name: '--gog-gantt-toolbar-gap / -toolbar-padding-block / -loading-opacity',
+        description: 'The bar with the scales, and loading.',
+      },
+      {
+        name: '--gog-gantt-head-color / -head-font-weight / -unit-color / -unit-font-size / -unit-line-height / -unit-font-weight / -unit-padding-x',
+        description: 'The two lines of the heading.',
+      },
+      {
+        name: '--gog-gantt-cell-padding-x / -indent / -arrow-color',
+        description: 'The list: its cells, a level of the tree, and the arrow.',
+      },
+      {
+        name: '--gog-gantt-row-hover-bg / -row-press-bg / -focus-ring-color / -transition-duration',
+        description: 'A row under the pointer and in focus.',
+      },
+      {
+        name: '--gog-gantt-divider-color / -divider-active-width / -divider-press-color',
+        description: 'The line between the list and the days.',
+      },
+      {
+        name: '--gog-gantt-today-color / -today-width / -today-bg / -today-text-color',
+        description: 'Today.',
+      },
+      {
+        name: '--gog-gantt-note-color',
+        description: '“No dates” and “Saving”.',
+      },
+      {
+        name: '--gog-gantt-bar-height / -bar-min-width / -bar-strip-height / -bar-radius / -bar-color / -bar-border-width / -bar-border-color',
+        description: 'The bar. The strip is its progress when it has words in it.',
+      },
+      {
+        name: '--gog-gantt-bar-rest-opacity / -bar-hover-opacity / -bar-press-opacity / -bar-worded-opacity',
+        description: 'How much of the colour the part not done takes.',
+      },
+      {
+        name: '--gog-gantt-bar-accent-color / -bar-success-color / -bar-danger-color / -bar-warning-color / -bar-info-color',
+        description: 'The bar, per variant.',
+      },
+      {
+        name: '--gog-gantt-link-color / -link-hover-color / -link-press-color / -link-width',
+        description: 'The lines between tasks.',
+      },
+      {
+        name: '--gog-gantt-handle-color / -refused-color / -edit-padding-block / -edit-padding-inline',
+        description:
+          'What is dragged, a place canPlace refuses, and the line over the chart while a change is made from the menu.',
+      },
+      {
+        name: '--gog-gantt-milestone-size / -summary-color / -summary-width',
+        description: 'A milestone, and the bracket over a parent.',
       },
     ],
   },

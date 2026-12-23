@@ -159,6 +159,20 @@ export const GLOBAL_CONFIG_BY_COMPONENT: Readonly<Record<string, readonly Global
     { key: 'labels.ratingStar', note: 'a formatter: (value, max) => string, each star’s name' },
     { key: 'labels.ratingValue', note: 'a formatter: (value, max) => string, the read-only name' },
   ],
+  gantt: [
+    { key: 'datepicker.locale', note: 'shared with the date components' },
+    { key: 'datepicker.firstDayOfWeek' },
+    { key: 'datepicker.timeZone' },
+    { key: 'labels.today' },
+    { key: 'labels.ganttTask', note: 'the first column; the other labels are in the guide' },
+    { key: 'labels.ganttNoDates' },
+  ],
+  chart: [
+    { key: 'number.locale', note: 'the numbers on the scale, in the tooltip and in the table' },
+    { key: 'labels.chartEmpty', note: 'a chart with no values' },
+    { key: 'labels.notSpecified', note: 'a missing value' },
+  ],
+  descriptions: [{ key: 'labels.notSpecified', note: 'what a screen reader hears for the dash' }],
   timeline: [
     { key: 'datepicker.locale', note: 'shared with the date components' },
     { key: 'datepicker.timeZone', note: 'the days are read there too' },

@@ -238,6 +238,21 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
     'An Angular star rating drawn over native radios — one tab stop, arrow keys, named stars — with ' +
       'a clearable option, forms support, and a read-only score shown to the nearest half.',
   ),
+  'components/gantt': component(
+    'Gantt',
+    'An Angular Gantt chart for your own tasks: a tree with your columns, milestones, links, five ' +
+      'scales, thousands of rows, and dragging that your server confirms.',
+  ),
+  'components/chart': component(
+    'Chart',
+    'Angular charts with no charting library behind them: bars, lines, areas, a doughnut, a pie, a ' +
+      'polar and a radar in your theme’s colours, with the keyboard and a table for a screen reader.',
+  ),
+  'components/descriptions': component(
+    'Descriptions',
+    'An Angular description list for a record: labels and values in as many columns as fit, a dash ' +
+      'for what is missing, and placeholders while the values load.',
+  ),
   'components/timeline': component(
     'Timeline',
     'An Angular timeline for an order history or an audit log: your own objects, a heading per day, ' +

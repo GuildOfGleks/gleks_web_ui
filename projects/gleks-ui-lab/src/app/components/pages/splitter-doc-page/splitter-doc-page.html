@@ -27,7 +27,9 @@
     <article class="demo-card">
       <h3 class="demo-card__title">One inside another</h3>
       <p class="demo-card__meta">
-        A pane scrolls by itself, and a splitter in a pane divides it further.
+        A pane scrolls by itself, in a <a routerLink="/components/scroll">gog-scroll</a> since
+        <app-since version="21.23.0" inline />, so a <code>position: fixed</code> element of yours
+        inside one is placed by the pane. A splitter in a pane divides it further.
         <code>orientation="vertical"</code> puts the panes one under another, and needs a height:
         its own, or its container's.
       </p>

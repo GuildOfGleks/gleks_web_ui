@@ -1,0 +1,9 @@
+<gog-chart
+  ariaLabel="Average score by test"
+  [data]="results"
+  category="test"
+  horizontal
+  [valueFormat]="percent"
+>
+  <gog-chart-series value="score" label="Average score" />
+</gog-chart>

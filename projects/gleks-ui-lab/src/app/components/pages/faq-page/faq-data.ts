@@ -90,14 +90,14 @@ weight.
       `
 Just what you import. Every component is standalone and the package sets \`"sideEffects":
 false\`, so a production bundler tree-shakes out anything you don't reference — importing
-\`GogButtonComponent\` alone doesn't pull in the other 56 components.
+\`GogButtonComponent\` alone doesn't pull in the other 59 components.
 
 **It also splits by route**, since 21.20.0. A component used only behind a lazy route ships in that
 route's chunk, whether you import it from the root or from its own entry point
 (\`@guildofgleks/ui/select\`). Before that the root was one module, and everything you used from it
-landed in the initial bundle. The table, the datepicker and calendar, the dialog, the drawer and the
-scheduler are only on their own paths: \`/table\`, \`/datepicker\`, \`/dialog\`, \`/drawer\` and
-\`/scheduler\`. Icons load by themselves <span class="since" title="Added in 21.21.0">21.21.0</span>:
+landed in the initial bundle. The table, the datepicker and calendar, the dialog, the drawer, the
+scheduler, the Gantt and the chart are only on their own paths: \`/table\`, \`/datepicker\`, \`/dialog\`,
+\`/drawer\`, \`/scheduler\`, \`/gantt\` and \`/chart\`. Icons load by themselves <span class="since" title="Added in 21.21.0">21.21.0</span>:
 39 come with the components that draw them, and the other 103 are a chunk of 5 KB, \`/icons\`, that is
 fetched the first time you name one of them.
 
@@ -280,12 +280,12 @@ own custom CSS can use to follow the same rule.
     item(
       'How much does it add to my bundle?',
       `
-The whole library — 57 components plus the \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
-directives — is **285.8 KB gzipped** of JavaScript, plus a 41.8 KB gzipped stylesheet that
+The whole library — 60 components plus the \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
+directives — is **325.2 KB gzipped** of JavaScript, plus a 43.7 KB gzipped stylesheet that
 carries every theming token. An app using a handful
 of components pays a fraction of the first number, since the rest is tree-shaken; the stylesheet
 is loaded whole either way. For a like-for-like figure, button, select, dialog and table gzip to
-**144.7 KB** here, more than half of it the table, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
+**148.0 KB** here, more than half of it the table, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
 Angular 21 — all measured on 2026-12-22 and 23, with the commands to re-measure them on the
 [full technical comparison](/general/compare-full).
 `,
@@ -318,7 +318,9 @@ mode hands sorting and paging to your backend, \`gog-paginator\` does the same f
 lists, and \`gog-autocomplete\`'s \`gogLoadMore\` fetches in pages as the user scrolls. A
 \`lazy\` table still stamps every row of the page it was given, so a long page wants both. Since
 21.21.0 the table also filters by column, resizes and reorders its columns, opens rows, groups them and
-nests them. What it does not have is frozen columns, editing in place and export.
+nests them, and since 21.23.0 it freezes columns. What it does not have is editing in place and export.
+
+\`gog-gantt\` <span class="since" title="Added in 21.23.0">21.23.0</span> takes \`virtualize\` too, from about 500 tasks.
 `,
     ),
   ]),

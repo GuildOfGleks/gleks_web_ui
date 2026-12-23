@@ -1,0 +1,7 @@
+<gog-table ariaLabel="Orders by month" [value]="clients" size="sm" selectionMode="multiple">
+  <gog-column field="client" header="Client" width="160px" frozen />
+  @for (month of months; track month) {
+    <gog-column [field]="month" [header]="month" minWidth="130px" align="end" />
+  }
+  <gog-column field="total" header="Total" width="110px" align="end" frozen="end" />
+</gog-table>

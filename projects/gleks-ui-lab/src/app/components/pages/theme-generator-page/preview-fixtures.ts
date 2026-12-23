@@ -38,6 +38,18 @@ export const PREVIEW_SCROLL_LINES: string[] = [
   'Line six — the themed thumb should be visible by now.',
 ];
 
+export const PREVIEW_GANTT_TASKS = [
+  { id: 1, title: 'Discovery', start: '2026-12-01', end: '2026-12-09', progress: 100 },
+  { id: 2, title: 'Design', start: '2026-12-10', end: '2026-12-23', progress: 60 },
+  { id: 3, title: 'Approved', start: '2026-12-24', milestone: true },
+] as const;
+
+/** One value per colour of the scale. */
+export const PREVIEW_CHART_ROWS = [
+  { name: 'North', values: [42, 38, 31, 27, 35, 22, 29, 18] },
+  { name: 'South', values: [36, 44, 25, 33, 21, 30, 24, 27] },
+] as const;
+
 export const PREVIEW_TIMELINE_EVENTS = [
   { title: 'Order placed', date: '2026-12-21T08:12:00Z' },
   { title: 'Payment received', date: '2026-12-21T08:13:00Z', variant: 'success', icon: 'check' },

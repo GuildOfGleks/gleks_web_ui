@@ -1,0 +1,9 @@
+<gog-chart type="line" ariaLabel="Visitors by month" [data]="visits" category="month">
+  <gog-chart-series value="site" label="Site" />
+  <gog-chart-series value="app" label="App" />
+  <gog-chart-series value="desk" label="Service desk" />
+</gog-chart>
+<gog-chart type="line" smooth ariaLabel="Visitors, curved" [data]="visits" category="month">
+  <gog-chart-series value="site" label="Site" />
+  <gog-chart-series value="app" label="App" />
+</gog-chart>

@@ -1,0 +1,9 @@
+@for (size of sizes; track size) {
+  <div>
+    <p>{{ size }}</p>
+    <gog-descriptions [size]="size">
+      <gog-description label="Department" value="Finance" />
+      <gog-description label="Hired" value="14 March 2019" />
+    </gog-descriptions>
+  </div>
+}

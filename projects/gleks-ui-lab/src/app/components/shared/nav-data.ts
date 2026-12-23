@@ -36,7 +36,7 @@ export const ALL_GENERAL_NAV_ITEMS: readonly NavItem[] = GENERAL_NAV_ITEMS.flatM
   ...(item.children ?? []),
 ]);
 
-// 60 entries — 57 components and three directives (gogTooltip, gogRipple, gogMask) — grouped by what they're for rather
+// 63 entries — 60 components and three directives (gogTooltip, gogRipple, gogMask) — grouped by what they're for rather
 // than one long alphabetical run —
 // alphabetical within each group.
 const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
@@ -80,8 +80,11 @@ const COMPONENT_NAV_GROUPS: readonly NavGroup[] = [
       { label: 'Avatar', path: 'components/avatar' },
       { label: 'Badge', path: 'components/badge' },
       { label: 'Carousel', path: 'components/carousel' },
+      { label: 'Chart', path: 'components/chart' },
       { label: 'Chip', path: 'components/chip' },
+      { label: 'Descriptions', path: 'components/descriptions' },
       { label: 'Divider', path: 'components/divider' },
+      { label: 'Gantt', path: 'components/gantt' },
       { label: 'Icon', path: 'components/icon' },
       { label: 'Paginator', path: 'components/paginator' },
       { label: 'Progress Bar', path: 'components/progressbar' },

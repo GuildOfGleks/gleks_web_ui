@@ -1,0 +1,11 @@
+<div>
+  <gog-toggle label="Loading" [(checked)]="loading" />
+</div>
+<gog-gantt
+  ariaLabel="A plan being fetched"
+  timeZone="UTC"
+  size="sm"
+  [zooms]="[]"
+  [tasks]="tasks"
+  [loading]="loading()"
+/>

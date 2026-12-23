@@ -68,6 +68,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/chart</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/checkbox</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -93,6 +98,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://ui.guildofgleks.com/components/descriptions</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ui.guildofgleks.com/components/dialog</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -114,6 +124,11 @@
   </url>
   <url>
     <loc>https://ui.guildofgleks.com/components/file-upload</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ui.guildofgleks.com/components/gantt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

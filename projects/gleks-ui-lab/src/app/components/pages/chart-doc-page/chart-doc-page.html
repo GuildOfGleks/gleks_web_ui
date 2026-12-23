@@ -1,0 +1,201 @@
+<div class="chart-doc">
+  <header class="chart-doc__hero">
+    <p class="chart-doc__eyebrow">gog-chart</p>
+    <h1 class="chart-doc__title font-heading">Chart <app-since version="21.23.0" /></h1>
+    <p class="chart-doc__lead">
+      Bars, lines, areas, a doughnut, a pie, a polar and a radar, from an array of your own objects.
+      No charting library behind it: the chart is an SVG in your theme's colours, with a tooltip,
+      the arrow keys, and a table for a screen reader.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      <code>data</code> is your array, <code>category</code> says what a row is, and each
+      <code>gog-chart-series</code> names one of its values. The rows are drawn in the order given:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.chartOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Bars side by side</h3>
+      <p class="demo-card__meta">
+        The default. A missing value is a gap, never a zero: the service desk has none for March.
+      </p>
+      <app-demo [component]="examples.bars" [source]="sources.chartBars" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Bars lying down: <code>horizontal</code></h3>
+      <p class="demo-card__meta">
+        For long names. The chart is as tall as its rows need. <code>valueFormat</code> writes the
+        numbers on the scale, in the tooltip and in the table.
+      </p>
+      <app-demo
+        [component]="examples.horizontal"
+        [source]="sources.chartHorizontal"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Lines: <code>type="line"</code> and <code>smooth</code></h3>
+      <p class="demo-card__meta">
+        A missing value breaks the line. A curve never goes past the values it joins. Lines alone
+        start above zero when all their values are far from it.
+      </p>
+      <app-demo [component]="examples.line" [source]="sources.chartLine" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Areas: <code>type="area"</code></h3>
+      <p class="demo-card__meta">
+        <code>stacked</code> puts them on top of each other, as it does bars.
+      </p>
+      <app-demo [component]="examples.area" [source]="sources.chartArea" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A line over bars</h3>
+      <p class="demo-card__meta">
+        A series can have a <code>type</code> of its own. <code>dashed</code> is for what is planned
+        or expected.
+      </p>
+      <app-demo [component]="examples.mixed" [source]="sources.chartMixed" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A doughnut and a pie</h3>
+      <p class="demo-card__meta">
+        The rows are the slices, by the values of the first series, and the names beside them have
+        the values and the shares. Up to eight; for more than five or six a bar chart is easier to
+        read.
+      </p>
+      <app-demo [component]="examples.round" [source]="sources.chartRound" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A polar chart: <code>type="polar"</code></h3>
+      <p class="demo-card__meta">
+        Every row has the same turn and shows its value by the area of its slice. The rows are not
+        parts of anything, so there are no shares and no total.
+      </p>
+      <app-demo [component]="examples.polar" [source]="sources.chartPolar" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A radar: <code>type="radar"</code></h3>
+      <p class="demo-card__meta">
+        A side for each row and a shape for each series, for five to eight rows measured the same
+        way. A series with <code>type="line"</code> is not filled.
+      </p>
+      <app-demo [component]="examples.radar" [source]="sources.chartRadar" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A colour per row: <code>categoryColor</code></h3>
+      <p class="demo-card__meta">
+        For one series whose rows are states. Give every row a colour, since one from the theme may
+        look like a status.
+      </p>
+      <app-demo
+        [component]="examples.categoryColor"
+        [source]="sources.chartCategoryColor"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Presses: <code>gogPointClick</code></h3>
+      <p class="demo-card__meta">
+        It has your own object, the series, the value and the index. Enter on the chart is a press
+        too.
+      </p>
+      <app-demo [component]="examples.click" [source]="sources.chartClick" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Loading, and nothing to draw</h3>
+      <p class="demo-card__meta">
+        While new values come the chart keeps the old ones, dimmed. With nothing to draw it says so.
+      </p>
+      <app-demo [component]="examples.loading" [source]="sources.chartLoading" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="colours" class="doc-section__title font-heading">Colours</h2>
+    <p class="doc-section__intro">
+      A series without a <code>color</code> takes the theme's next one. There are eight, computed
+      for every theme so that a colour-blind reader can tell them apart, and no ninth: put the
+      smallest together as "Other", or draw two charts. Give a series its own number,
+      <code>[color]="3"</code>, when some can be switched off, or the ones left change theirs.
+    </p>
+    <p class="doc-section__intro">
+      The severities, <code>success</code> and <code>danger</code> among them, are for what is good
+      and bad. A CSS colour works as well and is not checked: it needs 3:1 against
+      <code>--gog-chart-bg</code>. <strong>A theme of your own declares all twelve</strong>
+      <code>--gog-chart-*-color</code> values, or the chart draws with those of
+      <code>light</code> or <code>dark</code>.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="limits" class="doc-section__title font-heading">Where it stops</h2>
+    <p class="doc-section__intro">
+      There is one scale, and no zoom, scatter or bubble chart. Two measures, visits and people, are
+      two charts. 1000 rows are drawn in about 0.1 s; past a few hundred bars send fewer rows, or
+      draw a line. If you come from PrimeNG, its <code>p-chart</code> is mapped option by option in
+      <a routerLink="/general/primeng">Coming from PrimeNG</a>.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      One tab stop, and a table with the same values for a screen reader.
+    </p>
+    <ul class="doc-section__intro">
+      <li><strong>The name</strong> is <code>ariaLabel</code>. Always give one.</li>
+      <li>
+        <strong>Left and Right</strong> go over the rows, Up and Down over the series; the other way
+        round when <code>horizontal</code>. Home and End go to the ends.
+      </li>
+      <li><strong>Enter</strong> is a press, and Escape puts the tooltip away.</li>
+      <li><strong>Colour</strong> is never alone: the tooltip and the table name every value.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-chart inputs</h3>
+    <app-api-table [rows]="chartInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-chart outputs</h3>
+    <app-api-table [rows]="chartOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">gog-chart-series inputs</h3>
+    <app-api-table [rows]="seriesInputs" kind="inputs" />
+  </section>
+
+  <app-global-config-note component="chart" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Every CSS custom property the chart paints with. Override any of them on a single instance, a
+      subtree, or a theme. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

@@ -1,0 +1,12 @@
+<div>
+  <gog-toggle label="Loading" [(checked)]="loading" />
+</div>
+<gog-panel>
+  <h4 gogPanelHeader>Employee</h4>
+  <gog-descriptions [columns]="2" [loading]="loading()">
+    <gog-description label="Name" [value]="person()?.name" />
+    <gog-description label="Department" [value]="person()?.department" />
+    <gog-description label="Hired" [value]="person()?.hired" />
+    <gog-description label="Email" [value]="person()?.email" />
+  </gog-descriptions>
+</gog-panel>

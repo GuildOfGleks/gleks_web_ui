@@ -1,0 +1,12 @@
+<gog-descriptions>
+  <gog-description label="Status" [value]="contract.status">
+    <gog-tag size="sm" variant="success">{{ contract.status }}</gog-tag>
+  </gog-description>
+  <gog-description label="Status before" [value]="contract.before">
+    <gog-tag size="sm">{{ contract.before }}</gog-tag>
+  </gog-description>
+  <gog-description label="Contract">
+    No. 1042 <gog-button size="xsm" variant="ghost">Copy</gog-button>
+  </gog-description>
+  <gog-description label="Days of leave left" [value]="contract.leave" />
+</gog-descriptions>

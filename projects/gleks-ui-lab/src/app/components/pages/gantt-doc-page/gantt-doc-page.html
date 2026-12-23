@@ -1,0 +1,198 @@
+<div class="gantt-doc">
+  <header class="gantt-doc__hero">
+    <p class="gantt-doc__eyebrow">gog-gantt</p>
+    <h1 class="gantt-doc__title font-heading">Gantt <app-since version="21.23.0" /></h1>
+    <p class="gantt-doc__lead">
+      A plan of work along the days. Your flat list of tasks becomes a tree with your own columns
+      beside it, and a bar for each task with its progress; milestones, brackets over parents, and
+      lines for what waits for what. Read-only until you say otherwise, and then the server confirms
+      every change. For bookings by the hour see the
+      <a routerLink="/components/scheduler">Scheduler</a>.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      A task has an <code>id</code>, a <code>title</code>, a <code>start</code> and an
+      <code>end</code>, and a <code>parent</code> if it is under another; other field names are set
+      with the accessors below. <strong>The end is the last day, included.</strong> "Discovery" has
+      no dates and spans what is under it; "Training" has none at all, and says so:
+    </p>
+    <div class="demo-card">
+      <app-demo [component]="examples.overview" [source]="sources.ganttOverview" layout="wide" />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Your columns and colours: <code>gog-gantt-column</code> and <code>taskVariant</code>
+      </h3>
+      <p class="demo-card__meta">
+        A column reads a property path, or takes a <code>gogGanttCell</code> template. The reader
+        moves the line between the list and the days. <code>taskColor</code> takes a CSS colour from
+        the server instead.
+      </p>
+      <app-demo [component]="examples.columns" [source]="sources.ganttColumns" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Scales: <code>zoom</code></h3>
+      <p class="demo-card__meta">
+        Days, weeks, months, quarters, and <code>fit</code>: the whole plan in the width there is.
+        <code>zooms</code> says which are offered, and one or none hides the switch.
+      </p>
+      <app-demo [component]="examples.zoom" [source]="sources.ganttZoom" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Links between tasks: <code>links</code></h3>
+      <p class="demo-card__meta">
+        Finish to start unless <code>type</code> says otherwise: <code>SS</code>, <code>FF</code> or
+        <code>SF</code>. A line is drawn when both tasks are in sight and have a bar.
+      </p>
+      <app-demo [component]="examples.links" [source]="sources.ganttLinks" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Your own bar and tooltip</h3>
+      <p class="demo-card__meta">
+        <code>gogGanttBar</code> is what stands in a bar, an icon or a word, and the progress is
+        then a strip along its bottom. <code>gogGanttTooltip</code> is what a pointer or focus on it
+        shows.
+      </p>
+      <app-demo [component]="examples.slots" [source]="sources.ganttSlots" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Changing the plan: <code>readonly</code> off and a <code>saveChange</code>
+      </h3>
+      <p class="demo-card__meta">
+        Drag a bar, its ends or the knob under it, or drag from the dot beside it to another bar for
+        a link. The same is in the menu of a right-click, a long press or the menu key. Here an
+        answer takes a second, nothing may start at a weekend, and the server refuses what ends
+        after January.
+      </p>
+      <app-demo [component]="examples.editing" [source]="sources.ganttEditing" layout="wide" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Thousands of tasks: <code>virtualize</code></h3>
+      <p class="demo-card__meta">
+        Only the rows in sight are in the document. Turn it on from about 500 tasks: 2000 with 1000
+        links open in 67 ms instead of 900. The browser's own search then finds only the rows that
+        are drawn.
+      </p>
+      <app-demo
+        [component]="examples.virtualize"
+        [source]="sources.ganttVirtualize"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Loading</h3>
+      <p class="demo-card__meta">The chart dims and cannot be pressed.</p>
+      <app-demo [component]="examples.loading" [source]="sources.ganttLoading" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="saving" class="doc-section__title font-heading">How a change is saved</h2>
+    <p class="doc-section__intro">
+      <code>saveChange</code> gets what the reader asked for and returns a promise or an observable.
+      Until it answers, the bar stays where it was dropped, marked "Saving", and takes no other
+      change. <strong>Put the new <code>tasks</code> in place before the answer ends</strong>, and
+      the chart draws them, whatever the server made of them. An error puts the bar back and comes
+      out of <code>gogSaveError</code>, for your toast.
+    </p>
+    <p class="doc-section__intro">
+      <code>changes</code> says what is offered, and a <code>readonly</code> task cannot be changed
+      while the rest can. A parent or a task with no dates cannot be dragged. A task gets a knob for
+      its progress once that is a number, 0 included.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="dates" class="doc-section__title font-heading">Days and time zones</h2>
+    <p class="doc-section__intro">
+      Whole days, not hours. <code>'2026-12-25'</code> is that day in every time zone, so send
+      date-only strings if the server keeps dates. A <code>Date</code>, a number or a string with an
+      hour is an instant, read on the clock of <code>timeZone</code>.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="limits" class="doc-section__title font-heading">Where it stops</h2>
+    <p class="doc-section__intro">
+      It computes no schedule: no critical path, and nothing that depends on a moved task moves with
+      it. Between two tasks there is one link each way, and circles are the server's to refuse.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">A <code>treegrid</code>, with one tab stop for the tasks.</p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>Up and Down, Home and End</strong> go between tasks; Left and Right close and open;
+        Enter chooses; Tab goes to the task's bar.
+      </li>
+      <li>
+        <strong>A bar</strong> is a button named in full: its days, its progress, what it waits for
+        and what follows it.
+      </li>
+      <li>
+        <strong>Changes from the keyboard:</strong> the menu key or Shift+F10 offers them. Then Left
+        and Right go by a day or 5%, with Shift by a week or 20%; Enter saves and Escape cancels.
+        How it ended is announced.
+      </li>
+      <li>
+        <strong>The lines</strong> are for the pointer alone, so offer what
+        <code>gogLinkClick</code> opens from the task as well.
+      </li>
+      <li><strong>Colour</strong> is not enough for a status. Put it in a column too.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-gantt inputs</h3>
+    <app-api-table [rows]="ganttInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-gantt outputs</h3>
+    <app-api-table [rows]="ganttOutputs" kind="outputs" />
+
+    <h3 class="doc-section__subtitle">Slots</h3>
+    <app-api-table [rows]="ganttSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">gog-gantt-column inputs</h3>
+    <app-api-table [rows]="columnInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-gantt-column slot</h3>
+    <app-api-table [rows]="columnSlots" kind="slots" />
+
+    <h3 class="doc-section__subtitle">Methods</h3>
+    <app-api-table [rows]="ganttMethods" kind="methods" />
+  </section>
+
+  <app-global-config-note component="gantt" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Every CSS custom property the chart paints with. <code>--gog-gantt-max-height</code> caps its
+      height, and <code>none</code> lets it grow. Override any of them on a single instance, a
+      subtree, or a theme. See the <a routerLink="/general/theming">Theming</a> guide for the full
+      token-layering model, or the <a routerLink="/general/theme-generator">Theme Generator</a> to
+      tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

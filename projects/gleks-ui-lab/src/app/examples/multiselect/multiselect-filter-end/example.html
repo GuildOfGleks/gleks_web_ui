@@ -1,0 +1,13 @@
+<gog-multiselect label="Cities" [options]="cities()" [(value)]="value" filter>
+  <ng-template gogDropdownFilterEnd>
+    <gog-button
+      size="sm"
+      variant="ghost"
+      ariaLabel="From Z to A"
+      [ariaPressed]="reversed()"
+      (gogClick)="reversed.set(!reversed())"
+    >
+      <gog-icon name="sort" />
+    </gog-button>
+  </ng-template>
+</gog-multiselect>

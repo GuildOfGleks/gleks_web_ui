@@ -65,6 +65,14 @@ const API_INPUTS: readonly ApiRow[] = [
       'Names the viewport while it is a scrolling region (focusable, and its content overflows). A scrolling region with no name warns in dev mode (since 21.19.0); a gog-table passes its own ariaLabel here.',
   },
   {
+    name: 'fill',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Gives the content the viewport’s height, so a child with height: 100% fills it. Taller content still scrolls.',
+    since: '21.23.0',
+  },
+  {
     name: 'horizontalWheel',
     type: 'boolean | undefined',
     default: 'undefined',

@@ -75,7 +75,8 @@ What differs from PrimeNG:
 - **A pick list** is converted with a `TODO`: its two lists are one here.
 - **Stylesheets are not changed.** The report lists the ones that name `.p-*`, and
   [Coming from PrimeNG](/general/primeng#stylesheets) says which token does the same.
-- **Charts, the text editor and drag and drop** have no counterpart; the same page says what to use.
+- **The text editor and drag and drop** have no counterpart; the same page says what to use.
+- **`p-chart`** becomes [`gog-chart`](/components/chart) by hand: it takes your rows, and not `labels` and `datasets`.
 
 To keep the look while you move, use the `primeng` and `primeng-dark` presets, and
 `--gog-z-base: 2000` so that this library's overlays open above PrimeNG's: see

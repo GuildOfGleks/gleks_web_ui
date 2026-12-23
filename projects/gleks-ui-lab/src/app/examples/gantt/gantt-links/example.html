@@ -1,0 +1,8 @@
+<gog-gantt
+  ariaLabel="Project plan with links"
+  timeZone="UTC"
+  [tasks]="tasks"
+  [links]="links"
+  (gogLinkClick)="pressed.set($event.from + ' to ' + $event.to)"
+/>
+<p>Pressed: {{ pressed() }}</p>

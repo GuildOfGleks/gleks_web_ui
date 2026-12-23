@@ -138,6 +138,23 @@ export const routes: Routes = [
       import('./components/pages/rating-doc-page/rating-doc-page').then((m) => m.RatingDocPage),
   },
   {
+    path: 'components/gantt',
+    loadComponent: () =>
+      import('./components/pages/gantt-doc-page/gantt-doc-page').then((m) => m.GanttDocPage),
+  },
+  {
+    path: 'components/chart',
+    loadComponent: () =>
+      import('./components/pages/chart-doc-page/chart-doc-page').then((m) => m.ChartDocPage),
+  },
+  {
+    path: 'components/descriptions',
+    loadComponent: () =>
+      import('./components/pages/descriptions-doc-page/descriptions-doc-page').then(
+        (m) => m.DescriptionsDocPage,
+      ),
+  },
+  {
     path: 'components/timeline',
     loadComponent: () =>
       import('./components/pages/timeline-doc-page/timeline-doc-page').then(

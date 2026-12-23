@@ -1,0 +1,154 @@
+<div class="descriptions-doc">
+  <header class="descriptions-doc__hero">
+    <p class="descriptions-doc__eyebrow">gog-descriptions</p>
+    <h1 class="descriptions-doc__title font-heading">
+      Descriptions <app-since version="21.23.0" />
+    </h1>
+    <p class="descriptions-doc__lead">
+      A record as labels and values: an employee, an order, a contract. As many columns as fit, a
+      dash for what is missing, and the labels stay in place while the values load. It has no border
+      and no title, so put it in a <a routerLink="/components/panel">Panel</a> or a
+      <a routerLink="/components/card">Card</a>.
+    </p>
+  </header>
+
+  <section class="doc-section">
+    <h2 id="overview" class="doc-section__title font-heading">Overview</h2>
+    <app-markdown [markdown]="importSnippet" />
+    <p class="doc-section__intro">
+      One <code>gog-description</code> for each field. The phone here is <code>null</code>, so it is
+      a dash. Dates are yours to format, with a pipe:
+    </p>
+    <div class="demo-card">
+      <app-demo
+        [component]="examples.overview"
+        [source]="sources.descriptionsOverview"
+        layout="wide"
+      />
+    </div>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="examples" class="doc-section__title font-heading">Examples</h2>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">
+        Columns: <code>columns</code>, <code>wide</code> and <code>dividers</code>
+      </h3>
+      <p class="demo-card__meta">
+        <code>columns</code> is the most there can be; in a narrower place there are fewer. The
+        width it is given decides, not the width of the screen. <code>wide</code> gives a long value
+        the whole row.
+      </p>
+      <app-demo
+        [component]="examples.columns"
+        [source]="sources.descriptionsColumns"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">A tag, a link, a button</h3>
+      <p class="demo-card__meta">
+        What you write between the tags takes the place of the text. Bind <code>value</code> as
+        well, and a missing one is a dash with no <code>&#64;if</code> around the tag, like "Status
+        before" here. Zero is a value.
+      </p>
+      <app-demo
+        [component]="examples.content"
+        [source]="sources.descriptionsContent"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Labels above: <code>labelPosition="above"</code></h3>
+      <p class="demo-card__meta">
+        The label stands beside its value, and goes above it by itself where there is no room. This
+        puts it there always.
+      </p>
+      <app-demo
+        [component]="examples.position"
+        [source]="sources.descriptionsPosition"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Sizes</h3>
+      <p class="demo-card__meta">The widths follow the text.</p>
+      <app-demo [component]="examples.sizes" [source]="sources.descriptionsSizes" layout="fields" />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Loading</h3>
+      <p class="demo-card__meta">
+        The labels stay where they are, with a placeholder for each value.
+      </p>
+      <app-demo
+        [component]="examples.loading"
+        [source]="sources.descriptionsLoading"
+        layout="wide"
+      />
+    </article>
+
+    <article class="demo-card">
+      <h3 class="demo-card__title">Your own text for a missing value: <code>emptyText</code></h3>
+      <p class="demo-card__meta">
+        Unset, it is a dash that a screen reader hears as "Not specified".
+      </p>
+      <app-demo [component]="examples.empty" [source]="sources.descriptionsEmpty" layout="wide" />
+    </article>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="nesting" class="doc-section__title font-heading">What goes inside</h2>
+    <p class="doc-section__intro">
+      Each <code>gog-description</code> is a direct child, inside <code>&#64;if</code> or
+      <code>&#64;for</code> as well, and not inside a <code>&lt;div&gt;</code> or a component of
+      yours. It is not in the document itself, so a class on it does nothing. To compare several
+      records field by field, use a <a routerLink="/components/table">Table</a>.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="accessibility" class="doc-section__title font-heading">Accessibility</h2>
+    <p class="doc-section__intro">
+      A <code>&lt;dl&gt;</code>, with each label a <code>&lt;dt&gt;</code> and each value a
+      <code>&lt;dd&gt;</code>.
+    </p>
+    <ul class="doc-section__intro">
+      <li>
+        <strong>The name</strong> is <code>ariaLabel</code>, for a list with no heading over it.
+      </li>
+      <li>
+        <strong>The dash</strong> is for the eye. A screen reader hears "Not specified", from
+        <code>GOG_CONFIG.labels.notSpecified</code>.
+      </li>
+      <li><strong>Loading</strong> sets <code>aria-busy</code>.</li>
+    </ul>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="api" class="doc-section__title font-heading">API Reference</h2>
+
+    <h3 class="doc-section__subtitle">gog-descriptions inputs</h3>
+    <app-api-table [rows]="listInputs" kind="inputs" />
+
+    <h3 class="doc-section__subtitle">gog-description inputs</h3>
+    <app-api-table [rows]="itemInputs" kind="inputs" />
+  </section>
+
+  <app-global-config-note component="descriptions" />
+
+  <section class="doc-section">
+    <h2 id="styling" class="doc-section__title font-heading">Styling Tokens</h2>
+    <p class="doc-section__intro">
+      Every CSS custom property it paints with. The widths are in em, so they follow the size.
+      Override any of them on a single instance, a subtree, or a theme. See the
+      <a routerLink="/general/theming">Theming</a> guide for the full token-layering model, or the
+      <a routerLink="/general/theme-generator">Theme Generator</a> to tweak these live.
+    </p>
+    <app-api-table [rows]="styleTokens" kind="tokens" />
+  </section>
+</div>

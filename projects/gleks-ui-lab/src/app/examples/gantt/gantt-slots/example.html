@@ -1,0 +1,12 @@
+<gog-gantt ariaLabel="Project plan by the day" timeZone="UTC" zoom="day" [tasks]="tasks">
+  <ng-template gogGanttBar let-task [gogGanttBarTypeOf]="tasks">
+    @if (task.status === 'Late') {
+      <gog-icon name="warning" />
+    }
+    {{ task.lead }}
+  </ng-template>
+  <ng-template gogGanttTooltip let-task let-dates="dates" [gogGanttTooltipTypeOf]="tasks">
+    <strong>{{ task.title }}</strong
+    ><br />{{ dates }}
+  </ng-template>
+</gog-gantt>

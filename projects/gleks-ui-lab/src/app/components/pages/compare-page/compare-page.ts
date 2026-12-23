@@ -9,7 +9,7 @@ interface BundleBar {
   readonly emphasis: boolean;
 }
 
-// All three measured 2026-12-22: @guildofgleks/ui@21.21.0, @angular/material@22.3.4 (+cdk), and
+// Measured 2026-12-22, and this library on 2026-12-23: @guildofgleks/ui@21.23.0, @angular/material@22.3.4 (+cdk), and
 // primeng@21.1.10, the latest for Angular 21 and the last line under MIT.
 // `percent` is each bar's share of the largest one (PrimeNG) — keep the three in
 // step when the numbers are refreshed, and keep them equal to the figures in
@@ -18,8 +18,8 @@ const BUNDLE_BARS: readonly BundleBar[] = [
   {
     label: 'Guild of Gleks UI',
     detail: 'Button + Select + Dialog + Table only',
-    value: '144.7 KB',
-    percent: 45,
+    value: '148.0 KB',
+    percent: 46,
     emphasis: true,
   },
   {
@@ -46,7 +46,7 @@ interface SpecRow {
 }
 
 const SPEC_ROWS: readonly SpecRow[] = [
-  { label: 'Components & directives', gleks: '59', material: '~35', primeng: '90+' },
+  { label: 'Components & directives', gleks: '63', material: '~35', primeng: '90+' },
   {
     label: 'Theming',
     gleks: 'Plain CSS variables',
@@ -79,7 +79,7 @@ const GUIDANCE: readonly GuidanceCard[] = [
   },
   {
     library: 'PrimeNG',
-    text: "Your product needs something this library — or Material — simply doesn't have: frozen columns and editing in a table, charts, org charts, or one of dozens of specialized widgets.",
+    text: "Your product needs something this library — or Material — simply doesn't have: editing in a table, a text editor, org charts, or one of dozens of specialized widgets.",
   },
 ];
 

@@ -57,6 +57,8 @@ import {
   GogTagComponent,
   GogTextareaComponent,
   GogToastComponent,
+  GogDescriptionComponent,
+  GogDescriptionsComponent,
   GogTimelineComponent,
   GogToggleComponent,
   GogTooltipDirective,
@@ -69,6 +71,8 @@ import {
   DialogService,
   type ConfirmDialogData,
 } from '@guildofgleks/ui/dialog';
+import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
+import { GogGanttComponent } from '@guildofgleks/ui/gantt';
 import { GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 import { GogColumn, GogTableComponent } from '@guildofgleks/ui/table';
 import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
@@ -89,6 +93,8 @@ import {
   PREVIEW_TABLE_ROWS,
   PREVIEW_TIMELINE_EVENTS,
   PREVIEW_TOAST,
+  PREVIEW_CHART_ROWS,
+  PREVIEW_GANTT_TASKS,
 } from './preview-fixtures';
 
 interface TokenRowView {
@@ -165,6 +171,11 @@ interface FoundationGroupView {
     GogPopoverTriggerDirective,
     GogPopoverComponent,
     GogSchedulerComponent,
+    GogChartComponent,
+    GogChartSeriesComponent,
+    GogDescriptionComponent,
+    GogDescriptionsComponent,
+    GogGanttComponent,
   ],
   templateUrl: './theme-generator-page.html',
   styleUrl: './theme-generator-page.scss',
@@ -288,6 +299,13 @@ export class ThemeGeneratorPage {
   protected readonly tableRows = PREVIEW_TABLE_ROWS;
   protected readonly scrollPreviewLines = PREVIEW_SCROLL_LINES;
   protected readonly previewEvents = PREVIEW_TIMELINE_EVENTS;
+  protected readonly ganttTasks = PREVIEW_GANTT_TASKS;
+  protected readonly chartRows = PREVIEW_CHART_ROWS;
+  protected readonly chartColors = [1, 2, 3, 4, 5, 6, 7, 8] as const;
+  protected readonly chartValue =
+    (color: number) =>
+    (row: { readonly values: readonly number[] }): number =>
+      row.values[color - 1];
   protected readonly previewToast = PREVIEW_TOAST;
   protected readonly stepperSteps: readonly GogStep[] = [
     { label: 'Account', state: 'complete' },

@@ -386,6 +386,38 @@
       />
     </article>
 
+    <article class="gallery__card gallery__card--wide">
+      <h3 class="gallery__card-title">Chart</h3>
+      <gog-chart ariaLabel="The eight colours" [data]="chartRows">
+        @for (color of chartColors; track color) {
+          <gog-chart-series
+            [value]="chartValue(color)"
+            [label]="'Colour ' + color"
+            [color]="color"
+          />
+        }
+      </gog-chart>
+    </article>
+
+    <article class="gallery__card gallery__card--wide">
+      <h3 class="gallery__card-title">Gantt</h3>
+      <gog-gantt
+        ariaLabel="Project plan"
+        timeZone="UTC"
+        size="sm"
+        [zooms]="[]"
+        [tasks]="ganttTasks"
+      />
+    </article>
+
+    <article class="gallery__card">
+      <h3 class="gallery__card-title">Descriptions</h3>
+      <gog-descriptions ariaLabel="Employee" dividers>
+        <gog-description label="Department" value="Finance" />
+        <gog-description label="Phone" [value]="null" />
+      </gog-descriptions>
+    </article>
+
     <article class="gallery__card">
       <h3 class="gallery__card-title">Timeline</h3>
       <gog-timeline timeZone="UTC" [events]="previewEvents" />

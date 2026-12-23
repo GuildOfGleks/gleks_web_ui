@@ -24,6 +24,7 @@ import { SelectVirtualizeExample } from '../../../examples/select/select-virtual
 import { SelectWidthExample } from '../../../examples/select/select-width/example';
 import { SelectStringsExample } from '../../../examples/select/select-strings/example';
 import { SelectValueTemplateExample } from '../../../examples/select/select-value-template/example';
+import { SelectFilterEndExample } from '../../../examples/select/select-filter-end/example';
 
 const API_INPUTS: readonly ApiRow[] = [
   {
@@ -269,6 +270,13 @@ const API_SLOTS: readonly ApiRow[] = [
     since: '21.15.0',
   },
   {
+    name: 'gogDropdownFilterEnd',
+    type: '—',
+    description:
+      'Controls of your own after the search box, shown with filter on. A press leaves the panel open.',
+    since: '21.23.0',
+  },
+  {
     name: 'gogDropdownValue',
     type: '$implicit: TOption, label',
     description:
@@ -329,6 +337,7 @@ export class SelectDocPage {
     config: SelectConfigExample,
     strings: SelectStringsExample,
     valueTemplate: SelectValueTemplateExample,
+    filterEnd: SelectFilterEndExample,
   };
 
   protected readonly importSnippet =
