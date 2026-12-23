@@ -8,8 +8,11 @@ import type { GogSeverity } from '@guildofgleks/ui/shared';
  */
 export type GogChartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | GogSeverity | (string & {});
 
-/** How a chart draws its values, or one series its own. */
-export type GogChartType = 'bar' | 'line' | 'area';
+/** How a series is drawn. */
+export type GogChartSeriesType = 'bar' | 'line' | 'area';
+
+/** How a chart is drawn. A round one shows the parts of a whole: its rows, by the values of its first series. */
+export type GogChartType = GogChartSeriesType | 'doughnut' | 'pie';
 
 /** What was pressed: a row of `data`, and which of its values. */
 export interface GogChartPoint<T = unknown> {

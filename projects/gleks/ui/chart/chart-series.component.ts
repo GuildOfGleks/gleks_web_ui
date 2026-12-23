@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@an
 
 import type { GogOptionAccessor } from '@guildofgleks/ui/shared';
 
-import type { GogChartColor, GogChartType } from './chart-types';
+import type { GogChartColor, GogChartSeriesType } from './chart-types';
 
 /**
  * One series of a `gog-chart`: which value of a row it draws, and what it is called.
@@ -23,8 +23,8 @@ export class GogChartSeriesComponent<T = unknown> {
   readonly label = input.required<string>();
   /** Unset, the theme's next colour, in the order the series are written. */
   readonly color = input<GogChartColor | undefined>(undefined);
-  /** Unset, the chart's. A line over bars is a series with `type="line"`. */
-  readonly type = input<GogChartType | undefined>(undefined);
+  /** Unset, the chart's. A line over bars is a series with `type="line"`. Not in a round chart. */
+  readonly type = input<GogChartSeriesType | undefined>(undefined);
   /** A broken line, for what is planned or expected. Not for bars. */
   readonly dashed = input(false, { transform: booleanAttribute });
 }

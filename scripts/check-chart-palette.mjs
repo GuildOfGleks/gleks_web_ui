@@ -12,6 +12,8 @@
  *   C. Two neighbours in the order differ by at least 8 under protanopia and under deuteranopia, and by 15 for everyone
  *      else (distance in OKLab, times 100). Neighbours, since bars and stacks put those side by side; no eight colours
  *      keep all 28 pairs apart.
+ *      A round chart puts its last slice beside its first, so the same holds for the last and the first of any three to
+ *      eight, in the order `sliceColor` in `chart-round.ts` gives them.
  *   D. The four statuses the same, and success against danger as well: "passed" on "failed" is the commonest stack.
  *
  * The simulation is Machado, Oliveira and Fernandes (2009) at full severity; the thresholds belong to it.
@@ -71,6 +73,10 @@ const problems = [];
 let themes = 0;
 let pairs = 0;
 
+/** The slots of `count` slices: seven go without the sixth, or violet would be beside blue. Mirrors `sliceColor`. */
+const sliceSlots = (count) =>
+  Array.from({ length: count }, (_, i) => i + (count === 7 && i > 4 ? 2 : 1));
+
 function checkTheme(name, declared) {
   themes += 1;
   const missing = [...SERIES, ...STATUSES].filter((token) => !declared[token]);
@@ -85,20 +91,26 @@ function checkTheme(name, declared) {
       problems.push(`${name}: ${token} ${declared[token]} is ${ratio.toFixed(2)}:1 on ${ground}`);
     }
   }
-  for (const set of [SERIES, STATUSES]) {
-    for (let i = 1; i < set.length; i += 1) {
-      pairs += 1;
-      const [one, other] = [declared[set[i - 1]], declared[set[i]]];
-      const sights = [['every reader', null, MIN_NORMAL]].concat(
-        Object.entries(SIGHT).map(([sight, matrix]) => [sight, matrix, MIN_CVD]),
-      );
-      for (const [sight, matrix, least] of sights) {
-        const apart = distance(one, other, matrix);
-        if (apart < least) {
-          problems.push(
-            `${name}: ${set[i - 1]} and ${set[i]} are ${apart.toFixed(1)} apart for ${sight}, under ${least}`,
-          );
-        }
+  const besides = [SERIES, STATUSES].flatMap((set) =>
+    set.slice(1).map((token, i) => [set[i], token]),
+  );
+  for (let count = 3; count <= SERIES.length; count += 1) {
+    const slots = sliceSlots(count).map((slot) => SERIES[slot - 1]);
+    slots.forEach((slot, i) => besides.push([slot, slots[(i + 1) % count]]));
+  }
+  const seenPairs = new Map(besides.map((pair) => [pair.join(), pair]));
+  for (const [first, second] of seenPairs.values()) {
+    pairs += 1;
+    const [one, other] = [declared[first], declared[second]];
+    const sights = [['every reader', null, MIN_NORMAL]].concat(
+      Object.entries(SIGHT).map(([sight, matrix]) => [sight, matrix, MIN_CVD]),
+    );
+    for (const [sight, matrix, least] of sights) {
+      const apart = distance(one, other, matrix);
+      if (apart < least) {
+        problems.push(
+          `${name}: ${first} and ${second} are ${apart.toFixed(1)} apart for ${sight}, under ${least}`,
+        );
       }
     }
   }

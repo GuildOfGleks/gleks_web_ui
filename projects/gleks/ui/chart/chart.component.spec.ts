@@ -3,7 +3,12 @@ import { Component, provideZonelessChangeDetection, signal } from '@angular/core
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GogChartSeriesComponent } from './chart-series.component';
-import { type GogChartColor, type GogChartPoint, type GogChartType } from './chart-types';
+import {
+  type GogChartColor,
+  type GogChartPoint,
+  type GogChartSeriesType,
+  type GogChartType,
+} from './chart-types';
 import { GogChartComponent } from './chart.component';
 
 interface Test {
@@ -50,7 +55,7 @@ const TESTS: readonly Test[] = [
 })
 class Host {
   readonly type = signal<GogChartType>('bar');
-  readonly second = signal<GogChartType | undefined>(undefined);
+  readonly second = signal<GogChartSeriesType | undefined>(undefined);
   readonly smooth = signal(false);
   readonly dashed = signal(false);
   readonly data = signal(TESTS);
@@ -266,6 +271,76 @@ describe('GogChartComponent', () => {
         'Passed',
         'Failed',
       ]);
+    });
+  });
+
+  describe('round', () => {
+    const slices = (): HTMLElement[] => all('.gog-chart-slices__slice');
+
+    beforeEach(async () => {
+      fixture.componentInstance.type.set('doughnut');
+      fixture.componentInstance.both.set(false);
+      fixture.componentInstance.data.set([
+        { testName: 'Safety', passed: 30, failed: 3, color: 'warning' },
+        { testName: 'First aid', passed: null, failed: 1 },
+        { testName: 'Fire', passed: 10, failed: 5 },
+      ]);
+      await fixture.whenStable();
+    });
+
+    it('draws a slice for each value there is, with the total in the hole', () => {
+      expect(slices().map((slice) => slice.dataset['row'])).toEqual(['0', '2']);
+      expect(texts('.gog-chart__total')).toEqual(['40 Passed']);
+      expect(all('.gog-chart__values, .gog-chart__categories, .gog-chart__line')).toHaveLength(0);
+    });
+
+    it('lists the parts with values and shares, and keeps every row in the table', async () => {
+      expect(texts('.gog-chart__part')).toEqual(['Safety3075%', 'Fire1025%']);
+      expect(all('tbody tr')).toHaveLength(3);
+      fixture.componentInstance.byRow.set(true);
+      await fixture.whenStable();
+      expect(slices()[0].classList).toContain('gog-chart-ink--warning');
+      expect(slices()[1].classList).toContain('gog-chart-ink--2');
+    });
+
+    it('has no hole as a pie, and no total', async () => {
+      fixture.componentInstance.type.set('pie');
+      await fixture.whenStable();
+      expect(all('.gog-chart__total')).toHaveLength(0);
+      expect(slices()[0].getAttribute('d')).toContain('L50 50Z');
+    });
+
+    it('shows and emits the slice that is pressed', async () => {
+      const init = { clientX: 5, clientY: 5, bubbles: true };
+      slices()[1].dispatchEvent(new MouseEvent('pointermove', init));
+      await fixture.whenStable();
+      expect(texts('.gog-chart__total')).toEqual(['10 Fire, 25%']);
+      expect(all('.gog-chart__tooltip')).toHaveLength(0);
+      fixture.componentInstance.type.set('pie');
+      await fixture.whenStable();
+      expect(texts('.gog-chart__tooltip')).toEqual(['Fire1025%']);
+      slices()[1].dispatchEvent(new MouseEvent('click', init));
+      plot().dispatchEvent(new MouseEvent('click', init));
+      expect(fixture.componentInstance.points.map(({ index, value }) => [index, value])).toEqual([
+        [2, 10],
+      ]);
+    });
+
+    it('goes over the rows with every arrow, and says the share', async () => {
+      plot().focus();
+      await press('ArrowDown');
+      expect(plot().getAttribute('aria-valuetext')).toBe('First aid: Not specified');
+      await press('ArrowRight');
+      expect(plot().getAttribute('aria-valuetext')).toBe('Fire: 10, 25%');
+      expect(all('.gog-chart-slices__slice--active')).toHaveLength(1);
+      await press('ArrowUp');
+      expect(plot().getAttribute('aria-valuenow')).toBe('2');
+    });
+
+    it('is empty when there is nothing to have a part of', async () => {
+      fixture.componentInstance.data.set([{ testName: 'Safety', passed: 0, failed: 0 }]);
+      await fixture.whenStable();
+      expect(texts('.gog-chart__empty')).toEqual(['No data']);
     });
   });
 });

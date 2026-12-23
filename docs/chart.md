@@ -42,19 +42,19 @@ The component owns the first four by how it is built, and takes the array as it 
 
 ### `gog-chart<T>`
 
-| Input           | Type                                          | Default  | Notes                                                                                             |
-| --------------- | --------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `type`          | `'bar' \| 'line' \| 'area' \| 'doughnut'`     | `'bar'`  | `'doughnut'`, `'pie'`, `'radar'` and `'polar'` arrive with 3 and 4. Can change while it is shown. |
-| `data`          | `readonly T[]`                                | `[]`     | Your own objects, drawn in the order given.                                                       |
-| `category`      | `GogOptionAccessor<T, string \| number>`      | `'name'` | What a row is: a name, a day already written as you want it.                                      |
-| `horizontal`    | `boolean`                                     | `false`  | Bars lying down, for long names.                                                                  |
-| `stacked`       | `boolean`                                     | `false`  | Bars and areas.                                                                                   |
-| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null>` | —        | A colour per row: the slices of a doughnut.                                                       |
-| `valueFormat`   | `(value: number) => string`                   | `Intl`   | On the axis, in the tooltip and in the table. The default is in the app's locale.                 |
-| `legend`        | `boolean`                                     | `true`   | Not drawn for a single series, which the title of the page has named.                             |
-| `loading`       | `boolean`                                     | `false`  | A placeholder of the same height; `aria-busy`.                                                    |
-| `emptyText`     | `string`                                      | `''`     | Unset, `GOG_CONFIG.labels`.                                                                       |
-| `ariaLabel`     | `string`                                      | required | Names the chart.                                                                                  |
+| Input           | Type                                          | Default  | Notes                                                                             |
+| --------------- | --------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
+| `type`          | `'bar' \| 'line' \| 'area' \| 'doughnut'`     | `'bar'`  | `'pie'` too; `'radar'` and `'polar'` arrive with 4. Can change while it is shown. |
+| `data`          | `readonly T[]`                                | `[]`     | Your own objects, drawn in the order given.                                       |
+| `category`      | `GogOptionAccessor<T, string \| number>`      | `'name'` | What a row is: a name, a day already written as you want it.                      |
+| `horizontal`    | `boolean`                                     | `false`  | Bars lying down, for long names.                                                  |
+| `stacked`       | `boolean`                                     | `false`  | Bars and areas.                                                                   |
+| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null>` | —        | A colour per row: the slices of a doughnut.                                       |
+| `valueFormat`   | `(value: number) => string`                   | `Intl`   | On the axis, in the tooltip and in the table. The default is in the app's locale. |
+| `legend`        | `boolean`                                     | `true`   | Not drawn for a single series, which the title of the page has named.             |
+| `loading`       | `boolean`                                     | `false`  | A placeholder of the same height; `aria-busy`.                                    |
+| `emptyText`     | `string`                                      | `''`     | Unset, `GOG_CONFIG.labels`.                                                       |
+| `ariaLabel`     | `string`                                      | required | Names the chart.                                                                  |
 
 `gogPointClick` carries the `item`, its series, the value and the index. The height is a token, `--gog-chart-height`.
 
@@ -96,7 +96,7 @@ The component owns the first four by how it is built, and takes the array as it 
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 1   | The palette and its check. Bars: side by side, stacked, lying down; scale, grid, legend, tooltip, keyboard, table, `loading`, SSR, RTL            | ✅     |
 | 2   | Lines and areas, with gaps, `smooth` and `dashed`; a series with a `type` of its own, for a line over bars                                        | ✅     |
-| 3   | `'doughnut'` with the total in the middle, and `'pie'`                                                                                            |        |
+| 3   | `'doughnut'` with the total in the middle, and `'pie'`                                                                                            | ✅     |
 | 4   | `'radar'` and `'polar'`                                                                                                                           |        |
 | 5   | Tried on the surveyed app's own dashboard beside the original; size and speed measured; the recipe for `p-chart` in `PRIMENG.md`; `check:install` |        |
 
@@ -154,3 +154,14 @@ A line is one path however long, so what is left is four elements for each row o
 - **Nothing is measured to draw.** The drawing is a square stretched over the plot, with lines that keep their thickness, so a server draws the same.
 - **A line over bars has an edge of the ground.** Only neighbours in the palette are kept apart, and a line crosses every bar.
 - **`horizontal` is ignored with a line**, which goes along the rows as time does.
+
+## Iteration 3, as it finished
+
+- **The last slice is beside the first**, which bars never are. Of all the numbers of slices only seven went wrong: the seventh colour is too near to the first for a colour-blind reader. Seven slices go without the sixth colour, the only one of the eight that can be left out in every theme. `check:chart-palette` now holds the round order too.
+- **The rows are the slices**, so the legend lists the rows, each with its value and its share. With those in sight nothing has to be written on a slice, where a small one has no room.
+- **The middle of a doughnut shows the slice that is pointed at**, and the total otherwise. A tooltip there covered half of the total. A pie has the tooltip.
+- **12.3 kB compressed** by now, of the 20 it may be.
+- **The total is the one sum the component makes**: a share of a whole cannot be drawn without it.
+- **A value below zero has no slice**, and stays in the table.
+- **Clockwise in RTL too**, as a clock is. The list beside it is mirrored.
+- **A series' `type` is `GogChartSeriesType`**, without the round ones, so a slice over bars does not compile.

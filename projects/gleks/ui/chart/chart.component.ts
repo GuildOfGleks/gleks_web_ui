@@ -29,11 +29,14 @@ import { type ChartBand, GogChartBarsComponent } from './chart-bars.component';
 import { type ChartLine, GogChartLinesComponent } from './chart-lines.component';
 import { type ChartPlace, areaPath, linePath } from './chart-path';
 import { barsOf, chartScale, extentsOf, placeOf, spansOf } from './chart-scale';
+import { middleOf, sliceColor, slicePath, slicesOf } from './chart-round';
 import { GogChartSeriesComponent } from './chart-series.component';
+import { type ChartSlicePath, GogChartSlicesComponent } from './chart-slices.component';
 import {
   type ChartInk,
   type GogChartColor,
   type GogChartPoint,
+  type GogChartSeriesType,
   type GogChartType,
   PALETTE_SIZE,
   inkOf,
@@ -70,7 +73,12 @@ const percent = (fraction: number): string => `${+(fraction * 100).toFixed(3)}%`
  */
 @Component({
   selector: 'gog-chart',
-  imports: [GogChartBarsComponent, GogChartLinesComponent, GogSkeletonComponent],
+  imports: [
+    GogChartBarsComponent,
+    GogChartLinesComponent,
+    GogChartSlicesComponent,
+    GogSkeletonComponent,
+  ],
   templateUrl: './chart.component.html',
   styleUrl: './chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -93,13 +101,13 @@ export class GogChartComponent<T = unknown> {
   readonly stacked = input(false, { transform: booleanAttribute });
   /** Lines and areas drawn as curves, which never go past the values they join. */
   readonly smooth = input(false, { transform: booleanAttribute });
-  /** A colour per row, for a chart with one series, of bars. */
+  /** A colour per row: a slice, or a bar in a chart with one series. */
   readonly categoryColor = input<GogOptionAccessor<T, GogChartColor | null | undefined> | null>(
     null,
   );
   /** On the scale, in the tooltip and in the table. Unset, a number in the app's locale. */
   readonly valueFormat = input<((value: number) => string) | undefined>(undefined);
-  /** Never drawn for a single series. */
+  /** Never drawn for a single series. Beside a round chart it is a list of its rows, with values and shares. */
   readonly legend = input(true, { transform: booleanAttribute });
   /** What is shown stays, dimmed; with nothing shown yet, a placeholder of the same height. */
   readonly loading = input(false, { transform: booleanAttribute });
@@ -141,8 +149,14 @@ export class GogChartComponent<T = unknown> {
     return this.rows().slice(start, end);
   });
 
+  /** The parts of a whole, and not a scale. */
+  protected readonly round = computed(() => this.type() === 'doughnut' || this.type() === 'pie');
+  protected readonly hollow = computed(() => this.type() === 'doughnut');
+
   protected readonly hasValues = computed(() =>
-    this.rows().some(({ values }) => values.some((value) => value !== null)),
+    this.round()
+      ? this.whole().slices.length > 0
+      : this.rows().some(({ values }) => values.some((value) => value !== null)),
   );
   protected readonly showsPlaceholder = computed(() => this.loading() && !this.hasValues());
   protected readonly emptyMessage = computed(
@@ -157,7 +171,12 @@ export class GogChartComponent<T = unknown> {
       dashed: one.dashed(),
     })),
   );
-  private readonly kinds = computed(() => this.series().map((one) => one.type() ?? this.type()));
+  private readonly kinds = computed(() =>
+    this.series().map((one): GogChartSeriesType => {
+      const type = this.type();
+      return type === 'doughnut' || type === 'pie' ? 'bar' : (one.type() ?? type);
+    }),
+  );
   protected readonly hasBars = computed(() => this.kinds().includes('bar'));
   protected readonly hasLines = computed(() => this.kinds().some((kind) => kind !== 'bar'));
   /** A line goes along the rows as time does, and not down them. */
@@ -229,6 +248,33 @@ export class GogChartComponent<T = unknown> {
     );
   });
 
+  // ── Round ─────────────────────────────────────────────────────────────────────
+
+  private readonly whole = computed(() =>
+    slicesOf(this.round() ? this.shown().map(({ values }) => values[0] ?? null) : []),
+  );
+  protected readonly slices = computed(() => {
+    const { slices } = this.whole();
+    const [hollow, color] = [this.hollow(), this.categoryColor()];
+    return slices.map((slice, index) => {
+      const { item, category } = this.shown()[slice.row];
+      const own = color && readOption(item, color);
+      return {
+        row: slice.row,
+        category,
+        ink: inkOf(own || String(sliceColor(index, slices.length, PALETTE_SIZE))),
+        path: slicePath(slice, hollow),
+        middle: middleOf(slice, hollow),
+        value: this.textOf(slice.value),
+        share: this.formats().share(slice.share),
+      } satisfies ChartSlicePath & Record<string, unknown>;
+    });
+  });
+  protected readonly activeSlice = computed(() =>
+    this.round() ? (this.slices().find(({ row }) => row === this.active()) ?? null) : null,
+  );
+  protected readonly total = computed(() => this.textOf(this.whole().total));
+
   /** A row's colour, where the chart has one series and the row says one. */
   private ownInk(item: T): ChartInk | null {
     const color = this.categoryColor();
@@ -243,9 +289,11 @@ export class GogChartComponent<T = unknown> {
     const own = this.valueFormat();
     const whole = new Intl.NumberFormat(locale);
     const short = new Intl.NumberFormat(locale, { notation: 'compact' });
+    const share = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
     const long = Math.max(-min, max) >= LONG_VALUE;
     return {
       value: own ?? ((value: number) => whole.format(value)),
+      share: (part: number) => share.format(part),
       tick: own ?? ((value: number) => (long ? short : whole).format(value)),
     };
   });
@@ -318,6 +366,10 @@ export class GogChartComponent<T = unknown> {
   protected readonly activeText = computed(() => {
     const row = this.activeRow() ?? this.shown()[0];
     if (!row) return null;
+    if (this.round()) {
+      const slice = this.slices().find((one) => this.shown()[one.row] === row);
+      return `${row.category}: ${this.textOf(row.values[0] ?? null)}${slice ? `, ${slice.share}` : ''}`;
+    }
     const keys = this.keys();
     const current = this.currentSeries();
     const said = row.values
@@ -328,6 +380,7 @@ export class GogChartComponent<T = unknown> {
 
   protected readonly hostClasses = computed(() => {
     const classes = ['gog-chart'];
+    if (this.round()) classes.push('gog-chart--round');
     if (this.lying()) classes.push('gog-chart--horizontal');
     if (this.loading()) classes.push('gog-chart--loading');
     return classes.join(' ');
@@ -347,9 +400,15 @@ export class GogChartComponent<T = unknown> {
 
     if (isDevMode()) {
       afterRenderEffect(() => {
-        if (this.series().length > PALETTE_SIZE) {
+        const [round, series] = [this.round(), this.series().length];
+        if (round && series > 1) {
           console.warn(
-            `[gog-chart] ${this.series().length} series, and a theme has ${PALETTE_SIZE} colours that can be told apart, so some are now the same. Put the smallest together as "Other", or draw two charts.`,
+            `[gog-chart] A round chart draws the parts of one whole, so of its ${series} series only the first is drawn.`,
+          );
+        }
+        if ((round ? this.whole().slices.length : series) > PALETTE_SIZE) {
+          console.warn(
+            `[gog-chart] ${round ? `${this.whole().slices.length} slices` : `${series} series`}, and a theme has ${PALETTE_SIZE} colours that can be told apart, so some are now the same. Put the smallest together as "Other", or draw two charts.`,
           );
         }
       });
@@ -385,6 +444,10 @@ export class GogChartComponent<T = unknown> {
   }
 
   private rowAt(plot: HTMLElement, event: MouseEvent): number | null {
+    if (this.round()) {
+      const slice = (event.target as Element).closest<SVGElement>('[data-row]');
+      return slice ? Number(slice.dataset['row']) : null;
+    }
     const box = plot.getBoundingClientRect();
     const count = this.shown().length;
     let along = this.lying()
@@ -415,7 +478,7 @@ export class GogChartComponent<T = unknown> {
     const index = this.rowAt(plot, event);
     if (index === null) return;
     // One series: anywhere over the row will do, a bar can be a sliver.
-    const only = this.series().length === 1 ? 0 : null;
+    const only = this.round() || this.series().length === 1 ? 0 : null;
     const series = bar ? Number(bar.dataset['series']) : (only ?? this.lineAt(plot, event, index));
     if (series !== null) this.press(index, series);
   }
@@ -449,14 +512,17 @@ export class GogChartComponent<T = unknown> {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rows = this.shown().length;
     const at = this.active() ?? 0;
-    const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
-    const back = this.isRtl() ? 'ArrowRight' : 'ArrowLeft';
+    const mirrored = !this.round() && this.isRtl();
+    const forward = mirrored ? 'ArrowLeft' : 'ArrowRight';
+    const back = mirrored ? 'ArrowRight' : 'ArrowLeft';
     const [next, previous, nextSeries, previousSeries] = this.lying()
       ? ['ArrowDown', 'ArrowUp', forward, back]
       : [forward, back, 'ArrowDown', 'ArrowUp'];
     const go = (index: number): void =>
       this.activeIndex.set(Math.min(rows - 1, Math.max(0, index)));
     const turn = (step: number): void => {
+      // The rows are all there is to go over.
+      if (this.round()) return go(at + step);
       const last = this.series().length - 1;
       const from = this.activeSeries();
       this.activeSeries.set(

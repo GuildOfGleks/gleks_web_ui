@@ -7,4 +7,4 @@
  */
 export { GogChartComponent } from './chart.component';
 export { GogChartSeriesComponent } from './chart-series.component';
-export type { GogChartColor, GogChartPoint, GogChartType } from './chart-types';
+export type { GogChartColor, GogChartPoint, GogChartSeriesType, GogChartType } from './chart-types';

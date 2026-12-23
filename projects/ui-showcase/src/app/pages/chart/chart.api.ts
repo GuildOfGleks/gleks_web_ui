@@ -48,7 +48,7 @@ export const CHART_API: readonly DocApi[] = [
       },
       { name: 'label', type: 'string', default: 'required' },
       { name: 'color', type: 'GogChartColor | undefined', default: 'undefined (by order)' },
-      { name: 'type', type: 'GogChartType | undefined', default: "undefined (the chart's)" },
+      { name: 'type', type: 'GogChartSeriesType | undefined', default: "undefined (the chart's)" },
       { name: 'dashed', type: 'boolean', default: 'false' },
     ],
     outputs: [],

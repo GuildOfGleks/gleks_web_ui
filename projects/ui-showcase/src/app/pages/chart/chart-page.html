@@ -2,7 +2,7 @@
   <app-doc-section
     id="states"
     title="States"
-    lead="Bars, lines and areas in the theme’s colours, on one scale."
+    lead="Bars, lines and areas on one scale, and the parts of a whole, in the theme’s colours."
   >
     <h3>side by side, and [stacked]</h3>
     <div class="chart-page__pair">
@@ -93,6 +93,30 @@
       >
         <gog-chart-series value="site" label="Site" />
         <gog-chart-series value="app" label="App" />
+      </gog-chart>
+    </div>
+
+    <h3>type="doughnut", and type="pie"</h3>
+    <p class="chart-page__note">
+      The rows are the slices, and the names beside them have the values and the shares.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart
+        type="doughnut"
+        ariaLabel="Outcomes, as parts"
+        [data]="outcomes"
+        categoryColor="color"
+      >
+        <gog-chart-series value="count" label="People" />
+      </gog-chart>
+      <gog-chart type="pie" ariaLabel="Passed, by test" [data]="results" category="test">
+        <gog-chart-series value="passed" label="Passed" />
+      </gog-chart>
+      <gog-chart type="doughnut" ariaLabel="Seven parts" [data]="regions">
+        <gog-chart-series value="count" label="Orders" />
+      </gog-chart>
+      <gog-chart type="doughnut" ariaLabel="One part" [data]="regions.slice(0, 1)" [legend]="false">
+        <gog-chart-series value="count" label="Orders" />
       </gog-chart>
     </div>
 
@@ -220,6 +244,9 @@
         </gog-chart>
       </div>
       <div class="chart-page__narrow">
+        <gog-chart type="doughnut" ariaLabel="Seven parts, narrow" [data]="regions">
+          <gog-chart-series value="count" label="Orders" />
+        </gog-chart>
         <gog-chart ariaLabel="Results, narrow" [data]="results" category="test">
           <gog-chart-series value="passed" label="Passed" />
           <gog-chart-series value="failed" label="Failed" />

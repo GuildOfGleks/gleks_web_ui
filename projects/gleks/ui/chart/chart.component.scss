@@ -257,6 +257,93 @@
   text-align: end;
 }
 
+/* === Round === */
+
+/* The names go under the chart where there is no room for them beside it. */
+:host(.gog-chart--round) .gog-chart__frame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gog-chart-gap) var(--gog-chart-parts-gap);
+  padding-block-start: 0;
+}
+
+:host(.gog-chart--round) .gog-chart__plot {
+  flex: 0 1 var(--gog-chart-height);
+  aspect-ratio: 1;
+  height: auto;
+  min-width: 0;
+}
+
+/* The total, or the slice that is pointed at. Over the hole, and the slices around it are still pressed. */
+.gog-chart__total {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.gog-chart__total-value {
+  font-size: var(--gog-chart-total-font-size);
+  line-height: var(--gog-chart-total-line-height);
+  font-weight: var(--gog-chart-tooltip-value-font-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.gog-chart__total-label {
+  max-width: 50%;
+  color: var(--gog-chart-muted-color);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+/* Name, value, share: the last two in columns of numbers. */
+.gog-chart__parts {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gog-chart__part {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-chart-key-gap);
+  padding: var(--gog-chart-part-padding);
+  border-radius: var(--gog-chart-key-radius);
+}
+
+.gog-chart__part--active {
+  background-color: var(--gog-chart-active-bg);
+}
+
+.gog-chart__part-name {
+  flex: 1;
+  min-width: 0;
+  margin-inline-end: var(--gog-chart-key-gap);
+  overflow-wrap: anywhere;
+}
+
+.gog-chart__part-value,
+.gog-chart__part-share {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.gog-chart__part-value {
+  font-weight: var(--gog-chart-tooltip-value-font-weight);
+}
+
+.gog-chart__part-share {
+  /* Room for `100.0%`, so that the values before it are in a column. */
+  min-width: 4em;
+  color: var(--gog-chart-muted-color);
+}
+
 /* === Tooltip === */
 
 /* Beside the row, on the side with more room, and inside the plot: nothing around the chart can cut it off. */
@@ -290,6 +377,17 @@
 
 :host(.gog-chart--horizontal) .gog-chart__tooltip--before {
   inset-block: auto calc(100% * (1 - var(--row) / var(--rows)) + var(--gog-chart-tooltip-gap));
+}
+
+/* Under the middle of a slice in the upper half and over it in the lower, and never past a side of the chart. */
+:host(.gog-chart--round) .gog-chart__tooltip {
+  inset: calc(1% * var(--y) + var(--gog-chart-tooltip-gap)) auto auto calc(1% * var(--x));
+  max-width: 100%;
+  transform: translateX(calc(-1% * var(--x)));
+}
+
+:host(.gog-chart--round) .gog-chart__tooltip--above {
+  inset-block: auto calc(100% - 1% * var(--y) + var(--gog-chart-tooltip-gap));
 }
 
 .gog-chart__tooltip-title {

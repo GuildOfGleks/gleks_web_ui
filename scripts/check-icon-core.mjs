@@ -64,8 +64,14 @@ function walk(dir, out = []) {
 const NOT_A_GLYPH_BEFORE =
   /(?:\brole=|\baria-[a-z]+=|\btype=|\binputmode=|dataset\[|setAttribute\('aria-[a-z]+',\s*|\[role=|viewChild(?:\.required)?(?:<.*>)?\(|\|\s*)$/;
 
-/** Icon names that are words of a component's own in one directory: `gog-gantt` has a change called `'link'`. */
-const WORDS = new Map([['gantt/', ['link']]]);
+/**
+ * Icon names that are words of a component's own in one directory: `gog-gantt` has a change called `'link'`, and
+ * `gog-chart` gives `Intl.NumberFormat` the style `'percent'`.
+ */
+const WORDS = new Map([
+  ['gantt/', ['link']],
+  ['chart/', ['percent']],
+]);
 
 const isWord = (name, file) =>
   [...WORDS].some(([dir, words]) => file.startsWith(dir) && words.includes(name));

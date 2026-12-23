@@ -3,7 +3,7 @@
 } @else if (!hasValues()) {
   <p class="gog-chart__empty">{{ emptyMessage() }}</p>
 } @else {
-  @if (legend() && series().length > 1) {
+  @if (legend() && !round() && series().length > 1) {
     <ul class="gog-chart__legend" role="list" aria-hidden="true">
       @for (one of keys(); track $index) {
         <li class="gog-chart__legend-item">
@@ -21,11 +21,13 @@
   }
 
   <div class="gog-chart__frame" [style.--rows]="shown().length" [style.--slots]="slots()">
-    <div class="gog-chart__values" aria-hidden="true">
-      @for (tick of ticks(); track tick.text) {
-        <span class="gog-chart__value" [style.--at]="tick.at">{{ tick.text }}</span>
-      }
-    </div>
+    @if (!round()) {
+      <div class="gog-chart__values" aria-hidden="true">
+        @for (tick of ticks(); track tick.text) {
+          <span class="gog-chart__value" [style.--at]="tick.at">{{ tick.text }}</span>
+        }
+      </div>
+    }
 
     <!-- A slider in what it does: the arrow keys choose one row of many, and its text is read. -->
     <div
@@ -44,85 +46,141 @@
       (blur)="leave()"
       (click)="onClick($event)"
     >
-      @if (active() !== null) {
-        <span
-          class="gog-chart__active"
-          [class.gog-chart__active--line]="!hasBars()"
-          [style.--row]="active()"
-        ></span>
-      }
-      @for (tick of ticks(); track tick.text) {
-        <span
-          class="gog-chart__line"
-          [class.gog-chart__line--zero]="tick.value === 0"
-          [style.--at]="tick.at"
-        ></span>
-      }
-      @if (hasBars()) {
-        <gog-chart-bars
-          [bands]="bands()"
-          [slots]="slots()"
-          [horizontal]="lying()"
-          [stacked]="stacked()"
-        />
-      }
-      @if (hasLines()) {
-        <gog-chart-lines
-          [lines]="lines()"
-          [rows]="shown().length"
-          [stacked]="stacked()"
-          [overBars]="hasBars()"
-        />
-        @for (dot of dots(); track dot.series) {
-          <span
-            class="gog-chart-dot"
-            [class]="dot.ink.name && 'gog-chart-ink--' + dot.ink.name"
-            [style.--ink]="dot.ink.css"
-            [style.--row]="active()"
-            [style.--at]="dot.at"
-          ></span>
+      @if (round()) {
+        <gog-chart-slices [slices]="slices()" [active]="active()" />
+        @if (hollow()) {
+          <div class="gog-chart__total" aria-hidden="true">
+            <span class="gog-chart__total-value">{{ activeSlice()?.value ?? total() }}</span>
+            <span class="gog-chart__total-label">
+              @if (activeSlice(); as slice) {
+                {{ slice.category }}, {{ slice.share }}
+              } @else {
+                {{ keys()[0].label }}
+              }
+            </span>
+          </div>
         }
-      }
-      @if (activeRow(); as row) {
-        <div
-          class="gog-chart__tooltip"
-          [class.gog-chart__tooltip--before]="tooltipBefore()"
-          [style.--row]="active()"
-          aria-hidden="true"
-        >
-          <div class="gog-chart__tooltip-title">{{ row.category }}</div>
-          @for (one of keys(); track $index) {
-            @let ink = rowInk() ?? one.ink;
-            <div
-              class="gog-chart__tooltip-row"
-              [class.gog-chart__tooltip-row--current]="$index === currentSeries()"
-            >
+        @let pointed = hollow() ? null : activeSlice();
+        @if (pointed; as slice) {
+          <div
+            class="gog-chart__tooltip"
+            [class.gog-chart__tooltip--above]="slice.middle.y > 50"
+            [style.--x]="slice.middle.x"
+            [style.--y]="slice.middle.y"
+            aria-hidden="true"
+          >
+            <div class="gog-chart__tooltip-title">{{ slice.category }}</div>
+            <div class="gog-chart__tooltip-row">
               <span
                 class="gog-chart__key"
-                [class.gog-chart__key--line]="one.line"
-                [class.gog-chart__key--dashed]="one.dashed"
-                [class]="ink.name && 'gog-chart-ink--' + ink.name"
-                [style.--ink]="ink.css"
+                [class]="slice.ink.name && 'gog-chart-ink--' + slice.ink.name"
+                [style.--ink]="slice.ink.css"
               ></span>
-              <span class="gog-chart__tooltip-value">{{ textOf(row.values[$index]) }}</span>
-              <span class="gog-chart__tooltip-label">{{ one.label }}</span>
+              <span class="gog-chart__tooltip-value">{{ slice.value }}</span>
+              <span class="gog-chart__tooltip-label">{{ slice.share }}</span>
             </div>
+          </div>
+        }
+      } @else {
+        @if (active() !== null) {
+          <span
+            class="gog-chart__active"
+            [class.gog-chart__active--line]="!hasBars()"
+            [style.--row]="active()"
+          ></span>
+        }
+        @for (tick of ticks(); track tick.text) {
+          <span
+            class="gog-chart__line"
+            [class.gog-chart__line--zero]="tick.value === 0"
+            [style.--at]="tick.at"
+          ></span>
+        }
+        @if (hasBars()) {
+          <gog-chart-bars
+            [bands]="bands()"
+            [slots]="slots()"
+            [horizontal]="lying()"
+            [stacked]="stacked()"
+          />
+        }
+        @if (hasLines()) {
+          <gog-chart-lines
+            [lines]="lines()"
+            [rows]="shown().length"
+            [stacked]="stacked()"
+            [overBars]="hasBars()"
+          />
+          @for (dot of dots(); track dot.series) {
+            <span
+              class="gog-chart-dot"
+              [class]="dot.ink.name && 'gog-chart-ink--' + dot.ink.name"
+              [style.--ink]="dot.ink.css"
+              [style.--row]="active()"
+              [style.--at]="dot.at"
+            ></span>
           }
-        </div>
+        }
+        @if (activeRow(); as row) {
+          <div
+            class="gog-chart__tooltip"
+            [class.gog-chart__tooltip--before]="tooltipBefore()"
+            [style.--row]="active()"
+            aria-hidden="true"
+          >
+            <div class="gog-chart__tooltip-title">{{ row.category }}</div>
+            @for (one of keys(); track $index) {
+              @let ink = rowInk() ?? one.ink;
+              <div
+                class="gog-chart__tooltip-row"
+                [class.gog-chart__tooltip-row--current]="$index === currentSeries()"
+              >
+                <span
+                  class="gog-chart__key"
+                  [class.gog-chart__key--line]="one.line"
+                  [class.gog-chart__key--dashed]="one.dashed"
+                  [class]="ink.name && 'gog-chart-ink--' + ink.name"
+                  [style.--ink]="ink.css"
+                ></span>
+                <span class="gog-chart__tooltip-value">{{ textOf(row.values[$index]) }}</span>
+                <span class="gog-chart__tooltip-label">{{ one.label }}</span>
+              </div>
+            }
+          </div>
+        }
       }
     </div>
 
-    <div class="gog-chart__categories" aria-hidden="true">
-      @for (label of categoryLabels(); track label.row) {
-        <span
-          class="gog-chart__category"
-          [class.gog-chart__category--last]="label.last"
-          [style.--row]="label.row"
-          [style.--every]="every()"
-          >{{ label.text }}</span
-        >
+    @if (round()) {
+      @if (legend()) {
+        <ul class="gog-chart__parts" role="list" aria-hidden="true">
+          @for (slice of slices(); track slice.row) {
+            <li class="gog-chart__part" [class.gog-chart__part--active]="slice.row === active()">
+              <span
+                class="gog-chart__key"
+                [class]="slice.ink.name && 'gog-chart-ink--' + slice.ink.name"
+                [style.--ink]="slice.ink.css"
+              ></span>
+              <span class="gog-chart__part-name">{{ slice.category }}</span>
+              <span class="gog-chart__part-value">{{ slice.value }}</span>
+              <span class="gog-chart__part-share">{{ slice.share }}</span>
+            </li>
+          }
+        </ul>
       }
-    </div>
+    } @else {
+      <div class="gog-chart__categories" aria-hidden="true">
+        @for (label of categoryLabels(); track label.row) {
+          <span
+            class="gog-chart__category"
+            [class.gog-chart__category--last]="label.last"
+            [style.--row]="label.row"
+            [style.--every]="every()"
+            >{{ label.text }}</span
+          >
+        }
+      </div>
+    }
   </div>
 
   <!-- In a box of its own: a table is never narrower than its text, hidden or not. -->

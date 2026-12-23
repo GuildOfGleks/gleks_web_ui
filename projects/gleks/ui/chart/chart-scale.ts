@@ -3,7 +3,7 @@
  * where each bar stands on it. Places and sizes are fractions of the plot, never px.
  */
 
-import type { GogChartType } from './chart-types';
+import type { GogChartSeriesType } from './chart-types';
 
 export interface ChartScale {
   readonly min: number;
@@ -68,7 +68,7 @@ export interface ChartSpan {
  */
 export function spansOf(
   rows: readonly { readonly values: readonly (number | null)[] }[],
-  kinds: readonly GogChartType[],
+  kinds: readonly GogChartSeriesType[],
   stacked: boolean,
 ): (ChartSpan | null)[][] {
   // A zero belongs with the rest of its series, or its area would jump over to the other side.
@@ -114,7 +114,7 @@ export interface ChartBar {
 /** The bars of one row. A missing value and a zero have none, and neither has a line. */
 export function barsOf(
   row: readonly (ChartSpan | null)[],
-  kinds: readonly GogChartType[],
+  kinds: readonly GogChartSeriesType[],
   scale: ChartScale,
   stacked: boolean,
 ): ChartBar[] {

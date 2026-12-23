@@ -905,6 +905,13 @@
   --gog-chart-stacked-area-opacity: 0.55;
   /* The ring of the ground around it included. */
   --gog-chart-dot-size: 12px;
+  /* The slice under the pointer. */
+  --gog-chart-slice-active-scale: 1.04;
+  --gog-chart-total-font-size: var(--gog-text-2xl);
+  --gog-chart-total-line-height: var(--gog-line-height-tight);
+  /* Between a round chart and its names, and around each of them. */
+  --gog-chart-parts-gap: var(--gog-space-16);
+  --gog-chart-part-padding: var(--gog-space-4) var(--gog-space-8);
   /* Of a row, left empty around its bars. */
   --gog-chart-band-padding: var(--gog-space-8);
   --gog-chart-category-gap: var(--gog-space-4);

@@ -54,6 +54,15 @@ export class ChartPage {
     (row: { readonly values: readonly number[] }): number =>
       row.values[index];
 
+  protected readonly regions = [
+    { name: 'North', count: 412 },
+    { name: 'South', count: 365 },
+    { name: 'East', count: 240 },
+    { name: 'West', count: 198 },
+    { name: 'The islands', count: 96 },
+    { name: 'Abroad', count: 61 },
+    { name: 'Not stated', count: 7 },
+  ];
   protected readonly visits = [
     { month: 'Jan', site: 320, app: 120, desk: 95, plan: 300 },
     { month: 'Feb', site: 354, app: 148, desk: 88, plan: 330 },

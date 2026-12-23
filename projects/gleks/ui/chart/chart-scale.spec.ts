@@ -1,5 +1,5 @@
 import { type ChartBar, barsOf, chartScale, extentsOf, spansOf } from './chart-scale';
-import type { GogChartType } from './chart-types';
+import type { GogChartSeriesType } from './chart-types';
 
 describe('chartScale', () => {
   it.each([
@@ -67,7 +67,7 @@ describe('spansOf', () => {
 
   it('is what the scale has to reach', () => {
     const rows = [{ values: [2, 3, -4] }, { values: [null, 1, -1] }];
-    const kinds: GogChartType[] = ['bar', 'bar', 'bar'];
+    const kinds: GogChartSeriesType[] = ['bar', 'bar', 'bar'];
     expect([...extentsOf(spansOf(rows, kinds, false))]).toEqual([2, 3, -4, 1, -1]);
     expect(Math.max(...extentsOf(spansOf(rows, kinds, true)))).toBe(5);
   });
@@ -76,7 +76,7 @@ describe('spansOf', () => {
 describe('barsOf', () => {
   const scale = { min: -10, max: 10, ticks: [] };
   const draw = (values: (number | null)[], stacked: boolean, line = -1): ChartBar[] => {
-    const kinds = values.map((_, i): GogChartType => (i === line ? 'line' : 'bar'));
+    const kinds = values.map((_, i): GogChartSeriesType => (i === line ? 'line' : 'bar'));
     return barsOf(spansOf([{ values }], kinds, stacked)[0], kinds, scale, stacked);
   };
 

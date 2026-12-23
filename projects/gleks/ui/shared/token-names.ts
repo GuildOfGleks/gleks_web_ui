@@ -622,13 +622,18 @@ export type GogTokenName =
   | '--gog-chart-loading-opacity'
   | '--gog-chart-muted-color'
   | '--gog-chart-padding'
+  | '--gog-chart-part-padding'
+  | '--gog-chart-parts-gap'
   | '--gog-chart-radius'
   | '--gog-chart-series-dash'
   | '--gog-chart-series-width'
+  | '--gog-chart-slice-active-scale'
   | '--gog-chart-stacked-area-opacity'
   | '--gog-chart-success-color'
   | '--gog-chart-tooltip-gap'
   | '--gog-chart-tooltip-value-font-weight'
+  | '--gog-chart-total-font-size'
+  | '--gog-chart-total-line-height'
   | '--gog-chart-warning-color'
   | '--gog-chart-zero-color'
   | '--gog-checkbox-bg'
@@ -2982,12 +2987,17 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-chart-loading-opacity',
       '--gog-chart-muted-color',
       '--gog-chart-padding',
+      '--gog-chart-part-padding',
+      '--gog-chart-parts-gap',
       '--gog-chart-radius',
       '--gog-chart-series-dash',
       '--gog-chart-series-width',
+      '--gog-chart-slice-active-scale',
       '--gog-chart-stacked-area-opacity',
       '--gog-chart-tooltip-gap',
       '--gog-chart-tooltip-value-font-weight',
+      '--gog-chart-total-font-size',
+      '--gog-chart-total-line-height',
       '--gog-chart-zero-color',
     ],
   },
