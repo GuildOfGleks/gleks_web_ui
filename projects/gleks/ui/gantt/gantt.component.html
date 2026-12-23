@@ -131,8 +131,16 @@
         </svg>
       }
 
-      <div #grid class="gog-gantt__grid" role="treegrid" [attr.aria-label]="ariaLabel() || null">
-        <div class="gog-gantt__head" role="row">
+      <div
+        #grid
+        class="gog-gantt__grid"
+        role="treegrid"
+        [attr.aria-label]="ariaLabel() || null"
+        [attr.aria-rowcount]="virtualize() ? rowCount() : null"
+        [attr.tabindex]="gridTabIndex()"
+        (keydown)="onGridKeydown($event)"
+      >
+        <div class="gog-gantt__head" role="row" [attr.aria-rowindex]="virtualize() ? 1 : null">
           <div class="gog-gantt__list" role="presentation">
             <div
               class="gog-gantt__cell gog-gantt__cell--title"
@@ -175,12 +183,16 @@
           </div>
         </div>
 
-        @for (row of rows(); track row.id) {
+        @if (spacers(); as spacers) {
+          <div role="presentation" [style.height.px]="spacers.before"></div>
+        }
+        @for (row of shownRows(); track row.id) {
           <div
             class="gog-gantt__row"
             role="row"
             [id]="row.id"
             [tabindex]="row === activeRow() ? 0 : -1"
+            [attr.aria-rowindex]="virtualize() ? firstIndex() + $index + 2 : null"
             [attr.aria-level]="row.item.level"
             [attr.aria-posinset]="row.position"
             [attr.aria-setsize]="row.count"
@@ -334,6 +346,9 @@
               }
             </div>
           </div>
+        }
+        @if (spacers(); as spacers) {
+          <div role="presentation" [style.height.px]="spacers.after"></div>
         }
       </div>
 

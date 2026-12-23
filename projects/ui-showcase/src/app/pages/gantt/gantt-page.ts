@@ -242,5 +242,22 @@ export class GanttPage {
     },
   ];
 
+  protected readonly many = Array.from({ length: 2000 }, (_, id) => {
+    const start = Date.UTC(2026, 11, 1) + Math.floor(id / 4) * 86_400_000;
+    return id % 10 === 0
+      ? { id, title: `Stage ${id / 10 + 1}` }
+      : {
+          id,
+          parent: id - (id % 10),
+          title: `Task ${id}`,
+          start: dayOf(new Date(start + (id % 10) * 3 * 86_400_000)),
+          end: dayOf(new Date(start + ((id % 10) * 3 + 4) * 86_400_000)),
+          progress: (id * 7) % 101,
+        };
+  });
+  protected readonly manyLinks = this.many
+    .filter(({ id }) => id % 10 > 0 && id % 10 < 9)
+    .map(({ id }) => ({ from: id, to: id + 1 }));
+
   protected readonly single = this.plan.slice(1, 3);
 }

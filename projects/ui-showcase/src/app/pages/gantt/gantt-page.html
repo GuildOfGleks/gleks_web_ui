@@ -130,6 +130,18 @@
     title="Behaviour"
     lead="Weeks and days are the locale's; a date with no hour is that day in every zone."
   >
+    <h3>[virtualize]</h3>
+    <p class="gantt-page__note">
+      Two thousand tasks and the links between them, with only the rows in sight in the document.
+    </p>
+    <gog-gantt
+      ariaLabel="Two thousand tasks"
+      timeZone="UTC"
+      virtualize
+      [tasks]="many"
+      [links]="manyLinks"
+    />
+
     <h3>dir="rtl", and zoom="fit" in a narrow place</h3>
     <div class="gantt-page__pair">
       <div dir="rtl">

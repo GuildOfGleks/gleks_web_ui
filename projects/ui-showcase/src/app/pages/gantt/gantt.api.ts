@@ -84,6 +84,7 @@ export const GANTT_API: readonly DocApi[] = [
         default: 'null',
       },
       { name: 'loading', type: 'boolean', default: 'false' },
+      { name: 'virtualize', type: 'boolean', default: 'false' },
       { name: 'size', type: 'GogSize', default: "'md'" },
       {
         name: 'locale',

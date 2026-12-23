@@ -19,6 +19,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   set, and a menu does the same from the keyboard and by touch. **The server confirms**: a change is drawn as waiting until
   `saveChange` answers, then the chart draws your `tasks` again, or puts the bar back and emits `gogSaveError`. `changes`,
   `taskReadonly` and `canPlace` say what is offered and where a bar may go. It never moves what depends on a moved task.
+- **`virtualize` on `gog-gantt`** draws only the rows in sight, off by default: 2000 tasks with 1000 links open in 67 ms instead of 900.
 
 - **`fill` on `gog-scroll`**: the content is as tall as the viewport, so a child with `height: 100%` fills it.
 

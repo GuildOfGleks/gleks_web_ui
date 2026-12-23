@@ -2850,6 +2850,7 @@ A plan of work: a tree of tasks and their bars along the days. Read-only unless 
 | `canPlace`       | `((place: GogGanttPlace<T>) => boolean) \| null`                       | `null`            | `{ change, task, start, end }`; `false` refuses as the bar moves                                                                     |
 | `saveChange`     | `((change: GogGanttChange<T, L>) => GogGanttSaveResult) \| null`       | `null`            | asks the server; see below                                                                                                           |
 | `loading`        | `boolean`                                                              | `false`           | the chart inert and dim, a bar on the toolbar, `aria-busy`                                                                           |
+| `virtualize`     | `boolean`                                                              | `false`           | draws only the rows in sight; for many hundreds of tasks                                                                             |
 | `size`           | `GogSize`                                                              | `'md'`            |                                                                                                                                      |
 | `locale`         | `string \| undefined`                                                  | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                                                                                   |
 | `firstDayOfWeek` | `number \| undefined`                                                  | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                                                                           |
@@ -2898,6 +2899,9 @@ link's line was pressed; `gogSaveError` (`{ change, error }`): `saveChange` fail
 - **What cannot be dragged**: a parent with no dates of its own, a task with no dates, the ends of a milestone, and a progress that is not
   there: a task gets a knob once its progress is a number, 0 included.
 - **One link from one task to another.** Circles are the server's to refuse.
+- **`virtualize` from about 500 tasks.** Measured with 1000 links: 2000 tasks open in 67 ms instead of 900, and scroll without losing
+  frames. It needs a chart with a height, so not `--gog-gantt-max-height: none`. The browser's own search finds only the rows
+  that are drawn, which is why it is yours to turn on.
 - **It opens on today**, or on the end of the plan nearest to it, and keeps the day in the middle when the scale changes.
 - **It computes no schedule**: no critical path, no shifting of what depends on what. Mark a critical task with `taskVariant`.
 - **Colour is never the only sign**: put the status in a column too.

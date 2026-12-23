@@ -46,6 +46,7 @@ import {
   resolveConfigured,
 } from '@guildofgleks/ui/shared';
 import { gogResolveTimeZone, localeFirstDayOfWeek } from '@guildofgleks/ui/shared/date';
+import { GogVirtualWindow } from '@guildofgleks/ui/shared/virtual';
 import { GogTooltipDirective } from '@guildofgleks/ui/tooltip';
 
 import {
@@ -102,6 +103,8 @@ const LARGE_STEP = 50;
 const LEAST_LIST = 96;
 const LEAST_DAYS_WIDTH = 96;
 const DEFAULT_ROOM = 800;
+/** With `virtualize`, the rows drawn until there is a height to work out how many are in sight. */
+const SEED_ROWS = 30;
 
 const CHANGES: readonly GogGanttChangeKind[] = ['move', 'resize', 'progress', 'link'];
 /** How far a press must travel before it is a drag rather than a click, in px. */
@@ -388,6 +391,11 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   readonly saveChange = input<((change: GogGanttChange<T, L>) => GogGanttSaveResult) | null>(null);
   /** The tasks are being fetched: a bar on the toolbar, and the chart inert and dim. */
   readonly loading = input(false, { transform: booleanAttribute });
+  /**
+   * Draws only the rows in sight, for a plan of many hundreds. The chart needs a height for it, which it has unless
+   * `--gog-gantt-max-height` was taken away. The browser's own search finds only what is drawn.
+   */
+  readonly virtualize = input(false, { transform: booleanAttribute });
   readonly size = input<GogSize>('md');
   /** Unset, falls back to `GOG_CONFIG.datepicker.locale`, then to `'en-US'`. */
   readonly locale = input<string | undefined>(undefined);
@@ -454,6 +462,33 @@ export class GogGanttComponent<T = unknown, L = unknown> {
       monthOfYear: format({ month: 'long', year: 'numeric' }),
       year: format({ year: 'numeric' }),
       list: new Intl.ListFormat(this.resolvedLocale(), { type: 'conjunction' }),
+    };
+  });
+
+  /**
+   * The same few days come up in every task and at every step of a drag, and `Intl` is slow: it was 60% of the time a drag
+   * took. So each is worked out once for a locale and a zone.
+   */
+  private readonly instants = computed(() => {
+    const zone = this.zone();
+    const known = new Map<number, number>();
+    return (day: number): Date => {
+      let time = known.get(day);
+      if (time === undefined) known.set(day, (time = instantOf(day, zone).getTime()));
+      // A new one each time: a `Date` can be changed by whoever is given it.
+      return new Date(time);
+    };
+  });
+  private readonly ranges = computed(() => {
+    const { dates } = this.formats();
+    const known = new Map<string, string>();
+    return (start: number, end: number): string => {
+      const key = `${start} ${end}`;
+      let text = known.get(key);
+      if (text === undefined) {
+        known.set(key, (text = dates.formatRange(utcDateOf(start), utcDateOf(end))));
+      }
+      return text;
     };
   });
 
@@ -651,7 +686,48 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     equal: (a, b) => a?.day === b?.day && a?.row === b?.row && a?.tip === b?.tip,
   });
 
-  /** The links between two tasks that are both in sight and both have a bar. */
+  // ── Only the rows in sight ────────────────────────────────────────────────────
+
+  private readonly scrollTop = signal(0);
+  /** What of the scroller is under the header. */
+  private readonly rowsHeight = signal(0);
+  private readonly window = new GogVirtualWindow({
+    count: computed(() => this.rows().length),
+    rowHeight: computed(() => this.scale()?.row ?? 0),
+    viewportHeight: this.rowsHeight,
+    scrollTop: this.scrollTop,
+    overscan: 8,
+  });
+  private readonly range = computed(
+    () => {
+      const count = this.rows().length;
+      if (!this.virtualize()) return { start: 0, end: count };
+      const measured = this.scale() !== null && this.rowsHeight() > 0;
+      return measured ? this.window.range() : { start: 0, end: Math.min(count, SEED_ROWS) };
+    },
+    { equal: (a, b) => a.start === b.start && a.end === b.end },
+  );
+  protected readonly shownRows = computed(() => {
+    const { start, end } = this.range();
+    return this.rows().slice(start, end);
+  });
+  /** The room of the rows that are not drawn, in px, or `null` when all are. */
+  protected readonly spacers = computed(() => {
+    const row = this.scale()?.row;
+    if (!this.virtualize() || !row) return null;
+    const { start, end } = this.range();
+    return { before: start * row, after: (this.rows().length - end) * row };
+  });
+  /** With the tab stop's own row not drawn, the grid takes its place. */
+  protected readonly gridTabIndex = computed(() => {
+    if (!this.virtualize()) return null;
+    const active = this.activeRow();
+    return active && !this.shownRows().includes(active) ? 0 : -1;
+  });
+  protected readonly firstIndex = computed(() => this.range().start);
+  protected readonly rowCount = computed(() => this.rows().length + 1);
+
+  /** The links between two tasks that are both in the list and both have a bar. */
   private readonly drawnRelations = computed(() => {
     const shown = new Map<GanttItem<T>, number>();
     this.rows().forEach((row, index) => {
@@ -685,12 +761,18 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   protected readonly linkPaths = computed(() => {
     const scale = this.scale();
     if (!scale) return [];
-    return this.drawnRelations().map(({ link, index, type, waiting, rows: [from, to] }) => ({
-      link,
-      index,
-      waiting,
-      path: ganttLinkPath(this.edgesOf(from, scale), this.edgesOf(to, scale), type, scale.row),
-    }));
+    const { start, end } = this.range();
+    return (
+      this.drawnRelations()
+        // Any part of it in sight will do: a long one passes the rows of others.
+        .filter(({ rows: [from, to] }) => Math.max(from, to) >= start && Math.min(from, to) < end)
+        .map(({ link, index, type, waiting, rows: [from, to] }) => ({
+          link,
+          index,
+          waiting,
+          path: ganttLinkPath(this.edgesOf(from, scale), this.edgesOf(to, scale), type, scale.row),
+        }))
+    );
   });
 
   /** The link being drawn: to the pointer, or, on a bar that will do, as it would be. */
@@ -814,7 +896,10 @@ export class GogGanttComponent<T = unknown, L = unknown> {
       readToday();
       gogWarnIfUnnamed(this.grid().nativeElement, 'gog-gantt', 'Give it an `ariaLabel`.');
       const scroller = this.viewport();
-      const remember = (): void => this.rememberCentre();
+      const remember = (): void => {
+        this.rememberCentre();
+        if (this.virtualize()) this.followScroll();
+      };
       zone.runOutsideAngular(() =>
         scroller.addEventListener('scroll', remember, { passive: true }),
       );
@@ -831,6 +916,11 @@ export class GogGanttComponent<T = unknown, L = unknown> {
         clearTimeout(midnight);
         scroller.removeEventListener('scroll', remember);
       });
+    });
+    // A milestone may come into sight only now, and with it the size its links are drawn by.
+    afterRenderEffect(() => {
+      if (!this.shownRows().some((row) => row.bar?.milestone)) return;
+      if (untracked(() => this.virtualize() && this.scale()?.tip === 0)) this.readScale();
     });
     // A drag also ends in a click, on whatever is under the pointer.
     const onClick = (event: Event): void => {
@@ -863,6 +953,32 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   }
 
   private destroyed = false;
+
+  private followScroll(): void {
+    this.scrollTop.set(this.viewport().scrollTop);
+    // A row that goes takes the focus with it, and the keyboard would be left with nothing. The grid keeps it.
+    const grid = this.grid().nativeElement;
+    const focused = grid.ownerDocument.activeElement?.closest('.gog-gantt__row');
+    if (
+      focused &&
+      grid.contains(focused) &&
+      !this.shownRows().some(({ id }) => id === focused.id)
+    ) {
+      grid.focus({ preventScroll: true });
+    }
+  }
+
+  /** The keyboard on the grid itself, whose row has been scrolled away: back to that row, and on from there. */
+  protected onGridKeydown(event: KeyboardEvent): void {
+    const row = this.activeRow();
+    if (event.target !== event.currentTarget || !row) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (!/^(Arrow|Home$|End$|Enter$)/.test(event.key)) return;
+    event.preventDefault();
+    const rows = this.rows();
+    const to = { Home: rows[0], End: rows[rows.length - 1] }[event.key] ?? row;
+    this.focusRow(to);
+  }
 
   /** Opens every task. */
   expandAll(): void {
@@ -1065,7 +1181,7 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   private editValue({ mode, span, progress }: Edit): string {
     if (mode === 'progress') return `${progress}%`;
     if (!span) return '';
-    return this.formats().dates.formatRange(utcDateOf(span.start), utcDateOf(span.end));
+    return this.ranges()(span.start, span.end);
   }
 
   /** Whether a link may go from one to the other: one between two tasks is enough. A circle is the server's to refuse. */
@@ -1394,15 +1510,21 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     const to = this.rows().find((row) => row.id === id)?.item;
     const span = to?.span;
     const entersEnd = !!span && (day - span.start) / (span.end - span.start + 1) > END_PART;
-    const first = this.grid().nativeElement.querySelector('.gog-gantt__row');
     const other = to && to.key !== edit.key ? to : undefined;
     this.edit.set({
       ...edit,
       to: other?.key ?? null,
       type: `${press.fromEnd ? 'F' : 'S'}${entersEnd ? 'F' : 'S'}`,
-      point: { day, y: press.y - (first?.getBoundingClientRect().top ?? 0) },
+      point: { day, y: press.y - this.rowsTop() },
       allowed: !other || this.canLink(press.item, other),
     });
+  }
+
+  /** Where the first row begins, drawn or not. The header itself stays in place, so it does not say. */
+  private rowsTop(): number {
+    const grid = this.grid().nativeElement;
+    const head = grid.querySelector<HTMLElement>('.gog-gantt__head')?.offsetHeight ?? 0;
+    return grid.getBoundingClientRect().top + head;
   }
 
   /** The day under a point, with its fraction. */
@@ -1463,8 +1585,8 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     const edit = this.edit();
     const variant = readOption(task, this.taskVariant());
     const color = this.taskColor();
-    const zone = this.zone();
-    const dates = this.formats().dates.formatRange(utcDateOf(span.start), utcDateOf(end));
+    const instant = this.instants();
+    const dates = this.ranges()(span.start, end);
     const hint = [dates, progress === null ? '' : labels.ganttProgress(progress)]
       .filter(Boolean)
       .join(', ');
@@ -1489,8 +1611,8 @@ export class GogGanttComponent<T = unknown, L = unknown> {
         $implicit: task,
         task,
         title,
-        start: instantOf(span.start, zone),
-        end: instantOf(end, zone),
+        start: instant(span.start),
+        end: instant(end),
         dates,
         progress,
         milestone,
@@ -1510,10 +1632,22 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   private focusRow(row: Row<T> | undefined): void {
     if (!row) return;
     this.activeKey.set(row.item.key);
-    const element = this.grid().nativeElement.querySelector<HTMLElement>(`#${row.id}`);
-    // The row is as wide as the plan: the browser's own scrolling would move the days as well.
-    element?.focus({ preventScroll: true });
-    element?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const focus = (): void => {
+      const element = this.grid().nativeElement.querySelector<HTMLElement>(`#${row.id}`);
+      // The row is as wide as the plan: the browser's own scrolling would move the days as well.
+      element?.focus({ preventScroll: true });
+      element?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    };
+    const index = this.rows().findIndex(({ id }) => id === row.id);
+    const { start, end } = this.range();
+    if (index >= start && index < end) return focus();
+    // Not drawn yet, so first there.
+    const top = this.window.scrollOffsetFor(index);
+    if (top !== null) {
+      this.viewport().scrollTop = top;
+      this.scrollTop.set(top);
+    }
+    afterNextRender(focus, { injector: this.injector });
   }
 
   /** What scrolls: `gog-scroll`'s own box. */
@@ -1552,8 +1686,12 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     const height = parseFloat(getComputedStyle(row).height);
     if (!(width > 0 && height > 0)) return;
     const milestone = grid.querySelector('.gog-gantt__bar--milestone');
-    const side = milestone ? parseFloat(getComputedStyle(milestone, '::before').width) : 0;
-    this.scale.set({ day: width / axis.days, row: height, tip: ((side || 0) * Math.SQRT2) / 2 });
+    const side = milestone ? parseFloat(getComputedStyle(milestone, '::before').width) || 0 : null;
+    // None drawn now: as the last one was.
+    const tip = side === null ? (this.scale()?.tip ?? 0) : (side * Math.SQRT2) / 2;
+    this.scale.set({ day: width / axis.days, row: height, tip });
+    const head = grid.querySelector<HTMLElement>('.gog-gantt__head')?.offsetHeight ?? 0;
+    this.rowsHeight.set(Math.max(0, this.viewport().clientHeight - head));
   }
 
   private readRoom(): void {

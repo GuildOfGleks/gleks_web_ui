@@ -250,6 +250,7 @@
 
 /* The rows lie over the lines, so only what is drawn in them takes the pointer. */
 .gog-gantt__grid {
+  outline: none;
   pointer-events: none;
 }
 
@@ -317,7 +318,8 @@
 }
 
 /* On the list, which is always in sight: a ring around a row as wide as the plan has no ends. */
-.gog-gantt__row:focus-visible .gog-gantt__list {
+.gog-gantt__row:focus-visible .gog-gantt__list,
+.gog-gantt__grid:focus-visible .gog-gantt__head .gog-gantt__list {
   outline: var(--gog-focus-ring-width) solid var(--gog-gantt-focus-ring-color);
   outline-offset: calc(var(--gog-focus-ring-width) * -1);
 }
