@@ -31,5 +31,7 @@
   [style.min-height]="splitter.orientation() === 'vertical' ? minSize() || null : null"
   [style.max-height]="splitter.orientation() === 'vertical' ? maxSize() || null : null"
 >
-  <ng-content />
+  <gog-scroll class="gog-splitter__scroll" axis="both" fill [ariaLabel]="ariaLabel()">
+    <ng-content />
+  </gog-scroll>
 </div>

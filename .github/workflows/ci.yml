@@ -119,6 +119,11 @@ jobs:
       - name: Logical-property check
         run: npm run check:logical-properties
 
+      # A scrollbar of the browser's own is the one strip of a component no token reaches. The rule was prose
+      # until 21.23.0, and two components had shipped without it.
+      - name: Native-scroll check
+        run: npm run check:native-scroll
+
       # The three global stylesheets land on elements the *consumer* owns, and Angular stamps
       # `[_ngcontent-…]` onto every rule in a component stylesheet — so an app's plainest
       # one-class rule ties `.gog-btn:disabled` and wins on source order. Five state rules

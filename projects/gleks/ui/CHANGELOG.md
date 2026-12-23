@@ -15,6 +15,18 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   them; weekends shaded; a colour per task from the theme or from the server; `gogGanttBar`, `gogGanttTooltip` and
   `gogGanttCell` slots. `links` draws what waits for what, in the four usual kinds, and says it in the tasks' names. Read-only: it draws the plan and does not make it. Dates are whole days, and the end is the last one.
 
+- **`fill` on `gog-scroll`**: the content is as tall as the viewport, so a child with `height: 100%` fills it.
+
+### Changed
+
+- **`gog-splitter-pane` and the folded list of `gog-menubar` scroll in a `gog-scroll`**, not with the browser's own scrollbar.
+  A `gog-scroll` contains its layout, so a `position: fixed` element of your own inside a pane is now placed by the pane.
+
+### Fixed
+
+- `gog-scroll` under `dir="rtl"`: the horizontal thumb was drawn outside its track, and `gogReachEnd` did not fire for the
+  horizontal axis.
+
 ## [21.22.0] - planned
 
 ### Added

@@ -32,6 +32,7 @@
     "generate:deprecations": "node scripts/generate-deprecations.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "check:logical-properties": "node scripts/check-logical-properties.mjs",
+    "check:native-scroll": "node scripts/check-native-scroll.mjs",
     "check:loading-aria": "node scripts/check-loading-aria.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:app-contrast": "node scripts/check-app-contrast.mjs",

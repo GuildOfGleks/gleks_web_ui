@@ -4049,6 +4049,9 @@ region — the library's official recommendation over a raw `overflow-x`/`overfl
 | `showTrack`          | `boolean \| undefined`                                                   | `true`; via `GOG_CONFIG.scroll.showTrack`                                                                                                                    |
 | `horizontalWheel`    | `boolean \| undefined`                                                   | `false`; via `GOG_CONFIG.scroll.horizontalWheel`                                                                                                             |
 
+**`fill`** (`boolean`, `false`, since 21.23.0) gives the content the viewport's height, so that a child with `height: 100%`
+fills it; taller content still scrolls. Without it a percentage has nothing to be a part of.
+
 **`horizontalWheel` turns a vertical wheel into horizontal scrolling** (21.9.0), for the case a
 consumer hits first: hover a horizontal-only row, turn the wheel, and the _page_ moves. That is
 the browser's own behaviour and the component deliberately did nothing about it until now.
@@ -4314,7 +4317,8 @@ Since 21.21.0. Two panes or more, with handles between them that the reader drag
   without one is as tall as its panes.
 - **`(sizesChange)` fires once per drag, at its end**, and after each key. Nothing is stored for you: save it
   and bind it back.
-- A handle moves the edge between its two neighbours only. A pane scrolls by itself; put a splitter in a pane
+- A handle moves the edge between its two neighbours only. A pane scrolls by itself, in a `gog-scroll` since 21.23.0
+  (so a `position: fixed` element inside one is placed by the pane: see README, _Overlays and the viewport_); put a splitter in a pane
   to divide it further.
 - Keys on a handle: the arrows along the splitter, Shift for a larger step, Home and End for the limits,
   Escape to drop a drag. Under RTL they turn round.

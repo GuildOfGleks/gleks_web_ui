@@ -18,7 +18,7 @@
     [attr.aria-label]="isTabStop() && ariaLabel() ? ariaLabel() : null"
     (scroll)="onScroll()"
   >
-    <div #content class="gog-scroll__content">
+    <div #content class="gog-scroll__content" [class.gog-scroll__content--fill]="fill()">
       <ng-content />
     </div>
   </div>

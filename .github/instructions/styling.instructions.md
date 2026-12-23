@@ -137,7 +137,8 @@ scoped theming.
 ## Scrollable content
 
 Wherever a component's own markup would otherwise need a raw `overflow-x`/`overflow-y:
-auto|scroll`, wrap that content in `<gog-scroll>` instead. A native scrollbar can't be
+auto|scroll`, wrap that content in `<gog-scroll>` instead
+(`npm run check:native-scroll` fails on one). A native scrollbar can't be
 themed (no `--gog-*` tokens reach it), doesn't auto-fade like the rest of this library's
 overlay chrome, and would be the one un-restyleable strip of browser chrome inside an
 otherwise fully themeable component. `gog-dialog`'s body, `gog-select`'s and

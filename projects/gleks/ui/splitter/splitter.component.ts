@@ -18,6 +18,7 @@ import {
   nextGogControlId,
   resolveCssLengthPx,
 } from '@guildofgleks/ui/shared';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 
 import { type MeasuredPane, moveHandle, shareOut } from './splitter-sizes';
 
@@ -28,6 +29,7 @@ const LARGE_STEP = 50;
 /** One part of a `gog-splitter`. It scrolls by itself when its content does not fit. */
 @Component({
   selector: 'gog-splitter-pane',
+  imports: [GogScrollComponent],
   templateUrl: './splitter-pane.component.html',
   styleUrl: './splitter-pane.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
