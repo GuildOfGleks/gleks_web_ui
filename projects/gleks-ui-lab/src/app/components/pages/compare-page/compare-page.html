@@ -3,19 +3,18 @@
     <p class="compare-page__eyebrow">guildofgleks/ui vs. Angular Material vs. PrimeNG</p>
     <h1 class="compare-page__title font-heading">Why Guild of Gleks UI?</h1>
     <p class="compare-page__lead">
-      Three libraries, three different bets. Here's the short version — every number below, plus the
-      exact commands used to produce it, lives in the
+      Three libraries for Angular 21, and what each is better at. Every number here, with the
+      commands that produced it, is in the
       <a routerLink="/general/compare-full">full technical comparison</a>.
     </p>
   </header>
 
   <div class="card-grid">
     <article class="compare-card compare-card--wide">
-      <h2 class="compare-card__title font-heading">Where every byte counts</h2>
+      <h2 class="compare-card__title font-heading">What it adds to your app</h2>
       <p class="compare-card__lead">
-        Bundle weight isn't an abstract concern — it's load time on a slow connection, it's your
-        Lighthouse score, it's the size budget your team argues about every sprint. Measured from
-        each library's real published npm package, minified and gzipped:
+        One page with a button, a select, a table and a dialog, built by the Angular CLI for
+        production. JavaScript and CSS, gzipped, without Angular itself:
       </p>
 
       <div class="bundle-chart">
@@ -42,17 +41,18 @@
       </div>
 
       <p class="compare-card__callout">
-        The same four components weigh <strong>148.0 KB</strong> gzipped here: a little less than in
-        Angular Material, and under half of PrimeNG. More than half of it is the table, which
-        filters, groups, resizes and nests its rows; Material's does none of that.
+        <strong>Material is the lightest, by about 10%.</strong> This library has less JavaScript
+        and more CSS: the variables of all 60 components come in one file, once. PrimeNG is 1.7
+        times heavier than this library.
       </p>
       <p class="compare-card__footnote">
-        Every bar is Button + Select + Dialog + Table, bundled one by one and added up: Material
-        22.3.4, PrimeNG 21.1.10 (its latest for Angular 21), measured in December 2026. The whole of
-        this library, 60 components and three directives, is 325.2 KB; the other two publish no
-        combined bundle to set beside it. See the
-        <a routerLink="/general/compare-full">full comparison</a> for the methodology and the raw
-        per-component numbers.
+        Measured on 2026-12-23: Material 21.2.14, PrimeNG 21.1.10 and this library 21.23.0, the
+        latest of each for Angular 21. The table here has filters, resizing and nested rows built
+        in, and Material's does not, so the pages look alike and do not do the same. See
+        <a routerLink="/general/compare-full" fragment="bundle-weight-measured"
+          >the full comparison</a
+        >
+        for each component by itself.
       </p>
     </article>
 
@@ -87,18 +87,22 @@
     </article>
 
     <article class="compare-card">
-      <h2 class="compare-card__title font-heading">Not trying to win every category</h2>
+      <h2 class="compare-card__title font-heading">Less to write</h2>
       <p class="compare-card__lead">
-        Guild of Gleks UI isn't trying to fix everything wrong with Angular UI libraries, replace
-        Material or PrimeNG outright, or out-feature either one. It doesn't have a text editor, an
-        org chart or an editable table, and it isn't pretending to.
+        That page takes 8 lines of template here, 25 in Material and 18 in PrimeNG. A select takes
+        your array as it is, a table column is one tag, and sorting is one word on it.
       </p>
       <p class="compare-card__lead">
-        Its actual claims are narrower and, hopefully, more honest: a lighter path to a finished UI
-        than either alternative, with nothing else to install, and each route of your app loading
-        only the components it uses. Component breadth and ecosystem maturity are deliberate
-        tradeoffs here, not oversights.
+        It is not better at everything. It is younger than both and has fewer users. It has no text
+        editor, no org chart, and no table that is edited in place.
       </p>
+      <a
+        class="compare-card__link"
+        routerLink="/general/compare-full"
+        fragment="the-same-page-in-code"
+      >
+        See the same page in all three →
+      </a>
       <a
         class="compare-card__link"
         routerLink="/general/compare-full"
@@ -121,14 +125,11 @@
         <code>primeng</code> and <code>primeng-dark</code> — Material Design 3 and PrimeNG Aura,
         including their shape and density, not just their colours.
         <strong>Switch this site to one of them from the palette icon in the header</strong> and
-        read the rest of the docs in it: every component on every page follows, and nothing about
-        this page is doing the work.
+        read the rest of the docs in it: every component on every page follows.
       </p>
       <p class="compare-card__lead">
-        That is the theming claim made literal rather than argued. A preset here is one CSS file of
-        palette and character tokens — no Sass compilation, no JS preset engine, no build step —
-        which is also why imitating a design system that is not yours takes an afternoon rather than
-        a fork.
+        A preset is one CSS file of colours, shapes and spacing, with no Sass to compile and no
+        preset in JavaScript.
       </p>
       <a class="compare-card__link" routerLink="/general/theming" fragment="ready-made-presets">
         All ten presets →
@@ -137,27 +138,20 @@
     <article class="compare-card">
       <h2 class="compare-card__title font-heading">How old a browser do you need?</h2>
       <p class="compare-card__lead">
-        All three currently track Angular's own
-        <a href="https://angular.dev/reference/versions" target="_blank" rel="noopener"
-          >"Baseline" browser policy</a
-        >
-        for whichever Angular major they require — recent evergreen Chrome, Edge, Firefox and
-        Safari, not a fixed old version. None of the three libraries layers its own separate browser
-        floor on top of that.
+        The one Angular 21 needs, with any of the three: Chrome 111, Firefox 112, Safari 16.4 or
+        later. <a routerLink="/general/faq">The FAQ</a> says what looks simpler here in the oldest
+        of them.
       </p>
       <p class="compare-card__lead">
-        If you're stuck supporting genuinely old hardware — Chrome 109-class machines are still
-        common on corporate fleets — pinning an older release of Material or PrimeNG, built against
-        an older Angular major, reaches back much further than this library can today. Guild of
-        Gleks UI only has recent-Angular releases so far, so that fallback doesn't exist here yet.
+        For an older browser you need an older Angular. Material and PrimeNG have versions for it.
+        This library starts at Angular 21.2.
       </p>
     </article>
   </div>
 
   <footer class="compare-page__footer">
     <p class="compare-page__footer-text">
-      Want the receipts? Every figure on this page — plus dependency counts, deprecated-API counts,
-      and the exact commands used to produce them — is in the
+      Every figure on this page, with its command and what it leaves out, is in the
     </p>
     <a class="compare-page__footer-link" routerLink="/general/compare-full"
       >Full Technical Comparison →</a

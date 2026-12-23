@@ -81,8 +81,8 @@ Angular version, upgrade first — there's no compatibility build.
 No. The only runtime dependency is \`tslib\`, the standard helper library almost every compiled
 TypeScript package ships. Overlay positioning, focus trapping and roving-focus keyboard
 navigation are all implemented directly in the library rather than pulled in from CDK — see
-[the full technical comparison](/general/compare-full) for exactly what that saves in bundle
-weight.
+[the full technical comparison](/general/compare-full#dependency-depth) for what each library adds to
+\`node_modules\`.
 `,
     ),
     item(
@@ -102,8 +102,8 @@ scheduler, the Gantt and the chart are only on their own paths: \`/table\`, \`/d
 fetched the first time you name one of them.
 
 Measured on a fresh app with one button on the first page and the table, datepicker, calendar and
-dialog behind a lazy route: 77.0 kB initial and 48.1 kB lazy, against 89.0 and 17.0 kB on 21.14.0.
-[The full comparison](/general/compare-full#code-splitting) says what is still eager.
+dialog behind a lazy route: 78.3 kB of JavaScript at first and 51.9 kB with the route.
+[The full comparison](/general/compare-full#code-splitting) says what stays on the first page.
 `,
     ),
     item(
@@ -280,14 +280,10 @@ own custom CSS can use to follow the same rule.
     item(
       'How much does it add to my bundle?',
       `
-The whole library — 60 components plus the \`gogTooltip\`, \`gogRipple\` and \`gogMask\`
-directives — is **325.2 KB gzipped** of JavaScript, plus a 43.7 KB gzipped stylesheet that
-carries every theming token. An app using a handful
-of components pays a fraction of the first number, since the rest is tree-shaken; the stylesheet
-is loaded whole either way. For a like-for-like figure, button, select, dialog and table gzip to
-**148.0 KB** here, more than half of it the table, 152.7 KB in Angular Material 22.3.4 and 323.7 KB in PrimeNG 21.1.10, its latest for
-Angular 21 — all measured on 2026-12-22 and 23, with the commands to re-measure them on the
-[full technical comparison](/general/compare-full).
+A page with a button, a select, a table and a dialog gets **108.7 KB gzipped** from this library: 88.9 KB of JavaScript, and a
+stylesheet of 19.8 KB that is the same however many components you use. The same page takes 98.0 KB with Angular Material
+and 183.1 KB with PrimeNG, each in its latest version for Angular 21. The [full comparison](/general/compare-full) has the code,
+the commands and what the numbers leave out. An app loads only the components it uses; all 60 together are 325.2 KB.
 `,
     ),
     item(

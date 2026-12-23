@@ -21,25 +21,15 @@
       identical results, pick whichever your project already uses — and leave that one step to you.
     </p>
     <p class="doc-section__intro">
-      Nothing else is automated in any of the three. Importing components where you use them, and
-      placing <code>&lt;gog-dynamic-dialog /&gt;</code> and
-      <code>&lt;gog-toast-container /&gt;</code>, stay manual on purpose: a schematic cannot know
-      which components you want or where those hosts belong in your layout.
+      <strong>It needs Angular 21.2 or 22</strong>, and adds no other package: its one dependency is
+      <code>tslib</code>, which Angular has already.
     </p>
     <p class="doc-section__intro">
-      <strong>Runs on Angular 21.2 and 22.</strong> The peer dependencies are
-      <code>&#64;angular/core</code>, <code>common</code>, <code>forms</code> and
-      <code>platform-browser</code> at <code>^21.2.0 || ^22.0.0</code>
-      <app-since version="21.5.0" /> — npm installs nothing else, since the library's only runtime
-      dependency is <code>tslib</code>. There is no build for older Angular majors and no
-      <code>&#64;angular/cdk</code> anywhere in the tree.
-    </p>
-    <p class="doc-section__intro">
-      One package covers both majors: the library ships partial-compiled (Ivy partial mode), which
-      is forward-compatible with the next major without a rebuild. Before 21.5.0 the peer range was
-      <code>^21.2.0</code> alone, which blocked installation into an Angular 22 app that otherwise
-      built and ran fine — if you reached for an <code>overrides</code> or
-      <code>resolutions</code> entry to work around that, you can delete it.
+      Your app is on PrimeNG? Install it the same way, beside PrimeNG, and see
+      <a routerLink="/general/getting-started" fragment="coming-from-primeng"
+        >Coming from PrimeNG</a
+      >
+      below.
     </p>
   </section>
 
@@ -61,12 +51,6 @@
       uses, but it downloads three families from Google Fonts — a decision a component library
       shouldn't make for you, so it is a separate import. Components inherit whatever typography
       your app already has.
-    </p>
-    <p class="doc-section__intro">
-      The short <code>@guildofgleks/ui/styles/…</code> path arrived in
-      <app-since version="21.3.2" inline /> and is the only one now: the longer
-      <code>@guildofgleks/ui/src/styles/…</code> was removed in <strong>21.5.0</strong>. If an
-      <code>angular.json</code> still names it, drop the <code>src/</code> segment.
     </p>
   </section>
 
@@ -108,10 +92,17 @@
       <code>/datepicker</code> (with the calendar), <code>/dialog</code>, <code>/drawer</code>,
       <code>/scheduler</code>, <code>/gantt</code> and <code>/chart</code>.
     </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="dialogs-and-toasts" class="doc-section__title font-heading">
+      Place the dialogs and toasts
+    </h2>
     <p class="doc-section__intro">
-      Moving an app from PrimeNG? <a routerLink="/general/migrate-primeng">A schematic</a> converts
-      most of the templates.
+      If you use dialogs, drawers or toasts, put these two tags in your root component, once.
+      Without them nothing appears when one is opened.
     </p>
+    <app-markdown [markdown]="hostsSnippet" />
   </section>
 
   <section class="doc-section">
@@ -143,6 +134,43 @@
     <p class="doc-section__intro">
       A component's own input always wins over this. See
       <a routerLink="/general/global-config">Global Configuration</a> for the full list of keys.
+    </p>
+  </section>
+
+  <section class="doc-section">
+    <h2 id="coming-from-primeng" class="doc-section__title font-heading">
+      Coming from PrimeNG <span class="doc-section__optional">(optional)</span>
+    </h2>
+    <p class="doc-section__intro">
+      You do not have to rewrite the app. A schematic in the package
+      <app-since version="21.21.0" /> turns PrimeNG components in your templates into this library's
+      and changes the imports with them. What it cannot convert stays PrimeNG and keeps working,
+      since <strong>both libraries run in one app</strong>. So you can go a folder at a time. It
+      needs PrimeNG 21 and a clean working tree in git.
+    </p>
+    <app-markdown [markdown]="migrateSnippet" />
+    <ul class="doc-section__intro">
+      <li>
+        <strong>What is left for you</strong> is marked <code>TODO(gog-migrate)</code> in the
+        templates and listed in <code>gog-migration-report.md</code>. Menus from a
+        <code>MenuItem[]</code>, trees and charts are converted by hand.
+      </li>
+      <li>
+        <strong>Messages, confirmations and dialogs from code</strong> keep PrimeNG's calls, now
+        from <code>&#64;guildofgleks/ui/primeng-compat</code>. They move in a run over the whole
+        app, with no <code>--path</code>.
+      </li>
+      <li>
+        <strong>The look can stay</strong>: the <code>primeng</code> and
+        <code>primeng-dark</code> presets have the shapes and colours of Aura. Your own rules on
+        <code>.p-*</code> classes are listed in the report and not changed.
+      </li>
+    </ul>
+    <p class="doc-section__intro">
+      On a real app of 355 templates it converted about 4100 elements and left about 460 places to a
+      person. <a routerLink="/general/migrate-primeng">The PrimeNG Migration</a> goes through it
+      step by step, and <a routerLink="/general/primeng">Coming from PrimeNG</a> says what each
+      component, service and style is here.
     </p>
   </section>
 

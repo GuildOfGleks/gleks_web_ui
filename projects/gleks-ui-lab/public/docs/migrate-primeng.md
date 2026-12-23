@@ -72,6 +72,8 @@ What differs from PrimeNG:
 - **`p-tree`, `p-treetable`, `p-galleria` and `p-image`** have counterparts, but not one to one.
 - **A table is converted whole or not at all.** One with spanning cells or editing in place is left, with the
   reason.
+- **A frozen column** <span class="since" title="Added in 21.23.0">21.23.0</span> is converted from `pFrozenColumn` to `frozen`. Here it stands at the edge of
+  the table, so one that would move there gets a `TODO`.
 - **A pick list** is converted with a `TODO`: its two lists are one here.
 - **Stylesheets are not changed.** The report lists the ones that name `.p-*`, and
   [Coming from PrimeNG](/general/primeng#stylesheets) says which token does the same.

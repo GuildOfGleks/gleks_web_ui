@@ -13,7 +13,7 @@ const NEXT_LINKS: readonly NextLink[] = [
   {
     title: 'Components',
     text: 'The full catalogue, with every input, output and variant a component supports.',
-    path: '/components/button',
+    path: '/components',
   },
   {
     title: 'Theming',
@@ -24,6 +24,11 @@ const NEXT_LINKS: readonly NextLink[] = [
     title: 'Global Configuration',
     text: 'Everything you can set once, app-wide, instead of per instance.',
     path: '/general/global-config',
+  },
+  {
+    title: 'The PrimeNG Migration',
+    text: 'The schematic, its options and its report, and what is left to do by hand.',
+    path: '/general/migrate-primeng',
   },
 ];
 
@@ -97,6 +102,39 @@ export class GettingStartedPage {
     'provideGogConfig({',
     "  theme: { storageKey: 'app-theme', followSystem: true },",
     '});',
+    '```',
+  ].join('\n');
+
+  protected readonly hostsSnippet = [
+    '```typescript',
+    "import { Component } from '@angular/core';",
+    "import { RouterOutlet } from '@angular/router';",
+    "import { GogToastContainerComponent } from '@guildofgleks/ui';",
+    "import { GogDynamicDialogComponent } from '@guildofgleks/ui/dialog';",
+    '',
+    '@Component({',
+    "  selector: 'app-root',",
+    '  imports: [RouterOutlet, GogDynamicDialogComponent, GogToastContainerComponent],',
+    '  template: `',
+    '    <router-outlet />',
+    '    <gog-dynamic-dialog />',
+    '    <gog-toast-container />',
+    '  `,',
+    '})',
+    'export class App {}',
+    '```',
+  ].join('\n');
+
+  protected readonly migrateSnippet = [
+    '```bash',
+    '# Shows what would change, and changes nothing.',
+    'ng g @guildofgleks/ui:migrate-primeng --dry-run',
+    '',
+    '# One folder.',
+    'ng g @guildofgleks/ui:migrate-primeng --path=src/app/orders',
+    '',
+    '# The whole app, with the message, confirmation and dialog services.',
+    'ng g @guildofgleks/ui:migrate-primeng',
     '```',
   ].join('\n');
 

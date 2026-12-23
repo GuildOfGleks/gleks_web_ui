@@ -9,30 +9,28 @@ interface BundleBar {
   readonly emphasis: boolean;
 }
 
-// Measured 2026-12-22, and this library on 2026-12-23: @guildofgleks/ui@21.23.0, @angular/material@22.3.4 (+cdk), and
-// primeng@21.1.10, the latest for Angular 21 and the last line under MIT.
-// `percent` is each bar's share of the largest one (PrimeNG) — keep the three in
-// step when the numbers are refreshed, and keep them equal to the figures in
-// `public/docs/compare-full.md`, which is where the commands that produced them live.
+// Measured 2026-12-23, all three for Angular 21: @guildofgleks/ui@21.23.0, @angular/material@21.2.14 and primeng@21.1.10.
+// JavaScript and stylesheet together, in a CLI build. `percent` is each bar's share of the largest one (PrimeNG). Keep the
+// figures equal to those in `public/docs/compare-full.md`, which has the commands that produced them.
 const BUNDLE_BARS: readonly BundleBar[] = [
   {
-    label: 'Guild of Gleks UI',
-    detail: 'Button + Select + Dialog + Table only',
-    value: '148.0 KB',
-    percent: 46,
-    emphasis: true,
-  },
-  {
     label: 'Angular Material',
-    detail: 'Button + Select + Dialog + Table only',
-    value: '152.7 KB',
-    percent: 47,
+    detail: '96.8 KB of JavaScript, 1.2 KB of CSS',
+    value: '98.0 KB',
+    percent: 54,
     emphasis: false,
   },
   {
+    label: 'Guild of Gleks UI',
+    detail: '88.9 KB of JavaScript, 19.8 KB of CSS',
+    value: '108.7 KB',
+    percent: 59,
+    emphasis: true,
+  },
+  {
     label: 'PrimeNG',
-    detail: 'Button + Select + Dialog + Table only',
-    value: '323.7 KB',
+    detail: 'its CSS is in the JavaScript',
+    value: '183.1 KB',
     percent: 100,
     emphasis: false,
   },
@@ -46,21 +44,27 @@ interface SpecRow {
 }
 
 const SPEC_ROWS: readonly SpecRow[] = [
-  { label: 'Components & directives', gleks: '63', material: '~35', primeng: '90+' },
+  {
+    label: 'Template of the page above',
+    gleks: '8 lines',
+    material: '25 lines',
+    primeng: '18 lines',
+  },
+  { label: 'Components', gleks: '60', material: '~35', primeng: '90+' },
+  { label: 'Packages it adds', gleks: 'none', material: '3', primeng: '8' },
   {
     label: 'Theming',
-    gleks: 'Plain CSS variables',
-    material: 'Sass mixins / M3 tokens',
-    primeng: 'JS preset system',
+    gleks: 'CSS variables',
+    material: 'Sass, or a ready CSS file',
+    primeng: 'A preset in JavaScript',
   },
   {
-    // Package counts are what `npm ls --all` adds on top of Angular itself — see the
-    // "Dependency depth" section of the full comparison for the exact command and trees.
-    label: 'Setup',
-    gleks: 'npm install, import, done',
-    material: '+ @angular/cdk, theme mixins',
-    primeng: '+ 8 packages incl. CDK, a preset',
+    label: 'Table',
+    gleks: 'Sorting, filters, pages, resizing, frozen columns, nested rows',
+    material: 'Sorting and pages as separate directives, frozen columns',
+    primeng: 'All of these, editing and export',
   },
+  { label: 'Test harnesses', gleks: 'No', material: 'Yes', primeng: 'No' },
 ];
 
 interface GuidanceCard {
@@ -71,15 +75,15 @@ interface GuidanceCard {
 const GUIDANCE: readonly GuidanceCard[] = [
   {
     library: 'Guild of Gleks UI',
-    text: 'You want to ship fast, keep the bundle small, and restyle a component by setting a CSS variable — not by learning a theming API first.',
+    text: 'You want to write little, restyle with CSS variables, and have more ready than Material does: a scheduler, a Gantt, charts, a file upload, a table with filters.',
   },
   {
     library: 'Angular Material',
-    text: "You want Google's own design language and a decade of production hardening, and don't mind pulling in the CDK to get there.",
+    text: "You want Google's design, the smallest bundle, test harnesses, and a library with ten years of production behind it.",
   },
   {
     library: 'PrimeNG',
-    text: "Your product needs something this library — or Material — simply doesn't have: editing in a table, a text editor, org charts, or one of dozens of specialized widgets.",
+    text: 'You need what the other two do not have: a text editor, an org chart, a table that is edited in place or exported.',
   },
 ];
 
