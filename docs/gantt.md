@@ -1,0 +1,186 @@
+# `gog-gantt` — a plan of work, drawn along the days
+
+Target: 21.23.0. The filename carries no version on purpose. The API and
+the version were approved by the owner on 2026-12-23.
+
+Asked for by the owner on 2026-12-23, for two apps: one with tens of tasks and no links between them, one with
+hundreds, with links. Both need columns on the left (assignee, dates, status) and editing with the mouse, which
+**the server confirms**. Purely additive, in an entry point of its own: `@guildofgleks/ui/gantt`.
+
+---
+
+## The question this plan exists to answer
+
+**Where does the chart end and the plan begin?** A Gantt product schedules: it moves what depends on a moved
+task, finds the critical path, levels people. This one does none of that. The front end displays and offers the
+tool; the server decides (the owner's rule, 2026-12-22, from `docs/scheduler.md`). So the chart draws what it was
+given, says what the reader asked to change, shows that it is waiting, and draws the answer.
+
+## What a real one taught
+
+One of the two apps has a read-only Gantt on a general charting library. What it had to do by hand is
+what this component should own:
+
+- **The tasks are a flat list with a parent's id**, not nested. So is nearly every table of tasks.
+- **The finish date is the last day of the work**, inclusive, with no hours: `2026-12-25` ends on the evening of the 25th.
+- **A date with no time is a day, not an instant.** `new Date('2026-12-25')` is the 24th west of Greenwich.
+- **Tasks with no dates were given invented ones**, so a reader could not tell them from planned ones.
+- **Colours come from the server**, a hex per status, sometimes too dark or too pale to read text on.
+- **The whole chart was rebuilt on every change**, then its zoom put back by a timer.
+- **The list on the left was one label**, with the assignee and the status only in a tooltip.
+
+---
+
+## What it is
+
+```html
+<gog-gantt
+  ariaLabel="Project plan"
+  [tasks]="tasks()"
+  taskKey="taskId"
+  taskParent="parentTaskId"
+  taskTitle="name"
+  taskStart="startDate"
+  taskEnd="finishDate"
+  taskProgress="progressPct"
+  taskColor="statusColor"
+  [links]="relations()"
+  linkFrom="sourceTaskId"
+  linkTo="targetTaskId"
+  [(zoom)]="zoom"
+  [readonly]="false"
+  [saveChange]="save"
+  (gogTaskClick)="open($event)"
+>
+  <gog-gantt-column field="leadName" header="Assignee" width="10rem" />
+  <gog-gantt-column field="statusName" header="Status" width="8rem">
+    <ng-template gogGanttCell let-task><gog-tag>{{ task.statusName }}</gog-tag></ng-template>
+  </gog-gantt-column>
+</gog-gantt>
+```
+
+### Tasks
+
+| Input           | Type                                                                  | Default       | Notes                                                                          |
+| --------------- | --------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------ |
+| `tasks`         | `readonly T[]`                                                        | `[]`          | Flat, siblings in the order given. Never sorted, never changed.                |
+| `taskKey`       | `GogOptionAccessor<T, unknown>`                                       | `'id'`        | Unique. What `taskParent`, the links and `expanded` hold.                      |
+| `taskParent`    | `GogOptionAccessor<T, unknown>`                                       | `'parent'`    | The parent's key. A key that is not in `tasks`, or a circle: drawn at the top. |
+| `taskTitle`     | `GogOptionAccessor<T, string \| null \| undefined>`                   | `'title'`     | The first column, with the tree's arrow.                                       |
+| `taskStart`     | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>` | `'start'`     | The first day.                                                                 |
+| `taskEnd`       | same                                                                  | `'end'`       | **The last day, included.**                                                    |
+| `taskProgress`  | `GogOptionAccessor<T, number \| null \| undefined>`                   | `'progress'`  | 0 to 100. None: no filled part.                                                |
+| `taskMilestone` | `GogOptionAccessor<T, boolean \| null \| undefined>`                  | `'milestone'` | A diamond on its day.                                                          |
+| `taskVariant`   | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`              | `'variant'`   | The bar's colour, the theme's own.                                             |
+| `taskColor`     | `GogOptionAccessor<T, string \| null \| undefined> \| null`           | `null`        | A CSS colour from the server, over `taskVariant`.                              |
+| `taskReadonly`  | `GogOptionAccessor<T, boolean \| null \| undefined>`                  | `'readonly'`  | This one cannot be changed while the rest can.                                 |
+
+### Links
+
+| Input      | Type                                                          | Default  | Notes                                                                           |
+| ---------- | ------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------- |
+| `links`    | `readonly L[]`                                                | `[]`     | One to a hidden or missing task is not drawn.                                   |
+| `linkFrom` | `GogOptionAccessor<L, unknown>`                               | `'from'` | The key of the task that goes first.                                            |
+| `linkTo`   | `GogOptionAccessor<L, unknown>`                               | `'to'`   |                                                                                 |
+| `linkType` | `GogOptionAccessor<L, GogGanttLinkType \| null \| undefined>` | `'type'` | `'FS'` (default), `'SS'`, `'FF'`, `'SF'`. A function maps a server's own words. |
+
+### The rest
+
+| Input                                  | Type                                                                | Default  | Notes                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `zoom`                                 | `GogGanttZoom`, **model**                                           | `'week'` | `'day'`, `'week'`, `'month'`, `'quarter'`, `'fit'`: the whole plan in the width there is. |
+| `zooms`                                | `readonly GogGanttZoom[]`                                           | all five | The toolbar's switch; one or none hides it.                                               |
+| `expanded`                             | `readonly unknown[] \| null`, **model**                             | `null`   | Keys of the open tasks; `null` is all of them.                                            |
+| `hiddenDays`                           | `readonly number[]`                                                 | `[]`     | As on `gog-scheduler`, but shaded, not left out: a bar's length stays true.               |
+| `readonly`                             | `boolean`                                                           | `true`   |                                                                                           |
+| `canPlace`                             | `((place: GogGanttPlace<T>) => boolean) \| null`                    | `null`   | As on `gog-scheduler`: refuses as the pointer moves.                                      |
+| `saveChange`                           | `((change: GogGanttChange<T, L>) => Promise \| Observable) \| null` | `null`   | See _The server confirms_.                                                                |
+| `loading`                              | `boolean`                                                           | `false`  |                                                                                           |
+| `size`                                 | `GogSize`                                                           | `'md'`   |                                                                                           |
+| `locale`, `timeZone`, `firstDayOfWeek` | as on `gog-scheduler`                                               | the same | Via `GOG_CONFIG.datepicker`.                                                              |
+| `ariaLabel`                            | `string`                                                            | `''`     | Needs one; a dev-mode warning without.                                                    |
+
+Outputs: `gogTaskClick` (the task), `gogLinkClick` (the link), `gogSaveError` (`{ change, error }`).
+
+`gog-gantt-column`: `field`, `header`, `width`, `align`, and a `gogGanttCell` template. Slots on the
+chart: `gogGanttBar` (what stands in a bar) and `gogGanttTooltip` (what a pointer or focus on a bar shows).
+
+## The server confirms
+
+`saveChange` is a function that returns a promise or an observable, as `loadChildren` is on `gog-tree`.
+
+```ts
+save = (change: GogGanttChange<Task, Relation>) =>
+  this.api.apply(change).pipe(tap((tasks) => this.tasks.set(tasks)));
+```
+
+1. The reader lets go. The bar **stays where it was dropped**, drawn as waiting, and that task takes no other change.
+2. It succeeds: the wait ends and the chart draws `tasks`, **whatever the server made of it**. It may have moved
+   ten other tasks, or put this one a day later.
+3. It fails: the bar goes back, the refusal is announced, and `gogSaveError` hands the error to the app's toast.
+
+An output alone cannot do this. The bar would jump back on release and forward again on the answer, or every
+app would write the waiting and the undoing itself, each its own way.
+
+`GogGanttChange<T, L>` is one of:
+
+- `{ change: 'move' | 'resize', task, start, end, previousStart, previousEnd }`
+- `{ change: 'progress', task, progress, previousProgress }`
+- `{ change: 'link', from, to, type }` and `{ change: 'unlink', link }`
+
+## Decisions
+
+- **Whole days only.** Hours along an axis are `gog-scheduler`'s timeline view. This is what lets the end be the
+  last day, as people say it, where the scheduler's is exclusive. `AGENTS.md` says so in both places.
+- **`YYYY-MM-DD` is read as that day in every time zone.** A `Date`, a number or a string with an hour is an instant, read on
+  `timeZone`'s clock. Out go `Date`s at the start of the day there, as from `gog-datepicker`.
+- **A flat list only**, with no nested form. Links are by key as well, and two shapes would double every rule.
+- **A task with no dates has a row and no bar**, and says so to a screen reader. One date of two: a one-day bar.
+  Nothing is invented.
+- **A parent with no dates of its own spans its children**, and is drawn as a bracket. That is drawing, not
+  scheduling: it is never reported as a change. A parent that has dates is drawn by them, even if a child sticks out.
+- **A parent is not dragged** unless it has dates of its own.
+- **Text never stands on a server's colour.** The title is in the list; a bar's text goes beside it. The bar is edged in
+  `--gog-control-boundary-color`, so a pale one is still seen, as `gog-timeline`'s marks are.
+- **Everything has a fixed row height**, a cell's text on one line with an ellipsis. It is what keeps the two halves level, and what
+  windowing needs.
+- **Columns of its own, not `gog-column`**: that one brings sorting, filters and the table's bundle.
+- **The critical path is a colour.** The server marks the tasks; `taskVariant` draws them.
+
+## Editing
+
+With the mouse or a pen: drag a bar to move it, its ends to stretch it, the handle under it for its progress, and from the
+dot at an end to another bar for a link. Every one of them is also in a `gog-context-menu`, which is what the
+keyboard and touch use, as in the scheduler. Escape drops a drag. A refused place is outlined.
+
+## Accessibility
+
+The list is a `treegrid`: ↑/↓ between tasks, ←/→ to close and open, Home/End. A bar is a button in its row, named in full: "Design, December 21 to 25,
+2026, 40% done, waits for Survey". The links are said in the names of the tasks they join, and the drawn lines
+are `aria-hidden`. The title column stays in sight when the days scroll.
+
+## What it is not
+
+- **Not a scheduler of work**: no moving of dependent tasks, no critical path, no levelling, no working-time arithmetic.
+- **No baselines, no several bars in a row, no reordering of rows.** Each is a request to wait for.
+- **No export.** An image or a PDF is the server's, or the browser's print.
+- **No legend and no totals.** They are the app's words; `gog-tag` and `gog-badge` draw them, and the showcase shows it.
+
+---
+
+## Iterations
+
+| #   | What                                                                                                                                                           | Status |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots |        |
+| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    |        |
+| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          |        |
+| 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   |        |
+
+Iteration 1 is enough for an app that only shows a plan, and each later one leaves the earlier ones as they were.
+
+## The gates
+
+- `check:contrast` gets the bar's edge, the progress on its bar in every severity, the lines and "today".
+- A new entry point triggers **`npm run check:install`**, with a page in its `SMOKE` table: a heavy one, like the scheduler.
+- A DOM budget, measured in iteration 1: weekends and grid lines are one background, not a cell per task and day.
