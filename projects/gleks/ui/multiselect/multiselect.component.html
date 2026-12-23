@@ -134,17 +134,7 @@
       needed here.
     -->
     @if (resolvedFilter() && resolvedFilterPosition() === 'top') {
-      <div class="gog-ms__filter gog-ms__filter--top">
-        <input
-          type="text"
-          class="gog-ms__filter-input"
-          [placeholder]="resolvedFilterPlaceholder()"
-          [value]="filterQuery()"
-          (input)="onFilterInput($event)"
-          (click)="$event.stopPropagation()"
-          (keydown.escape)="onEscapeKeydown($event, true)"
-        />
-      </div>
+      <ng-container [ngTemplateOutlet]="filterTpl" />
     }
     <gog-scroll
       size="thin"
@@ -210,17 +200,7 @@
       </div>
     </gog-scroll>
     @if (resolvedFilter() && resolvedFilterPosition() === 'bottom') {
-      <div class="gog-ms__filter gog-ms__filter--bottom">
-        <input
-          type="text"
-          class="gog-ms__filter-input"
-          [placeholder]="resolvedFilterPlaceholder()"
-          [value]="filterQuery()"
-          (input)="onFilterInput($event)"
-          (click)="$event.stopPropagation()"
-          (keydown.escape)="onEscapeKeydown($event, true)"
-        />
-      </div>
+      <ng-container [ngTemplateOutlet]="filterTpl" />
     }
     @if (showControls() && controlsPosition() === 'bottom') {
       <ng-container [ngTemplateOutlet]="controlsRowTpl" />
@@ -246,4 +226,24 @@
       <li>{{ label }}</li>
     }
   </ul>
+</ng-template>
+
+<ng-template #filterTpl>
+  <div class="gog-ms__filter" [class]="'gog-ms__filter--' + resolvedFilterPosition()">
+    <input
+      type="text"
+      class="gog-ms__filter-input"
+      [placeholder]="resolvedFilterPlaceholder()"
+      [value]="filterQuery()"
+      (input)="onFilterInput($event)"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="onEscapeKeydown($event, true)"
+    />
+    @if (filterEndSlot(); as slot) {
+      <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the projected controls take the focus; this only hears their Escape -->
+      <div class="gog-ms__filter-end" (keydown.escape)="onEscapeKeydown($event, true)">
+        <ng-container [ngTemplateOutlet]="slot.templateRef" />
+      </div>
+    }
+  </div>
 </ng-template>

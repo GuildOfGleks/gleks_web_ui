@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { vi } from 'vitest';
 
 import { GogAlertComponent } from './alert.component';
 import { GOG_CONFIG, type GogAlertLive, type GogSeverity } from '@guildofgleks/ui/shared';
@@ -139,12 +140,13 @@ describe('GogAlertComponent — the announcement', () => {
   @Component({
     imports: [GogAlertComponent],
     template: `<gog-alert [severity]="severity()" [live]="live()" heading="Payment failed">
-      The card issuer declined the charge.
+      {{ text() }}
     </gog-alert>`,
   })
   class Host {
     readonly severity = signal<GogSeverity>('danger');
     readonly live = signal<GogAlertLive | undefined>(undefined);
+    readonly text = signal('The card issuer declined the charge.');
   }
 
   const region = (fixture: ComponentFixture<Host>) =>
@@ -195,6 +197,52 @@ describe('GogAlertComponent — the announcement', () => {
         expected === 'assertive' ? 'alert' : 'status',
       );
     }
+  });
+
+  describe('when the text changes in place', () => {
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] }));
+    afterEach(() => vi.useRealTimers());
+
+    const change = async (fixture: ComponentFixture<Host>, text: string) => {
+      fixture.componentInstance.text.set(text);
+      fixture.detectChanges();
+      await Promise.resolve(); // the observer's turn
+    };
+    const said = (fixture: ComponentFixture<Host>) => {
+      fixture.detectChanges();
+      return region(fixture)?.textContent?.trim();
+    };
+
+    it('announces the new text once it has settled', async () => {
+      const fixture = TestBed.createComponent(Host);
+      fixture.detectChanges();
+
+      await change(fixture, 'Trying again.');
+      expect(said(fixture)).toBe('Payment failed The card issuer declined the charge.');
+      vi.advanceTimersByTime(1500);
+      expect(said(fixture)).toBe('Payment failed Trying again.');
+    });
+
+    it('does not announce a countdown at every tick', async () => {
+      const fixture = TestBed.createComponent(Host);
+      fixture.detectChanges();
+
+      for (const left of [3, 2, 1]) {
+        await change(fixture, `Again in ${left} s.`);
+        vi.advanceTimersByTime(1000);
+        expect(said(fixture)).toContain('declined');
+      }
+      vi.advanceTimersByTime(500);
+      expect(said(fixture)).toBe('Payment failed Again in 1 s.');
+    });
+
+    it('leaves no timer behind', async () => {
+      const fixture = TestBed.createComponent(Host);
+      fixture.detectChanges();
+      await change(fixture, 'Trying again.');
+      fixture.destroy();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 
   it('renders no region at all when live is off', async () => {

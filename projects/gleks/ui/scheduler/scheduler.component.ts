@@ -1708,8 +1708,8 @@ export class GogSchedulerComponent<T = unknown, R = unknown> {
    * happens until the pointer travels `DRAG_THRESHOLD` pixels, so a click stays a click.
    *
    * Touch is left out: a long press is how Android opens the context menu, and a drag on the same
-   * gesture would take it away. The keyboard reaches the same actions through the menu. (iOS
-   * Safari fires no `contextmenu` at all, so there editing has no path yet — `docs/backlog.md`.)
+   * gesture would take it away. The keyboard reaches the same actions through the menu, which
+   * times the press itself where the browser fires no `contextmenu`, as Safari on iOS does not.
    */
   protected onPointerDown(event: PointerEvent): void {
     if (this.isReadonly() || this.loading() || this.pending()) return;

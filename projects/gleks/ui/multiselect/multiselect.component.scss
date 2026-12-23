@@ -457,6 +457,9 @@
 
 /* Filter box — sticky at the top of the panel so it stays reachable while the list scrolls. */
 .gog-ms__filter {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-multiselect-filter-gap);
   position: sticky;
   top: 0;
   z-index: 1;
@@ -464,8 +467,16 @@
   background: var(--gog-multiselect-panel-bg);
 }
 
+.gog-ms__filter-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--gog-multiselect-filter-gap);
+}
+
 .gog-ms__filter-input {
   width: 100%;
+  min-width: 0;
   padding: var(--gog-multiselect-filter-input-padding-y)
     var(--gog-multiselect-filter-input-padding-x);
   font-family: var(--gog-multiselect-font-family);

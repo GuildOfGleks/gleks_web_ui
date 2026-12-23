@@ -1295,6 +1295,7 @@ export type GogTokenName =
   | '--gog-multiselect-filter-border-width'
   | '--gog-multiselect-filter-empty-color'
   | '--gog-multiselect-filter-empty-padding'
+  | '--gog-multiselect-filter-gap'
   | '--gog-multiselect-filter-input-bg'
   | '--gog-multiselect-filter-input-border'
   | '--gog-multiselect-filter-input-color'
@@ -1713,6 +1714,7 @@ export type GogTokenName =
   | '--gog-select-filter-border-width'
   | '--gog-select-filter-empty-color'
   | '--gog-select-filter-empty-padding'
+  | '--gog-select-filter-gap'
   | '--gog-select-filter-input-bg'
   | '--gog-select-filter-input-border'
   | '--gog-select-filter-input-color'
@@ -3894,6 +3896,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-multiselect-filter-border-width',
       '--gog-multiselect-filter-empty-color',
       '--gog-multiselect-filter-empty-padding',
+      '--gog-multiselect-filter-gap',
       '--gog-multiselect-filter-input-bg',
       '--gog-multiselect-filter-input-border',
       '--gog-multiselect-filter-input-color',
@@ -4608,6 +4611,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-select-filter-border-width',
       '--gog-select-filter-empty-color',
       '--gog-select-filter-empty-padding',
+      '--gog-select-filter-gap',
       '--gog-select-filter-input-bg',
       '--gog-select-filter-input-border',
       '--gog-select-filter-input-color',

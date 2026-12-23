@@ -7,6 +7,7 @@ export {
   GogDropdownBase,
   GogDropdownChevronDirective,
   GogDropdownFieldBase,
+  GogDropdownFilterEndDirective,
   GogDropdownOptionDirective,
   GogDropdownValueDirective,
   GogFilterableDropdownBase,

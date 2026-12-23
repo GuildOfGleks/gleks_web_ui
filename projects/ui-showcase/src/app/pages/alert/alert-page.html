@@ -131,13 +131,21 @@
       <code>live="off"</code> for exactly that reason.
     </p>
 
+    <h3>a text that changes in place</h3>
+    <p class="alert-page__note">
+      The new text is announced once it has stood still for a second and a half, so a countdown is
+      heard when it stops and not at every tick.
+    </p>
+    <div class="alert-page__mount">
+      <button type="button" (click)="attempt.set(attempt() + 1)">try again</button>
+      <gog-alert severity="danger">Attempt {{ attempt() }} failed.</gog-alert>
+    </div>
+
     <h3>the copy stays</h3>
     <p class="alert-page__note">
       The hidden copy is not removed after it has been announced, so a screen reader reading down
-      the page meets the message twice: the visible text, then the copy. It is also taken once — if
-      the alert's text changes later, the copy keeps the old text and the change is not announced.
-      Both are filed; until then, an alert whose text changes in place is better rendered again than
-      edited, and one that never needs announcing should be <code>live="off"</code>.
+      the page may meet the message twice: the visible text, then the copy. One that never needs
+      announcing should be <code>live="off"</code>.
     </p>
   </app-doc-section>
 

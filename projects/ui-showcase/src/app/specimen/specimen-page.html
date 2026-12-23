@@ -231,7 +231,7 @@
               </gog-inputfield>
               <gog-select
                 label="Country"
-                [options]="countries"
+                [options]="orderedCountries()"
                 [filter]="true"
                 [size]="size()"
                 [disabled]="disabled()"
@@ -252,6 +252,17 @@
                   let-label="label"
                 >
                   <code class="specimen__code">{{ option.id }}</code> {{ label }}
+                </ng-template>
+                <ng-template gogDropdownFilterEnd>
+                  <gog-button
+                    size="sm"
+                    variant="ghost"
+                    ariaLabel="From Z to A"
+                    [ariaPressed]="reversed()"
+                    (gogClick)="reversed.set(!reversed())"
+                  >
+                    <gog-icon name="sort" />
+                  </gog-button>
                 </ng-template>
                 <ng-template gogDropdownChevron><gog-icon name="chevron-down" /></ng-template>
               </gog-select>
@@ -275,12 +286,24 @@
               />
               <gog-multiselect
                 label="Languages"
-                [options]="languages"
+                [options]="orderedLanguages()"
                 [showControls]="true"
+                filter
                 [size]="size()"
                 [disabled]="disabled()"
                 [(value)]="spoken"
               >
+                <ng-template gogDropdownFilterEnd>
+                  <gog-button
+                    size="sm"
+                    variant="ghost"
+                    ariaLabel="From Z to A"
+                    [ariaPressed]="reversed()"
+                    (gogClick)="reversed.set(!reversed())"
+                  >
+                    <gog-icon name="sort" />
+                  </gog-button>
+                </ng-template>
                 <ng-template gogMultiselectClearIcon><gog-icon name="trash" /></ng-template>
               </gog-multiselect>
               <gog-datepicker

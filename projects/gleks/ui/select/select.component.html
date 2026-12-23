@@ -140,17 +140,7 @@
       needed here.
     -->
     @if (resolvedFilter() && resolvedFilterPosition() === 'top') {
-      <div class="gog-select__filter gog-select__filter--top">
-        <input
-          type="text"
-          class="gog-select__filter-input"
-          [placeholder]="resolvedFilterPlaceholder()"
-          [value]="filterQuery()"
-          (input)="onFilterInput($event)"
-          (click)="$event.stopPropagation()"
-          (keydown.escape)="onEscapeKeydown($event, true)"
-        />
-      </div>
+      <ng-container [ngTemplateOutlet]="filterTpl" />
     }
     <gog-scroll
       size="thin"
@@ -218,16 +208,26 @@
       </div>
     </gog-scroll>
     @if (resolvedFilter() && resolvedFilterPosition() === 'bottom') {
-      <div class="gog-select__filter gog-select__filter--bottom">
-        <input
-          type="text"
-          class="gog-select__filter-input"
-          [placeholder]="resolvedFilterPlaceholder()"
-          [value]="filterQuery()"
-          (input)="onFilterInput($event)"
-          (click)="$event.stopPropagation()"
-          (keydown.escape)="onEscapeKeydown($event, true)"
-        />
+      <ng-container [ngTemplateOutlet]="filterTpl" />
+    }
+  </div>
+</ng-template>
+
+<ng-template #filterTpl>
+  <div class="gog-select__filter" [class]="'gog-select__filter--' + resolvedFilterPosition()">
+    <input
+      type="text"
+      class="gog-select__filter-input"
+      [placeholder]="resolvedFilterPlaceholder()"
+      [value]="filterQuery()"
+      (input)="onFilterInput($event)"
+      (click)="$event.stopPropagation()"
+      (keydown.escape)="onEscapeKeydown($event, true)"
+    />
+    @if (filterEndSlot(); as slot) {
+      <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- the projected controls take the focus; this only hears their Escape -->
+      <div class="gog-select__filter-end" (keydown.escape)="onEscapeKeydown($event, true)">
+        <ng-container [ngTemplateOutlet]="slot.templateRef" />
       </div>
     }
   </div>

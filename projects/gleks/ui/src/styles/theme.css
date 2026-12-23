@@ -1933,6 +1933,7 @@
   --gog-multiselect-controls-padding: var(--gog-space-8) var(--gog-space-12);
   --gog-multiselect-actions-gap: var(--gog-space-8);
   --gog-multiselect-filter-padding: var(--gog-space-8);
+  --gog-multiselect-filter-gap: var(--gog-space-8);
   --gog-multiselect-filter-input-padding-y: var(--gog-space-8);
   --gog-multiselect-filter-input-padding-x: var(--gog-space-8);
   --gog-multiselect-filter-input-bg: var(--gog-background-color);
@@ -2652,6 +2653,7 @@
   --gog-select-panel-max-width: 420px;
   /* Filter box, rendered only when `filter` is on. */
   --gog-select-filter-padding: var(--gog-space-8);
+  --gog-select-filter-gap: var(--gog-space-8);
   --gog-select-filter-input-padding-y: var(--gog-space-8);
   --gog-select-filter-input-padding-x: var(--gog-space-8);
   --gog-select-filter-input-bg: var(--gog-background-color);

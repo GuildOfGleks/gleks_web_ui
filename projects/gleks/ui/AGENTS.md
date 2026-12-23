@@ -1316,7 +1316,8 @@ custom one draws its open state from `open`, the rule `gogAccordionChevron` foll
 `<ng-template gogDropdownOption [gogDropdownOptionTypeOf]="options" let-opt let-selected="selected" let-label="label">`
 (custom option row, on all three — the `TypeOf` binding types `opt`). `gog-select` also takes
 `<ng-template gogDropdownValue [gogDropdownValueTypeOf]="options" let-opt let-label="label">`, since
-21.21.0: what the closed field shows for the chosen option, in place of its label. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
+21.21.0: what the closed field shows for the chosen option, in place of its label. Both take `<ng-template gogDropdownFilterEnd>`,
+since 21.23.0: controls of your own after the search box, shown with `filter` on; a press in it leaves the panel open. Multiselect adds `<ng-template gogMultiselectClearIcon>`.
 
 Outputs, since 21.21.0, on every dropdown field (`gog-tree-select` too): `gogOpened: void` and
 `gogClosed: void`, whatever opened or closed the panel. Load options in `gogOpened` when they are not
@@ -2245,6 +2246,9 @@ The announcement lives in a **separate visually-hidden region**, empty until one
 alert mounts, which is the only way it works: a live region filled in the same pass as its own
 creation announces nothing — the trap `gog-toast-container`'s permanently-mounted regions exist to
 avoid. Do not "simplify" this by putting `aria-live` on the alert itself.
+
+Since 21.23.0 a text that changes while the alert stays is announced again, once it has stood still for a second and a half, so a
+countdown is not read at every tick. Before, the change was not announced; render the alert again there.
 
 `GOG_CONFIG.labels.closeAlert` names the dismiss button.
 

@@ -46,6 +46,7 @@ import {
   GogCollapsibleTriggerDirective,
   type GogDateRange,
   GogDropdownChevronDirective,
+  GogDropdownFilterEndDirective,
   GogDropdownOptionDirective,
   GogDropdownValueDirective,
   GogInputAddonEndDirective,
@@ -248,6 +249,7 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogContextMenuTriggerDirective,
     GogColumnHeaderDirective,
     GogDropdownChevronDirective,
+    GogDropdownFilterEndDirective,
     GogDropdownOptionDirective,
     GogDropdownValueDirective,
     GogInputAddonEndDirective,
@@ -311,6 +313,15 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpecimenPage {
+  /** The order of the options in the two fields that have a button for it. */
+  protected readonly reversed = signal(false);
+  protected readonly orderedCountries = computed(() =>
+    this.reversed() ? [...COUNTRIES].reverse() : COUNTRIES,
+  );
+  protected readonly orderedLanguages = computed(() =>
+    this.reversed() ? [...LANGUAGES].reverse() : LANGUAGES,
+  );
+
   protected readonly byMonth = [
     { month: 'October', paid: 31, returned: 4 },
     { month: 'November', paid: 44, returned: 2 },

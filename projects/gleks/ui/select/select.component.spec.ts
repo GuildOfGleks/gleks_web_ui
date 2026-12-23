@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { vi } from 'vitest';
@@ -8,6 +8,7 @@ import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 import {
   GogDropdownChevronDirective,
   type GogDropdownOption,
+  GogDropdownFilterEndDirective,
 } from '@guildofgleks/ui/shared/dropdown';
 
 /**
@@ -1321,5 +1322,81 @@ describe('GogSelectComponent — GOG_CONFIG.theme.attribute on a portaled panel'
     const host = await open();
     expect(host.getAttribute('data-gog-theme')).toBe('slate');
     expect(host.hasAttribute('data-theme')).toBe(false);
+  });
+});
+
+describe('GogSelectComponent — gogDropdownFilterEnd', () => {
+  @Component({
+    imports: [GogSelectComponent, GogDropdownFilterEndDirective],
+    template: `<gog-select [options]="options()" [filter]="filter()" [filterPosition]="position()">
+      <ng-template gogDropdownFilterEnd>
+        <button type="button" class="turn" (click)="turn()">Turn</button>
+      </ng-template>
+    </gog-select>`,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+  })
+  class Host {
+    readonly filter = signal(true);
+    readonly position = signal<'top' | 'bottom'>('top');
+    readonly options = signal([
+      { id: 1, name: 'One' },
+      { id: 2, name: 'Two' },
+    ]);
+    readonly field = viewChild.required(GogSelectComponent);
+    turn(): void {
+      this.options.update((options) => [...options].reverse());
+    }
+  }
+
+  const open = async () => {
+    const fixture = TestBed.createComponent(Host);
+    const settle = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    await settle();
+    fixture.componentInstance.field().openPanel();
+    await settle();
+    const host = fixture.nativeElement as HTMLElement;
+    return { fixture, host, settle };
+  };
+
+  it('stands after the search box, at either end of the panel', async () => {
+    const { fixture, host, settle } = await open();
+    for (const position of ['top', 'bottom'] as const) {
+      fixture.componentInstance.position.set(position);
+      await settle();
+      const row = host.querySelector('.gog-select__filter--' + position)!;
+      expect(row.firstElementChild!.tagName).toBe('INPUT');
+      expect(row.lastElementChild!.querySelector('.turn')).not.toBeNull();
+    }
+  });
+
+  it('leaves the panel open on a press, with the options in their new order', async () => {
+    const { host, settle } = await open();
+    host.querySelector<HTMLElement>('.turn')!.click();
+    await settle();
+    const rows = [...host.querySelectorAll('.gog-select__option')].map((row) =>
+      row.textContent!.trim(),
+    );
+    expect(rows).toEqual(['Two', 'One']);
+  });
+
+  it('closes the panel on Escape, and gives the focus back', async () => {
+    const { host, settle } = await open();
+    const button = host.querySelector<HTMLElement>('.turn')!;
+    button.focus();
+    button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle();
+    expect(host.querySelector('.gog-select__dropdown')).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+  });
+
+  it('shows nothing without the search box', async () => {
+    const { fixture, host, settle } = await open();
+    fixture.componentInstance.filter.set(false);
+    await settle();
+    expect(host.querySelector('.turn')).toBeNull();
   });
 });

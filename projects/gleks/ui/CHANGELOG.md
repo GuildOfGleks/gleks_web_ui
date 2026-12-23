@@ -29,6 +29,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   fit, up to the number given, and the label goes above its value where there is no room beside it. A missing value is a dash,
   read as `labels.notSpecified`; `loading` keeps the labels. In the root and in `@guildofgleks/ui/descriptions`.
 - **`fill` on `gog-scroll`**: the content is as tall as the viewport, so a child with `height: 100%` fills it.
+- **`gogDropdownFilterEnd`** on `gog-select` and `gog-multiselect`: controls of your own after the search box, a button that sorts the
+  options, say. With `--gog-select-filter-gap` and `--gog-multiselect-filter-gap`.
 
 ### Changed
 
@@ -39,6 +41,8 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 - `gog-scroll` under `dir="rtl"`: the horizontal thumb was drawn outside its track, and `gogReachEnd` did not fire for the
   horizontal axis.
+- `gog-alert`: a text that changed while the alert stayed was not announced, and a screen reader could still read the old one. It is
+  announced once it has settled.
 - A dialog and a drawer with no `title`: the close button stood at the start of the header.
 
 ## [21.22.0] - planned
