@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { SIDE } from './chart-round';
+import { RADIUS, SIDE } from './chart-round';
 import type { ChartInk } from './chart-types';
 
 export interface ChartSlicePath {
@@ -14,6 +14,14 @@ export interface ChartSlicePath {
   selector: 'gog-chart-slices',
   template: `
     <svg class="gog-chart-slices__drawing" [attr.viewBox]="square">
+      @if (edge()) {
+        <circle
+          class="gog-chart-slices__edge"
+          [attr.cx]="middle"
+          [attr.cy]="middle"
+          [attr.r]="radius"
+        />
+      }
       @for (slice of slices(); track slice.row) {
         <path
           class="gog-chart-slices__slice"
@@ -33,6 +41,10 @@ export interface ChartSlicePath {
 export class GogChartSlicesComponent {
   readonly slices = input.required<readonly ChartSlicePath[]>();
   readonly active = input<number | null>(null);
+  /** A line around it all, where the slices do not reach it. */
+  readonly edge = input(false);
 
+  protected readonly middle = SIDE / 2;
+  protected readonly radius = RADIUS;
   protected readonly square = `0 0 ${SIDE} ${SIDE}`;
 }

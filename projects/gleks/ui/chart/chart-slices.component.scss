@@ -20,6 +20,13 @@
   vector-effect: non-scaling-stroke;
 }
 
+.gog-chart-slices__edge {
+  fill: none;
+  stroke: var(--gog-chart-line-color);
+  stroke-width: var(--gog-chart-line-width);
+  vector-effect: non-scaling-stroke;
+}
+
 .gog-chart-slices__slice--active {
   transform: scale(var(--gog-chart-slice-active-scale));
   transform-origin: 50% 50%;

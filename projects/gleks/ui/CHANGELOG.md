@@ -21,7 +21,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   `taskReadonly` and `canPlace` say what is offered and where a bar may go. It never moves what depends on a moved task.
 - **`virtualize` on `gog-gantt`** draws only the rows in sight, off by default: 2000 tasks with 1000 links open in 67 ms instead of 900.
 - **`gog-chart`**, from its own entry point, `@guildofgleks/ui/chart`: bars side by side, `stacked` or `horizontal`, lines and areas, straight or
-  `smooth`, a `doughnut` or a `pie`, from an array of your own objects, with a `gog-chart-series` for each value. A series can have a `type` of its own, a line over
+  `smooth`, a `doughnut`, a `pie`, a `polar` or a `radar`, from an array of your own objects, with a `gog-chart-series` for each value. A series can have a `type` of its own, a line over
   bars, and be `dashed`. No charting library behind it. Eight colours a colour-blind reader can tell apart,
   computed for every theme, and status colours; a tooltip with the whole row, the arrow keys, a table for a screen reader, `loading`, and
   `gogPointClick`. **A theme of your own needs the twelve `--gog-chart-*-color` values**, or it draws with those of `light` or `dark`.

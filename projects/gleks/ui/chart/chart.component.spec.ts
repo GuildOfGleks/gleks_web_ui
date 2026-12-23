@@ -343,4 +343,71 @@ describe('GogChartComponent', () => {
       expect(texts('.gog-chart__empty')).toEqual(['No data']);
     });
   });
+
+  describe('polar and radar', () => {
+    beforeEach(async () => {
+      fixture.componentInstance.data.set([
+        { testName: 'North', passed: 100, failed: 50 },
+        { testName: 'East', passed: 25, failed: 50 },
+        { testName: 'South', passed: 50, failed: null },
+        { testName: 'West', passed: null, failed: 100 },
+      ]);
+      fixture.componentInstance.type.set('polar');
+      await fixture.whenStable();
+    });
+
+    it('keeps a place for every row of a polar chart, with no shares and no total', () => {
+      expect(all('.gog-chart-slices__slice')).toHaveLength(4);
+      expect(texts('.gog-chart__part')).toEqual([
+        'North100',
+        'East25',
+        'South50',
+        'WestNot specified',
+      ]);
+      expect(all('.gog-chart__total')).toHaveLength(0);
+    });
+
+    it('finds a slice by its turn, however small', async () => {
+      await move(270, 160);
+      expect(texts('.gog-chart__tooltip-title')).toEqual(['East']);
+      await move(2, 2);
+      expect(all('.gog-chart__tooltip')).toHaveLength(0);
+    });
+
+    it('draws a side for each row and a shape for each series of a radar', async () => {
+      fixture.componentInstance.type.set('radar');
+      await fixture.whenStable();
+      expect(texts('.gog-chart__name')).toEqual(['North', 'East', 'South', 'West']);
+      expect(texts('.gog-chart__ring')).toEqual(['20', '40', '60', '80', '100']);
+      expect(all('.gog-chart-radar__line')).toHaveLength(2);
+      expect(all('.gog-chart__values, .gog-chart__categories, .gog-chart__parts')).toHaveLength(0);
+      // Both have a gap, so neither is filled.
+      expect(all('.gog-chart-radar__area')).toHaveLength(0);
+      expect(texts('.gog-chart__legend-item')).toEqual(['Passed', 'Failed']);
+    });
+
+    it('fills a whole shape, unless its series is a line', async () => {
+      fixture.componentInstance.type.set('radar');
+      fixture.componentInstance.data.set(TESTS.map((test) => ({ ...test, failed: 4 })));
+      await fixture.whenStable();
+      expect(all('.gog-chart-radar__area')).toHaveLength(2);
+      fixture.componentInstance.second.set('line');
+      await fixture.whenStable();
+      expect(all('.gog-chart-radar__area')).toHaveLength(1);
+    });
+
+    it('takes the nearest side of a radar, and the nearest corner for a press', async () => {
+      fixture.componentInstance.type.set('radar');
+      await fixture.whenStable();
+      await move(200, 140);
+      expect(texts('.gog-chart__tooltip-title')).toEqual(['East']);
+      expect(all('.gog-chart-radar__side')).toHaveLength(1);
+      // The corner of `failed`, half of the way along the side to the right.
+      const init = { clientX: 202, clientY: 150, bubbles: true };
+      plot().dispatchEvent(new MouseEvent('click', init));
+      expect(fixture.componentInstance.points.map(({ series, value }) => [series, value])).toEqual([
+        ['Failed', 50],
+      ]);
+    });
+  });
 });

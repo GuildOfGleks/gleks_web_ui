@@ -21,7 +21,7 @@
   }
 
   <div class="gog-chart__frame" [style.--rows]="shown().length" [style.--slots]="slots()">
-    @if (!round()) {
+    @if (!round() && !radar()) {
       <div class="gog-chart__values" aria-hidden="true">
         @for (tick of ticks(); track tick.text) {
           <span class="gog-chart__value" [style.--at]="tick.at">{{ tick.text }}</span>
@@ -47,7 +47,7 @@
       (click)="onClick($event)"
     >
       @if (round()) {
-        <gog-chart-slices [slices]="slices()" [active]="active()" />
+        <gog-chart-slices [slices]="slices()" [active]="active()" [edge]="polar()" />
         @if (hollow()) {
           <div class="gog-chart__total" aria-hidden="true">
             <span class="gog-chart__total-value">{{ activeSlice()?.value ?? total() }}</span>
@@ -77,48 +77,74 @@
                 [style.--ink]="slice.ink.css"
               ></span>
               <span class="gog-chart__tooltip-value">{{ slice.value }}</span>
-              <span class="gog-chart__tooltip-label">{{ slice.share }}</span>
+              @if (slice.share) {
+                <span class="gog-chart__tooltip-label">{{ slice.share }}</span>
+              }
             </div>
           </div>
         }
       } @else {
-        @if (active() !== null) {
-          <span
-            class="gog-chart__active"
-            [class.gog-chart__active--line]="!hasBars()"
-            [style.--row]="active()"
-          ></span>
-        }
-        @for (tick of ticks(); track tick.text) {
-          <span
-            class="gog-chart__line"
-            [class.gog-chart__line--zero]="tick.value === 0"
-            [style.--at]="tick.at"
-          ></span>
-        }
-        @if (hasBars()) {
-          <gog-chart-bars
-            [bands]="bands()"
-            [slots]="slots()"
-            [horizontal]="lying()"
-            [stacked]="stacked()"
-          />
-        }
-        @if (hasLines()) {
-          <gog-chart-lines
-            [lines]="lines()"
-            [rows]="shown().length"
-            [stacked]="stacked()"
-            [overBars]="hasBars()"
-          />
-          @for (dot of dots(); track dot.series) {
+        @if (radar()) {
+          <gog-chart-radar [grid]="grid()" [series]="shapes()" [side]="side()" [dots]="corners()">
+            @for (ring of rings(); track ring.text) {
+              <span class="gog-chart__ring" [style.--y]="ring.y" aria-hidden="true">{{
+                ring.text
+              }}</span>
+            }
+          </gog-chart-radar>
+          @for (name of names(); track name.row) {
             <span
-              class="gog-chart-dot"
-              [class]="dot.ink.name && 'gog-chart-ink--' + dot.ink.name"
-              [style.--ink]="dot.ink.css"
+              class="gog-chart__name"
+              [class.gog-chart__name--active]="name.row === active()"
+              [style.--x]="name.x"
+              [style.--y]="name.y"
+              [style.--back-x]="name.backX"
+              [style.--back-y]="name.backY"
+              [style.--away]="name.away"
+              [style.--lean]="name.lean"
+              aria-hidden="true"
+              >{{ name.text }}</span
+            >
+          }
+        } @else {
+          @if (active() !== null) {
+            <span
+              class="gog-chart__active"
+              [class.gog-chart__active--line]="!hasBars()"
               [style.--row]="active()"
-              [style.--at]="dot.at"
             ></span>
+          }
+          @for (tick of ticks(); track tick.text) {
+            <span
+              class="gog-chart__line"
+              [class.gog-chart__line--zero]="tick.value === 0"
+              [style.--at]="tick.at"
+            ></span>
+          }
+          @if (hasBars()) {
+            <gog-chart-bars
+              [bands]="bands()"
+              [slots]="slots()"
+              [horizontal]="lying()"
+              [stacked]="stacked()"
+            />
+          }
+          @if (hasLines()) {
+            <gog-chart-lines
+              [lines]="lines()"
+              [rows]="shown().length"
+              [stacked]="stacked()"
+              [overBars]="hasBars()"
+            />
+            @for (dot of dots(); track dot.series) {
+              <span
+                class="gog-chart-dot"
+                [class]="dot.ink.name && 'gog-chart-ink--' + dot.ink.name"
+                [style.--ink]="dot.ink.css"
+                [style.--row]="active()"
+                [style.--at]="dot.at"
+              ></span>
+            }
           }
         }
         @if (activeRow(); as row) {
@@ -126,6 +152,8 @@
             class="gog-chart__tooltip"
             [class.gog-chart__tooltip--before]="tooltipBefore()"
             [style.--row]="active()"
+            [style.--x]="across().x"
+            [style.--y]="across().y"
             aria-hidden="true"
           >
             <div class="gog-chart__tooltip-title">{{ row.category }}</div>
@@ -163,12 +191,14 @@
               ></span>
               <span class="gog-chart__part-name">{{ slice.category }}</span>
               <span class="gog-chart__part-value">{{ slice.value }}</span>
-              <span class="gog-chart__part-share">{{ slice.share }}</span>
+              @if (slice.share) {
+                <span class="gog-chart__part-share">{{ slice.share }}</span>
+              }
             </li>
           }
         </ul>
       }
-    } @else {
+    } @else if (!radar()) {
       <div class="gog-chart__categories" aria-hidden="true">
         @for (label of categoryLabels(); track label.row) {
           <span

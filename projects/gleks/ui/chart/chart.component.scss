@@ -344,6 +344,58 @@
   color: var(--gog-chart-muted-color);
 }
 
+/* === Radar === */
+
+/* The drawing is a square in the middle of the plot, with room for the names beside it. */
+:host(.gog-chart--radar) .gog-chart__frame {
+  display: block;
+  padding-block-start: 0;
+}
+
+:host(.gog-chart--radar) .gog-chart__plot {
+  container-type: size;
+}
+
+.gog-chart__ring,
+.gog-chart__name,
+gog-chart-radar {
+  --side: min(100cqh, 65cqw);
+}
+
+/* Beside the first side, on the ground and under the shapes. */
+.gog-chart__ring {
+  position: absolute;
+  top: calc(50% - var(--y) * var(--side) / 100);
+  right: calc(50% + var(--gog-chart-category-gap));
+  background-color: var(--gog-chart-bg);
+  color: var(--gog-chart-muted-color);
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+.gog-chart__name {
+  position: absolute;
+  top: calc(50% + var(--y) * var(--side) / 100);
+  left: calc(50% + var(--x) * var(--side) / 100);
+  display: -webkit-box;
+  width: max-content;
+  /* Up to the edge of the chart. */
+  max-width: calc(
+    (50cqw + var(--gog-chart-padding) - var(--away) * var(--side) / 100) / var(--lean)
+  );
+  overflow: hidden;
+  color: var(--gog-chart-muted-color);
+  text-align: center;
+  overflow-wrap: break-word;
+  transform: translate(calc(var(--back-x) * 1%), calc(var(--back-y) * 1%));
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.gog-chart__name--active {
+  color: var(--gog-chart-color);
+}
+
 /* === Tooltip === */
 
 /* Beside the row, on the side with more room, and inside the plot: nothing around the chart can cut it off. */
@@ -388,6 +440,12 @@
 
 :host(.gog-chart--round) .gog-chart__tooltip--above {
   inset-block: auto calc(100% - 1% * var(--y) + var(--gog-chart-tooltip-gap));
+}
+
+/* All of it inside, however near to a corner. */
+:host(.gog-chart--radar) .gog-chart__tooltip {
+  inset: calc(1% * var(--y)) auto auto calc(1% * var(--x));
+  transform: translate(calc(-1% * var(--x)), calc(-1% * var(--y)));
 }
 
 .gog-chart__tooltip-title {

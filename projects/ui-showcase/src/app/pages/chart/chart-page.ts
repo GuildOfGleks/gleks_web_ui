@@ -63,6 +63,14 @@ export class ChartPage {
     { name: 'Abroad', count: 61 },
     { name: 'Not stated', count: 7 },
   ];
+  protected readonly skills = [
+    { skill: 'Diagnostics', now: 72, goal: 85, other: 54 },
+    { skill: 'Documentation', now: 48, goal: 80, other: 81 },
+    { skill: 'Speed', now: 90, goal: 85, other: 62 },
+    { skill: 'Working with customers', now: 81, goal: 90, other: null },
+    { skill: 'Security', now: 55, goal: 75, other: 77 },
+    { skill: 'Automation', now: 38, goal: 70, other: 88 },
+  ];
   protected readonly visits = [
     { month: 'Jan', site: 320, app: 120, desk: 95, plan: 300 },
     { month: 'Feb', site: 354, app: 148, desk: 88, plan: 330 },

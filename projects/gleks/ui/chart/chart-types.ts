@@ -11,8 +11,11 @@ export type GogChartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | GogSeverity | (strin
 /** How a series is drawn. */
 export type GogChartSeriesType = 'bar' | 'line' | 'area';
 
-/** How a chart is drawn. A round one shows the parts of a whole: its rows, by the values of its first series. */
-export type GogChartType = GogChartSeriesType | 'doughnut' | 'pie';
+/**
+ * How a chart is drawn. `'doughnut'` and `'pie'` show the parts of a whole: the rows, by the values of the first series.
+ * `'polar'` compares the rows by the areas of equal turns, and `'radar'` has a side for each row.
+ */
+export type GogChartType = GogChartSeriesType | 'doughnut' | 'pie' | 'polar' | 'radar';
 
 /** What was pressed: a row of `data`, and which of its values. */
 export interface GogChartPoint<T = unknown> {

@@ -29,7 +29,13 @@ import { type ChartBand, GogChartBarsComponent } from './chart-bars.component';
 import { type ChartLine, GogChartLinesComponent } from './chart-lines.component';
 import { type ChartPlace, areaPath, linePath } from './chart-path';
 import { barsOf, chartScale, extentsOf, placeOf, spansOf } from './chart-scale';
-import { middleOf, sliceColor, slicePath, slicesOf } from './chart-round';
+import { cornerOf, nameAt, ringOf, shapeOf, sidesOf } from './chart-radar';
+import {
+  type ChartRadarDot,
+  type ChartRadarSeries,
+  GogChartRadarComponent,
+} from './chart-radar.component';
+import { RADIUS, middleOf, sliceColor, slicePath, slicesOf, turnAt, wedgesOf } from './chart-round';
 import { GogChartSeriesComponent } from './chart-series.component';
 import { type ChartSlicePath, GogChartSlicesComponent } from './chart-slices.component';
 import {
@@ -76,6 +82,7 @@ const percent = (fraction: number): string => `${+(fraction * 100).toFixed(3)}%`
   imports: [
     GogChartBarsComponent,
     GogChartLinesComponent,
+    GogChartRadarComponent,
     GogChartSlicesComponent,
     GogSkeletonComponent,
   ],
@@ -149,8 +156,10 @@ export class GogChartComponent<T = unknown> {
     return this.rows().slice(start, end);
   });
 
-  /** The parts of a whole, and not a scale. */
-  protected readonly round = computed(() => this.type() === 'doughnut' || this.type() === 'pie');
+  /** The rows are slices, and there is no scale. */
+  protected readonly round = computed(() => ['doughnut', 'pie', 'polar'].includes(this.type()));
+  protected readonly polar = computed(() => this.type() === 'polar');
+  protected readonly radar = computed(() => this.type() === 'radar');
   protected readonly hollow = computed(() => this.type() === 'doughnut');
 
   protected readonly hasValues = computed(() =>
@@ -174,7 +183,9 @@ export class GogChartComponent<T = unknown> {
   private readonly kinds = computed(() =>
     this.series().map((one): GogChartSeriesType => {
       const type = this.type();
-      return type === 'doughnut' || type === 'pie' ? 'bar' : (one.type() ?? type);
+      if (type === 'radar') return 'line';
+      if (type === 'bar' || type === 'line' || type === 'area') return one.type() ?? type;
+      return 'bar';
     }),
   );
   protected readonly hasBars = computed(() => this.kinds().includes('bar'));
@@ -189,7 +200,8 @@ export class GogChartComponent<T = unknown> {
   private readonly scale = computed(() =>
     chartScale(
       extentsOf(this.spans()),
-      this.kinds().some((kind) => kind !== 'line'),
+      // The middle of a radar is where its shapes are read from, as the foot of a bar is.
+      this.radar() || this.kinds().some((kind) => kind !== 'line'),
     ),
   );
   protected readonly bands = computed<ChartBand[]>(() => {
@@ -250,14 +262,15 @@ export class GogChartComponent<T = unknown> {
 
   // ── Round ─────────────────────────────────────────────────────────────────────
 
-  private readonly whole = computed(() =>
-    slicesOf(this.round() ? this.shown().map(({ values }) => values[0] ?? null) : []),
-  );
+  private readonly whole = computed(() => {
+    const values = this.round() ? this.shown().map((row) => row.values[0] ?? null) : [];
+    return this.polar() ? { total: 0, slices: wedgesOf(values) } : slicesOf(values);
+  });
   protected readonly slices = computed(() => {
     const { slices } = this.whole();
     const [hollow, color] = [this.hollow(), this.categoryColor()];
     return slices.map((slice, index) => {
-      const { item, category } = this.shown()[slice.row];
+      const { item, category, values } = this.shown()[slice.row];
       const own = color && readOption(item, color);
       return {
         row: slice.row,
@@ -265,8 +278,9 @@ export class GogChartComponent<T = unknown> {
         ink: inkOf(own || String(sliceColor(index, slices.length, PALETTE_SIZE))),
         path: slicePath(slice, hollow),
         middle: middleOf(slice, hollow),
-        value: this.textOf(slice.value),
-        share: this.formats().share(slice.share),
+        value: this.textOf(values[0]),
+        // There is no whole for these to be parts of.
+        share: this.polar() ? '' : this.formats().share(slice.share),
       } satisfies ChartSlicePath & Record<string, unknown>;
     });
   });
@@ -274,6 +288,51 @@ export class GogChartComponent<T = unknown> {
     this.round() ? (this.slices().find(({ row }) => row === this.active()) ?? null) : null,
   );
   protected readonly total = computed(() => this.textOf(this.whole().total));
+
+  // ── Radar ─────────────────────────────────────────────────────────────────────
+
+  protected readonly grid = computed(() => {
+    const [rows, scale] = [this.shown().length, this.scale()];
+    const rings = scale.ticks.slice(1).map((value) => ringOf(rows, placeOf(value, scale)));
+    return rings.join('') + sidesOf(rows);
+  });
+  /** The scale, up the first side. Its foot is the middle, where the shapes are. */
+  protected readonly rings = computed(() =>
+    this.ticks()
+      .slice(1)
+      .map(({ value, text }) => ({ text, y: 50 - cornerOf(0, 1, placeOf(value, this.scale())).y })),
+  );
+  protected readonly names = computed(() =>
+    this.shown().map(({ category }, row, { length }) => nameAt(row, length, category)),
+  );
+  protected readonly shapes = computed(() => {
+    const [scale, spans] = [this.scale(), this.spans()];
+    return this.keys().map(({ ink, dashed }, series): ChartRadarSeries => {
+      const places = spans.map((row) => row[series] && placeOf(row[series].to, scale));
+      return { ...shapeOf(places), ink, dashed, filled: this.series()[series].type() !== 'line' };
+    });
+  });
+  protected readonly side = computed(() => {
+    const [row, rows] = [this.active(), this.shown().length];
+    if (row === null) return '';
+    const { x, y } = cornerOf(row, rows, 1);
+    return `M50 50L${x} ${y}`;
+  });
+  protected readonly corners = computed(() => {
+    const [row, rows, scale] = [this.active(), this.shown().length, this.scale()];
+    if (row === null) return [];
+    return this.keys().flatMap(({ ink }, series): ChartRadarDot[] => {
+      const span = this.spans()[row][series];
+      if (!span) return [];
+      const { x, y } = cornerOf(row, rows, placeOf(span.to, scale));
+      return [{ series, ink, path: `M${x} ${y}h0` }];
+    });
+  });
+  /** Across the middle from the side that is pointed at, whose values it would cover. */
+  protected readonly across = computed(() => {
+    const { x, y } = cornerOf(this.active() ?? 0, this.shown().length, 1);
+    return { x: 100 - x, y: 100 - y };
+  });
 
   /** A row's colour, where the chart has one series and the row says one. */
   private ownInk(item: T): ChartInk | null {
@@ -368,7 +427,7 @@ export class GogChartComponent<T = unknown> {
     if (!row) return null;
     if (this.round()) {
       const slice = this.slices().find((one) => this.shown()[one.row] === row);
-      return `${row.category}: ${this.textOf(row.values[0] ?? null)}${slice ? `, ${slice.share}` : ''}`;
+      return `${row.category}: ${this.textOf(row.values[0] ?? null)}${slice?.share ? `, ${slice.share}` : ''}`;
     }
     const keys = this.keys();
     const current = this.currentSeries();
@@ -381,6 +440,7 @@ export class GogChartComponent<T = unknown> {
   protected readonly hostClasses = computed(() => {
     const classes = ['gog-chart'];
     if (this.round()) classes.push('gog-chart--round');
+    if (this.radar()) classes.push('gog-chart--radar');
     if (this.lying()) classes.push('gog-chart--horizontal');
     if (this.loading()) classes.push('gog-chart--loading');
     return classes.join(' ');
@@ -403,7 +463,7 @@ export class GogChartComponent<T = unknown> {
         const [round, series] = [this.round(), this.series().length];
         if (round && series > 1) {
           console.warn(
-            `[gog-chart] A round chart draws the parts of one whole, so of its ${series} series only the first is drawn.`,
+            `[gog-chart] A round chart has a slice for each row, so of its ${series} series only the first is drawn.`,
           );
         }
         if ((round ? this.whole().slices.length : series) > PALETTE_SIZE) {
@@ -444,6 +504,13 @@ export class GogChartComponent<T = unknown> {
   }
 
   private rowAt(plot: HTMLElement, event: MouseEvent): number | null {
+    if (this.polar() || this.radar()) {
+      // By the turn, however small the slice or far the line.
+      const rows = this.shown().length;
+      const { turn, away } = turnAt(plot.getBoundingClientRect(), event.clientX, event.clientY);
+      if (this.radar()) return Math.round(turn * rows) % rows;
+      return away <= RADIUS ? Math.min(rows - 1, Math.floor(turn * rows)) : null;
+    }
     if (this.round()) {
       const slice = (event.target as Element).closest<SVGElement>('[data-row]');
       return slice ? Number(slice.dataset['row']) : null;
@@ -485,12 +552,23 @@ export class GogChartComponent<T = unknown> {
 
   /** The nearest line to a press, over one row. */
   private lineAt(plot: HTMLElement, event: MouseEvent, row: number): number | null {
-    const box = plot.getBoundingClientRect();
-    const at = box.bottom - event.clientY;
+    // A radar is smaller than its plot, by the names around it.
+    const drawing = plot.querySelector('gog-chart-radar') ?? plot;
+    const box = drawing.getBoundingClientRect();
+    const rows = this.shown().length;
+    const awayFrom = (place: number): number => {
+      if (!this.radar()) return Math.abs(place * box.height - (box.bottom - event.clientY));
+      const { x, y } = cornerOf(row, rows, place);
+      const unit = Math.min(box.width, box.height) / 100;
+      return Math.hypot(
+        event.clientX - box.left - box.width / 2 - (x - 50) * unit,
+        event.clientY - box.top - box.height / 2 - (y - 50) * unit,
+      );
+    };
     let [nearest, reach]: [number | null, number] = [null, REACH];
     this.spans()[row].forEach((span, series) => {
       if (!span || this.kinds()[series] === 'bar') return;
-      const away = Math.abs(placeOf(span.to, this.scale()) * box.height - at);
+      const away = awayFrom(placeOf(span.to, this.scale()));
       if (away <= reach) [nearest, reach] = [series, away];
     });
     return nearest;
@@ -512,7 +590,7 @@ export class GogChartComponent<T = unknown> {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const rows = this.shown().length;
     const at = this.active() ?? 0;
-    const mirrored = !this.round() && this.isRtl();
+    const mirrored = !this.round() && !this.radar() && this.isRtl();
     const forward = mirrored ? 'ArrowLeft' : 'ArrowRight';
     const back = mirrored ? 'ArrowRight' : 'ArrowLeft';
     const [next, previous, nextSeries, previousSeries] = this.lying()

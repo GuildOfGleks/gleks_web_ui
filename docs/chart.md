@@ -44,7 +44,7 @@ The component owns the first four by how it is built, and takes the array as it 
 
 | Input           | Type                                          | Default  | Notes                                                                             |
 | --------------- | --------------------------------------------- | -------- | --------------------------------------------------------------------------------- |
-| `type`          | `'bar' \| 'line' \| 'area' \| 'doughnut'`     | `'bar'`  | `'pie'` too; `'radar'` and `'polar'` arrive with 4. Can change while it is shown. |
+| `type`          | `'bar' \| 'line' \| 'area' \| 'doughnut'`     | `'bar'`  | Also `'pie'`, `'polar'` and `'radar'`. Can change while it is shown.              |
 | `data`          | `readonly T[]`                                | `[]`     | Your own objects, drawn in the order given.                                       |
 | `category`      | `GogOptionAccessor<T, string \| number>`      | `'name'` | What a row is: a name, a day already written as you want it.                      |
 | `horizontal`    | `boolean`                                     | `false`  | Bars lying down, for long names.                                                  |
@@ -97,7 +97,7 @@ The component owns the first four by how it is built, and takes the array as it 
 | 1   | The palette and its check. Bars: side by side, stacked, lying down; scale, grid, legend, tooltip, keyboard, table, `loading`, SSR, RTL            | ✅     |
 | 2   | Lines and areas, with gaps, `smooth` and `dashed`; a series with a `type` of its own, for a line over bars                                        | ✅     |
 | 3   | `'doughnut'` with the total in the middle, and `'pie'`                                                                                            | ✅     |
-| 4   | `'radar'` and `'polar'`                                                                                                                           |        |
+| 4   | `'radar'` and `'polar'`                                                                                                                           | ✅     |
 | 5   | Tried on the surveyed app's own dashboard beside the original; size and speed measured; the recipe for `p-chart` in `PRIMENG.md`; `check:install` |        |
 
 Each is a commit of its own, and 21.23.0 can go out after any of them.
@@ -165,3 +165,14 @@ A line is one path however long, so what is left is four elements for each row o
 - **A value below zero has no slice**, and stays in the table.
 - **Clockwise in RTL too**, as a clock is. The list beside it is mirrored.
 - **A series' `type` is `GogChartSeriesType`**, without the round ones, so a slice over bars does not compile.
+
+## Iteration 4, as it finished
+
+- **A polar slice is as large as its value**, by its area. Chart.js, and so PrimeNG, uses the radius, and there 412 beside 198 looks more than four times as much.
+- **A polar chart has no shares**: the rows are compared and are not parts of anything. A row with no value keeps its turn, and is in the list.
+- **A slice is found by the turn and not by its shape**, so a small one can be pointed at anywhere in its direction. A radar takes the nearest side.
+- **A missing value opens a radar's shape**, and an open shape is not filled. Drawn as zero it would be a claim.
+- **A radar's tooltip is across the middle** from the side that is pointed at, whose values it would cover.
+- **The numbers of the scale are under the shapes.** Drawn over them, they hid the corners of the first side: seen in Chrome, and by no test.
+- **The names have the room there is**: the drawing gets smaller in a narrow place (container units, which every supported browser has), and they may use the chart's own padding.
+- **14.9 kB compressed**, with every kind of chart in it. The aim was under 20.

@@ -1,4 +1,4 @@
-import { middleOf, sliceColor, slicePath, slicesOf } from './chart-round';
+import { middleOf, sliceColor, slicePath, slicesOf, turnAt, wedgesOf } from './chart-round';
 
 describe('slicesOf', () => {
   it('gives each value its part of the turn, one after another', () => {
@@ -50,5 +50,35 @@ describe('sliceColor', () => {
     expect(colors(8)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
     expect(colors(6)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(colors(7)).toEqual([1, 2, 3, 4, 5, 7, 8]);
+  });
+});
+
+describe('wedgesOf', () => {
+  it('gives every row the same turn, and the value to the area', () => {
+    const wedges = wedgesOf([4, 1, null, -2]);
+    expect(wedges.map(({ from, share }) => [from, share])).toEqual([
+      [0, 0.25],
+      [0.25, 0.25],
+      [0.5, 0.25],
+      [0.75, 0.25],
+    ]);
+    // A quarter of the value: half of the radius.
+    expect(wedges.map(({ reach }) => reach)).toEqual([1, 0.5, 0, 0]);
+    expect(slicePath(wedges[1], false)).toContain('A24 24');
+    expect(slicePath(wedges[2], false)).toBe('');
+  });
+
+  it('is nothing with nothing to compare', () => {
+    expect(wedgesOf([0, null])).toEqual([]);
+    expect(wedgesOf([])).toEqual([]);
+  });
+});
+
+describe('turnAt', () => {
+  it('reads the clock', () => {
+    const box = { left: 0, top: 0, width: 200, height: 100 } as DOMRect;
+    expect(turnAt(box, 100, 0)).toEqual({ turn: 0, away: 50 });
+    expect(turnAt(box, 125, 50)).toEqual({ turn: 0.25, away: 25 });
+    expect(turnAt(box, 75, 50).turn).toBe(0.75);
   });
 });

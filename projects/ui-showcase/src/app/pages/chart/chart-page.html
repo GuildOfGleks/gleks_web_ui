@@ -120,6 +120,26 @@
       </gog-chart>
     </div>
 
+    <h3>type="polar", and type="radar"</h3>
+    <p class="chart-page__note">
+      A polar chart shows a value by the area of its slice. A radar has a side for each row and a
+      shape for each series; one with
+      <code>type="line"</code> is not filled, and a missing value opens the shape.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart type="polar" ariaLabel="Orders, compared" [data]="regions">
+        <gog-chart-series value="count" label="Orders" />
+      </gog-chart>
+      <gog-chart type="radar" ariaLabel="Skills" [data]="skills" category="skill">
+        <gog-chart-series value="now" label="Now" />
+        <gog-chart-series value="goal" label="Goal" type="line" dashed />
+      </gog-chart>
+      <gog-chart type="radar" ariaLabel="Skills of two teams" [data]="skills" category="skill">
+        <gog-chart-series value="now" label="Support" />
+        <gog-chart-series value="other" label="Operations" />
+      </gog-chart>
+    </div>
+
     <h3>the eight colours, in their order</h3>
     <gog-chart ariaLabel="Eight series" [data]="eight" category="region">
       @for (slot of slots; track slot) {
@@ -244,6 +264,9 @@
         </gog-chart>
       </div>
       <div class="chart-page__narrow">
+        <gog-chart type="radar" ariaLabel="Skills, narrow" [data]="skills" category="skill">
+          <gog-chart-series value="now" label="Now" />
+        </gog-chart>
         <gog-chart type="doughnut" ariaLabel="Seven parts, narrow" [data]="regions">
           <gog-chart-series value="count" label="Orders" />
         </gog-chart>

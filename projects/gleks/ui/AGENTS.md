@@ -2942,21 +2942,21 @@ Bars, lines, areas and the parts of a whole, from your own objects. `data` is an
 </gog-chart>
 ```
 
-| `gog-chart`     | Type                                                               | Default  | Notes                                                                                     |
-| --------------- | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------- |
-| `type`          | `GogChartType`: `'bar' \| 'line' \| 'area' \| 'doughnut' \| 'pie'` | `'bar'`  | for every series with no `type` of its own                                                |
-| `data`          | `readonly T[]`                                                     | `[]`     | drawn in the order given; it never sorts or groups                                        |
-| `category`      | `GogOptionAccessor<T, string \| number \| null \| undefined>`      | `'name'` | a name, or a day already written as you want it                                           |
-| `horizontal`    | `boolean`                                                          | `false`  | bars lying down, for long names; as tall as its rows need; ignored with a line or an area |
-| `stacked`       | `boolean`                                                          | `false`  | a row's bars, or areas, on top of each other; never lines                                 |
-| `smooth`        | `boolean`                                                          | `false`  | lines and areas as curves, which never go past the values they join                       |
-| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null \| undefined> \| null` | `null`   | a colour per row: a slice, or a bar where there is one series                             |
-| `valueFormat`   | `((value: number) => string) \| undefined`                         | a number | on the scale, in the tooltip and in the table                                             |
-| `legend`        | `boolean`                                                          | `true`   | never for a single series; beside a round chart it lists the rows                         |
-| `loading`       | `boolean`                                                          | `false`  | what is drawn dims; with nothing yet, a placeholder; `aria-busy`                          |
-| `emptyText`     | `string`                                                           | `''`     | no values at all; unset, `labels.chartEmpty`                                              |
-| `locale`        | `string \| undefined`                                              | unset    | `GOG_CONFIG.number.locale`, then `LOCALE_ID`                                              |
-| `ariaLabel`     | `string`                                                           | `''`     | names the chart; always give one                                                          |
+| `gog-chart`     | Type                                                                                     | Default  | Notes                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| `type`          | `GogChartType`: `'bar' \| 'line' \| 'area' \| 'doughnut' \| 'pie' \| 'polar' \| 'radar'` | `'bar'`  | for every series with no `type` of its own                                                |
+| `data`          | `readonly T[]`                                                                           | `[]`     | drawn in the order given; it never sorts or groups                                        |
+| `category`      | `GogOptionAccessor<T, string \| number \| null \| undefined>`                            | `'name'` | a name, or a day already written as you want it                                           |
+| `horizontal`    | `boolean`                                                                                | `false`  | bars lying down, for long names; as tall as its rows need; ignored with a line or an area |
+| `stacked`       | `boolean`                                                                                | `false`  | a row's bars, or areas, on top of each other; never lines                                 |
+| `smooth`        | `boolean`                                                                                | `false`  | lines and areas as curves, which never go past the values they join                       |
+| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null \| undefined> \| null`                       | `null`   | a colour per row: a slice, or a bar where there is one series                             |
+| `valueFormat`   | `((value: number) => string) \| undefined`                                               | a number | on the scale, in the tooltip and in the table                                             |
+| `legend`        | `boolean`                                                                                | `true`   | never for a single series; beside a round chart it lists the rows                         |
+| `loading`       | `boolean`                                                                                | `false`  | what is drawn dims; with nothing yet, a placeholder; `aria-busy`                          |
+| `emptyText`     | `string`                                                                                 | `''`     | no values at all; unset, `labels.chartEmpty`                                              |
+| `locale`        | `string \| undefined`                                                                    | unset    | `GOG_CONFIG.number.locale`, then `LOCALE_ID`                                              |
+| `ariaLabel`     | `string`                                                                                 | `''`     | names the chart; always give one                                                          |
 
 Output: `gogPointClick` `GogChartPoint<T>` = `{ item, series, value, index }`, `series` being its label. With one series a press anywhere over the row counts; with several lines, one within 24px of a line.
 
@@ -2970,6 +2970,10 @@ a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour (unset, the them
 - **A round chart, `'doughnut'` or `'pie'`, draws its rows** by the values of its first series, clockwise from twelve in the order given. A doughnut has
   the total in the middle, the one sum the chart makes. No slice for a missing value, a zero or one below zero. Up to eight slices, and
   for more than five or six a bar chart is easier to read. `stacked`, `horizontal`, `smooth` and a series' `type` do nothing in it.
+- **`'polar'`** gives every row the same turn and shows its value, of the first series, by the **area** of the slice. No shares and no total, since the rows are not parts of
+  anything; they are listed with their values. A bar chart compares better.
+- **`'radar'`** has a side for each row and a shape for each series, on one scale from the middle. For five to eight rows measured the same way, and up to three
+  series. A series with `type="line"` is not filled, and a missing value opens the shape.
 - **One scale.** Two measures, visits and people, are two charts. Zero is on it wherever there are bars or areas; lines alone start
   higher when all their values are far from zero.
 - A missing value breaks a line. Send `0` only where it was measured.
@@ -2979,7 +2983,7 @@ a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour (unset, the them
   twelve colours**, computed against its ground.
 - 1000 rows are drawn in about 0.1 s. There is no zoom: past a few hundred bars, send fewer rows or draw a line.
 
-Keyboard: ←/→ go over the rows and ↑/↓ over the series (the other way round when `horizontal`; every arrow over the slices of a round one), Home/End, Enter is a press, Escape puts the tooltip
+Keyboard: ←/→ go over the rows and ↑/↓ over the series (the other way round when `horizontal`; every arrow over the slices of a round one; a radar as upright), Home/End, Enter is a press, Escape puts the tooltip
 away. A screen reader gets a table with the same values.
 
 #### `gog-tree`
