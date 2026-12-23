@@ -3,7 +3,7 @@ import { Component, provideZonelessChangeDetection, signal } from '@angular/core
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GogChartSeriesComponent } from './chart-series.component';
-import { type GogChartColor, type GogChartPoint } from './chart-types';
+import { type GogChartColor, type GogChartPoint, type GogChartType } from './chart-types';
 import { GogChartComponent } from './chart.component';
 
 interface Test {
@@ -26,6 +26,8 @@ const TESTS: readonly Test[] = [
       ariaLabel="Results by test"
       category="testName"
       locale="en-US"
+      [type]="type()"
+      [smooth]="smooth()"
       [data]="data()"
       [stacked]="stacked()"
       [horizontal]="horizontal()"
@@ -35,12 +37,22 @@ const TESTS: readonly Test[] = [
     >
       <gog-chart-series value="passed" label="Passed" />
       @if (both()) {
-        <gog-chart-series value="failed" label="Failed" color="danger" />
+        <gog-chart-series
+          value="failed"
+          label="Failed"
+          color="danger"
+          [type]="second()"
+          [dashed]="dashed()"
+        />
       }
     </gog-chart>
   `,
 })
 class Host {
+  readonly type = signal<GogChartType>('bar');
+  readonly second = signal<GogChartType | undefined>(undefined);
+  readonly smooth = signal(false);
+  readonly dashed = signal(false);
   readonly data = signal(TESTS);
   readonly stacked = signal(false);
   readonly horizontal = signal(false);
@@ -67,7 +79,7 @@ describe('GogChartComponent', () => {
     document.body.append(fixture.nativeElement as HTMLElement);
     await fixture.whenStable();
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
-      ...{ left: 0, top: 0, width: 300, height: 300 },
+      ...{ left: 0, top: 0, width: 300, height: 300, bottom: 300, right: 300 },
     } as DOMRect);
   });
   afterEach(() => vi.restoreAllMocks());
@@ -190,5 +202,70 @@ describe('GogChartComponent', () => {
     await fixture.whenStable();
     expect(all('.gog-chart__category').length).toBeLessThan(20);
     expect(all('tbody tr')).toHaveLength(365);
+  });
+
+  describe('lines and areas', () => {
+    const paths = (kind: string): string[] =>
+      all(`.gog-chart-lines__${kind}`).map((path) => path.getAttribute('d')!);
+
+    beforeEach(async () => {
+      fixture.componentInstance.type.set('line');
+      await fixture.whenStable();
+    });
+
+    it('draws a line for each series, broken at a gap, with a dot for a value alone', () => {
+      expect(all('.gog-chart-bars__bar')).toHaveLength(0);
+      const [passed, failed] = paths('line');
+      expect(passed.match(/[ML]/g)!.join('')).toBe('MLL');
+      expect(failed).toBe('');
+      expect(all('gog-chart-lines .gog-chart-dot.gog-chart-ink--danger')).toHaveLength(2);
+      expect(paths('area')).toHaveLength(0);
+    });
+
+    it('fills down to zero as an area, and curves when asked', async () => {
+      fixture.componentInstance.type.set('area');
+      fixture.componentInstance.smooth.set(true);
+      await fixture.whenStable();
+      expect(paths('area')).toHaveLength(1);
+      expect(paths('area')[0]).toMatch(/^M.*C.*Z$/);
+      expect(texts('.gog-chart__value')[0]).toBe('0');
+    });
+
+    it('lets a series be a line over bars, dashed, with the key to match', async () => {
+      fixture.componentInstance.type.set('bar');
+      fixture.componentInstance.second.set('line');
+      fixture.componentInstance.dashed.set(true);
+      await fixture.whenStable();
+      expect(all('.gog-chart-bars__bar')).toHaveLength(3);
+      expect(all('.gog-chart-lines__line--dashed')).toHaveLength(1);
+      expect(all('.gog-chart-lines__edge')).toHaveLength(1);
+      expect(all('.gog-chart__legend .gog-chart__key--dashed')).toHaveLength(1);
+    });
+
+    it('never lies down', async () => {
+      fixture.componentInstance.horizontal.set(true);
+      await fixture.whenStable();
+      expect(root().classList).not.toContain('gog-chart--horizontal');
+    });
+
+    it('marks the values of the row under the pointer, and a press takes the nearest line', async () => {
+      await move(20);
+      expect(all('.gog-chart__plot > .gog-chart-dot')).toHaveLength(2);
+      fixture.componentInstance.data.set([
+        { testName: 'a', passed: 100, failed: 0 },
+        { testName: 'b', passed: 50, failed: 0 },
+      ]);
+      await fixture.whenStable();
+      const click = (y: number): boolean =>
+        plot().dispatchEvent(new MouseEvent('click', { clientX: 20, clientY: y, bubbles: true }));
+      click(150);
+      expect(fixture.componentInstance.points).toEqual([]);
+      click(10);
+      click(290);
+      expect(fixture.componentInstance.points.map(({ series }) => series)).toEqual([
+        'Passed',
+        'Failed',
+      ]);
+    });
   });
 });

@@ -16,3 +16,22 @@
     }
   }
 }
+
+/* A value on a line, with a ring of the ground around it where lines cross. */
+@mixin dot {
+  .gog-chart-dot {
+    position: absolute;
+    inset-block-end: var(--at);
+    inset-inline-start: calc(100% * (var(--row) + 0.5) / var(--rows));
+    box-sizing: border-box;
+    width: var(--gog-chart-dot-size);
+    height: var(--gog-chart-dot-size);
+    margin-block-end: calc(var(--gog-chart-dot-size) / -2);
+    margin-inline-start: calc(var(--gog-chart-dot-size) / -2);
+    border: var(--gog-chart-bar-gap) solid var(--gog-chart-bg);
+    border-radius: 50%;
+    background-color: var(--ink);
+    forced-color-adjust: none;
+    print-color-adjust: exact;
+  }
+}

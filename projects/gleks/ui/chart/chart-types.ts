@@ -8,6 +8,9 @@ import type { GogSeverity } from '@guildofgleks/ui/shared';
  */
 export type GogChartColor = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | GogSeverity | (string & {});
 
+/** How a chart draws its values, or one series its own. */
+export type GogChartType = 'bar' | 'line' | 'area';
+
 /** What was pressed: a row of `data`, and which of its values. */
 export interface GogChartPoint<T = unknown> {
   readonly item: T;

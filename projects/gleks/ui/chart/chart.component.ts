@@ -26,12 +26,15 @@ import {
 import { GogSkeletonComponent } from '@guildofgleks/ui/skeleton';
 
 import { type ChartBand, GogChartBarsComponent } from './chart-bars.component';
-import { barsOf, chartScale, extentsOf, placeOf } from './chart-scale';
+import { type ChartLine, GogChartLinesComponent } from './chart-lines.component';
+import { type ChartPlace, areaPath, linePath } from './chart-path';
+import { barsOf, chartScale, extentsOf, placeOf, spansOf } from './chart-scale';
 import { GogChartSeriesComponent } from './chart-series.component';
 import {
   type ChartInk,
   type GogChartColor,
   type GogChartPoint,
+  type GogChartType,
   PALETTE_SIZE,
   inkOf,
 } from './chart-types';
@@ -50,20 +53,24 @@ const ASSUMED_WIDTH = 640;
 /** The room a category asks for, in characters: a short name or a date whole, and a longer one on two lines. */
 const MIN_CHARACTERS = 4;
 const MAX_CHARACTERS = 10;
+/** How far from a line, in px, a press is still on it. */
+const REACH = 24;
+
+const percent = (fraction: number): string => `${+(fraction * 100).toFixed(3)}%`;
 
 /**
- * Bars from your own objects: `data` is an array of them, `category` says what a row is, and each `gog-chart-series`
+ * Bars, lines and areas from your own objects: `data` is an array of them, `category` says what a row is, and each `gog-chart-series`
  * names one of its values. `docs/chart.md` has the argument.
  *
- * **It never sums, sorts or groups**: the rows are drawn in the order given. **There is one scale**, and it always
- * holds zero, because the length of a bar is what is read.
+ * **It never sums, sorts or groups**: the rows are drawn in the order given. **There is one scale**, and it
+ * holds zero wherever there are bars or areas, because their length is what is read.
  *
  * What the eye gets from the picture a screen reader gets from a table with the same values. The arrow keys move over
  * the rows, and the tooltip follows them as it follows the pointer.
  */
 @Component({
   selector: 'gog-chart',
-  imports: [GogChartBarsComponent, GogSkeletonComponent],
+  imports: [GogChartBarsComponent, GogChartLinesComponent, GogSkeletonComponent],
   templateUrl: './chart.component.html',
   styleUrl: './chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,15 +81,19 @@ const MAX_CHARACTERS = 10;
   },
 })
 export class GogChartComponent<T = unknown> {
+  /** For every series that has no `type` of its own. */
+  readonly type = input<GogChartType>('bar');
   /** Your own objects, drawn in the order given. */
   readonly data = input<readonly T[]>([]);
   /** What a row is: a name, or a day already written as you want it. */
   readonly category = input<GogOptionAccessor<T, string | number | null | undefined>>('name');
-  /** Bars lying down, for long names. The chart is then as tall as its rows need. */
+  /** Bars lying down, for long names. The chart is then as tall as its rows need. Not with lines or areas. */
   readonly horizontal = input(false, { transform: booleanAttribute });
-  /** The values of a row on top of each other, where their sum means something. */
+  /** The bars, and the areas, of a row on top of each other, where their sum means something. */
   readonly stacked = input(false, { transform: booleanAttribute });
-  /** A colour per row, for a chart with one series. */
+  /** Lines and areas drawn as curves, which never go past the values they join. */
+  readonly smooth = input(false, { transform: booleanAttribute });
+  /** A colour per row, for a chart with one series, of bars. */
   readonly categoryColor = input<GogOptionAccessor<T, GogChartColor | null | undefined> | null>(
     null,
   );
@@ -142,19 +153,39 @@ export class GogChartComponent<T = unknown> {
     this.series().map((one, index) => ({
       label: one.label(),
       ink: inkOf(one.color() ?? String((index % PALETTE_SIZE) + 1)),
+      line: this.kinds()[index] !== 'bar',
+      dashed: one.dashed(),
     })),
   );
+  private readonly kinds = computed(() => this.series().map((one) => one.type() ?? this.type()));
+  protected readonly hasBars = computed(() => this.kinds().includes('bar'));
+  protected readonly hasLines = computed(() => this.kinds().some((kind) => kind !== 'bar'));
+  /** A line goes along the rows as time does, and not down them. */
+  protected readonly lying = computed(() => this.horizontal() && !this.hasLines());
   protected readonly slots = computed(() =>
-    this.stacked() ? 1 : Math.max(1, this.series().length),
+    this.stacked() ? 1 : Math.max(1, this.kinds().filter((kind) => kind === 'bar').length),
   );
 
-  private readonly scale = computed(() => chartScale(extentsOf(this.shown(), this.stacked())));
+  private readonly spans = computed(() => spansOf(this.shown(), this.kinds(), this.stacked()));
+  private readonly scale = computed(() =>
+    chartScale(
+      extentsOf(this.spans()),
+      this.kinds().some((kind) => kind !== 'line'),
+    ),
+  );
   protected readonly bands = computed<ChartBand[]>(() => {
-    const [scale, stacked, keys] = [this.scale(), this.stacked(), this.keys()];
-    return this.shown().map(({ item, values }) => {
+    if (!this.hasBars()) return [];
+    const [scale, stacked, keys, kinds, spans] = [
+      this.scale(),
+      this.stacked(),
+      this.keys(),
+      this.kinds(),
+      this.spans(),
+    ];
+    return this.shown().map(({ item }, row) => {
       const ink = this.ownInk(item);
       return {
-        bars: barsOf(values, scale, stacked).map((bar) => ({
+        bars: barsOf(spans[row], kinds, scale, stacked).map((bar) => ({
           ...bar,
           ink: ink ?? keys[bar.series].ink,
         })),
@@ -162,10 +193,47 @@ export class GogChartComponent<T = unknown> {
     });
   });
 
+  protected readonly lines = computed<ChartLine[]>(() => {
+    if (!this.hasLines()) return [];
+    const [scale, spans, kinds, smooth] = [this.scale(), this.spans(), this.kinds(), this.smooth()];
+    return this.keys().flatMap(({ ink, dashed }, series) => {
+      if (kinds[series] === 'bar') return [];
+      let [line, area] = ['', ''];
+      const alone: { row: number; at: string }[] = [];
+      // From one gap to the next.
+      for (let row = 0; row < spans.length; row++) {
+        const places: ChartPlace[] = [];
+        const floor: ChartPlace[] = [];
+        for (let span = spans[row]?.[series]; span; span = spans[++row]?.[series]) {
+          const x = (row + 0.5) / spans.length;
+          places.push({ x, y: placeOf(span.to, scale) });
+          floor.push({ x, y: placeOf(span.from, scale) });
+        }
+        if (places.length === 1) alone.push({ row: row - 1, at: percent(places[0].y) });
+        if (places.length < 2) continue;
+        line += linePath(places, smooth);
+        if (kinds[series] === 'area') area += areaPath(places, floor, smooth);
+      }
+      return [{ ink, dashed, line, area, alone }];
+    });
+  });
+  /** On the lines, at the row under the pointer. */
+  protected readonly dots = computed(() => {
+    const row = this.active();
+    if (row === null || !this.hasLines()) return [];
+    const [scale, kinds, keys] = [this.scale(), this.kinds(), this.keys()];
+    return this.spans()[row].flatMap((span, series) =>
+      span && kinds[series] !== 'bar'
+        ? [{ series, ink: keys[series].ink, at: percent(placeOf(span.to, scale)) }]
+        : [],
+    );
+  });
+
   /** A row's colour, where the chart has one series and the row says one. */
   private ownInk(item: T): ChartInk | null {
     const color = this.categoryColor();
-    const own = color && this.series().length === 1 ? readOption(item, color) : null;
+    const own =
+      color && this.series().length === 1 && this.hasBars() ? readOption(item, color) : null;
     return own ? inkOf(own) : null;
   }
 
@@ -187,7 +255,7 @@ export class GogChartComponent<T = unknown> {
     return scale.ticks.map((value) => ({
       value,
       text: tick(value),
-      at: `${+(placeOf(value, scale) * 100).toFixed(3)}%`,
+      at: percent(placeOf(value, scale)),
     }));
   });
   protected textOf(value: number | null): string {
@@ -203,7 +271,7 @@ export class GogChartComponent<T = unknown> {
   /** Every how many rows a name is written: the names keep the room they need, and there are fewer of them. */
   protected readonly every = computed(() => {
     const rows = this.shown();
-    if (this.horizontal()) return 1;
+    if (this.lying()) return 1;
     let longest = 0;
     for (const { category } of rows) longest = Math.max(longest, category.length);
     const needed = Math.min(MAX_CHARACTERS, Math.max(MIN_CHARACTERS, longest)) + 1;
@@ -260,7 +328,7 @@ export class GogChartComponent<T = unknown> {
 
   protected readonly hostClasses = computed(() => {
     const classes = ['gog-chart'];
-    if (this.horizontal()) classes.push('gog-chart--horizontal');
+    if (this.lying()) classes.push('gog-chart--horizontal');
     if (this.loading()) classes.push('gog-chart--loading');
     return classes.join(' ');
   });
@@ -319,10 +387,10 @@ export class GogChartComponent<T = unknown> {
   private rowAt(plot: HTMLElement, event: MouseEvent): number | null {
     const box = plot.getBoundingClientRect();
     const count = this.shown().length;
-    let along = this.horizontal()
+    let along = this.lying()
       ? (event.clientY - box.top) / box.height
       : (event.clientX - box.left) / box.width;
-    if (!this.horizontal() && this.isRtl()) along = 1 - along;
+    if (!this.lying() && this.isRtl()) along = 1 - along;
     return along >= 0 && along <= 1 ? Math.min(count - 1, Math.floor(along * count)) : null;
   }
 
@@ -344,10 +412,25 @@ export class GogChartComponent<T = unknown> {
     const plot = this.plot()!.nativeElement;
     // Enter on a focused element with this role makes no click, so this is a pointer.
     const bar = (event.target as Element).closest<HTMLElement>('[data-series]');
-    // One series: anywhere over the row will do, a bar can be a sliver.
-    const series = bar ? Number(bar.dataset['series']) : this.series().length === 1 ? 0 : null;
     const index = this.rowAt(plot, event);
-    if (series !== null && index !== null) this.press(index, series);
+    if (index === null) return;
+    // One series: anywhere over the row will do, a bar can be a sliver.
+    const only = this.series().length === 1 ? 0 : null;
+    const series = bar ? Number(bar.dataset['series']) : (only ?? this.lineAt(plot, event, index));
+    if (series !== null) this.press(index, series);
+  }
+
+  /** The nearest line to a press, over one row. */
+  private lineAt(plot: HTMLElement, event: MouseEvent, row: number): number | null {
+    const box = plot.getBoundingClientRect();
+    const at = box.bottom - event.clientY;
+    let [nearest, reach]: [number | null, number] = [null, REACH];
+    this.spans()[row].forEach((span, series) => {
+      if (!span || this.kinds()[series] === 'bar') return;
+      const away = Math.abs(placeOf(span.to, this.scale()) * box.height - at);
+      if (away <= reach) [nearest, reach] = [series, away];
+    });
+    return nearest;
   }
 
   private press(index: number, series: number): void {
@@ -368,7 +451,7 @@ export class GogChartComponent<T = unknown> {
     const at = this.active() ?? 0;
     const forward = this.isRtl() ? 'ArrowLeft' : 'ArrowRight';
     const back = this.isRtl() ? 'ArrowRight' : 'ArrowLeft';
-    const [next, previous, nextSeries, previousSeries] = this.horizontal()
+    const [next, previous, nextSeries, previousSeries] = this.lying()
       ? ['ArrowDown', 'ArrowUp', forward, back]
       : [forward, back, 'ArrowDown', 'ArrowUp'];
     const go = (index: number): void =>

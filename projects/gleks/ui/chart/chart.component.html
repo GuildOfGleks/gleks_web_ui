@@ -9,6 +9,8 @@
         <li class="gog-chart__legend-item">
           <span
             class="gog-chart__key"
+            [class.gog-chart__key--line]="one.line"
+            [class.gog-chart__key--dashed]="one.dashed"
             [class]="one.ink.name && 'gog-chart-ink--' + one.ink.name"
             [style.--ink]="one.ink.css"
           ></span>
@@ -32,7 +34,7 @@
       role="slider"
       tabindex="0"
       [attr.aria-label]="ariaLabel() || null"
-      [attr.aria-orientation]="horizontal() ? 'vertical' : 'horizontal'"
+      [attr.aria-orientation]="lying() ? 'vertical' : 'horizontal'"
       aria-valuemin="1"
       [attr.aria-valuemax]="shown().length"
       [attr.aria-valuenow]="(active() ?? 0) + 1"
@@ -43,7 +45,11 @@
       (click)="onClick($event)"
     >
       @if (active() !== null) {
-        <span class="gog-chart__active" [style.--row]="active()"></span>
+        <span
+          class="gog-chart__active"
+          [class.gog-chart__active--line]="!hasBars()"
+          [style.--row]="active()"
+        ></span>
       }
       @for (tick of ticks(); track tick.text) {
         <span
@@ -52,12 +58,31 @@
           [style.--at]="tick.at"
         ></span>
       }
-      <gog-chart-bars
-        [bands]="bands()"
-        [slots]="slots()"
-        [horizontal]="horizontal()"
-        [stacked]="stacked()"
-      />
+      @if (hasBars()) {
+        <gog-chart-bars
+          [bands]="bands()"
+          [slots]="slots()"
+          [horizontal]="lying()"
+          [stacked]="stacked()"
+        />
+      }
+      @if (hasLines()) {
+        <gog-chart-lines
+          [lines]="lines()"
+          [rows]="shown().length"
+          [stacked]="stacked()"
+          [overBars]="hasBars()"
+        />
+        @for (dot of dots(); track dot.series) {
+          <span
+            class="gog-chart-dot"
+            [class]="dot.ink.name && 'gog-chart-ink--' + dot.ink.name"
+            [style.--ink]="dot.ink.css"
+            [style.--row]="active()"
+            [style.--at]="dot.at"
+          ></span>
+        }
+      }
       @if (activeRow(); as row) {
         <div
           class="gog-chart__tooltip"
@@ -74,6 +99,8 @@
             >
               <span
                 class="gog-chart__key"
+                [class.gog-chart__key--line]="one.line"
+                [class.gog-chart__key--dashed]="one.dashed"
                 [class]="ink.name && 'gog-chart-ink--' + ink.name"
                 [style.--ink]="ink.css"
               ></span>

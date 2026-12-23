@@ -2924,9 +2924,9 @@ the changes; in one, ←/→ go by a day or 5% (Shift: a week, 20%), Enter saves
 #### `gog-chart<T>` and `gog-chart-series`
 
 **Import from `@guildofgleks/ui/chart`** (since 21.23.0): `GogChartComponent`, `GogChartSeriesComponent`, and the types
-`GogChartColor`, `GogChartPoint`. The root does not export it.
+`GogChartColor`, `GogChartPoint`, `GogChartType`. The root does not export it.
 
-Bars from your own objects. `data` is an array of them, `category` says what a row is, and each `gog-chart-series` names one of its values.
+Bars, lines and areas from your own objects. `data` is an array of them, `category` says what a row is, and each `gog-chart-series` names one of its values.
 
 ```html
 <gog-chart
@@ -2942,34 +2942,39 @@ Bars from your own objects. `data` is an array of them, `category` says what a r
 </gog-chart>
 ```
 
-| `gog-chart`     | Type                                                               | Default  | Notes                                                            |
-| --------------- | ------------------------------------------------------------------ | -------- | ---------------------------------------------------------------- |
-| `data`          | `readonly T[]`                                                     | `[]`     | drawn in the order given; it never sums, sorts or groups         |
-| `category`      | `GogOptionAccessor<T, string \| number \| null \| undefined>`      | `'name'` | a name, or a day already written as you want it                  |
-| `horizontal`    | `boolean`                                                          | `false`  | bars lying down, for long names; as tall as its rows need        |
-| `stacked`       | `boolean`                                                          | `false`  | a row's values on top of each other                              |
-| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null \| undefined> \| null` | `null`   | a colour per row; only with one series                           |
-| `valueFormat`   | `((value: number) => string) \| undefined`                         | a number | on the scale, in the tooltip and in the table                    |
-| `legend`        | `boolean`                                                          | `true`   | never drawn for a single series                                  |
-| `loading`       | `boolean`                                                          | `false`  | what is drawn dims; with nothing yet, a placeholder; `aria-busy` |
-| `emptyText`     | `string`                                                           | `''`     | no values at all; unset, `labels.chartEmpty`                     |
-| `locale`        | `string \| undefined`                                              | unset    | `GOG_CONFIG.number.locale`, then `LOCALE_ID`                     |
-| `ariaLabel`     | `string`                                                           | `''`     | names the chart; always give one                                 |
+| `gog-chart`     | Type                                                               | Default  | Notes                                                                                     |
+| --------------- | ------------------------------------------------------------------ | -------- | ----------------------------------------------------------------------------------------- |
+| `type`          | `GogChartType` (`'bar' \| 'line' \| 'area'`)                       | `'bar'`  | for every series with no `type` of its own                                                |
+| `data`          | `readonly T[]`                                                     | `[]`     | drawn in the order given; it never sums, sorts or groups                                  |
+| `category`      | `GogOptionAccessor<T, string \| number \| null \| undefined>`      | `'name'` | a name, or a day already written as you want it                                           |
+| `horizontal`    | `boolean`                                                          | `false`  | bars lying down, for long names; as tall as its rows need; ignored with a line or an area |
+| `stacked`       | `boolean`                                                          | `false`  | a row's bars, or areas, on top of each other; never lines                                 |
+| `smooth`        | `boolean`                                                          | `false`  | lines and areas as curves, which never go past the values they join                       |
+| `categoryColor` | `GogOptionAccessor<T, GogChartColor \| null \| undefined> \| null` | `null`   | a colour per row; only with one series, of bars                                           |
+| `valueFormat`   | `((value: number) => string) \| undefined`                         | a number | on the scale, in the tooltip and in the table                                             |
+| `legend`        | `boolean`                                                          | `true`   | never drawn for a single series                                                           |
+| `loading`       | `boolean`                                                          | `false`  | what is drawn dims; with nothing yet, a placeholder; `aria-busy`                          |
+| `emptyText`     | `string`                                                           | `''`     | no values at all; unset, `labels.chartEmpty`                                              |
+| `locale`        | `string \| undefined`                                              | unset    | `GOG_CONFIG.number.locale`, then `LOCALE_ID`                                              |
+| `ariaLabel`     | `string`                                                           | `''`     | names the chart; always give one                                                          |
 
-Output: `gogPointClick` `GogChartPoint<T>` = `{ item, series, value, index }`, `series` being its label. With one series a press anywhere over the row counts.
+Output: `gogPointClick` `GogChartPoint<T>` = `{ item, series, value, index }`, `series` being its label. With one series a press anywhere over the row counts; with several lines, one within 24px of a line.
 
-`gog-chart-series`: `value` (required, an accessor; missing or not a number is a gap and never a zero), `label` (required) and `color`,
-a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour. Unset, the theme's next colour in the order the series are written.
+`gog-chart-series`: `value` (required, an accessor; missing or not a number is a gap and never a zero), `label` (required), `color`,
+a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour (unset, the theme's next colour in the order the series are written), `type`
+(unset, the chart's; `type="line"` is a line over the bars) and `dashed`, a broken line for what is planned or expected.
 
 - **Eight colours, and no ninth**: development mode warns. Put the smallest together as "Other", or draw two charts. Give a series
   its own `color` number when some can be switched off, or the ones left change theirs.
 - `success` and `danger` are for what is good and bad, not for a second series.
-- **One scale, and zero is always on it.** Two measures, visits and people, are two charts.
+- **One scale.** Two measures, visits and people, are two charts. Zero is on it wherever there are bars or areas; lines alone start
+  higher when all their values are far from zero.
+- A missing value breaks a line. Send `0` only where it was measured.
 - Your own CSS colour is not checked: it needs 3:1 against `--gog-chart-bg`.
 - Tokens: `--gog-chart-*`. `-height` is the plot, without the names and the legend, and does not apply to `horizontal`; `-color-1` to `-color-8`
-  and `-success-color`, `-danger-color`, `-warning-color`, `-info-color`; `-bg`, `-padding`, `-bar-size`, `-line-color`. **A theme of your own declares all
+  and `-success-color`, `-danger-color`, `-warning-color`, `-info-color`; `-bg`, `-padding`, `-bar-size`, `-line-color` (the grid), `-series-width`, `-area-opacity`. **A theme of your own declares all
   twelve colours**, computed against its ground.
-- 1000 rows are drawn in about 0.1 s. There is no zoom: past a few hundred bars, send fewer rows.
+- 1000 rows are drawn in about 0.1 s. There is no zoom: past a few hundred bars, send fewer rows or draw a line.
 
 Keyboard: ←/→ go over the rows and ↑/↓ over the series (the other way round when `horizontal`), Home/End, Enter is a press, Escape puts the tooltip
 away. A screen reader gets a table with the same values.

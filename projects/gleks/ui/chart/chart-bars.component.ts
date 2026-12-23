@@ -30,7 +30,7 @@ export interface ChartBand {
             [style.--ink]="bar.ink.css"
             [style.--start]="percent(bar.start)"
             [style.--size]="percent(bar.size)"
-            [style.--slot]="bar.series"
+            [style.--slot]="bar.slot"
             [attr.data-series]="bar.series"
           ></div>
         }

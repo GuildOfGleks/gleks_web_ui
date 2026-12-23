@@ -2,7 +2,7 @@
   <app-doc-section
     id="states"
     title="States"
-    lead="Bars side by side, on top of each other or lying down. The theme’s colours, one scale, and zero always on it."
+    lead="Bars, lines and areas in the theme’s colours, on one scale."
   >
     <h3>side by side, and [stacked]</h3>
     <div class="chart-page__pair">
@@ -37,6 +37,62 @@
       >
         <gog-chart-series value="passed" label="Passed" color="success" />
         <gog-chart-series value="failed" label="Failed" color="danger" />
+      </gog-chart>
+    </div>
+
+    <h3>type="line", and [smooth]</h3>
+    <p class="chart-page__note">
+      A missing value is a gap. A curve never goes past the values it joins. Lines alone may start
+      above zero.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart type="line" ariaLabel="Visitors by month" [data]="visits" category="month">
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+        <gog-chart-series value="desk" label="Service desk" />
+      </gog-chart>
+      <gog-chart
+        type="line"
+        smooth
+        ariaLabel="Visitors by month, curved"
+        [data]="visits"
+        category="month"
+      >
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+        <gog-chart-series value="desk" label="Service desk" />
+      </gog-chart>
+      <gog-chart
+        type="line"
+        ariaLabel="Availability"
+        [data]="uptime"
+        category="month"
+        [valueFormat]="percent"
+      >
+        <gog-chart-series value="share" label="Availability" />
+      </gog-chart>
+    </div>
+
+    <h3>type="area", and [stacked]</h3>
+    <div class="chart-page__pair">
+      <gog-chart
+        type="area"
+        smooth
+        ariaLabel="Visitors to the site"
+        [data]="visits"
+        category="month"
+      >
+        <gog-chart-series value="site" label="Site" />
+      </gog-chart>
+      <gog-chart
+        type="area"
+        stacked
+        ariaLabel="Visitors, together"
+        [data]="visits"
+        category="month"
+      >
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
       </gog-chart>
     </div>
 
@@ -85,6 +141,22 @@
         horizontal
       >
         <gog-chart-series value="count" label="People" />
+      </gog-chart>
+    </div>
+
+    <h3>a series with a type of its own, and [dashed]</h3>
+    <p class="chart-page__note">
+      Bars and a line on the same scale. A broken line is for what is planned or expected.
+    </p>
+    <div class="chart-page__pair">
+      <gog-chart ariaLabel="Visitors and the plan" [data]="visits" category="month">
+        <gog-chart-series value="site" label="Site" />
+        <gog-chart-series value="app" label="App" />
+        <gog-chart-series value="plan" label="Plan" type="line" dashed />
+      </gog-chart>
+      <gog-chart type="line" ariaLabel="The site and its plan" [data]="visits" category="month">
+        <gog-chart-series value="site" label="Site" type="area" />
+        <gog-chart-series value="plan" label="Plan" dashed />
       </gog-chart>
     </div>
 
@@ -141,6 +213,10 @@
         </gog-chart>
         <gog-chart ariaLabel="Results, RTL, lying down" [data]="results" category="test" horizontal>
           <gog-chart-series value="passed" label="Passed" />
+        </gog-chart>
+        <gog-chart type="area" ariaLabel="Visitors, RTL" [data]="visits" category="month">
+          <gog-chart-series value="site" label="Site" />
+          <gog-chart-series value="desk" label="Service desk" type="line" />
         </gog-chart>
       </div>
       <div class="chart-page__narrow">

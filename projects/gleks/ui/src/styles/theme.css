@@ -897,6 +897,14 @@
   /* Of the ground, between bars that touch. */
   --gog-chart-bar-gap: 2px;
   --gog-chart-bar-radius: min(var(--gog-radius), 4px);
+  /* A line of values, and its dashes. */
+  --gog-chart-series-width: 2px;
+  --gog-chart-series-dash: 6 4;
+  /* What is under a line, and in a stack what is between two. */
+  --gog-chart-area-opacity: 0.16;
+  --gog-chart-stacked-area-opacity: 0.55;
+  /* The ring of the ground around it included. */
+  --gog-chart-dot-size: 12px;
   /* Of a row, left empty around its bars. */
   --gog-chart-band-padding: var(--gog-space-8);
   --gog-chart-category-gap: var(--gog-space-4);
@@ -905,6 +913,7 @@
   --gog-chart-legend-row-gap: var(--gog-space-4);
   --gog-chart-key-gap: var(--gog-space-8);
   --gog-chart-key-size: 12px;
+  --gog-chart-key-line-size: 16px;
   --gog-chart-key-radius: min(var(--gog-radius), 2px);
   --gog-chart-tooltip-gap: var(--gog-space-4);
   --gog-chart-tooltip-value-font-weight: var(--gog-font-weight-semibold);

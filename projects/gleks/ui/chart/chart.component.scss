@@ -66,6 +66,19 @@
   print-color-adjust: exact;
 }
 
+/* A piece of the line itself. */
+.gog-chart__key--line {
+  width: var(--gog-chart-key-line-size);
+  height: 0;
+  border-block-start: var(--gog-chart-series-width) solid var(--ink);
+  border-radius: 0;
+  background-color: transparent;
+}
+
+.gog-chart__key--dashed {
+  border-block-start-style: dashed;
+}
+
 /* === Frame === */
 
 .gog-chart__frame {
@@ -131,6 +144,14 @@
   width: calc(100% / var(--rows));
   min-width: 1px;
   background-color: var(--gog-chart-active-bg);
+}
+
+/* With no bars to stand behind, a line down to the name. */
+.gog-chart__active--line {
+  inset-inline-start: calc(100% * (var(--row) + 0.5) / var(--rows));
+  width: var(--gog-chart-line-width);
+  margin-inline-start: calc(var(--gog-chart-line-width) / -2);
+  background-color: var(--gog-chart-zero-color);
 }
 
 .gog-chart__categories {
@@ -296,4 +317,5 @@
   text-decoration: underline;
 }
 
+@include ink.dot;
 @include ink.inks;

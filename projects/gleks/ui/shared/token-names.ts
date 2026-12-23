@@ -582,6 +582,7 @@ export type GogTokenName =
   | '--gog-carousel-toggle-line-height'
   | '--gog-carousel-toggle-size'
   | '--gog-chart-active-bg'
+  | '--gog-chart-area-opacity'
   | '--gog-chart-axis-gap'
   | '--gog-chart-band-padding'
   | '--gog-chart-bar-gap'
@@ -599,6 +600,7 @@ export type GogTokenName =
   | '--gog-chart-color-7'
   | '--gog-chart-color-8'
   | '--gog-chart-danger-color'
+  | '--gog-chart-dot-size'
   | '--gog-chart-end-padding'
   | '--gog-chart-focus-ring-color'
   | '--gog-chart-focus-ring-offset'
@@ -609,6 +611,7 @@ export type GogTokenName =
   | '--gog-chart-height'
   | '--gog-chart-info-color'
   | '--gog-chart-key-gap'
+  | '--gog-chart-key-line-size'
   | '--gog-chart-key-radius'
   | '--gog-chart-key-size'
   | '--gog-chart-legend-gap'
@@ -620,6 +623,9 @@ export type GogTokenName =
   | '--gog-chart-muted-color'
   | '--gog-chart-padding'
   | '--gog-chart-radius'
+  | '--gog-chart-series-dash'
+  | '--gog-chart-series-width'
+  | '--gog-chart-stacked-area-opacity'
   | '--gog-chart-success-color'
   | '--gog-chart-tooltip-gap'
   | '--gog-chart-tooltip-value-font-weight'
@@ -2946,6 +2952,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
     layer: 'component',
     tokens: [
       '--gog-chart-active-bg',
+      '--gog-chart-area-opacity',
       '--gog-chart-axis-gap',
       '--gog-chart-band-padding',
       '--gog-chart-bar-gap',
@@ -2954,6 +2961,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-chart-bg',
       '--gog-chart-category-gap',
       '--gog-chart-color',
+      '--gog-chart-dot-size',
       '--gog-chart-end-padding',
       '--gog-chart-focus-ring-color',
       '--gog-chart-focus-ring-offset',
@@ -2963,6 +2971,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-chart-gap',
       '--gog-chart-height',
       '--gog-chart-key-gap',
+      '--gog-chart-key-line-size',
       '--gog-chart-key-radius',
       '--gog-chart-key-size',
       '--gog-chart-legend-gap',
@@ -2974,6 +2983,9 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-chart-muted-color',
       '--gog-chart-padding',
       '--gog-chart-radius',
+      '--gog-chart-series-dash',
+      '--gog-chart-series-width',
+      '--gog-chart-stacked-area-opacity',
       '--gog-chart-tooltip-gap',
       '--gog-chart-tooltip-value-font-weight',
       '--gog-chart-zero-color',

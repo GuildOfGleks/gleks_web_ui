@@ -6,6 +6,7 @@ export const CHART_API: readonly DocApi[] = [
   {
     type: GogChartComponent,
     inputs: [
+      { name: 'type', type: 'GogChartType', default: "'bar'" },
       { name: 'data', type: 'readonly T[]', default: '[]' },
       {
         name: 'category',
@@ -14,6 +15,7 @@ export const CHART_API: readonly DocApi[] = [
       },
       { name: 'horizontal', type: 'boolean', default: 'false' },
       { name: 'stacked', type: 'boolean', default: 'false' },
+      { name: 'smooth', type: 'boolean', default: 'false' },
       {
         name: 'categoryColor',
         type: 'GogOptionAccessor<T, GogChartColor | null | undefined> | null',
@@ -46,6 +48,8 @@ export const CHART_API: readonly DocApi[] = [
       },
       { name: 'label', type: 'string', default: 'required' },
       { name: 'color', type: 'GogChartColor | undefined', default: 'undefined (by order)' },
+      { name: 'type', type: 'GogChartType | undefined', default: "undefined (the chart's)" },
+      { name: 'dashed', type: 'boolean', default: 'false' },
     ],
     outputs: [],
   },

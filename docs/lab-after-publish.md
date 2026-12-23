@@ -47,7 +47,7 @@ build.
 
 - **`gog-gantt`** (CHANGELOG 21.23.0, _Added_): a component page, its entry point in the lists of heavy ones, the `--gog-gantt-*`
   tokens, its labels on the Global Config page, and the FAQ if it says there is no Gantt chart.
-- **`gog-chart`** (CHANGELOG 21.23.0, _Added_): a component page, its entry point in the lists of heavy ones, the `--gog-chart-*` tokens, its label and
+- **`gog-chart`** (CHANGELOG 21.23.0, _Added_): a component page with every `type`, its entry point in the lists of heavy ones, the `--gog-chart-*` tokens, its label and
   `number.locale` on the Global Config page, the twelve colours in the theme generator and `theme-starter.css`, and whatever says there are no charts.
 - **`gog-descriptions`** (CHANGELOG 21.23.0, _Added_): a component page, its row in the lists and counts, the `--gog-descriptions-*`
   tokens, and `labels.notSpecified` on the Global Config page.

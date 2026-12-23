@@ -54,6 +54,23 @@ export class ChartPage {
     (row: { readonly values: readonly number[] }): number =>
       row.values[index];
 
+  protected readonly visits = [
+    { month: 'Jan', site: 320, app: 120, desk: 95, plan: 300 },
+    { month: 'Feb', site: 354, app: 148, desk: 88, plan: 330 },
+    { month: 'Mar', site: 410, app: 190, desk: null, plan: 360 },
+    { month: 'Apr', site: 382, app: 231, desk: 61, plan: 390 },
+    { month: 'May', site: 455, app: 260, desk: null, plan: 420 },
+    { month: 'Jun', site: 498, app: 312, desk: 52, plan: 450 },
+    { month: 'Jul', site: 441, app: 335, desk: 47, plan: 480 },
+    { month: 'Aug', site: 520, app: 371, desk: 44, plan: 510 },
+  ];
+  protected readonly uptime = [
+    { month: 'Jan', share: 99.2 },
+    { month: 'Feb', share: 99.7 },
+    { month: 'Mar', share: 98.6 },
+    { month: 'Apr', share: 99.9 },
+    { month: 'May', share: 99.5 },
+  ];
   protected readonly balance = [
     { month: 'Jul', income: 42, expense: -31 },
     { month: 'Aug', income: 38, expense: -44 },
