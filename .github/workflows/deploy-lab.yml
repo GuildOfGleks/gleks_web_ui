@@ -280,7 +280,9 @@ jobs:
   # See scripts/ping-indexnow.mjs.
   announce:
     needs: deploy
-    if: inputs.target == 'prod' && vars.INDEXNOW_ENABLED == 'true'
+    # `build` is skipped on prod, and without a status function here GitHub skips every job after a skipped one,
+    # this one too, though `deploy` succeeded.
+    if: ${{ !cancelled() && needs.deploy.result == 'success' && inputs.target == 'prod' && vars.INDEXNOW_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
