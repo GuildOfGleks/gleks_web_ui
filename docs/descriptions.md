@@ -103,7 +103,7 @@ PrimeNG has no such component, so there is nothing to convert and no work in the
 | #   | What                                                                                                                                  | Status        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1   | `@guildofgleks/ui/descriptions`, all of the API above: tokens, specs, sizes, RTL, `check:contrast` pairs, showcase page, package docs | ✅ 2026-12-23 |
-| 2   | Tried on a real record page in the migration copy, beside the original: what had to be worked around is what the API got wrong        |               |
+| 2   | Tried on a real record page in the migration copy, beside the original: what had to be worked around is what the API got wrong        | ✅ 2026-12-23 |
 
 ## To be settled while building
 
@@ -125,3 +125,14 @@ Built as planned. What the plan did not have, or had wrong:
   field is as tall as its row, for the line under it, and its text sits higher than a neighbour's tag by 1px at `sm` and about 5px at `md`.
 - **A row with a tag is 2px lower while it loads**: the placeholder is a line tall, and a tag is taller than a line.
 - **No `SMOKE` page is needed**: `check:install` tests every component's own path by itself.
+
+## Iteration 2, as it finished (2026-12-23)
+
+The employee page this plan began with, rewritten and set beside the one it replaces: the app's own styles, in a build apart, with an invented
+person in place of the server.
+
+- **All 23 fields fitted, with nothing worked around** and no change to the API. The template went from 194 lines to 137, and three classes of CSS went.
+- **"null null" is gone.** The page joined a series and a number that were both missing. As `value="{{ series }} {{ number }}"` it is blank, so a dash.
+- **Three ways of saying "nothing"**, an empty place, "-" and "no data", became one.
+- **A field with a popover and a name in it** is content, with `value` bound for the dash.
+- **The page is 48px taller** of 770, from the gap between rows. The text is `md`, 14px, where the page had 16px: `size="lg"` keeps it.

@@ -24,7 +24,8 @@ From a look at the showcase. Each is done when its line says so.
 ## First thing to do
 
 `gog-gantt` (`docs/gantt.md`, approved 2026-12-23 for 21.23.0): all four iterations are built. Its code stays on the branch `gantt` until 21.22.0 is published, so that release cannot carry half of it. `gog-descriptions`
-(`docs/descriptions.md`) is on the same branch: iteration 1 is built, and iteration 2, a try on a real record page, is next. `gog-timeline` is built.
+(`docs/descriptions.md`) is on the same branch: both iterations are done. `gog-chart`
+(`docs/chart.md`) is approved; its iteration 1, bars, is next. `gog-timeline` is built.
 
 ## Done on the branch
 
