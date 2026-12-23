@@ -98,7 +98,7 @@ The component owns the first four by how it is built, and takes the array as it 
 | 2   | Lines and areas, with gaps, `smooth` and `dashed`; a series with a `type` of its own, for a line over bars                                        | ✅     |
 | 3   | `'doughnut'` with the total in the middle, and `'pie'`                                                                                            | ✅     |
 | 4   | `'radar'` and `'polar'`                                                                                                                           | ✅     |
-| 5   | Tried on the surveyed app's own dashboard beside the original; size and speed measured; the recipe for `p-chart` in `PRIMENG.md`; `check:install` |        |
+| 5   | Tried on the surveyed app's own dashboard beside the original; size and speed measured; the recipe for `p-chart` in `PRIMENG.md`; `check:install` | ✅     |
 
 Each is a commit of its own, and 21.23.0 can go out after any of them.
 
@@ -176,3 +176,19 @@ A line is one path however long, so what is left is four elements for each row o
 - **The numbers of the scale are under the shapes.** Drawn over them, they hid the corners of the first side: seen in Chrome, and by no test.
 - **The names have the room there is**: the drawing gets smaller in a narrow place (container units, which every supported browser has), and they may use the chart's own padding.
 - **14.9 kB compressed**, with every kind of chart in it. The aim was under 20.
+
+## Iteration 5, as it finished
+
+The surveyed app's dashboard, five Chart.js charts, drawn by `gog-chart` beside the original on the same made-up data, in light, dark, empty and at 390px. Not yet
+seen with the app's own server.
+
+- **Its 329 lines of chart configuration are 84**: the functions that made `labels`, `datasets` and options are gone, and the rows go in as they came.
+- **14.9 kB compressed against 70.5** for `chart.js/auto`, which is what a wrapper loads.
+- **It follows the theme.** The original reads the page's colours once, when it opens.
+- **One chart became two.** The number of tests and the average mark were on one scale, where a mark of 80 beside 400 tests says nothing. Each needs a heading then,
+  since a single series has no legend.
+- **Statuses and the theme's colours do not mix.** A result the app had no colour for got the theme's fourth, which on a dark ground is nearly the warning's. Give such
+  a row a grey; `categoryColor` says so. The original gave it a random colour on each load, and here it was the same as another's.
+- **The recipe for `p-chart` is in `PRIMENG.md`.** There is no automatic conversion: the data is built in code, and a template does not show it.
+- **`check:install` passed on 2026-12-23**, with the whole of 21.23.0 in: `/chart` is 13.5 kB as a lazy load, and the initial bundle is still 116.2 kB. Run it again if
+  the package changes its shape before the release.

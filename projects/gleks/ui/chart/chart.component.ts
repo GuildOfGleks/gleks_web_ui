@@ -108,7 +108,10 @@ export class GogChartComponent<T = unknown> {
   readonly stacked = input(false, { transform: booleanAttribute });
   /** Lines and areas drawn as curves, which never go past the values they join. */
   readonly smooth = input(false, { transform: booleanAttribute });
-  /** A colour per row: a slice, or a bar in a chart with one series. */
+  /**
+   * A colour per row: a slice, or a bar in a chart with one series. With statuses give every row one, or a
+   * grey: a row without a colour gets the theme's next one, which may look like a status.
+   */
   readonly categoryColor = input<GogOptionAccessor<T, GogChartColor | null | undefined> | null>(
     null,
   );

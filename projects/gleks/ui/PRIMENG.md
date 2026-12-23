@@ -87,17 +87,18 @@ is in `AGENTS.md`.
 
 ### Data
 
-| PrimeNG                 | Here                           | What to know                                                                                |         |
-| ----------------------- | ------------------------------ | ------------------------------------------------------------------------------------------- | ------- |
-| `p-table`               | `gog-table` with `gog-column`  | see below; a table whose rows and titles do not pair up stays, or becomes `table[gogTable]` | auto    |
-| `p-paginator`           | `gog-paginator`                | pages count from 1                                                                          | auto    |
-| `p-tree`                | `gog-tree`                     | its selection holds keys, not nodes                                                         | by hand |
-| `p-treetable`           | `gog-table` with `rowChildren` | needs `dataKey`                                                                             | by hand |
-| `p-carousel`            | `gog-carousel`                 | horizontal only, one slide at a time                                                        | auto    |
-| `p-galleria`            | `gog-carousel`                 | with `gog-image-viewer` for the full screen                                                 | by hand |
-| `p-image`               | an `<img>`                     | with `gog-image-viewer` for its preview                                                     | by hand |
-| `p-timeline`            | `gog-timeline`                 | vertical, on one side of the line; it draws the time itself, from `eventDate`               | auto    |
-| `p-dataview`, `p-chart` | none                           | see [Recipes](#recipes)                                                                     | by hand |
+| PrimeNG       | Here                           | What to know                                                                                |         |
+| ------------- | ------------------------------ | ------------------------------------------------------------------------------------------- | ------- |
+| `p-table`     | `gog-table` with `gog-column`  | see below; a table whose rows and titles do not pair up stays, or becomes `table[gogTable]` | auto    |
+| `p-paginator` | `gog-paginator`                | pages count from 1                                                                          | auto    |
+| `p-tree`      | `gog-tree`                     | its selection holds keys, not nodes                                                         | by hand |
+| `p-treetable` | `gog-table` with `rowChildren` | needs `dataKey`                                                                             | by hand |
+| `p-carousel`  | `gog-carousel`                 | horizontal only, one slide at a time                                                        | auto    |
+| `p-galleria`  | `gog-carousel`                 | with `gog-image-viewer` for the full screen                                                 | by hand |
+| `p-image`     | an `<img>`                     | with `gog-image-viewer` for its preview                                                     | by hand |
+| `p-timeline`  | `gog-timeline`                 | vertical, on one side of the line; it draws the time itself, from `eventDate`               | auto    |
+| `p-chart`     | `gog-chart`                    | takes your rows, and not `labels` and `datasets`; see [Recipes](#recipes)                   | by hand |
+| `p-dataview`  | none                           | see [Recipes](#recipes)                                                                     | by hand |
 
 What a table is made of:
 
@@ -175,6 +176,32 @@ and once there is time for the old, use this library's own:
 
 `gog-slider` to set a number and `gog-progressbar` with `showValue` to show one.
 
+### A chart (`p-chart`)
+
+`gog-chart` takes the rows as the server sent them, so what turned them into `labels` and `datasets` goes away:
+
+```html
+<gog-chart ariaLabel="Results by test" stacked [data]="tests()" category="name">
+  <gog-chart-series value="passed" label="Passed" color="success" />
+  <gog-chart-series value="failed" label="Failed" color="danger" />
+</gog-chart>
+```
+
+| Chart.js                                   | `gog-chart`                                                                |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| `labels`                                   | `category`                                                                 |
+| one of the `datasets`                      | a `<gog-chart-series>`, with `value` and `label`                           |
+| `type="polarArea"`                         | `type="polar"`: a slice shows its value by its area, and not by its radius |
+| `fill: true` on a line                     | `type="area"`                                                              |
+| `tension`                                  | `smooth`                                                                   |
+| `borderDash`                               | `dashed`                                                                   |
+| `indexAxis: 'y'`                           | `horizontal`                                                               |
+| `scales.x.stacked` and `scales.y.stacked`  | `stacked`                                                                  |
+| an array of `backgroundColor`, one per row | `categoryColor`; without it the theme gives the colours                    |
+| colours read with `getComputedStyle`       | nothing: the chart follows the theme                                       |
+| `plugins.title`                            | a heading of your own, and `ariaLabel`                                     |
+| `scales.y1`                                | two charts: two scales in one can be made to agree or disagree at will     |
+
 ### Cards or rows of data (`p-dataview`)
 
 ```html
@@ -250,7 +277,7 @@ A new sort goes to page 1 without a `gogPageChange`, so one press is one request
 
 ### What is left to other packages
 
-- `p-chart` is Chart.js in a wrapper: draw on your own `<canvas>`.
+- `p-chart` with a second scale, a scatter or a bubble chart: Chart.js on your own `<canvas>`.
 - `p-editor` is Quill in a wrapper: the same.
 - `pDraggable` and `pDroppable`: `@angular/cdk/drag-drop`.
 
