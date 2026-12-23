@@ -12,6 +12,8 @@ import {
   GogFileUploadComponent,
   GogRatingComponent,
   GogEmptyStateComponent,
+  GogDescriptionComponent,
+  GogDescriptionsComponent,
   GogTimelineComponent,
   GogTimelineEventDirective,
   GogTimelineMarkerDirective,
@@ -410,6 +412,13 @@ export const UNITS: readonly GogUnit[] = [
     group: 'display',
     entry: 'root',
     parts: [cmp(GogAlertComponent), dir(GogAlertIconDirective, '[gogAlertIcon]')],
+  },
+  {
+    id: 'descriptions',
+    name: 'Descriptions',
+    group: 'display',
+    entry: 'root',
+    parts: [cmp(GogDescriptionsComponent), cmp(GogDescriptionComponent)],
   },
   {
     id: 'timeline',

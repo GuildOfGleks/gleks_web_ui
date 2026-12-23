@@ -477,6 +477,8 @@ export interface GogGlobalConfig {
     videoFullscreen?: string;
     videoExitFullscreen?: string;
     videoError?: string;
+    /** What a screen reader hears for a missing value in `gog-descriptions`. Default `'Not specified'`. */
+    notSpecified?: string;
     /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
     treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */

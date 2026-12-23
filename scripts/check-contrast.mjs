@@ -681,6 +681,16 @@ const WASH_PAIRS = [
     '--gog-gantt-refused-color',
     '--gog-gantt-focus-ring-color',
   ].map((ink) => [`gantt ${ink}`, ink, '--gog-gantt-bg', ['--gog-gantt-bg'], 3]),
+  // A record's labels, values and dashes, on the page and in a panel.
+  ...['label', 'value', 'empty'].flatMap((part) =>
+    ['background', 'surface'].map((ground) => [
+      `descriptions ${part} on ${ground}`,
+      `--gog-descriptions-${part}-color`,
+      `--gog-${ground}-color`,
+      [`--gog-${ground}-color`],
+      4.5,
+    ]),
+  ),
   // A timeline's words; the ring of a mark, which is what shows the mark on a theme whose status
   // colours are pale, at 3:1 on the page and on a surface; and the icon in a mark at 3:1 on it.
   [

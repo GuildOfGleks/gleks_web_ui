@@ -775,6 +775,26 @@ export type GogTokenName =
   | '--gog-datepicker-toggle-icon-size'
   | '--gog-datepicker-transition-duration'
   | '--gog-density'
+  | '--gog-descriptions-above-column-min-width'
+  | '--gog-descriptions-column-gap'
+  | '--gog-descriptions-column-min-width'
+  | '--gog-descriptions-divider-color'
+  | '--gog-descriptions-divider-width'
+  | '--gog-descriptions-empty-color'
+  | '--gog-descriptions-font-family'
+  | '--gog-descriptions-gap'
+  | '--gog-descriptions-label-color'
+  | '--gog-descriptions-label-font-weight'
+  | '--gog-descriptions-label-width'
+  | '--gog-descriptions-lg-font-size'
+  | '--gog-descriptions-line-height'
+  | '--gog-descriptions-md-font-size'
+  | '--gog-descriptions-row-gap'
+  | '--gog-descriptions-sm-font-size'
+  | '--gog-descriptions-value-color'
+  | '--gog-descriptions-value-font-weight'
+  | '--gog-descriptions-value-min-width'
+  | '--gog-descriptions-xsm-font-size'
   | '--gog-dialog-backdrop-bg'
   | '--gog-dialog-backdrop-blur'
   | '--gog-dialog-backdrop-fade-duration'
@@ -2837,6 +2857,32 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-timeline-warning-bg',
       '--gog-timeline-warning-color',
       '--gog-timeline-xsm-font-size',
+    ],
+  },
+  {
+    section: 'Descriptions',
+    layer: 'component',
+    tokens: [
+      '--gog-descriptions-above-column-min-width',
+      '--gog-descriptions-column-gap',
+      '--gog-descriptions-column-min-width',
+      '--gog-descriptions-divider-color',
+      '--gog-descriptions-divider-width',
+      '--gog-descriptions-empty-color',
+      '--gog-descriptions-font-family',
+      '--gog-descriptions-gap',
+      '--gog-descriptions-label-color',
+      '--gog-descriptions-label-font-weight',
+      '--gog-descriptions-label-width',
+      '--gog-descriptions-lg-font-size',
+      '--gog-descriptions-line-height',
+      '--gog-descriptions-md-font-size',
+      '--gog-descriptions-row-gap',
+      '--gog-descriptions-sm-font-size',
+      '--gog-descriptions-value-color',
+      '--gog-descriptions-value-font-weight',
+      '--gog-descriptions-value-min-width',
+      '--gog-descriptions-xsm-font-size',
     ],
   },
   {

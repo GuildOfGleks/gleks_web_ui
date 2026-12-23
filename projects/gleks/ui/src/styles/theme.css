@@ -806,6 +806,33 @@
   --gog-timeline-md-font-size: var(--gog-text-sm);
   --gog-timeline-lg-font-size: var(--gog-text-md);
 
+  /* ── Descriptions ─────────────────────────────────────────────────────────
+     A record as labels and values. The widths are in em, so they follow the size. */
+  --gog-descriptions-font-family: var(--gog-font-body);
+  /* Values run to several lines: an address, a note. */
+  --gog-descriptions-line-height: var(--gog-line-height-normal);
+  /* Between a label and its value. */
+  --gog-descriptions-gap: var(--gog-space-8);
+  --gog-descriptions-row-gap: var(--gog-space-8);
+  --gog-descriptions-column-gap: var(--gog-space-24);
+  --gog-descriptions-label-width: 12em;
+  /* With less than this left for it, a value goes under its label. */
+  --gog-descriptions-value-min-width: 10em;
+  /* A label, the gap and a value of the least width, and a little over: columns go before labels move. */
+  --gog-descriptions-column-min-width: 24em;
+  --gog-descriptions-above-column-min-width: 12em;
+  --gog-descriptions-label-color: var(--gog-muted-text-color);
+  --gog-descriptions-label-font-weight: var(--gog-font-weight-regular);
+  --gog-descriptions-value-color: var(--gog-text-color);
+  --gog-descriptions-value-font-weight: var(--gog-font-weight-regular);
+  --gog-descriptions-empty-color: var(--gog-muted-text-color);
+  --gog-descriptions-divider-width: var(--gog-control-border-width);
+  --gog-descriptions-divider-color: var(--gog-border-color);
+  --gog-descriptions-xsm-font-size: var(--gog-text-xs);
+  --gog-descriptions-sm-font-size: var(--gog-text-xs);
+  --gog-descriptions-md-font-size: var(--gog-text-sm);
+  --gog-descriptions-lg-font-size: var(--gog-text-md);
+
   /* ── File upload ───────────────────────────────────────────────────────────
      A dashed surface around an invisible file input. The dash is the control boundary colour, so
      the zone stays visible at 3:1; hover and a drag over it tint it with the accent. */

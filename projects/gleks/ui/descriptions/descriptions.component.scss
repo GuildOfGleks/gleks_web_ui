@@ -1,0 +1,125 @@
+/*
+ * Token layering (see styles/theme.css):
+ *   --gog-descriptions-size-font-size  internal, set by the size classes below.
+ *   --columns                         internal, `columns`, set on the host.
+ *   --gog-descriptions-<name>          the actual values, all in styles/theme.css.
+ *
+ * Nothing here asks how wide the screen is. The grid drops a column when one would be narrower than its
+ * minimum, and a row wraps when the label leaves the value less than its own. No container query: it
+ * would cut the component's width off from its content, and it would collapse where that is what sizes it.
+ */
+:host {
+  display: block;
+  color: var(--gog-descriptions-value-color);
+  font-family: var(--gog-descriptions-font-family);
+  font-size: var(--gog-descriptions-size-font-size, var(--gog-descriptions-md-font-size));
+  line-height: var(--gog-descriptions-line-height);
+}
+
+.gog-descriptions__list {
+  display: grid;
+  /* As many as fit, each at least the minimum and at least its share, so there are never more than asked for. */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(
+      max(
+        min(100%, var(--gog-descriptions-column-min-width)),
+        (100% - (var(--columns) - 1) * var(--gog-descriptions-column-gap)) / var(--columns)
+      ),
+      1fr
+    )
+  );
+  gap: var(--gog-descriptions-row-gap) var(--gog-descriptions-column-gap);
+  margin: 0;
+}
+
+.gog-descriptions__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: baseline;
+  /* On one line with its neighbours, whichever of them holds a tag or a button. */
+  align-self: baseline;
+  column-gap: var(--gog-descriptions-gap);
+  min-width: 0;
+}
+
+.gog-descriptions__item--wide {
+  grid-column: 1 / -1;
+}
+
+/* An absolute width, not a share of the row: in a wide row the label is as wide as in the others. It
+   grows by next to nothing beside a value, and takes the whole line when the value has left it.
+   Widths and not `flex-basis`: where the content sizes the place, only a width counts. */
+.gog-descriptions__label {
+  flex: 1 1 auto;
+  width: var(--gog-descriptions-label-width);
+  min-width: 0;
+  color: var(--gog-descriptions-label-color);
+  font-weight: var(--gog-descriptions-label-font-weight);
+  overflow-wrap: break-word;
+}
+
+.gog-descriptions__value {
+  flex: 9999 1 auto;
+  width: var(--gog-descriptions-value-min-width);
+  min-width: 0;
+  margin: 0;
+  font-weight: var(--gog-descriptions-value-font-weight);
+  overflow-wrap: anywhere;
+}
+
+.gog-descriptions__empty {
+  color: var(--gog-descriptions-empty-color);
+}
+
+/* === Label above === */
+
+:host(.gog-descriptions--label-above) .gog-descriptions__label,
+:host(.gog-descriptions--label-above) .gog-descriptions__value {
+  width: 100%;
+}
+
+:host(.gog-descriptions--label-above) .gog-descriptions__list {
+  --gog-descriptions-column-min-width: var(--gog-descriptions-above-column-min-width);
+}
+
+/* === Dividers === */
+
+:host(.gog-descriptions--dividers) .gog-descriptions__item {
+  /* As tall as the row, for one line under all of it. */
+  align-self: stretch;
+  padding-block-end: var(--gog-descriptions-row-gap);
+  border-block-end: var(--gog-descriptions-divider-width) solid
+    var(--gog-descriptions-divider-color);
+}
+
+/* === Loading === */
+
+/* A placeholder has no baseline to stand on; it has the line's height, so the top is the same place. */
+:host(.gog-descriptions--loading) .gog-descriptions__item {
+  align-items: flex-start;
+}
+
+.gog-descriptions__placeholder {
+  display: flex;
+  align-items: center;
+  height: calc(1em * var(--gog-descriptions-line-height));
+}
+
+/* === Sizes ===
+   `md` needs no block: it is what the chain above falls back to. */
+
+:host(.gog-descriptions--xsm) {
+  --gog-descriptions-size-font-size: var(--gog-descriptions-xsm-font-size);
+}
+
+:host(.gog-descriptions--sm) {
+  --gog-descriptions-size-font-size: var(--gog-descriptions-sm-font-size);
+}
+
+/* `slg` is deprecated, and never had a step of its own here. */
+:host(.gog-descriptions--lg),
+:host(.gog-descriptions--slg) {
+  --gog-descriptions-size-font-size: var(--gog-descriptions-lg-font-size);
+}

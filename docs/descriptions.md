@@ -40,7 +40,7 @@ The record arrives after the page. The labels are known already, so they stay, a
   <gog-description label="Department" [value]="person()?.department" />
   <gog-description label="Hired" [value]="person()?.hired | date" />
   <gog-description label="Status" [value]="person()?.status">
-    <gog-tag [label]="person()?.status" />
+    <gog-tag>{{ person()?.status }}</gog-tag>
   </gog-description>
   <gog-description label="Notes" [value]="person()?.notes" wide />
 </gog-descriptions>
@@ -100,10 +100,10 @@ PrimeNG has no such component, so there is nothing to convert and no work in the
 
 ## Iterations
 
-| #   | What                                                                                                                                  | Status |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | `@guildofgleks/ui/descriptions`, all of the API above: tokens, specs, sizes, RTL, `check:contrast` pairs, showcase page, package docs |        |
-| 2   | Tried on a real record page in the migration copy, beside the original: what had to be worked around is what the API got wrong        |        |
+| #   | What                                                                                                                                  | Status        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | `@guildofgleks/ui/descriptions`, all of the API above: tokens, specs, sizes, RTL, `check:contrast` pairs, showcase page, package docs | ✅ 2026-12-23 |
+| 2   | Tried on a real record page in the migration copy, beside the original: what had to be worked around is what the API got wrong        |               |
 
 ## To be settled while building
 
@@ -111,3 +111,17 @@ PrimeNG has no such component, so there is nothing to convert and no work in the
   collapse in a place that shrinks to fit. A wrapping flex row has no such trap and is tried first.
 - **Labels in line without `subgrid`**, which is newer than the oldest browsers supported here: a fixed share of the row, in a token.
 - **A new entry point triggers `npm run check:install`**, and needs its page in that script's `SMOKE` table. Once, at the end of 21.23.0.
+
+## Iteration 1, as it finished (2026-12-23)
+
+Built as planned. What the plan did not have, or had wrong:
+
+- **`emptyText` is empty by default, not `'—'`.** The dash is hidden from a screen reader, which hears "Not specified". A text of the app's own is
+  words already, and is read as it is; the two cases have to be told apart.
+- **Label widths are in em, not a share of the row.** A share would give a `wide` field a wider label than the rest.
+- **The label goes above by flex wrapping**, as hoped, with no container query. Its widths are `width` and not `flex-basis`: in a place that shrinks
+  to fit, only a width counts, and the first version came out 47px wide there.
+- **Rows with a tag or a button are level across columns**, by grid baseline alignment. With `dividers` they are not: there each
+  field is as tall as its row, for the line under it, and its text sits higher than a neighbour's tag by 1px at `sm` and about 5px at `md`.
+- **A row with a tag is 2px lower while it loads**: the placeholder is a line tall, and a tag is taller than a line.
+- **No `SMOKE` page is needed**: `check:install` tests every component's own path by itself.

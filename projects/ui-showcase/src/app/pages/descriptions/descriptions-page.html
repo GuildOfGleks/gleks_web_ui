@@ -1,0 +1,122 @@
+<app-doc-page unit="descriptions">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Labels and values in line, as many columns as fit, and a dash for a value that is missing."
+  >
+    <h3>labelPosition × size</h3>
+    <app-doc-matrix rowAxis="size" colAxis="labelPosition">
+      <ng-template appDocCell [rows]="sizes" [cols]="positions" let-size let-position="col">
+        <div class="descriptions-page__cell">
+          <gog-descriptions [size]="size" [labelPosition]="position">
+            <gog-description label="Department" value="Finance" />
+            <gog-description label="Date of joining the company" value="14 March 2019" />
+            <gog-description label="Phone" [value]="null" />
+          </gog-descriptions>
+        </div>
+      </ng-template>
+    </app-doc-matrix>
+
+    <h3>[columns]="3", and wide</h3>
+    <p class="descriptions-page__note">
+      Three at most, and fewer in a narrower window. The address has the row to itself, and its
+      label is as wide as the others.
+    </p>
+    <gog-descriptions [columns]="3">
+      <gog-description label="Name" [value]="person()?.name" />
+      <gog-description label="Department" [value]="person()?.department" />
+      <gog-description label="Position" [value]="person()?.position" />
+      <gog-description label="Hired" [value]="person()?.hired" />
+      <gog-description label="Address" [value]="person()?.address" wide />
+      <gog-description label="Email" [value]="person()?.email" />
+      <gog-description label="Phone" [value]="person()?.phone" />
+    </gog-descriptions>
+
+    <h3>dividers, and [loading]</h3>
+    <p class="descriptions-page__note">
+      The labels stay where they are while the values come.
+      <button type="button" (click)="loading.set(!loading())">loading: {{ loading() }}</button>
+    </p>
+    <gog-panel>
+      <h4 gogPanelHeader>Employee</h4>
+      <gog-descriptions dividers [columns]="2" [loading]="loading()">
+        <gog-description label="Name" [value]="person()?.name" />
+        <gog-description label="Department" [value]="person()?.department" />
+        <gog-description label="Status" [value]="person()?.status">
+          <gog-tag size="sm" variant="success">{{ person()?.status }}</gog-tag>
+        </gog-description>
+        <gog-description label="Phone" [value]="person()?.phone" />
+        <gog-description label="Address" [value]="person()?.address" wide />
+      </gog-descriptions>
+    </gog-panel>
+  </app-doc-section>
+
+  <app-doc-section
+    id="content"
+    title="Content"
+    lead="value is the text; markup between the tags takes its place."
+  >
+    <h3>a tag, a link and a button</h3>
+    <p class="descriptions-page__note">
+      The second status has the same markup and no value, so it is a dash without an &#64;if. Zero
+      days is a value.
+    </p>
+    <gog-descriptions [columns]="2">
+      <gog-description label="Status" value="Active">
+        <gog-tag size="sm" variant="success">Active</gog-tag>
+      </gog-description>
+      <gog-description label="Status before" [value]="null">
+        <gog-tag size="sm">Never drawn</gog-tag>
+      </gog-description>
+      <gog-description label="Manager"><a href="#content">Jonas Weber</a></gog-description>
+      <gog-description label="Contract">
+        No. 1042 <gog-button size="xsm" variant="ghost">Copy</gog-button>
+      </gog-description>
+      <gog-description label="Days of leave left" [value]="0" />
+    </gog-descriptions>
+
+    <h3>emptyText</h3>
+    <gog-descriptions emptyText="Not filled in">
+      <gog-description label="Phone" [value]="null" />
+      <gog-description label="Email" value="m.horvat@gleks.example" />
+    </gog-descriptions>
+  </app-doc-section>
+
+  <app-doc-section
+    id="behaviour"
+    title="Behaviour"
+    lead="The width it is given decides, not the width of the screen."
+  >
+    <h3>[columns]="2" in a narrow place, and dir="rtl"</h3>
+    <div class="descriptions-page__pair">
+      <div class="descriptions-page__narrow">
+        <gog-descriptions [columns]="2">
+          <gog-description label="Department" [value]="person()?.department" />
+          <gog-description label="Email" [value]="person()?.email" />
+          <gog-description label="Phone" [value]="person()?.phone" />
+        </gog-descriptions>
+      </div>
+      <div dir="rtl">
+        <gog-descriptions dividers>
+          <gog-description label="Department" [value]="person()?.department" />
+          <gog-description label="Email" [value]="person()?.email" />
+          <gog-description label="Phone" [value]="person()?.phone" />
+        </gog-descriptions>
+      </div>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="accessibility"
+    title="Accessibility"
+    lead="A dl, with each label a dt and each value a dd. The dash is for the eye, and a screen reader hears “Not specified”."
+  >
+    <h3>what assistive tech gets</h3>
+    <app-doc-attrs target="gog-descriptions">
+      <gog-descriptions ariaLabel="Employee" loading>
+        <gog-description label="Name" [value]="person()?.name" />
+        <gog-description label="Phone" [value]="person()?.phone" />
+      </gog-descriptions>
+    </app-doc-attrs>
+  </app-doc-section>
+</app-doc-page>

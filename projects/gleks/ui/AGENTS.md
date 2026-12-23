@@ -423,7 +423,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `scheduler`    | `monthEventLimit`, `moreEventsAction`, `readonly`                                     | `gog-scheduler` (since 21.20.0). Its `locale`, `firstDayOfWeek` and `timeZone` come from `datepicker`.                                                                                                                                                                                                                                                                                                                                     |
 | `toast`        | `position`, `duration`                                                                | `ToastService`.                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `theme`        | `storageKey`, `defaultTheme`, `followSystem`, `lightTheme`, `darkTheme`, `attribute`  | `ThemeService`. All off/neutral by default — see below.                                                                                                                                                                                                                                                                                                                                                                                    |
-| `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, `DialogService`, `ToastService`.                                                                                                                                                                                                                                      |
+| `labels`       | every fixed string the library renders — see below                                    | inputfield, textarea, select, multiselect, autocomplete, datepicker, calendar, paginator, table, avatar-group, breadcrumbs, stepper, file-upload, rating, scheduler, gantt, descriptions, `DialogService`, `ToastService`.                                                                                                                                                                                                                 |
 
 Anything visual does **not** belong here — override the `--gog-*` token instead.
 
@@ -571,6 +571,7 @@ provideGogConfig({
     agendaView: 'Agenda',
     timelineView: 'Zeitachse', // these two views only when `views` lists them
     yearView: 'Jahr',
+    notSpecified: 'Keine Angabe', // a missing value in gog-descriptions, for a screen reader
     // gog-gantt; its other scales are the scheduler's `dayView`, `weekView` and `monthView`
     quarterView: 'Quartal',
     fitView: 'Alles',
@@ -3454,6 +3455,47 @@ No outputs. Two slots on an `<ng-template>`, both with the context `GogTimelineE
 - **With SSR, set `timeZone`** (or `GOG_CONFIG.datepicker.timeZone`), or the server renders its own zone's times.
 - Tokens: `--gog-timeline-*`: `-marker-ratio` and `-dot-ratio` (of the font size), `-marker-border-*`, `-line-*`,
   `-gap`, `-event-gap`, `-day-gap`, `-time-width` (the column of `'beside'`), and `-<severity>-bg`/`-color`.
+
+#### `gog-descriptions` and `gog-description`
+
+A record as labels and values: an employee, an order (since 21.23.0). A `<dl>`, with a dash for what is missing.
+
+```html
+<gog-descriptions [columns]="2" [loading]="employee.isLoading()">
+  <gog-description label="Department" [value]="person()?.department" />
+  <gog-description label="Hired" [value]="person()?.hired | date" />
+  <gog-description label="Status" [value]="person()?.status">
+    <gog-tag>{{ person()?.status }}</gog-tag>
+  </gog-description>
+  <gog-description label="Notes" [value]="person()?.notes" wide />
+</gog-descriptions>
+```
+
+| `gog-descriptions` | Type                                                 | Default    | Notes                                                            |
+| ------------------ | ---------------------------------------------------- | ---------- | ---------------------------------------------------------------- |
+| `columns`          | `number`                                             | `1`        | the most there can be; fewer when they do not fit                |
+| `labelPosition`    | `GogDescriptionsLabelPosition` (`'beside'\|'above'`) | `'beside'` | `'beside'` becomes `'above'` by itself where there is no room    |
+| `dividers`         | `boolean`                                            | `false`    | a line under each row                                            |
+| `loading`          | `boolean`                                            | `false`    | the labels stay, a placeholder for each value; `aria-busy`       |
+| `emptyText`        | `string`                                             | `''`       | for a missing value; unset, a dash read as `labels.notSpecified` |
+| `size`             | `GogSize`                                            | `'md'`     |                                                                  |
+| `ariaLabel`        | `string`                                             | `''`       | names the list, where no heading does                            |
+
+| `gog-description` | Type                                    | Default   | Notes                                                           |
+| ----------------- | --------------------------------------- | --------- | --------------------------------------------------------------- |
+| `label`           | `string`                                | required  | no colon                                                        |
+| `value`           | `string \| number \| null \| undefined` | not bound | the text; `null`, `undefined` and blank are missing, `0` is not |
+| `wide`            | `boolean`                               | `false`   | takes the whole row                                             |
+
+- **Content between the tags takes the place of the text**: a tag, a link, a button. Bind `value` as well and a missing
+  one is a dash, with no `@if` around the tag. Content without `value` is always drawn.
+- **Each `gog-description` is a direct child**, inside `@if` or `@for` as well, and not inside a `<div>` or a component of yours.
+  It is not in the document itself, so a class on it does nothing.
+- **Dates are yours to format**, with a pipe. **No title and no border**: put it in a `gog-panel` or a `gog-card`.
+- With `dividers` and several columns give a tag `size="sm"`: a taller one stands lower than the text beside it.
+- Several records compared field by field are `gog-table`.
+- Tokens: `--gog-descriptions-*`: `-label-width`, `-value-min-width` and `-column-min-width` (in em, what decides when a label
+  moves and a column goes), `-gap`, `-row-gap`, `-column-gap`, `-label-*`, `-value-*`, `-empty-color`, `-divider-*`.
 
 #### `gog-paginator`
 

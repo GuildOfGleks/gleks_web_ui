@@ -778,9 +778,15 @@
     </gog-nav-group>
   </gog-nav-menu>
   <gog-splitter class="specimen__split" orientation="vertical">
-    <gog-splitter-pane ariaLabel="Order" minSize="20%"
-      ><p class="specimen__muted">Order 1042, paid.</p></gog-splitter-pane
-    >
+    <gog-splitter-pane ariaLabel="Order" minSize="20%">
+      <gog-descriptions ariaLabel="Order 1042" [size]="size()" [loading]="busy()">
+        <gog-description label="Order" value="1042" />
+        <gog-description label="Status" value="Paid"
+          ><gog-tag [size]="size()" variant="success">Paid</gog-tag></gog-description
+        >
+        <gog-description label="Courier" [value]="null" />
+      </gog-descriptions>
+    </gog-splitter-pane>
     <gog-splitter-pane ariaLabel="History" minSize="20%"
       ><gog-timeline
         ariaLabel="Order 1042"
@@ -845,6 +851,19 @@
     [linear]="false"
     [(activeIndex)]="fulfilmentStep"
   />
+  <gog-descriptions
+    ariaLabel="Order 1042, in columns"
+    [size]="size()"
+    [loading]="busy()"
+    dividers
+    [columns]="3"
+  >
+    <gog-description label="Order" value="1042" />
+    <gog-description label="Status" value="Paid"
+      ><gog-tag [size]="size()" variant="success">Paid</gog-tag></gog-description
+    >
+    <gog-description label="Courier" [value]="null" />
+  </gog-descriptions>
   <gog-timeline
     ariaLabel="Returns"
     timeZone="UTC"
