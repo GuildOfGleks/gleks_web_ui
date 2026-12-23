@@ -9,11 +9,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 ### Fixed
 
-- **Five statements in the package's documents that 21.21.0 left out of date.** `AGENTS.md` said `gog-table` has no
+- **Six statements in the package's documents that 21.21.0 left out of date.** `AGENTS.md` said `gog-table` has no
   row-selection API, which it has had since 21.4.0 (`selectionMode` and `[(selection)]`); it and this changelog gave the
   wrong split of the icons, which is 39 with every component and 103 loaded on first use; and it left
   `GogSize 'slg'` out of what `GOG_DEPRECATIONS` lists. `README.md` still counted 36 components, and `PRIMENG.md`
-  offered the deprecated `slg`. Documents only, no code.
+  offered the deprecated `slg`. `AGENTS.md` also named Angular 21 as the only
+  supported major; 22 is supported too. Documents only, no code.
 
 ## [21.21.0] - 22.12.2026
 

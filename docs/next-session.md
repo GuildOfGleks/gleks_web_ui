@@ -23,7 +23,8 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-`gog-timeline` and `gog-descriptions` (`docs/component-proposals.md`), each of which needs a plan first.
+`gog-timeline`: its plan, approved on 2026-12-23, is `docs/timeline.md`; its status table says what is left. Then
+`gog-descriptions` (`docs/component-proposals.md`), which needs a plan first.
 
 ## Done on the branch
 

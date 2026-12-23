@@ -25,7 +25,7 @@ defaults.
 
 ## Quick facts
 
-- Angular **v21+** only (`peerDependencies` require `^21.2.0` for `@angular/core`,
+- Angular **21 and 22** (`peerDependencies` accept `^21.2.0 || ^22.0.0` for `@angular/core`,
   `@angular/common`, `@angular/forms`, `@angular/platform-browser`). No support for older
   Angular.
 - No Angular CDK, no Material. Only runtime dependency is `tslib`.
