@@ -19,16 +19,6 @@ delete the section too.
 
 ---
 
-## After 21.23.1
-
-- **The Chart page: the placeholder** of `loading` with no data, left out while it was 0px tall. In the `loading` row of
-  `chart-doc-page.ts`, the text over the _Loading_ example, and `examples/chart/chart-loading` (then `npm run generate:examples`). Look at
-  it at 390px: in a row beside a taller chart the grid hid the defect.
-- **The version in the comparison**: `compare-full.md`, `compare-page.ts` and `compare-page.html` name 21.23.0. Measure again; one
-  attribute in the chart should move only the whole-library figure.
-
----
-
 ## Checking your work
 
 `npm run check:app-contrast` — WCAG AA for both apps' **own** chrome, in all 12 themes. The lab

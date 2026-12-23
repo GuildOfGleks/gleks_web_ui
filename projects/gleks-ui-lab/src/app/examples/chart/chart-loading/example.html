@@ -9,6 +9,11 @@
 >
   <gog-chart-series value="count" label="Orders" />
 </gog-chart>
-<gog-chart ariaLabel="Orders of a new shop" [data]="[]" emptyText="No orders yet">
+<gog-chart
+  ariaLabel="Orders of a new shop"
+  [data]="[]"
+  [loading]="loading()"
+  emptyText="No orders yet"
+>
   <gog-chart-series value="count" label="Orders" />
 </gog-chart>

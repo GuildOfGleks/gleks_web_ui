@@ -13,7 +13,7 @@ CSS variables.
 | ------------------------------------ | ----------------------------------------------------- |
 | Date                                 | 2026-12-23, all three                                 |
 | Angular                              | 21.2, for all three                                   |
-| `@guildofgleks/ui`                   | 21.23.0                                               |
+| `@guildofgleks/ui`                   | 21.23.1                                               |
 | `@angular/material` / `@angular/cdk` | 21.2.14                                               |
 | `primeng`                            | 21.1.10, with `@primeuix/themes` 2.0.3                |
 | Tools                                | Angular CLI 21.2, `esbuild` 0.28.1, Node 24.21.0      |
@@ -208,7 +208,7 @@ To add sorting to a column here, write `sortable` on it. For filters under the t
 
 ```sh
 npx @angular/cli@21 new app --defaults --ssr=false --style=css && cd app
-npm install @guildofgleks/ui@21.23.0
+npm install @guildofgleks/ui@21.23.1
 npm install @angular/material@21.2.14 @angular/cdk@21.2.14
 npm install primeng@21.1.10 @primeuix/themes@2.0.3
 ```
@@ -250,7 +250,7 @@ figures for the select, the dialog and the table are about 5 KB of icons that an
 
 ```sh
 # in a folder of its own for each library, with esbuild@0.28.1 installed too:
-#   @guildofgleks/ui@21.23.0
+#   @guildofgleks/ui@21.23.1
 #   @angular/material@21.2.14 @angular/cdk@21.2.14 @angular/{core,common,forms,platform-browser}@21
 #   primeng@21.1.10 @angular/{core,common,forms,platform-browser,router,cdk}@21
 LIB=@guildofgleks/ui     # or @angular/material, or primeng
@@ -273,7 +273,7 @@ Measure with `zlib` as here. The `gzip` command gives slightly different sizes.
 
 ### The whole library
 
-All of this library, the root and the seven entry points beside it, is 333 034 B gzipped (**325.2 KB**), bundled the same way. No app
+All of this library, the root and the seven entry points beside it, is 333 050 B gzipped (**325.2 KB**), bundled the same way. No app
 loads that much. It is here because it is the upper limit. Material and PrimeNG publish no entry point with everything in it, so
 there is nothing to set beside it.
 
@@ -283,7 +283,7 @@ With all three libraries, a component used only behind a lazy route loads with t
 a lazy route has the table, the datepicker, the calendar and the dialog. JavaScript only, the CLI's own estimate of the
 transfer, which is compressed harder than gzip; the stylesheet is 17.0 kB more in each row but the last:
 
-| The same app, 21.23.0        | First page  | Lazy route  |
+| The same app, 21.23.1        | First page  | Lazy route  |
 | ---------------------------- | ----------- | ----------- |
 | With the four behind a route | **78.3 kB** | **51.9 kB** |
 | Without them                 | 65.1 kB     | —           |
@@ -330,7 +330,7 @@ CDK, which is older and has been through more.
 It is what lies in `node_modules`, with types, source maps and Sass sources, and not what a user downloads.
 
 ```sh
-npm view @guildofgleks/ui@21.23.0 dist.unpackedSize  # 8724517, 8.3 MB
+npm view @guildofgleks/ui@21.23.1 dist.unpackedSize  # 8724873, 8.3 MB
 npm view @angular/material@21.2.14 dist.unpackedSize # 7941113, 7.6 MB
 npm view @angular/cdk@21.2.14 dist.unpackedSize      # 3708088, 3.5 MB
 npm view primeng@21.1.10 dist.unpackedSize           # 11954596, 11.4 MB

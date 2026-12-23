@@ -9,7 +9,7 @@ interface BundleBar {
   readonly emphasis: boolean;
 }
 
-// Measured 2026-12-23, all three for Angular 21: @guildofgleks/ui@21.23.0, @angular/material@21.2.14 and primeng@21.1.10.
+// Measured 2026-12-23, all three for Angular 21: @guildofgleks/ui@21.23.1, @angular/material@21.2.14 and primeng@21.1.10.
 // JavaScript and stylesheet together, in a CLI build. `percent` is each bar's share of the largest one (PrimeNG). Keep the
 // figures equal to those in `public/docs/compare-full.md`, which has the commands that produced them.
 const BUNDLE_BARS: readonly BundleBar[] = [

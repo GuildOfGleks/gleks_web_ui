@@ -79,7 +79,8 @@ const CHARTINPUTS: readonly ApiRow[] = [
     name: 'loading',
     type: 'boolean',
     default: 'false',
-    description: 'Dims what is drawn while new values come, and sets aria-busy.',
+    description:
+      'Dims what is drawn while new values come, and sets aria-busy. With no values yet, a placeholder of the height of the plot.',
   },
   {
     name: 'emptyText',
