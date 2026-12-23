@@ -74,6 +74,7 @@ const OUTERMOST = new Map([
     'scheduler-event',
     'an event sits in a grid cell or an hour column, whose corners are square; nothing round frames it',
   ],
+  ['gantt-bar', 'a bar lies across the days, whose lines are square; nothing round frames it'],
   ['button-toggle', 'its own component — it shares a name prefix with the button, not a box'],
   ['card', 'the outermost surface'],
   ['carousel-image', 'a photo in the consumer’s flow; nothing frames it'],

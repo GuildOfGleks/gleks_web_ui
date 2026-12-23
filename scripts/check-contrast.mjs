@@ -648,6 +648,34 @@ const WASH_PAIRS = [
     ['--gog-surface-color'],
     4.5,
   ],
+  // A gantt's words over its rows and its shaded days, the lines that mean something, and today's date.
+  ...[
+    '--gog-gantt-color',
+    '--gog-gantt-head-color',
+    '--gog-gantt-unit-color',
+    '--gog-gantt-note-color',
+  ].map((ink) => [`gantt ${ink}`, ink, '--gog-gantt-bg', ['--gog-gantt-bg'], 4.5]),
+  [
+    'gantt note on a closed day',
+    '--gog-gantt-note-color',
+    '--gog-gantt-closed-bg',
+    ['--gog-gantt-bg', '--gog-gantt-closed-bg'],
+    4.5,
+  ],
+  [
+    'gantt today’s date',
+    '--gog-gantt-today-text-color',
+    '--gog-gantt-today-bg',
+    ['--gog-gantt-bg', '--gog-gantt-today-bg'],
+    4.5,
+  ],
+  ...[
+    '--gog-gantt-bar-border-color',
+    '--gog-gantt-summary-color',
+    '--gog-gantt-today-color',
+    '--gog-gantt-divider-color',
+    '--gog-gantt-focus-ring-color',
+  ].map((ink) => [`gantt ${ink}`, ink, '--gog-gantt-bg', ['--gog-gantt-bg'], 3]),
   // A timeline's words; the ring of a mark, which is what shows the mark on a theme whose status
   // colours are pale, at 3:1 on the page and on a surface; and the icon in a mark at 3:1 on it.
   [

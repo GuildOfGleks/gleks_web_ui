@@ -1,0 +1,235 @@
+<div class="gog-gantt__toolbar">
+  @if (todayAt() !== null && zoom() !== 'fit') {
+    <gog-button variant="outline" [size]="size()" [debounce]="0" (gogClick)="scrollToToday()">{{
+      labels().today
+    }}</gog-button>
+  }
+  @if (nested()) {
+    <gog-button
+      variant="ghost"
+      [size]="size()"
+      [debounce]="0"
+      (gogClick)="allOpen() ? collapseAll() : expandAll()"
+      >{{ allOpen() ? labels().collapseAll : labels().expandAll }}</gog-button
+    >
+  }
+  @if (zoomOptions().length > 1) {
+    <gog-button-toggle-group
+      class="gog-gantt__zooms"
+      [size]="size()"
+      [options]="zoomOptions()"
+      optionValue="id"
+      optionLabel="name"
+      [value]="zoom()"
+      [ariaLabel]="labels().ganttZooms"
+      (valueChange)="selectZoom($event)"
+    />
+  }
+
+  <!-- Along the toolbar's lower edge, out of the flow, so nothing below moves when it comes. -->
+  @if (loading()) {
+    <gog-progressbar
+      class="gog-gantt__loading"
+      mode="indeterminate"
+      size="sm"
+      [ariaLabel]="labels().loadingTasks"
+    />
+  }
+</div>
+
+<div #scroller class="gog-gantt__scroller" [attr.inert]="loading() ? '' : null">
+  <!-- What `cqi` is measured by: the scroller itself would count its own scrollbar. -->
+  <div class="gog-gantt__frame">
+    <div class="gog-gantt__canvas">
+      <!-- One layer behind every row, not a cell for each task and day. -->
+      <div class="gog-gantt__backdrop" aria-hidden="true">
+        @for (cell of closedCells(); track cell.day) {
+          <span
+            class="gog-gantt__closed"
+            [style.inset-inline-start]="at(cell.from)"
+            [style.width]="at(cell.days)"
+          ></span>
+        }
+        @for (cell of minorCells(); track cell.day) {
+          <span class="gog-gantt__line" [style.inset-inline-start]="at(cell.from)"></span>
+        }
+        @if (todayAt() !== null) {
+          <span class="gog-gantt__today" [style.inset-inline-start]="at(todayAt()! + 0.5)"></span>
+        }
+      </div>
+
+      <div #grid class="gog-gantt__grid" role="treegrid" [attr.aria-label]="ariaLabel() || null">
+        <div class="gog-gantt__head" role="row">
+          <div class="gog-gantt__list" role="presentation">
+            <div
+              class="gog-gantt__cell gog-gantt__cell--title"
+              role="columnheader"
+              [style.width]="titleWidth()"
+            >
+              {{ titleHeader() ?? labels().ganttTask }}
+            </div>
+            @for (column of columns(); track column) {
+              <div
+                class="gog-gantt__cell"
+                role="columnheader"
+                [style.width]="column.width()"
+                [style.text-align]="column.align()"
+              >
+                {{ column.header() }}
+              </div>
+            }
+          </div>
+          <div class="gog-gantt__days" role="columnheader" [attr.aria-label]="labels().ganttDays">
+            <div class="gog-gantt__units" aria-hidden="true">
+              @for (cell of majorCells(); track cell.day) {
+                <span class="gog-gantt__unit" [style.width]="at(cell.days)"
+                  ><span class="gog-gantt__unit-label">{{ cell.label }}</span></span
+                >
+              }
+            </div>
+            <div class="gog-gantt__units gog-gantt__units--minor" aria-hidden="true">
+              @for (cell of minorCells(); track cell.day) {
+                <span
+                  class="gog-gantt__unit"
+                  [class.gog-gantt__unit--today]="
+                    axis()?.minor === 'day' && cell.from === todayAt()
+                  "
+                  [style.width]="at(cell.days)"
+                  ><span class="gog-gantt__unit-label">{{ cell.label }}</span></span
+                >
+              }
+            </div>
+          </div>
+        </div>
+
+        @for (row of rows(); track row.id) {
+          <div
+            class="gog-gantt__row"
+            role="row"
+            [id]="row.id"
+            [tabindex]="row === activeRow() ? 0 : -1"
+            [attr.aria-level]="row.item.level"
+            [attr.aria-posinset]="row.position"
+            [attr.aria-setsize]="row.count"
+            [attr.aria-expanded]="row.item.children.length ? row.open : null"
+            (focusin)="onRowFocus(row)"
+            (click)="onRowClick(row, $event)"
+            (keydown)="onKeydown(row, $event)"
+          >
+            <div class="gog-gantt__list" role="presentation">
+              <div
+                class="gog-gantt__cell gog-gantt__cell--title"
+                role="gridcell"
+                [style.width]="titleWidth()"
+                [style.padding-inline-start]="indentOf(row)"
+              >
+                @if (nested()) {
+                  <!-- For the pointer alone: the row says it is open, and the arrow keys do the same. -->
+                  <span
+                    class="gog-gantt__toggle"
+                    aria-hidden="true"
+                    (click)="onToggleClick(row, $event)"
+                  >
+                    @if (row.item.children.length) {
+                      <gog-icon
+                        class="gog-gantt__arrow"
+                        [class.gog-gantt__arrow--open]="row.open"
+                        name="chevron-right"
+                      />
+                    }
+                  </span>
+                }
+                <span class="gog-gantt__title" [title]="row.title">{{ row.title }}</span>
+              </div>
+              @for (column of columns(); track column; let index = $index) {
+                <div
+                  class="gog-gantt__cell"
+                  role="gridcell"
+                  [style.width]="column.width()"
+                  [style.text-align]="column.align()"
+                >
+                  @if (column.cell(); as cell) {
+                    <ng-container
+                      [ngTemplateOutlet]="cell.templateRef"
+                      [ngTemplateOutletContext]="row.cells[index]"
+                    />
+                  } @else {
+                    {{ row.cells[index].value }}
+                  }
+                </div>
+              }
+            </div>
+            <div class="gog-gantt__days" role="gridcell">
+              @if (row.bar; as bar) {
+                <ng-template #tooltip>
+                  <ng-container
+                    [ngTemplateOutlet]="tooltipTemplate()"
+                    [ngTemplateOutletContext]="bar.context"
+                  />
+                </ng-template>
+                <button
+                  type="button"
+                  class="gog-gantt__bar"
+                  [class.gog-gantt__bar--milestone]="bar.milestone"
+                  [class.gog-gantt__bar--summary]="bar.summary"
+                  [class.gog-gantt__bar--success]="bar.variant === 'success'"
+                  [class.gog-gantt__bar--danger]="bar.variant === 'danger'"
+                  [class.gog-gantt__bar--warning]="bar.variant === 'warning'"
+                  [class.gog-gantt__bar--info]="bar.variant === 'info'"
+                  [style.--gog-gantt-variant-color]="bar.color"
+                  [style.inset-inline-start]="at(bar.from)"
+                  [style.width]="at(bar.days)"
+                  [tabindex]="row === activeRow() ? 0 : -1"
+                  [attr.aria-label]="bar.name"
+                  [gogTooltip]="tooltipTemplate() ? tooltip : bar.hint"
+                >
+                  @if (!bar.milestone && !bar.summary) {
+                    <span class="gog-gantt__fill" [class.gog-gantt__fill--worded]="barTemplate()">
+                      @if (bar.progress) {
+                        <span
+                          class="gog-gantt__progress"
+                          [class.gog-gantt__progress--strip]="barTemplate()"
+                          [style.width.%]="bar.progress"
+                        ></span>
+                      }
+                    </span>
+                    @if (barTemplate(); as template) {
+                      <span class="gog-gantt__content"
+                        ><ng-container
+                          [ngTemplateOutlet]="template"
+                          [ngTemplateOutletContext]="bar.context"
+                      /></span>
+                    }
+                  }
+                </button>
+                @if (bar.progress !== null) {
+                  <span
+                    class="gog-gantt__percent"
+                    aria-hidden="true"
+                    [style.inset-inline-start]="at(bar.from + bar.days)"
+                    >{{ bar.progress }}%</span
+                  >
+                }
+              } @else {
+                <span class="gog-gantt__no-dates">{{ labels().ganttNoDates }}</span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <div
+        class="gog-gantt__divider"
+        role="separator"
+        tabindex="0"
+        aria-orientation="vertical"
+        [attr.aria-label]="labels().ganttList"
+        (pointerdown)="onDividerDown($event)"
+        (pointermove)="onDividerMove($event)"
+        (pointerup)="onDividerUp($event)"
+        (pointercancel)="onDividerUp($event)"
+        (keydown)="onDividerKeydown($event)"
+      ></div>
+    </div>
+  </div>
+</div>

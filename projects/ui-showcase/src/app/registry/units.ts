@@ -128,9 +128,17 @@ import {
 } from '@guildofgleks/ui/table';
 import { GogDrawerComponent, GogDrawerFooterDirective } from '@guildofgleks/ui/drawer';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
+import {
+  GogGanttBarDirective,
+  GogGanttCellDirective,
+  GogGanttColumnComponent,
+  GogGanttComponent,
+  GogGanttTooltipDirective,
+} from '@guildofgleks/ui/gantt';
 
 export type GogUnitGroup = 'actions' | 'form' | 'display' | 'layout' | 'overlay';
-export type GogEntryPoint = 'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler';
+export type GogEntryPoint =
+  'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler' | 'gantt';
 
 export type GogPart =
   | { readonly kind: 'component'; readonly type: Type<unknown> }
@@ -345,6 +353,19 @@ export const UNITS: readonly GogUnit[] = [
     group: 'display',
     entry: 'scheduler',
     parts: [cmp(GogSchedulerComponent), dir(GogSchedulerEventDirective, '[gogSchedulerEvent]')],
+  },
+  {
+    id: 'gantt',
+    name: 'Gantt',
+    group: 'display',
+    entry: 'gantt',
+    parts: [
+      cmp(GogGanttComponent),
+      cmp(GogGanttColumnComponent),
+      dir(GogGanttCellDirective, 'ng-template[gogGanttCell]'),
+      dir(GogGanttBarDirective, 'ng-template[gogGanttBar]'),
+      dir(GogGanttTooltipDirective, 'ng-template[gogGanttTooltip]'),
+    ],
   },
 
   // Display & feedback

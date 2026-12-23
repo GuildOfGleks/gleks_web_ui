@@ -133,6 +133,13 @@ import {
   GogTableComponent,
   GogTableDirective,
 } from '@guildofgleks/ui/table';
+import {
+  GogGanttBarDirective,
+  GogGanttCellDirective,
+  GogGanttColumnComponent,
+  GogGanttComponent,
+  GogGanttTooltipDirective,
+} from '@guildofgleks/ui/gantt';
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 import {
@@ -220,6 +227,11 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
     GogRowDetailDirective,
     GogRowGroupDirective,
     GogTableEmptyDirective,
+    GogGanttBarDirective,
+    GogGanttCellDirective,
+    GogGanttColumnComponent,
+    GogGanttComponent,
+    GogGanttTooltipDirective,
     GogSchedulerEventDirective,
     GogSchedulerComponent,
     GogPopoverComponent,
@@ -398,6 +410,20 @@ export class SpecimenPage {
     if (person) this.toasts.info(`Message to ${person}`);
   }
 
+  protected readonly moves = [
+    { id: 1, title: 'Warehouse move' },
+    {
+      id: 2,
+      parent: 1,
+      title: 'Pack',
+      start: '2026-09-21',
+      end: '2026-09-25',
+      progress: 60,
+      lead: 'Mila',
+    },
+    { id: 3, parent: 1, title: 'Carry', start: '2026-09-28', end: '2026-10-02', lead: 'Jonas' },
+    { id: 4, parent: 1, title: 'Open', start: '2026-10-05', milestone: true },
+  ];
   protected readonly timeOff: readonly {
     title: string;
     icon: GogIconName;

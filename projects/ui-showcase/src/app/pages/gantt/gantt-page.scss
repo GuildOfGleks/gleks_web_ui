@@ -1,0 +1,25 @@
+.gantt-page__note {
+  margin-block: 0 var(--gog-space-8);
+  color: var(--gog-muted-text-color);
+  font-size: var(--gog-text-xs);
+  max-width: 60rem;
+}
+
+.gantt-page__chart {
+  margin-block-end: var(--gog-space-16);
+}
+
+.gantt-page__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--gog-space-24);
+}
+
+.gantt-page__pair > * {
+  min-width: 0;
+}
+
+.gantt-page__narrow {
+  width: 24rem;
+  max-width: 100%;
+}

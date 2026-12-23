@@ -203,6 +203,24 @@ const SMOKE = {
       await page.waitForSelector('.gog-scheduler__event:focus', { timeout: 5000 });
     },
   },
+  // Fixed dates; "today" is drawn after hydration only, so the prerendered page never goes stale.
+  [`${PACKAGE}/gantt`]: {
+    imports: { [`${PACKAGE}/gantt`]: ['GogGanttComponent', 'GogGanttColumnComponent'] },
+    components: ['GogGanttComponent', 'GogGanttColumnComponent'],
+    fields: `protected readonly tasks = [
+    { id: 1, title: 'Check parent' },
+    { id: 2, parent: 1, title: 'Check task', start: '2026-01-12', end: '2026-01-16', lead: 'Check lead' },
+  ];`,
+    template: `<gog-gantt ariaLabel="Plan" [tasks]="tasks"><gog-gantt-column field="lead" header="Lead" /></gog-gantt>`,
+    expectHtml: ['Check task', 'Check lead', 'January 2026'],
+    minLazyBytes: 2048,
+    async interact(page) {
+      await page.click('.gog-gantt__toggle');
+      await page.waitForFunction(() => document.querySelectorAll('.gog-gantt__row').length === 1, {
+        timeout: 5000,
+      });
+    },
+  },
   // A built-in no library component renders comes from `/icons`, loaded by `gog-icon` with a
   // dynamic import (docs/icon-entry-point.md). The page imports only `/icon`: the glyph must still
   // be in the prerendered HTML (the server waits for the chunk), survive hydration with no console

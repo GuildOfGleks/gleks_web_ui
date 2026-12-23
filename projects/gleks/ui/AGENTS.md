@@ -5,7 +5,7 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.22.0`** — the version of the
+Everything below reflects the library's actual source as of **`21.23.0`** — the version of the
 package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
@@ -407,7 +407,7 @@ parent's config**, one level deep per key — it does not replace it.
 | `control`      | `size`, `errorDisplay`, `clearable`                                                   | `size`: button, `[gogButton]`, button-toggle-group, checkbox, toggle, radio-group, inputfield, textarea, select, multiselect, autocomplete, datepicker. `errorDisplay`: inputfield, textarea, select, multiselect, autocomplete, datepicker, radio-group, slider. `clearable`: inputfield, textarea, select, multiselect, autocomplete, datepicker. Not table/accordion/paginator (density, not form size), not spinner/skeleton/tag/chip. |
 | `dropdown`     | `appendToBody`, `direction`, `filter`, `filterPosition`, `virtualize`                 | `gog-select`, `gog-multiselect`. `gog-datepicker`/`gog-autocomplete` honour `appendToBody`/`direction` too (autocomplete has no `filter` box — it filters via the trigger's own text). `virtualize` reaches all three dropdowns; not `gog-table`.                                                                                                                                                                                          |
 | `floatLabel`   | `variant`, `showPlaceholder`                                                          | inputfield, textarea, select, multiselect, autocomplete, datepicker.                                                                                                                                                                                                                                                                                                                                                                       |
-| `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler`, `locale` and `timeZone` also `gog-timeline`.                                                                                                                                                                                                                                                                                             |
+| `datepicker`   | `locale`, `firstDayOfWeek`, `format`, `timeZone`                                      | `gog-datepicker`, `gog-calendar`; `locale`, `firstDayOfWeek` and `timeZone` also `gog-scheduler` and `gog-gantt`, `locale` and `timeZone` also `gog-timeline`.                                                                                                                                                                                                                                                                             |
 | `autocomplete` | `searchDebounce`, `minLength`, `openOnFocus`, `showDropdownButton`                    | `gog-autocomplete`.                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `tooltip`      | `position`, `showDelay`, `hideDelay`                                                  | the `gogTooltip` directive.                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `spinner`      | `component`, `variant`                                                                | every spinner the library draws — `gog-spinner`, `gog-spinner-overlay`, and the ones inside `gog-button`, `gog-autocomplete` and `gog-table`, which have no input of their own. `component` takes **your** component and renders it in place of the built-in look. The overlay honoured neither key until 21.10.0, and `gog-table` was simply never listed.                                                                                |
@@ -571,6 +571,19 @@ provideGogConfig({
     agendaView: 'Agenda',
     timelineView: 'Zeitachse', // these two views only when `views` lists them
     yearView: 'Jahr',
+    // gog-gantt; its other scales are the scheduler's `dayView`, `weekView` and `monthView`
+    quarterView: 'Quartal',
+    fitView: 'Alles',
+    ganttZooms: 'Maßstab',
+    expandAll: 'Alle aufklappen',
+    collapseAll: 'Alle zuklappen',
+    ganttTask: 'Aufgabe',
+    quarter: (quarter) => `Q${quarter}`,
+    ganttDays: 'Zeitplan',
+    ganttList: 'Breite der Aufgabenliste',
+    ganttProgress: (percent) => `${percent} % erledigt`,
+    ganttNoDates: 'Ohne Termin',
+    loadingTasks: 'Aufgaben werden geladen',
     allDay: 'Ganztägig',
     moreEvents: (count) => `+${count} weitere`,
     eventCount: (count) => (count === 1 ? '1 Termin' : `${count} Termine`), // a day of the year
@@ -828,8 +841,8 @@ export class EditDialogComponent {
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
 **except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`,
-`gog-drawer`, and `gog-scheduler`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
-`/dialog`, (since 21.20.0) `/scheduler` and (since 21.21.0) `/drawer`. They are the components heavy enough to be worth
+`gog-drawer`, `gog-scheduler` and `gog-gantt`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
+`/dialog`, (since 21.20.0) `/scheduler`, (since 21.21.0) `/drawer` and (since 21.23.0) `/gantt`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
 exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
@@ -2753,6 +2766,91 @@ hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-col
 `-agenda-date-width`, `-agenda-time-width`, `-loading-opacity`, `-resize-size` (the end handle),
 `-drag-shadow`, `-selection-bg` (the stretch dragged across to create), `-closed-bg`, `-blocked-*`,
 `-refused-color`, `-resource-*`, `-timeline-*`, `-year-*`.
+
+#### `gog-gantt<T>`
+
+**Import from `@guildofgleks/ui/gantt`** (since 21.23.0): `GogGanttComponent`, `GogGanttColumnComponent`, the three
+slot directives, and the types `GogGanttZoom`, `GogGanttBarContext`, `GogGanttCellContext`. The root does not export it.
+
+A plan of work: a tree of tasks and their bars along the days. Read-only so far.
+
+```html
+<gog-gantt
+  ariaLabel="Project plan"
+  [tasks]="tasks()"
+  taskKey="taskId"
+  taskParent="parentTaskId"
+  taskTitle="name"
+  taskStart="startDate"
+  taskEnd="finishDate"
+  taskProgress="progressPct"
+  [closedDays]="[0, 6]"
+  [(zoom)]="zoom"
+  (gogTaskClick)="open($event)"
+>
+  <gog-gantt-column field="lead.name" header="Assignee" width="10rem" />
+  <gog-gantt-column field="status" header="Status">
+    <ng-template gogGanttCell let-task [gogGanttCellTypeOf]="tasks()">
+      <gog-tag size="sm">{{ task.status }}</gog-tag>
+    </ng-template>
+  </gog-gantt-column>
+</gog-gantt>
+```
+
+| Input            | Type                                                                   | Default           | Notes                                                                        |
+| ---------------- | ---------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `tasks`          | `readonly T[]`                                                         | `[]`              | **a flat list**, siblings in the order given; never sorted or changed        |
+| `taskKey`        | `GogOptionAccessor<T, unknown>`                                        | `'id'`            | unique; what `taskParent` and `expanded` hold                                |
+| `taskParent`     | `GogOptionAccessor<T, unknown>`                                        | `'parent'`        | the parent's key; one not in the list, or a circle, puts the task at the top |
+| `taskTitle`      | `GogOptionAccessor<T, string \| null \| undefined>`                    | `'title'`         | the first column                                                             |
+| `taskStart`      | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>`  | `'start'`         | the first day                                                                |
+| `taskEnd`        | same                                                                   | `'end'`           | **the last day, included**; missing: one day                                 |
+| `taskProgress`   | `GogOptionAccessor<T, number \| null \| undefined>`                    | `'progress'`      | 0 to 100                                                                     |
+| `taskMilestone`  | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'milestone'`     | a diamond on its day; only `true` counts                                     |
+| `taskVariant`    | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`               | `'variant'`       | the bar's colour; anything else is `'accent'`                                |
+| `taskColor`      | `GogOptionAccessor<T, string \| null \| undefined> \| null`            | `null`            | a CSS colour from the server, over `taskVariant`                             |
+| `titleHeader`    | `string \| undefined`                                                  | `'Task'`          | via `GOG_CONFIG.labels.ganttTask`                                            |
+| `titleWidth`     | `string`                                                               | `'16rem'`         | the first column's                                                           |
+| `zoom`           | `GogGanttZoom` (`'day'\|'week'\|'month'\|'quarter'\|'fit'`), **model** | `'week'`          | `'fit'`: the whole plan in the width there is                                |
+| `zooms`          | `readonly GogGanttZoom[]`                                              | all five          | the toolbar's switch; one or none hides it                                   |
+| `expanded`       | `readonly unknown[] \| null`, **model**                                | `null`            | keys of the open tasks; `null` is all of them                                |
+| `closedDays`     | `readonly number[]`                                                    | `[]`              | weekdays shaded, 0 = Sunday; a bar still counts them                         |
+| `loading`        | `boolean`                                                              | `false`           | the chart inert and dim, a bar on the toolbar, `aria-busy`                   |
+| `size`           | `GogSize`                                                              | `'md'`            |                                                                              |
+| `locale`         | `string \| undefined`                                                  | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                           |
+| `firstDayOfWeek` | `number \| undefined`                                                  | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                   |
+| `timeZone`       | `string \| undefined`                                                  | the browser's own | via `GOG_CONFIG.datepicker.timeZone`                                         |
+| `ariaLabel`      | `string`                                                               | `''`              | names the grid; give it one                                                  |
+
+Output: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed, or Enter on its row. Methods:
+`expandAll()`, `collapseAll()`, `scrollToToday()`.
+
+`gog-gantt-column`: `field` (a property path), `header`, `width` (`'8rem'`), `align` (`'start'|'center'|'end'`), and a
+`gogGanttCell` template with `$implicit` (the task) and `value`.
+
+**Slots on the chart**, both with `GogGanttBarContext<T>` (`$implicit`/`task`, `title`, `start`, `end`, `dates`, `progress`,
+`milestone`, `summary`): `gogGanttBar` is what stands in a bar, an icon or a word, since the bar is a button, and its progress is then a strip along the bottom, so the words can be read;
+`gogGanttTooltip` is what a pointer or focus on it shows, its dates and progress by default. Type them with
+`gogGanttBarTypeOf`, `gogGanttTooltipTypeOf` and `gogGanttCellTypeOf`, bound to `tasks`.
+
+- **Days, not hours, and the end is included**, unlike `gog-scheduler`, whose end is exclusive. For hours use its
+  `timeline` view.
+- **`'2026-12-25'` is that day in every time zone.** A `Date`, a number or a string with an hour is an instant, read on `timeZone`'s
+  clock: send date-only strings if the server keeps dates.
+- **A task with no dates keeps its row and says "No dates".** If there are tasks under it that have some, it spans them as a
+  bracket (`summary`). A parent with dates of its own is drawn by them.
+- **It opens on today**, or on the end of the plan nearest to it, and keeps the day in the middle when the scale changes.
+- **It computes no schedule**: no critical path, no shifting of what depends on what. Mark a critical task with `taskVariant`.
+- **Colour is never the only sign**: put the status in a column too.
+- **A plan on a page of its own**: `--gog-gantt-max-height` caps the chart, `none` lets it grow. The title row and the list stay in
+  sight. The reader moves the divider beside the list; until then the list takes at most half the chart.
+
+Labels (`GOG_CONFIG.labels`): `today`, `dayView`, `weekView`, `monthView`, `quarterView`, `fitView`, `ganttZooms`, `expandAll`,
+`collapseAll`, `ganttTask`, `ganttDays`, `ganttList`, `ganttProgress(percent)`, `ganttNoDates`, `quarter(quarter)`,
+`loadingTasks`. Tokens: `--gog-gantt-*`: `-<scale>-zoom-day-width`, `-<size>-row-height`, `-bar-*`, `-milestone-size`,
+`-summary-*`, `-today-*`, `-closed-bg`, `-line-*`, `-indent`.
+
+Keyboard: ↑/↓/Home/End between tasks, ←/→ close and open, Enter chooses, Tab goes to the task's bar.
 
 #### `gog-tree`
 

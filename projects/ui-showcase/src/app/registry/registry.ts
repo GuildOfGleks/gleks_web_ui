@@ -4,6 +4,7 @@ import * as datepicker from '@guildofgleks/ui/datepicker';
 import * as dialog from '@guildofgleks/ui/dialog';
 import * as drawer from '@guildofgleks/ui/drawer';
 import * as scheduler from '@guildofgleks/ui/scheduler';
+import * as gantt from '@guildofgleks/ui/gantt';
 import * as table from '@guildofgleks/ui/table';
 
 import { PAGES } from '../pages/pages';
@@ -42,6 +43,7 @@ export const ENTRY_POINTS: Readonly<Record<GogUnit['entry'], Readonly<Record<str
   dialog,
   drawer,
   scheduler,
+  gantt,
 };
 
 /** Names the library still exports but has deprecated — the old spellings of renamed classes. */

@@ -661,6 +661,33 @@
 
   <gog-card [size]="size()">
     <h3 gogCardHeader>Time off</h3>
+    <gog-gantt
+      ariaLabel="Warehouse move"
+      timeZone="UTC"
+      [tasks]="moves"
+      [size]="size()"
+      [loading]="busy()"
+    >
+      <gog-gantt-column field="lead" header="Lead">
+        <ng-template gogGanttCell let-value="value">{{ value }}</ng-template>
+      </gog-gantt-column>
+      <ng-template gogGanttBar let-move [gogGanttBarTypeOf]="moves">{{ move.lead }}</ng-template>
+      <ng-template gogGanttTooltip let-dates="dates">{{ dates }}</ng-template>
+    </gog-gantt>
+    <gog-gantt
+      ariaLabel="Warehouse move, all of it"
+      zoom="fit"
+      timeZone="UTC"
+      [tasks]="moves"
+      [size]="size()"
+      [loading]="busy()"
+    >
+      <gog-gantt-column field="title" header="Step">
+        <ng-template gogGanttCell let-value="value">{{ value }}</ng-template>
+      </gog-gantt-column>
+      <ng-template gogGanttBar let-move [gogGanttBarTypeOf]="moves">{{ move.lead }}</ng-template>
+      <ng-template gogGanttTooltip let-dates="dates">{{ dates }}</ng-template>
+    </gog-gantt>
     <gog-scheduler [events]="timeOff" [views]="['month', 'week']">
       <ng-template gogSchedulerEvent let-entry [gogSchedulerEventTypeOf]="timeOff">
         <gog-icon [name]="entry.icon" /> {{ entry.title }}

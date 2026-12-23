@@ -91,7 +91,7 @@ what this component should own:
 | `zoom`                                 | `GogGanttZoom`, **model**                                           | `'week'` | `'day'`, `'week'`, `'month'`, `'quarter'`, `'fit'`: the whole plan in the width there is. |
 | `zooms`                                | `readonly GogGanttZoom[]`                                           | all five | The toolbar's switch; one or none hides it.                                               |
 | `expanded`                             | `readonly unknown[] \| null`, **model**                             | `null`   | Keys of the open tasks; `null` is all of them.                                            |
-| `hiddenDays`                           | `readonly number[]`                                                 | `[]`     | As on `gog-scheduler`, but shaded, not left out: a bar's length stays true.               |
+| `hiddenDays`                           | `readonly number[]`                                                 | `[]`     | Weekdays shaded, 0 = Sunday. Not left out: a bar's length stays true.                     |
 | `readonly`                             | `boolean`                                                           | `true`   |                                                                                           |
 | `canPlace`                             | `((place: GogGanttPlace<T>) => boolean) \| null`                    | `null`   | As on `gog-scheduler`: refuses as the pointer moves.                                      |
 | `saveChange`                           | `((change: GogGanttChange<T, L>) => Promise \| Observable) \| null` | `null`   | See _The server confirms_.                                                                |
@@ -170,12 +170,12 @@ are `aria-hidden`. The title column stays in sight when the days scroll.
 
 ## Iterations
 
-| #   | What                                                                                                                                                           | Status |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots |        |
-| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    |        |
-| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          |        |
-| 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   |        |
+| #   | What                                                                                                                                                           | Status        |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots | ✅ 2026-12-23 |
+| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    |               |
+| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          |               |
+| 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   |               |
 
 Iteration 1 is enough for an app that only shows a plan, and each later one leaves the earlier ones as they were.
 
@@ -184,3 +184,27 @@ Iteration 1 is enough for an app that only shows a plan, and each later one leav
 - `check:contrast` gets the bar's edge, the progress on its bar in every severity, the lines and "today".
 - A new entry point triggers **`npm run check:install`**, with a page in its `SMOKE` table: a heavy one, like the scheduler.
 - A DOM budget, measured in iteration 1: weekends and grid lines are one background, not a cell per task and day.
+
+## Iteration 1, as it finished (2026-12-23)
+
+Built as planned, on the branch `gantt`. What differs, or was not in the plan:
+
+- **`hiddenDays` is `closedDays`.** The scheduler's `hiddenDays` leaves days out; these are shaded. One name for two things would
+  be wrong in one of them.
+- **`titleHeader` and `titleWidth`** for the first column, which is not a `gog-gantt-column`.
+- **`gogGanttBar` does stand in the bar.** The app that fills it knows its own colours; what the chart writes itself, the percent, is
+  beside the bar.
+  With content in it, the progress is a strip along the bottom and the colour is paler: no one ink can be read on both the done and
+  the undone half, and 0.2 of the colour is what keeps 4.5:1 in all twelve themes.
+- **One button for "Collapse all" and "Expand all"**, whichever there is something left to do.
+- **One scroller, the list `sticky` in it**, not two kept in step: the halves cannot come apart. The divider cuts the
+  last columns off, and the titles stay.
+- **A day is an integer** in `gantt-layout.ts`, so summer time has nothing to get wrong.
+- **The middle day is what a change of scale keeps**, and only the reader's own scrolling moves it. Remembering the
+  chart's own, stopped by an edge at the scale of months, lost today on the way back to days.
+- **`'fit'` chooses its units by the width it has**, measured, so labels never run together.
+- **`taskReadonly`, `readonly`, `canPlace` and `saveChange`** come with iteration 3, the links with iteration 2: an input that does
+  nothing yet is not shipped.
+- **DOM**: about 11 elements a task with two columns, and the days are one layer behind all the rows.
+- **It opens on today, or on the end of the plan nearest to it**: a finished plan opened on empty days at first.
+- **`check:install` passed on 2026-12-23**: `/gantt` is a new entry point, 27.4 kB as a lazy load, and nothing was removed.

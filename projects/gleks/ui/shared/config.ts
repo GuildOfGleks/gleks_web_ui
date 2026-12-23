@@ -208,10 +208,10 @@ export interface GogGlobalConfig {
   };
   /**
    * Applies to `gog-datepicker` and `gog-calendar`, and `locale`, `firstDayOfWeek` and `timeZone`
-   * to `gog-scheduler` as well, and `locale` and `timeZone` to `gog-timeline` — they are the app's
-   * calendar, not one widget's. Every field here is
-   * something an app sets once rather than per field — a locale and a date format repeated on every
-   * date input is exactly the boilerplate this config exists to remove.
+   * to `gog-scheduler` and `gog-gantt` as well, and `locale` and `timeZone` to `gog-timeline` — they
+   * are the app's calendar, not one widget's. Every field here is something an app sets once rather
+   * than per field — a locale and a date format repeated on every date input is exactly the
+   * boilerplate this config exists to remove.
    */
   datepicker?: {
     /** BCP-47 tag driving month and weekday names. */
@@ -586,6 +586,29 @@ export interface GogGlobalConfig {
     cancel?: string;
     /** `gog-scheduler`'s loading bar, while `loading` is on. Default `'Loading events'`. */
     loadingEvents?: string;
+    /**
+     * `gog-gantt`'s toolbar and header. It shares `today`, `dayView`, `weekView` and `monthView` with
+     * the scheduler. Defaults: `'Quarter'`, `'All'`, `'Scale'`, `'Expand all'`, `'Collapse all'`,
+     * `'Task'`, `` (quarter) => `Q${quarter}` ``.
+     */
+    quarterView?: string;
+    fitView?: string;
+    ganttZooms?: string;
+    expandAll?: string;
+    collapseAll?: string;
+    ganttTask?: string;
+    quarter?: (quarter: number) => string;
+    /**
+     * What `gog-gantt` reads out: the heading of the bars' column, the divider beside the list, a bar's
+     * progress, a task with no dates (this one is drawn too), and the loading bar. Defaults:
+     * `'Schedule'`, `'Task list width'`, `` (percent) => `${percent}% done` ``, `'No dates'`, `'Loading
+     * tasks'`.
+     */
+    ganttDays?: string;
+    ganttList?: string;
+    ganttProgress?: (percent: number) => string;
+    ganttNoDates?: string;
+    loadingTasks?: string;
   };
   /**
    * Applies to `ThemeService`. Every field is off/neutral by default, so an app that configures

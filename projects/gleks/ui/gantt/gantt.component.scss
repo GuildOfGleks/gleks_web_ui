@@ -1,0 +1,517 @@
+/*
+ * Token layering (see styles/theme.css):
+ *   --gog-gantt-<name>               the actual values, in styles/theme.css.
+ *   --gog-gantt-day                  internal: how wide a day is at this scale. Every bar, line and
+ *                                    header cell is a number of days times it.
+ *   --gog-gantt-days                 internal, from the template: how many days are drawn.
+ *   --gog-gantt-list-width           internal, from the template: where the divider stands.
+ *   --gog-gantt-row-height           internal, set by the size.
+ *   --gog-gantt-variant-color        internal, set by the severity, or by `taskColor`.
+ *
+ * One scroller for both halves. The list is `position: sticky` in every row, so the two cannot come
+ * apart, and nothing has to be kept in step by script.
+ */
+:host {
+  /* The template sets these two on the host as well, over what is here. */
+  --gog-gantt-days: 1;
+  --gog-gantt-list-width: 50%;
+  --gog-gantt-row-height: var(--gog-gantt-md-row-height);
+  --gog-gantt-day: var(--gog-gantt-week-zoom-day-width);
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--gog-gantt-color);
+  font-family: var(--gog-gantt-font-family);
+  font-size: var(--gog-gantt-md-font-size);
+  line-height: var(--gog-gantt-line-height);
+  contain: layout style;
+}
+
+:host(.gog-gantt--xsm) {
+  --gog-gantt-row-height: var(--gog-gantt-xsm-row-height);
+
+  font-size: var(--gog-gantt-xsm-font-size);
+}
+
+:host(.gog-gantt--sm) {
+  --gog-gantt-row-height: var(--gog-gantt-sm-row-height);
+
+  font-size: var(--gog-gantt-sm-font-size);
+}
+
+:host(.gog-gantt--lg),
+:host(.gog-gantt--slg) {
+  --gog-gantt-row-height: var(--gog-gantt-lg-row-height);
+
+  font-size: var(--gog-gantt-lg-font-size);
+}
+
+:host(.gog-gantt--zoom-day) {
+  --gog-gantt-day: var(--gog-gantt-day-zoom-day-width);
+}
+
+:host(.gog-gantt--zoom-month) {
+  --gog-gantt-day: var(--gog-gantt-month-zoom-day-width);
+}
+
+:host(.gog-gantt--zoom-quarter) {
+  --gog-gantt-day: var(--gog-gantt-quarter-zoom-day-width);
+}
+
+:host(.gog-gantt--zoom-fit) {
+  --gog-gantt-day: calc((100cqi - var(--gog-gantt-list-width)) / var(--gog-gantt-days));
+}
+
+/* ── Toolbar ──────────────────────────────────────────────────────────────── */
+
+.gog-gantt__toolbar {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gog-gantt-toolbar-gap);
+  padding-block: var(--gog-gantt-toolbar-padding-block);
+}
+
+.gog-gantt__toolbar:empty {
+  display: none;
+}
+
+.gog-gantt__zooms {
+  margin-inline-start: auto;
+}
+
+/* On a phone the five scales at their usual size are wider than the screen. */
+@container (max-width: 440px) {
+  .gog-gantt__zooms {
+    --gog-button-md-padding: var(--gog-button-xsm-padding);
+    --gog-button-md-font-size: var(--gog-button-sm-font-size);
+  }
+}
+
+.gog-gantt__loading {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+}
+
+:host(.gog-gantt--loading) .gog-gantt__scroller {
+  opacity: var(--gog-gantt-loading-opacity);
+}
+
+/* ── The scroller, and the three layers in it ─────────────────────────────── */
+
+.gog-gantt__scroller {
+  min-height: 0;
+  max-height: var(--gog-gantt-max-height);
+  overflow: auto;
+  /* What is scrolled to must not end up under the header. */
+  scroll-padding-block-start: calc(var(--gog-gantt-row-height) * 1.5);
+  border: var(--gog-gantt-line-width) solid var(--gog-gantt-line-color);
+  background-color: var(--gog-gantt-bg);
+}
+
+.gog-gantt__frame {
+  container-type: inline-size;
+}
+
+.gog-gantt__canvas {
+  display: grid;
+  width: calc(var(--gog-gantt-list-width) + var(--gog-gantt-day) * var(--gog-gantt-days));
+  min-width: 100%;
+}
+
+.gog-gantt__backdrop,
+.gog-gantt__grid,
+.gog-gantt__divider {
+  grid-area: 1 / 1;
+}
+
+.gog-gantt__backdrop {
+  position: relative;
+  margin-inline-start: var(--gog-gantt-list-width);
+  overflow: clip;
+}
+
+.gog-gantt__closed,
+.gog-gantt__line,
+.gog-gantt__today {
+  position: absolute;
+  inset-block: 0;
+}
+
+.gog-gantt__closed {
+  background-color: var(--gog-gantt-closed-bg);
+}
+
+.gog-gantt__line {
+  border-inline-start: var(--gog-gantt-line-width) solid var(--gog-gantt-line-color);
+}
+
+.gog-gantt__today {
+  border-inline-start: var(--gog-gantt-today-width) solid var(--gog-gantt-today-color);
+}
+
+.gog-gantt__grid {
+  position: relative;
+  min-width: 0;
+}
+
+/* ── Rows ─────────────────────────────────────────────────────────────────── */
+
+.gog-gantt__head,
+.gog-gantt__row {
+  display: flex;
+  box-sizing: border-box;
+}
+
+.gog-gantt__head {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  height: calc(var(--gog-gantt-row-height) * 1.5);
+  border-block-end: var(--gog-gantt-line-width) solid var(--gog-gantt-line-color);
+  background-color: var(--gog-gantt-bg);
+  color: var(--gog-gantt-head-color);
+  font-weight: var(--gog-gantt-head-font-weight);
+}
+
+.gog-gantt__row {
+  height: var(--gog-gantt-row-height);
+  border-block-end: var(--gog-gantt-line-width) solid var(--gog-gantt-line-color);
+  outline: none;
+}
+
+.gog-gantt__list {
+  position: sticky;
+  z-index: 1;
+  inset-inline-start: 0;
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--gog-gantt-list-width);
+  /* The divider cuts the last columns off; the titles stay. */
+  overflow: clip;
+  border-inline-end: var(--gog-gantt-line-width) solid var(--gog-gantt-divider-color);
+  background-color: var(--gog-gantt-bg);
+}
+
+.gog-gantt__row .gog-gantt__list {
+  cursor: pointer;
+}
+
+.gog-gantt__row .gog-gantt__list:hover {
+  background-color: var(--gog-gantt-row-hover-bg);
+}
+
+.gog-gantt__row .gog-gantt__list:active {
+  background-color: var(--gog-gantt-row-press-bg);
+}
+
+/* On the list, which is always in sight: a ring around a row as wide as the plan has no ends. */
+.gog-gantt__row:focus-visible .gog-gantt__list {
+  outline: var(--gog-focus-ring-width) solid var(--gog-gantt-focus-ring-color);
+  outline-offset: calc(var(--gog-focus-ring-width) * -1);
+}
+
+.gog-gantt__cell {
+  flex: none;
+  box-sizing: border-box;
+  align-self: center;
+  padding-inline: var(--gog-gantt-cell-padding-x);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gog-gantt__cell--title {
+  max-width: var(--gog-gantt-list-width);
+  display: flex;
+  align-items: center;
+}
+
+.gog-gantt__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* As wide on a task with nothing under it, so titles of one level line up. */
+.gog-gantt__toggle {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  color: var(--gog-gantt-arrow-color);
+}
+
+.gog-gantt__arrow {
+  transition: transform var(--gog-gantt-transition-duration) var(--gog-easing);
+}
+
+.gog-gantt__arrow--open {
+  transform: rotate(90deg);
+}
+
+:host-context([dir='rtl']) .gog-gantt__arrow:not(.gog-gantt__arrow--open) {
+  transform: rotate(180deg);
+}
+
+.gog-gantt__days {
+  position: relative;
+  flex: none;
+  width: calc(var(--gog-gantt-day) * var(--gog-gantt-days));
+  overflow: clip;
+}
+
+/* ── The header's days ────────────────────────────────────────────────────── */
+
+.gog-gantt__units {
+  display: flex;
+  height: 50%;
+}
+
+.gog-gantt__units--minor {
+  color: var(--gog-gantt-unit-color);
+  font-size: var(--gog-gantt-unit-font-size);
+  font-weight: var(--gog-gantt-unit-font-weight);
+  line-height: var(--gog-gantt-unit-line-height);
+}
+
+.gog-gantt__unit {
+  display: flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: clip;
+  border-inline-start: var(--gog-gantt-line-width) solid var(--gog-gantt-line-color);
+}
+
+.gog-gantt__unit--today {
+  background-color: var(--gog-gantt-today-bg);
+  color: var(--gog-gantt-today-text-color);
+}
+
+/* The month in sight keeps its name beside the list for as long as any of it is there. */
+.gog-gantt__unit-label {
+  position: sticky;
+  inset-inline-start: var(--gog-gantt-list-width);
+  padding-inline: var(--gog-gantt-unit-padding-x);
+  white-space: nowrap;
+}
+
+:host(.gog-gantt--zoom-day) .gog-gantt__units--minor .gog-gantt__unit {
+  justify-content: center;
+}
+
+:host(.gog-gantt--zoom-day) .gog-gantt__units--minor .gog-gantt__unit-label {
+  padding-inline: 0;
+}
+
+/* ── Bars ─────────────────────────────────────────────────────────────────── */
+
+.gog-gantt__bar {
+  --gog-gantt-variant-color: var(--gog-gantt-bar-accent-color);
+
+  position: absolute;
+  inset-block-start: calc((100% - var(--gog-gantt-bar-height)) / 2);
+  box-sizing: border-box;
+  min-width: var(--gog-gantt-bar-min-width);
+  /* Scrolled to by focus, it comes out from under the list. */
+  scroll-margin-inline-start: var(--gog-gantt-list-width);
+  height: var(--gog-gantt-bar-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  color: var(--gog-gantt-bar-color);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gog-gantt__bar--success {
+  --gog-gantt-variant-color: var(--gog-gantt-bar-success-color);
+}
+
+.gog-gantt__bar--danger {
+  --gog-gantt-variant-color: var(--gog-gantt-bar-danger-color);
+}
+
+.gog-gantt__bar--warning {
+  --gog-gantt-variant-color: var(--gog-gantt-bar-warning-color);
+}
+
+.gog-gantt__bar--info {
+  --gog-gantt-variant-color: var(--gog-gantt-bar-info-color);
+}
+
+/* A day at the scale of quarters is 2px wide; what answers the pointer is 24. */
+.gog-gantt__bar::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  width: max(100%, 24px);
+  transform: translateX(-50%);
+}
+
+:host-context([dir='rtl']) .gog-gantt__bar::after {
+  transform: translateX(50%);
+}
+
+.gog-gantt__bar:focus-visible {
+  outline: var(--gog-focus-ring-width) solid var(--gog-gantt-focus-ring-color);
+  outline-offset: var(--gog-focus-ring-width);
+}
+
+/* The edge is what shows there is a bar: a status' colour may be as pale as the page. */
+.gog-gantt__fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: var(--gog-gantt-bar-border-width) solid var(--gog-gantt-bar-border-color);
+  border-radius: var(--gog-gantt-bar-radius);
+  background-color: var(--gog-gantt-bg);
+}
+
+.gog-gantt__fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-color: var(--gog-gantt-variant-color);
+  opacity: var(--gog-gantt-bar-rest-opacity);
+}
+
+.gog-gantt__bar:hover .gog-gantt__fill::before {
+  opacity: var(--gog-gantt-bar-hover-opacity);
+}
+
+.gog-gantt__bar:active .gog-gantt__fill::before {
+  opacity: var(--gog-gantt-bar-press-opacity);
+}
+
+/* Under the app's words the colour stays pale, and answers the pointer without growing stronger. */
+.gog-gantt__fill--worded::before,
+.gog-gantt__bar:hover .gog-gantt__fill--worded::before {
+  opacity: var(--gog-gantt-bar-worded-opacity);
+}
+
+.gog-gantt__bar:hover .gog-gantt__fill--worded {
+  border-color: var(--gog-gantt-bar-color);
+}
+
+.gog-gantt__bar:active .gog-gantt__fill--worded::before {
+  opacity: 0;
+}
+
+/* Its end is a line too, for the same reason the bar has an edge. */
+.gog-gantt__progress {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  border-inline-end: var(--gog-gantt-bar-border-width) solid var(--gog-gantt-bar-border-color);
+  background-color: var(--gog-gantt-variant-color);
+}
+
+/* Under the app's words: over the full colour they could not be read, and no one ink suits both halves. */
+.gog-gantt__progress--strip {
+  inset-block-start: auto;
+  height: var(--gog-gantt-bar-strip-height);
+}
+
+.gog-gantt__content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: var(--gog-gantt-unit-padding-x);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* The diamond stands in the middle of its day. */
+.gog-gantt__bar--milestone::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - var(--gog-gantt-milestone-size) / 2);
+  inset-inline-start: calc(50% - var(--gog-gantt-milestone-size) / 2);
+  box-sizing: border-box;
+  width: var(--gog-gantt-milestone-size);
+  height: var(--gog-gantt-milestone-size);
+  border: var(--gog-gantt-bar-border-width) solid var(--gog-gantt-bar-border-color);
+  background-color: var(--gog-gantt-variant-color);
+  transform: rotate(45deg);
+}
+
+/* A bracket over what is under it: a line, and an end turned down at each side. */
+.gog-gantt__bar--summary::before {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline: 0;
+  border: var(--gog-gantt-summary-width) solid var(--gog-gantt-summary-color);
+  border-block-end: 0;
+}
+
+.gog-gantt__percent,
+.gog-gantt__no-dates {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--gog-gantt-unit-padding-x);
+  color: var(--gog-gantt-note-color);
+  font-size: var(--gog-gantt-unit-font-size);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Beside the list wherever the days are scrolled to: it belongs to no day. */
+.gog-gantt__no-dates {
+  position: sticky;
+  inset-inline-start: var(--gog-gantt-list-width);
+  width: max-content;
+  height: 100%;
+}
+
+/* ── Divider ──────────────────────────────────────────────────────────────── */
+
+.gog-gantt__divider {
+  position: sticky;
+  z-index: 3;
+  inset-inline-start: calc(var(--gog-gantt-list-width) - 12px);
+  justify-self: start;
+  width: 24px;
+  outline: none;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.gog-gantt__divider::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--gog-gantt-divider-active-width) / 2);
+  width: var(--gog-gantt-divider-active-width);
+}
+
+.gog-gantt__divider:hover::before,
+.gog-gantt__divider:focus-visible::before {
+  background-color: var(--gog-gantt-focus-ring-color);
+}
+
+.gog-gantt__divider:active::before {
+  background-color: var(--gog-gantt-divider-press-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gog-gantt__arrow {
+    transition: none;
+  }
+}

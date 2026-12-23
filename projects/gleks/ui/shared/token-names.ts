@@ -995,6 +995,70 @@ export type GogTokenName =
   | '--gog-font-weight-medium'
   | '--gog-font-weight-regular'
   | '--gog-font-weight-semibold'
+  | '--gog-gantt-arrow-color'
+  | '--gog-gantt-bar-accent-color'
+  | '--gog-gantt-bar-border-color'
+  | '--gog-gantt-bar-border-width'
+  | '--gog-gantt-bar-color'
+  | '--gog-gantt-bar-danger-color'
+  | '--gog-gantt-bar-height'
+  | '--gog-gantt-bar-hover-opacity'
+  | '--gog-gantt-bar-info-color'
+  | '--gog-gantt-bar-min-width'
+  | '--gog-gantt-bar-press-opacity'
+  | '--gog-gantt-bar-radius'
+  | '--gog-gantt-bar-rest-opacity'
+  | '--gog-gantt-bar-strip-height'
+  | '--gog-gantt-bar-success-color'
+  | '--gog-gantt-bar-warning-color'
+  | '--gog-gantt-bar-worded-opacity'
+  | '--gog-gantt-bg'
+  | '--gog-gantt-cell-padding-x'
+  | '--gog-gantt-closed-bg'
+  | '--gog-gantt-color'
+  | '--gog-gantt-day-zoom-day-width'
+  | '--gog-gantt-divider-active-width'
+  | '--gog-gantt-divider-color'
+  | '--gog-gantt-divider-press-color'
+  | '--gog-gantt-focus-ring-color'
+  | '--gog-gantt-font-family'
+  | '--gog-gantt-head-color'
+  | '--gog-gantt-head-font-weight'
+  | '--gog-gantt-indent'
+  | '--gog-gantt-lg-font-size'
+  | '--gog-gantt-lg-row-height'
+  | '--gog-gantt-line-color'
+  | '--gog-gantt-line-height'
+  | '--gog-gantt-line-width'
+  | '--gog-gantt-loading-opacity'
+  | '--gog-gantt-max-height'
+  | '--gog-gantt-md-font-size'
+  | '--gog-gantt-md-row-height'
+  | '--gog-gantt-milestone-size'
+  | '--gog-gantt-month-zoom-day-width'
+  | '--gog-gantt-note-color'
+  | '--gog-gantt-quarter-zoom-day-width'
+  | '--gog-gantt-row-hover-bg'
+  | '--gog-gantt-row-press-bg'
+  | '--gog-gantt-sm-font-size'
+  | '--gog-gantt-sm-row-height'
+  | '--gog-gantt-summary-color'
+  | '--gog-gantt-summary-width'
+  | '--gog-gantt-today-bg'
+  | '--gog-gantt-today-color'
+  | '--gog-gantt-today-text-color'
+  | '--gog-gantt-today-width'
+  | '--gog-gantt-toolbar-gap'
+  | '--gog-gantt-toolbar-padding-block'
+  | '--gog-gantt-transition-duration'
+  | '--gog-gantt-unit-color'
+  | '--gog-gantt-unit-font-size'
+  | '--gog-gantt-unit-font-weight'
+  | '--gog-gantt-unit-line-height'
+  | '--gog-gantt-unit-padding-x'
+  | '--gog-gantt-week-zoom-day-width'
+  | '--gog-gantt-xsm-font-size'
+  | '--gog-gantt-xsm-row-height'
   | '--gog-hover-color'
   | '--gog-icon-fallback-size'
   | '--gog-icon-size'
@@ -4242,6 +4306,76 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-scheduler-year-mark-height',
       '--gog-scheduler-year-mark-offset',
       '--gog-scheduler-year-month-min-width',
+    ],
+  },
+  {
+    section: 'Gantt',
+    layer: 'component',
+    tokens: [
+      '--gog-gantt-arrow-color',
+      '--gog-gantt-bar-accent-color',
+      '--gog-gantt-bar-border-color',
+      '--gog-gantt-bar-border-width',
+      '--gog-gantt-bar-color',
+      '--gog-gantt-bar-danger-color',
+      '--gog-gantt-bar-height',
+      '--gog-gantt-bar-hover-opacity',
+      '--gog-gantt-bar-info-color',
+      '--gog-gantt-bar-min-width',
+      '--gog-gantt-bar-press-opacity',
+      '--gog-gantt-bar-radius',
+      '--gog-gantt-bar-rest-opacity',
+      '--gog-gantt-bar-strip-height',
+      '--gog-gantt-bar-success-color',
+      '--gog-gantt-bar-warning-color',
+      '--gog-gantt-bar-worded-opacity',
+      '--gog-gantt-bg',
+      '--gog-gantt-cell-padding-x',
+      '--gog-gantt-closed-bg',
+      '--gog-gantt-color',
+      '--gog-gantt-day-zoom-day-width',
+      '--gog-gantt-divider-active-width',
+      '--gog-gantt-divider-color',
+      '--gog-gantt-divider-press-color',
+      '--gog-gantt-focus-ring-color',
+      '--gog-gantt-font-family',
+      '--gog-gantt-head-color',
+      '--gog-gantt-head-font-weight',
+      '--gog-gantt-indent',
+      '--gog-gantt-lg-font-size',
+      '--gog-gantt-lg-row-height',
+      '--gog-gantt-line-color',
+      '--gog-gantt-line-height',
+      '--gog-gantt-line-width',
+      '--gog-gantt-loading-opacity',
+      '--gog-gantt-max-height',
+      '--gog-gantt-md-font-size',
+      '--gog-gantt-md-row-height',
+      '--gog-gantt-milestone-size',
+      '--gog-gantt-month-zoom-day-width',
+      '--gog-gantt-note-color',
+      '--gog-gantt-quarter-zoom-day-width',
+      '--gog-gantt-row-hover-bg',
+      '--gog-gantt-row-press-bg',
+      '--gog-gantt-sm-font-size',
+      '--gog-gantt-sm-row-height',
+      '--gog-gantt-summary-color',
+      '--gog-gantt-summary-width',
+      '--gog-gantt-today-bg',
+      '--gog-gantt-today-color',
+      '--gog-gantt-today-text-color',
+      '--gog-gantt-today-width',
+      '--gog-gantt-toolbar-gap',
+      '--gog-gantt-toolbar-padding-block',
+      '--gog-gantt-transition-duration',
+      '--gog-gantt-unit-color',
+      '--gog-gantt-unit-font-size',
+      '--gog-gantt-unit-font-weight',
+      '--gog-gantt-unit-line-height',
+      '--gog-gantt-unit-padding-x',
+      '--gog-gantt-week-zoom-day-width',
+      '--gog-gantt-xsm-font-size',
+      '--gog-gantt-xsm-row-height',
     ],
   },
   {

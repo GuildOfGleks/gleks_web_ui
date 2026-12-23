@@ -40,3 +40,10 @@ build.
   `loading` and both slots; its row in the component lists and counts; the `--gog-timeline-*` tokens in the token reference;
   on the Global Config page, `datepicker.locale` and `datepicker.timeZone` now reach it too; and the pages about moving
   from PrimeNG no longer say `p-timeline` has no counterpart.
+
+---
+
+## 21.23.0
+
+- **`gog-gantt`** (CHANGELOG 21.23.0, _Added_): a component page, its entry point in the lists of heavy ones, the `--gog-gantt-*`
+  tokens, its labels on the Global Config page, and the FAQ if it says there is no Gantt chart.
