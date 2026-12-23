@@ -44,6 +44,11 @@ export const GANTT_API: readonly DocApi[] = [
         type: 'GogOptionAccessor<T, string | null | undefined> | null',
         default: 'null',
       },
+      {
+        name: 'taskReadonly',
+        type: 'GogOptionAccessor<T, boolean | null | undefined>',
+        default: "'readonly'",
+      },
       { name: 'links', type: 'readonly L[]', default: '[]' },
       { name: 'linkFrom', type: 'GogOptionAccessor<L, unknown>', default: "'from'" },
       { name: 'linkTo', type: 'GogOptionAccessor<L, unknown>', default: "'to'" },
@@ -66,6 +71,18 @@ export const GANTT_API: readonly DocApi[] = [
       { name: 'zooms', type: 'readonly GogGanttZoom[]', default: 'all five' },
       { name: 'expanded', type: 'readonly unknown[] | null', default: 'null' },
       { name: 'closedDays', type: 'readonly number[]', default: '[]' },
+      { name: 'readonly', type: 'boolean', default: 'true' },
+      {
+        name: 'changes',
+        type: "readonly GogGanttChangeKind[] ('move' | 'resize' | 'progress' | 'link')",
+        default: 'all four',
+      },
+      { name: 'canPlace', type: '((place: GogGanttPlace<T>) => boolean) | null', default: 'null' },
+      {
+        name: 'saveChange',
+        type: '((change: GogGanttChange<T, L>) => GogGanttSaveResult) | null',
+        default: 'null',
+      },
       { name: 'loading', type: 'boolean', default: 'false' },
       { name: 'size', type: 'GogSize', default: "'md'" },
       {
@@ -90,6 +107,7 @@ export const GANTT_API: readonly DocApi[] = [
       { name: 'expandedChange', payload: 'readonly unknown[] | null' },
       { name: 'gogTaskClick', payload: 'T' },
       { name: 'gogLinkClick', payload: 'L' },
+      { name: 'gogSaveError', payload: '{ change: GogGanttChange<T, L>; error: unknown }' },
     ],
   },
   {

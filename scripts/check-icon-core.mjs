@@ -64,6 +64,12 @@ function walk(dir, out = []) {
 const NOT_A_GLYPH_BEFORE =
   /(?:\brole=|\baria-[a-z]+=|\btype=|\binputmode=|dataset\[|setAttribute\('aria-[a-z]+',\s*|\[role=|viewChild(?:\.required)?(?:<.*>)?\(|\|\s*)$/;
 
+/** Icon names that are words of a component's own in one directory: `gog-gantt` has a change called `'link'`. */
+const WORDS = new Map([['gantt/', ['link']]]);
+
+const isWord = (name, file) =>
+  [...WORDS].some(([dir, words]) => file.startsWith(dir) && words.includes(name));
+
 function withoutNoise(text, isHtml) {
   const noComments = isHtml
     ? text.replace(/<!--[\s\S]*?-->/g, '')
@@ -76,13 +82,14 @@ const written = new Map();
 for (const dir of LIBRARY_SOURCE_DIRS) {
   if (dir === CATALOGUE_DIR) continue;
   for (const file of walk(dir)) {
+    const relativeFile = path.relative(UI_ROOT, file).replaceAll('\\', '/');
     const text = withoutNoise(readFileSync(file, 'utf8'), file.endsWith('.html'));
     for (const match of text.matchAll(/['"]([a-z0-9-]+)['"]/g)) {
       const name = match[1];
       if (NOT_A_GLYPH_BEFORE.test(text.slice(Math.max(0, match.index - 60), match.index))) continue;
-      if (!builtins.has(name)) continue;
+      if (!builtins.has(name) || isWord(name, relativeFile)) continue;
       if (!written.has(name)) written.set(name, new Set());
-      written.get(name).add(path.relative(UI_ROOT, file).replaceAll('\\', '/'));
+      written.get(name).add(relativeFile);
     }
   }
 }

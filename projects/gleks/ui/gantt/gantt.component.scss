@@ -101,6 +101,38 @@
   opacity: var(--gog-gantt-loading-opacity);
 }
 
+/* ── An edit from the menu ────────────────────────────────────────────────── */
+
+.gog-gantt__edit--open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gog-gantt-toolbar-gap);
+  margin-block-end: var(--gog-gantt-toolbar-padding-block);
+  padding: var(--gog-gantt-edit-padding-block) var(--gog-gantt-edit-padding-inline);
+  border: var(--gog-gantt-line-width) solid var(--gog-gantt-focus-ring-color);
+  border-radius: var(--gog-gantt-bar-radius);
+}
+
+/* Closed, it still says how a change ended, to assistive tech alone: the eye has the bar. */
+.gog-gantt__edit:not(.gog-gantt__edit--open) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.gog-gantt__edit--open .gog-gantt__status {
+  flex: 1 1 auto;
+}
+
+.gog-gantt__hint {
+  color: var(--gog-gantt-unit-color);
+  font-size: var(--gog-gantt-unit-font-size);
+}
+
 /* ── The scroller, and the three layers in it ─────────────────────────────── */
 
 .gog-gantt__scroller {
@@ -199,6 +231,21 @@
 
 .gog-gantt__link:active .gog-gantt__link-line {
   stroke: var(--gog-gantt-link-press-color);
+}
+
+/* Not the server's yet, or not for long. */
+.gog-gantt__link--waiting .gog-gantt__link-line,
+.gog-gantt__link-draft {
+  stroke-dasharray: 4 4;
+}
+
+.gog-gantt__link-draft {
+  stroke: var(--gog-gantt-link-hover-color);
+  stroke-width: var(--gog-gantt-link-width);
+}
+
+:host(.gog-gantt--refused) .gog-gantt__link-draft {
+  stroke: var(--gog-gantt-refused-color);
 }
 
 /* The rows lie over the lines, so only what is drawn in them takes the pointer. */
@@ -506,6 +553,148 @@
   border: var(--gog-gantt-bar-border-width) solid var(--gog-gantt-bar-border-color);
   background-color: var(--gog-gantt-variant-color);
   transform: rotate(45deg);
+}
+
+/* Asked for, and not answered. */
+.gog-gantt__bar--waiting .gog-gantt__fill,
+.gog-gantt__bar--waiting::before {
+  border-style: dashed;
+}
+
+/* ── Changing a bar ───────────────────────────────────────────────────────── */
+
+.gog-gantt__bar--edited,
+.gog-gantt__bar--target {
+  outline: var(--gog-focus-ring-width) solid var(--gog-gantt-focus-ring-color);
+  outline-offset: var(--gog-focus-ring-width);
+}
+
+:host(.gog-gantt--refused) .gog-gantt__bar--edited,
+:host(.gog-gantt--refused) .gog-gantt__bar--target {
+  outline: var(--gog-focus-ring-width) dashed var(--gog-gantt-refused-color);
+}
+
+.gog-gantt__handles {
+  position: absolute;
+  inset-block-start: calc((100% - var(--gog-gantt-bar-height)) / 2);
+  min-width: var(--gog-gantt-bar-min-width);
+  height: var(--gog-gantt-bar-height);
+  opacity: 0;
+}
+
+/* What is in them stays with the bar, and only the bar's row shows them. */
+.gog-gantt__days:hover .gog-gantt__handles {
+  opacity: 1;
+}
+
+.gog-gantt__handle,
+.gog-gantt__knob,
+.gog-gantt__dot {
+  position: absolute;
+  pointer-events: auto;
+}
+
+/* No more than a quarter of a short bar, so that there is something left to move it by. */
+.gog-gantt__handle {
+  inset-block: 0;
+  width: min(8px, 25%);
+  cursor: ew-resize;
+}
+
+.gog-gantt__handle--start {
+  inset-inline-start: 0;
+}
+
+.gog-gantt__handle--end {
+  inset-inline-end: 0;
+}
+
+.gog-gantt__handle::before {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline: 25%;
+  background-color: var(--gog-gantt-handle-color);
+}
+
+.gog-gantt__knob,
+.gog-gantt__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* On the bar's lower edge, where what is done ends. */
+.gog-gantt__knob {
+  inset-block-end: -8px;
+  width: 16px;
+  height: 16px;
+  margin-inline-start: -8px;
+  cursor: ew-resize;
+}
+
+.gog-gantt__dot {
+  inset-block: 0;
+  width: 16px;
+  cursor: crosshair;
+}
+
+.gog-gantt__dot--start {
+  inset-inline-end: 100%;
+}
+
+.gog-gantt__dot--end {
+  inset-inline-start: 100%;
+}
+
+.gog-gantt__knob::before,
+.gog-gantt__dot::before {
+  content: '';
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: var(--gog-gantt-bar-border-width) solid var(--gog-gantt-handle-color);
+  border-radius: 50%;
+  background-color: var(--gog-gantt-bg);
+}
+
+.gog-gantt__handle:hover::before,
+.gog-gantt__knob:hover::before,
+.gog-gantt__dot:hover::before {
+  background-color: var(--gog-gantt-focus-ring-color);
+}
+
+.gog-gantt__handle:active::before,
+.gog-gantt__knob:active::before,
+.gog-gantt__dot:active::before {
+  background-color: var(--gog-gantt-divider-press-color);
+}
+
+:host(.gog-gantt--dragging) {
+  user-select: none;
+  cursor: ew-resize;
+}
+
+:host(.gog-gantt--drag-move) {
+  cursor: grabbing;
+}
+
+:host(.gog-gantt--drag-link) {
+  cursor: crosshair;
+}
+
+:host(.gog-gantt--dragging.gog-gantt--refused) {
+  cursor: not-allowed;
+}
+
+/* Nothing under a drag looks pressable. */
+:host(.gog-gantt--dragging) .gog-gantt__canvas * {
+  cursor: inherit;
+}
+
+:host(.gog-gantt--picking) .gog-gantt__row .gog-gantt__list,
+:host(.gog-gantt--picking) .gog-gantt__bar {
+  cursor: crosshair;
 }
 
 /* A bracket over what is under it: a line, and an end turned down at each side. */

@@ -591,6 +591,22 @@ provideGogConfig({
         SF: `endet, sobald ${tasks} beginnt`,
       })[type],
     ganttFollowedBy: (tasks) => `danach ${tasks}`,
+    ganttActions: 'Aktionen für die Aufgabe',
+    ganttChangeStart: 'Beginn ändern',
+    ganttChangeProgress: 'Fortschritt ändern',
+    ganttLink: 'Verknüpfen mit …',
+    ganttUnlink: (task) => `Verknüpfung mit „${task}“ entfernen`,
+    ganttLinkType: (type) =>
+      ({ FS: 'Ende–Anfang', SS: 'Anfang–Anfang', FF: 'Ende–Ende', SF: 'Anfang–Ende' })[type],
+    ganttEditing: (task, change, value) =>
+      change === 'link' ? `„${task}“: Nachfolger wählen` : `„${task}“: ${value}`,
+    ganttEditHint: 'Pfeiltasten, mit Umschalt mehr. Eingabe speichert, Esc bricht ab.',
+    ganttStep: (change, more) =>
+      change === 'progress' ? (more ? 'Mehr' : 'Weniger') : more ? 'Später' : 'Früher',
+    ganttSave: 'Speichern',
+    ganttSaving: 'Wird gespeichert',
+    ganttSaved: (task) => `${task}: gespeichert`,
+    ganttNotSaved: (task) => `${task}: nicht gespeichert und zurückgesetzt`,
     loadingTasks: 'Aufgaben werden geladen',
     allDay: 'Ganztägig',
     moreEvents: (count) => `+${count} weitere`,
@@ -2778,9 +2794,10 @@ hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-col
 #### `gog-gantt<T, L>`
 
 **Import from `@guildofgleks/ui/gantt`** (since 21.23.0): `GogGanttComponent`, `GogGanttColumnComponent`, the three
-slot directives, and the types `GogGanttZoom`, `GogGanttLinkType`, `GogGanttBarContext`, `GogGanttCellContext`. The root does not export it.
+slot directives, and the types `GogGanttZoom`, `GogGanttLinkType`, `GogGanttBarContext`, `GogGanttCellContext`,
+`GogGanttChange`, `GogGanttChangeKind`, `GogGanttPlace`, `GogGanttSaveResult`. The root does not export it.
 
-A plan of work: a tree of tasks and their bars along the days. Read-only so far.
+A plan of work: a tree of tasks and their bars along the days. Read-only unless you say otherwise.
 
 ```html
 <gog-gantt
@@ -2805,37 +2822,42 @@ A plan of work: a tree of tasks and their bars along the days. Read-only so far.
 </gog-gantt>
 ```
 
-| Input            | Type                                                                   | Default           | Notes                                                                        |
-| ---------------- | ---------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `tasks`          | `readonly T[]`                                                         | `[]`              | **a flat list**, siblings in the order given; never sorted or changed        |
-| `taskKey`        | `GogOptionAccessor<T, unknown>`                                        | `'id'`            | unique; what `taskParent` and `expanded` hold                                |
-| `taskParent`     | `GogOptionAccessor<T, unknown>`                                        | `'parent'`        | the parent's key; one not in the list, or a circle, puts the task at the top |
-| `taskTitle`      | `GogOptionAccessor<T, string \| null \| undefined>`                    | `'title'`         | the first column                                                             |
-| `taskStart`      | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>`  | `'start'`         | the first day                                                                |
-| `taskEnd`        | same                                                                   | `'end'`           | **the last day, included**; missing: one day                                 |
-| `taskProgress`   | `GogOptionAccessor<T, number \| null \| undefined>`                    | `'progress'`      | 0 to 100                                                                     |
-| `taskMilestone`  | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'milestone'`     | a diamond on its day; only `true` counts                                     |
-| `taskVariant`    | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`               | `'variant'`       | the bar's colour; anything else is `'accent'`                                |
-| `taskColor`      | `GogOptionAccessor<T, string \| null \| undefined> \| null`            | `null`            | a CSS colour from the server, over `taskVariant`                             |
-| `links`          | `readonly L[]`                                                         | `[]`              | what waits for what; see below                                               |
-| `linkFrom`       | `GogOptionAccessor<L, unknown>`                                        | `'from'`          | the key of the task that goes first                                          |
-| `linkTo`         | `GogOptionAccessor<L, unknown>`                                        | `'to'`            |                                                                              |
-| `linkType`       | `GogOptionAccessor<L, GogGanttLinkType \| null \| undefined>`          | `'type'`          | `'FS'`, `'SS'`, `'FF'` or `'SF'`; anything else is `'FS'`                    |
-| `titleHeader`    | `string \| undefined`                                                  | `'Task'`          | via `GOG_CONFIG.labels.ganttTask`                                            |
-| `titleWidth`     | `string`                                                               | `'16rem'`         | the first column's                                                           |
-| `zoom`           | `GogGanttZoom` (`'day'\|'week'\|'month'\|'quarter'\|'fit'`), **model** | `'week'`          | `'fit'`: the whole plan in the width there is                                |
-| `zooms`          | `readonly GogGanttZoom[]`                                              | all five          | the toolbar's switch; one or none hides it                                   |
-| `expanded`       | `readonly unknown[] \| null`, **model**                                | `null`            | keys of the open tasks; `null` is all of them                                |
-| `closedDays`     | `readonly number[]`                                                    | `[]`              | weekdays shaded, 0 = Sunday; a bar still counts them                         |
-| `loading`        | `boolean`                                                              | `false`           | the chart inert and dim, a bar on the toolbar, `aria-busy`                   |
-| `size`           | `GogSize`                                                              | `'md'`            |                                                                              |
-| `locale`         | `string \| undefined`                                                  | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                           |
-| `firstDayOfWeek` | `number \| undefined`                                                  | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                   |
-| `timeZone`       | `string \| undefined`                                                  | the browser's own | via `GOG_CONFIG.datepicker.timeZone`                                         |
-| `ariaLabel`      | `string`                                                               | `''`              | names the grid; give it one                                                  |
+| Input            | Type                                                                   | Default           | Notes                                                                                                                                |
+| ---------------- | ---------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `tasks`          | `readonly T[]`                                                         | `[]`              | **a flat list**, siblings in the order given; never sorted or changed                                                                |
+| `taskKey`        | `GogOptionAccessor<T, unknown>`                                        | `'id'`            | unique; what `taskParent` and `expanded` hold                                                                                        |
+| `taskParent`     | `GogOptionAccessor<T, unknown>`                                        | `'parent'`        | the parent's key; one not in the list, or a circle, puts the task at the top                                                         |
+| `taskTitle`      | `GogOptionAccessor<T, string \| null \| undefined>`                    | `'title'`         | the first column                                                                                                                     |
+| `taskStart`      | `GogOptionAccessor<T, Date \| string \| number \| null \| undefined>`  | `'start'`         | the first day                                                                                                                        |
+| `taskEnd`        | same                                                                   | `'end'`           | **the last day, included**; missing: one day                                                                                         |
+| `taskProgress`   | `GogOptionAccessor<T, number \| null \| undefined>`                    | `'progress'`      | 0 to 100                                                                                                                             |
+| `taskMilestone`  | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'milestone'`     | a diamond on its day; only `true` counts                                                                                             |
+| `taskVariant`    | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`               | `'variant'`       | the bar's colour; anything else is `'accent'`                                                                                        |
+| `taskColor`      | `GogOptionAccessor<T, string \| null \| undefined> \| null`            | `null`            | a CSS colour from the server, over `taskVariant`                                                                                     |
+| `taskReadonly`   | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'readonly'`      | this one cannot be changed while the rest can; only `true` counts                                                                    |
+| `links`          | `readonly L[]`                                                         | `[]`              | what waits for what; see below                                                                                                       |
+| `linkFrom`       | `GogOptionAccessor<L, unknown>`                                        | `'from'`          | the key of the task that goes first                                                                                                  |
+| `linkTo`         | `GogOptionAccessor<L, unknown>`                                        | `'to'`            |                                                                                                                                      |
+| `linkType`       | `GogOptionAccessor<L, GogGanttLinkType \| null \| undefined>`          | `'type'`          | `'FS'`, `'SS'`, `'FF'` or `'SF'`; anything else is `'FS'`                                                                            |
+| `titleHeader`    | `string \| undefined`                                                  | `'Task'`          | via `GOG_CONFIG.labels.ganttTask`                                                                                                    |
+| `titleWidth`     | `string`                                                               | `'16rem'`         | the first column's                                                                                                                   |
+| `zoom`           | `GogGanttZoom` (`'day'\|'week'\|'month'\|'quarter'\|'fit'`), **model** | `'week'`          | `'fit'`: the whole plan in the width there is                                                                                        |
+| `zooms`          | `readonly GogGanttZoom[]`                                              | all five          | the toolbar's switch; one or none hides it                                                                                           |
+| `expanded`       | `readonly unknown[] \| null`, **model**                                | `null`            | keys of the open tasks; `null` is all of them                                                                                        |
+| `closedDays`     | `readonly number[]`                                                    | `[]`              | weekdays shaded, 0 = Sunday; a bar still counts them                                                                                 |
+| `readonly`       | `boolean`                                                              | `true`            | editing needs it off **and** a `saveChange`                                                                                          |
+| `changes`        | `readonly GogGanttChangeKind[]`                                        | all four          | what is offered, of `'move'`, `'resize'`, `'progress'`, `'link'` (making and removing); an app without links leaves the last one out |
+| `canPlace`       | `((place: GogGanttPlace<T>) => boolean) \| null`                       | `null`            | `{ change, task, start, end }`; `false` refuses as the bar moves                                                                     |
+| `saveChange`     | `((change: GogGanttChange<T, L>) => GogGanttSaveResult) \| null`       | `null`            | asks the server; see below                                                                                                           |
+| `loading`        | `boolean`                                                              | `false`           | the chart inert and dim, a bar on the toolbar, `aria-busy`                                                                           |
+| `size`           | `GogSize`                                                              | `'md'`            |                                                                                                                                      |
+| `locale`         | `string \| undefined`                                                  | `'en-US'`         | via `GOG_CONFIG.datepicker.locale`                                                                                                   |
+| `firstDayOfWeek` | `number \| undefined`                                                  | locale's own      | via `GOG_CONFIG.datepicker.firstDayOfWeek`                                                                                           |
+| `timeZone`       | `string \| undefined`                                                  | the browser's own | via `GOG_CONFIG.datepicker.timeZone`                                                                                                 |
+| `ariaLabel`      | `string`                                                               | `''`              | names the grid; give it one                                                                                                          |
 
 Outputs: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed, or Enter on its row; `gogLinkClick` (`L`): a
-link's line was pressed. Methods:
+link's line was pressed; `gogSaveError` (`{ change, error }`): `saveChange` failed. Methods:
 `expandAll()`, `collapseAll()`, `scrollToToday()`.
 
 `gog-gantt-column`: `field` (a property path), `header`, `width` (`'8rem'`), `align` (`'start'|'center'|'end'`), and a
@@ -2857,6 +2879,25 @@ link's line was pressed. Methods:
   `[linkType]="typeOf"`. A line is drawn when both tasks are in sight and have a bar; under a closed parent it is not.
 - **`gogLinkClick` is for the pointer alone**: the lines are not in the tab order. Every task's name says what it waits for and what follows
   it, so offer whatever the press opens from the task as well.
+- **The server confirms every change.** `saveChange` gets what the reader asked for and returns a promise or an observable. Until it
+  answers, the bar stays where it was dropped, marked "Saving", and that task takes no other change. **Put the new `tasks` in place before
+  the answer ends**: the chart then draws them, whatever the server made of them. An error puts the bar back and comes out of
+  `gogSaveError`, for your toast. An observable is never unsubscribed from; its first value or its completion is a yes.
+
+  ```ts
+  save = (change: GogGanttChange<Task, Relation>) =>
+    this.api.apply(change).pipe(tap((tasks) => this.tasks.set(tasks)));
+  ```
+
+  `change.change` is `'move'` or `'resize'` (`task`, `start`, `end`, `previousStart`, `previousEnd`), `'progress'` (`task`, `progress`,
+  `previousProgress`), `'link'` (`from`, `to`: the tasks; `type`) or `'unlink'` (`link`). A `Date` is the start of its day, and `end` is
+  **the last day**.
+
+- **With a mouse or a pen**: drag the bar, its ends, or the knob under it; from the dot beside it to another bar for a link. **From the
+  keyboard and by touch**: the menu key, a right-click or a long press on the task, then arrow keys or the buttons over the chart.
+- **What cannot be dragged**: a parent with no dates of its own, a task with no dates, the ends of a milestone, and a progress that is not
+  there: a task gets a knob once its progress is a number, 0 included.
+- **One link from one task to another.** Circles are the server's to refuse.
 - **It opens on today**, or on the end of the plan nearest to it, and keeps the day in the middle when the scale changes.
 - **It computes no schedule**: no critical path, no shifting of what depends on what. Mark a critical task with `taskVariant`.
 - **Colour is never the only sign**: put the status in a column too.
@@ -2865,10 +2906,14 @@ link's line was pressed. Methods:
 
 Labels (`GOG_CONFIG.labels`): `today`, `dayView`, `weekView`, `monthView`, `quarterView`, `fitView`, `ganttZooms`, `expandAll`,
 `collapseAll`, `ganttTask`, `ganttDays`, `ganttList`, `ganttProgress(percent)`, `ganttNoDates`, `ganttWaitsFor(tasks, type)`, `ganttFollowedBy(tasks)`, `quarter(quarter)`,
+and when it can be changed `moveEvent`, `resizeEvent`, `cancel`, `placeUnavailable`, `ganttActions`, `ganttChangeStart`, `ganttChangeProgress`,
+`ganttLink`, `ganttUnlink(task)`, `ganttLinkType(type)`, `ganttEditing(task, change, value)`, `ganttEditHint`, `ganttStep(change, more)`, `ganttSave`,
+`ganttSaving`, `ganttSaved(task)`, `ganttNotSaved(task)`,
 `loadingTasks`. Tokens: `--gog-gantt-*`: `-<scale>-zoom-day-width`, `-<size>-row-height`, `-bar-*`, `-milestone-size`,
-`-summary-*`, `-today-*`, `-closed-bg`, `-line-*`, `-indent`.
+`-summary-*`, `-handle-color`, `-refused-color`, `-today-*`, `-closed-bg`, `-line-*`, `-indent`.
 
-Keyboard: ↑/↓/Home/End between tasks, ←/→ close and open, Enter chooses, Tab goes to the task's bar.
+Keyboard: ↑/↓/Home/End between tasks, ←/→ close and open, Enter chooses, Tab goes to the task's bar. The menu key or Shift+F10 offers
+the changes; in one, ←/→ go by a day or 5% (Shift: a week, 20%), Enter saves, Escape cancels.
 
 #### `gog-tree`
 

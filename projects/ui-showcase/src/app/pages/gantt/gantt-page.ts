@@ -12,7 +12,9 @@ import {
   GogGanttColumnComponent,
   GogGanttComponent,
   GogGanttTooltipDirective,
+  type GogGanttChange,
   type GogGanttLinkType,
+  type GogGanttPlace,
   type GogGanttZoom,
 } from '@guildofgleks/ui/gantt';
 
@@ -30,6 +32,7 @@ interface Work {
   readonly lead?: string;
   readonly status: 'Done' | 'In progress' | 'Late' | 'Planned';
   readonly milestone?: boolean;
+  readonly fixed?: boolean;
 }
 
 interface Relation {
@@ -37,6 +40,8 @@ interface Relation {
   readonly after: number;
   readonly kind?: GogGanttLinkType;
 }
+
+const dayOf = (date: Date): string => date.toISOString().slice(0, 10);
 
 const VARIANTS: Readonly<Record<Work['status'], GogSeverity>> = {
   Done: 'success',
@@ -119,6 +124,7 @@ export class GanttPage {
       from: '2026-12-30',
       status: 'Planned',
       milestone: true,
+      fixed: true,
     },
     { id: 8, name: 'Build', status: 'Planned', lead: 'Omar Said' },
     { id: 9, parentId: 8, name: 'Import', status: 'Planned', lead: 'Omar Said' },
@@ -163,6 +169,43 @@ export class GanttPage {
     { before: 7, after: 12 },
     { before: 10, after: 11, kind: 'SS' },
   ];
+  protected readonly answer = signal('');
+  protected readonly editable = signal(this.plan);
+  protected readonly editableLinks = signal(this.links);
+  protected readonly startsOnWorkday = ({ start }: GogGanttPlace<Work>): boolean =>
+    start.getUTCDay() % 6 !== 0;
+
+  /** Stands in for the server: slow, and with a mind of its own. */
+  protected readonly save = async (change: GogGanttChange<Work, Relation>): Promise<void> => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    switch (change.change) {
+      case 'move':
+      case 'resize': {
+        const [from, to] = [dayOf(change.start), dayOf(change.end)];
+        if (to > '2027-02-28') throw new Error('The budget ends in February');
+        this.patch(change.task, { from, to });
+        break;
+      }
+      case 'progress':
+        this.patch(change.task, { done: change.progress });
+        break;
+      case 'link': {
+        const link = { before: change.from.id, after: change.to.id, kind: change.type };
+        this.editableLinks.update((links) => [...links, link]);
+        break;
+      }
+      case 'unlink':
+        this.editableLinks.update((links) => links.filter((link) => link !== change.link));
+    }
+    this.answer.set(`${change.change}: done`);
+  };
+
+  private patch(work: Work, values: Partial<Work>): void {
+    this.editable.update((plan) =>
+      plan.map((other) => (other.id === work.id ? { ...other, ...values } : other)),
+    );
+  }
+
   protected readonly variantOf = (work: Work): GogSeverity => VARIANTS[work.status];
 
   /** A tag has no accent. */

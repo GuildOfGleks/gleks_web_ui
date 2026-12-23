@@ -174,7 +174,7 @@ are `aria-hidden`. The title column stays in sight when the days scroll.
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots | ✅ 2026-12-23 |
 | 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    | ✅ 2026-12-23 |
-| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          |               |
+| 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          | ✅ 2026-12-23 |
 | 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   |               |
 
 Iteration 1 is enough for an app that only shows a plan, and each later one leaves the earlier ones as they were.
@@ -220,3 +220,21 @@ Built as planned, on the branch `gantt`. What differs, or was not in the plan:
 - **`gogLinkClick` is for the pointer alone.** Removing a link from the keyboard comes with the menu, in iteration 3.
 - **The chart scrolls in a `gog-scroll`**, which iteration 1 had missed, though the rule was written down. The owner saw it. Two older components had
   missed it too (`gog-splitter-pane`, the folded `gog-menubar`), so `npm run check:native-scroll` now holds the rule.
+
+## Iteration 3, as it finished (2026-12-23)
+
+- **`changes`, which the plan did not have.** One of the two apps has no links, and a menu offering it "Link to…" would be wrong there.
+- **Editing is on only with a `saveChange`**: with nobody to ask, there is nothing a drag could end in.
+- **The task being changed is changed in the tree**, by key, before anything is drawn from it. So its parent's bracket, its links and the days all
+  follow, and new `tasks` may arrive in the middle of a drag.
+- **The days only grow while a change lasts.** A plan whose first bar moved on lost a week at its start, and every bar jumped under the pointer. At
+  the scale of `'fit'` they do not even grow until the drop: the whole chart would shrink away from the pointer.
+- **The handles are drawn on one row**, the one the pointer is over, and the listeners exist while a button is down. Five more elements on each of
+  hundreds of bars would be there for a pointer that is somewhere else.
+- **From the menu, an edit is a line over the chart** with the days in it, two step buttons, "Save" and "Cancel": the same thing for the arrow keys
+  and for a finger. Days are not cells here, so there is no place to press as there is in the scheduler.
+- **A new link takes the other bar's start, and its end only on the last third**: a bar is mostly dropped on in the middle, and what is meant
+  is nearly always "then this one".
+- **An observable is not unsubscribed from** when the chart goes: that would abort the request.
+- **A link cannot be removed by a right-click on its line**: the menu's resolver is handed HTML elements only. It is in the menu of both its
+  tasks, and `gogLinkClick` is there for an app that wants more.

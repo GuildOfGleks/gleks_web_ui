@@ -171,14 +171,69 @@
   </app-doc-section>
 
   <app-doc-section
+    id="editing"
+    title="Editing"
+    lead="With readonly off and a saveChange: the chart asks, the server answers, and the chart draws the answer."
+  >
+    <h3>[readonly]="false", saveChange and canPlace</h3>
+    <p class="gantt-page__note">
+      Drag a bar, its ends, or the knob under it; drag from the dot beside it to another bar for a
+      link. The same is in the menu of a right-click, a long press or the menu key. Here an answer
+      takes a second, "Design approved" is read-only, nothing may start at a weekend, and the server
+      refuses whatever ends after February. Last answer: {{ answer() || 'none yet' }}.
+    </p>
+    <gog-gantt
+      ariaLabel="Editing"
+      timeZone="UTC"
+      [tasks]="editable()"
+      taskParent="parentId"
+      taskTitle="name"
+      taskStart="from"
+      taskEnd="to"
+      taskProgress="done"
+      taskReadonly="fixed"
+      [closedDays]="[0, 6]"
+      [links]="editableLinks()"
+      linkFrom="before"
+      linkTo="after"
+      linkType="kind"
+      [readonly]="false"
+      [canPlace]="startsOnWorkday"
+      [saveChange]="save"
+      (gogSaveError)="answer.set('' + $event.error)"
+    >
+      <gog-gantt-column field="lead" header="Assignee" />
+    </gog-gantt>
+
+    <h3>changes without 'link'</h3>
+    <gog-gantt
+      ariaLabel="Dates only"
+      timeZone="UTC"
+      size="sm"
+      [zooms]="[]"
+      [tasks]="editable().slice(0, 7)"
+      taskParent="parentId"
+      taskTitle="name"
+      taskStart="from"
+      taskEnd="to"
+      taskProgress="done"
+      [readonly]="false"
+      [changes]="['move', 'resize']"
+      [saveChange]="save"
+      (gogSaveError)="answer.set('' + $event.error)"
+    />
+  </app-doc-section>
+
+  <app-doc-section
     id="accessibility"
     title="Accessibility"
     lead="A treegrid: Up and Down between tasks, Left and Right to close and open, Enter to choose, Tab to the bar."
   >
     <p class="gantt-page__note">
       A bar is a button named in full, with its days, its progress, what it waits for and what
-      follows it; the lines are for the pointer alone. The colour is never the only sign of a
-      status: put it in a column.
+      follows it; the lines are for the pointer alone. When the plan can be changed, the menu key
+      offers what the mouse does by dragging, and how a change ended is announced. The colour is
+      never the only sign of a status: put it in a column.
     </p>
   </app-doc-section>
 </app-doc-page>

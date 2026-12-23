@@ -616,6 +616,39 @@ export interface GogGlobalConfig {
      */
     ganttWaitsFor?: (tasks: string, type: 'FS' | 'SS' | 'FF' | 'SF') => string;
     ganttFollowedBy?: (tasks: string) => string;
+    /**
+     * `gog-gantt` when it can be changed: its menu, beside `moveEvent`, `resizeEvent` and `cancel`, which it
+     * shares with the scheduler. Defaults: `'Task actions'`, `'Change start'`, `'Change progress'`,
+     * `'Link to…'`, `` (task) => `Remove the link to "${task}"` ``, and the four kinds of link, `'Finish to
+     * start'` and so on.
+     */
+    ganttActions?: string;
+    ganttChangeStart?: string;
+    ganttChangeProgress?: string;
+    ganttLink?: string;
+    ganttUnlink?: (task: string) => string;
+    ganttLinkType?: (type: 'FS' | 'SS' | 'FF' | 'SF') => string;
+    /**
+     * The line over `gog-gantt` while a change from the menu is under way: what is changing and what it has come to
+     * (`value`: the days, or the percent; empty for a link), the keys, the names of the two step buttons,
+     * and the one that saves. Defaults: `'Moving "…": …'` and the like, `'Arrow keys, with Shift for more.
+     * Enter saves, Escape cancels.'`, `'Earlier'`/`'Later'` (`'Less'`/`'More'` for progress), `'Save'`.
+     */
+    ganttEditing?: (
+      task: string,
+      change: 'move' | 'start' | 'end' | 'progress' | 'link',
+      value: string,
+    ) => string;
+    ganttEditHint?: string;
+    ganttStep?: (change: 'move' | 'start' | 'end' | 'progress' | 'link', more: boolean) => string;
+    ganttSave?: string;
+    /**
+     * Beside a bar until the server answers, and what is announced when it has. Defaults: `'Saving'`,
+     * `` (task) => `${task}: saved` ``, `` (task) => `${task}: not saved, and put back` ``.
+     */
+    ganttSaving?: string;
+    ganttSaved?: (task: string) => string;
+    ganttNotSaved?: (task: string) => string;
     loadingTasks?: string;
   };
   /**

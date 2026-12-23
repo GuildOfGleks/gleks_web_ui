@@ -13,7 +13,12 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   tasks with a parent's key becomes a tree, with your columns beside the titles (`gog-gantt-column`), and bars with progress,
   milestones and brackets over parents that have no dates of their own. Five scales, the whole plan in the width there is among
   them; weekends shaded; a colour per task from the theme or from the server; `gogGanttBar`, `gogGanttTooltip` and
-  `gogGanttCell` slots. `links` draws what waits for what, in the four usual kinds, and says it in the tasks' names. Read-only: it draws the plan and does not make it. Dates are whole days, and the end is the last one.
+  `gogGanttCell` slots. `links` draws what waits for what, in the four usual kinds, and says it in the tasks' names.
+  Dates are whole days, and the end is the last one.
+- **`gog-gantt` can be changed**, with `[readonly]="false"` and a `saveChange`: bars are dragged, stretched and linked, their progress is
+  set, and a menu does the same from the keyboard and by touch. **The server confirms**: a change is drawn as waiting until
+  `saveChange` answers, then the chart draws your `tasks` again, or puts the bar back and emits `gogSaveError`. `changes`,
+  `taskReadonly` and `canPlace` say what is offered and where a bar may go. It never moves what depends on a moved task.
 
 - **`fill` on `gog-scroll`**: the content is as tall as the viewport, so a child with `height: 100%` fills it.
 

@@ -9,8 +9,10 @@ import {
   contentChild,
   contentChildren,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
+  Injector,
   input,
   model,
   NgZone,
@@ -22,7 +24,13 @@ import {
 
 import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogButtonToggleGroupComponent } from '@guildofgleks/ui/button-toggle';
+import {
+  GogContextMenuComponent,
+  GogContextMenuContentDirective,
+  GogContextMenuTriggerDirective,
+} from '@guildofgleks/ui/context-menu';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
+import { GogMenuItemDirective } from '@guildofgleks/ui/menu';
 import { GogProgressbarComponent } from '@guildofgleks/ui/progressbar';
 import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import {
@@ -40,6 +48,18 @@ import {
 import { gogResolveTimeZone, localeFirstDayOfWeek } from '@guildofgleks/ui/shared/date';
 import { GogTooltipDirective } from '@guildofgleks/ui/tooltip';
 
+import {
+  clampProgress,
+  type GanttEditMode,
+  type GanttSpan,
+  type GogGanttChange,
+  type GogGanttChangeKind,
+  type GogGanttPlace,
+  type GogGanttSaveResult,
+  PROGRESS_STEP,
+  settleSave,
+  shiftSpan,
+} from './gantt-edit';
 import {
   axisOf,
   closedRuns,
@@ -83,6 +103,17 @@ const LEAST_LIST = 96;
 const LEAST_DAYS_WIDTH = 96;
 const DEFAULT_ROOM = 800;
 
+const CHANGES: readonly GogGanttChangeKind[] = ['move', 'resize', 'progress', 'link'];
+/** How far a press must travel before it is a drag rather than a click, in px. */
+const DRAG_THRESHOLD = 4;
+/** How near the days' edge a drag scrolls them, and by how much a frame, in px. */
+const SCROLL_EDGE = 24;
+const SCROLL_STEP = 8;
+/** What Shift makes of one step in the menu's edits: a week of days, and this many steps of progress. */
+const LARGE_PROGRESS = 4;
+/** Where along the other bar a new link takes its end and not its start. */
+const END_PART = 2 / 3;
+
 const DEFAULT_LABELS = {
   today: 'Today',
   dayView: 'Day',
@@ -108,6 +139,37 @@ const DEFAULT_LABELS = {
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
   loadingTasks: 'Loading tasks',
+  moveEvent: 'Move',
+  resizeEvent: 'Change end',
+  cancel: 'Cancel',
+  placeUnavailable: 'Not available here',
+  ganttActions: 'Task actions',
+  ganttChangeStart: 'Change start',
+  ganttChangeProgress: 'Change progress',
+  ganttLink: 'Link to…',
+  ganttUnlink: (task: string): string => `Remove the link to "${task}"`,
+  ganttLinkType: (type: GogGanttLinkType): string =>
+    ({
+      FS: 'Finish to start',
+      SS: 'Start to start',
+      FF: 'Finish to finish',
+      SF: 'Start to finish',
+    })[type],
+  ganttEditing: (task: string, change: GanttEditMode, value: string): string =>
+    ({
+      move: `Moving "${task}": ${value}`,
+      start: `Changing the start of "${task}": ${value}`,
+      end: `Changing the end of "${task}": ${value}`,
+      progress: `Progress of "${task}": ${value}`,
+      link: `Linking "${task}": choose the task that comes after it`,
+    })[change],
+  ganttEditHint: 'Arrow keys, with Shift for more. Enter saves, Escape cancels.',
+  ganttStep: (change: GanttEditMode, more: boolean): string =>
+    change === 'progress' ? (more ? 'More' : 'Less') : more ? 'Later' : 'Earlier',
+  ganttSave: 'Save',
+  ganttSaving: 'Saving',
+  ganttSaved: (task: string): string => `${task}: saved`,
+  ganttNotSaved: (task: string): string => `${task}: not saved, and put back`,
 };
 
 interface Bar<T> {
@@ -119,6 +181,9 @@ interface Bar<T> {
   readonly variant: GogSeverity;
   readonly color: string | null;
   readonly progress: number | null;
+  /** What is written beside it: the progress, the days it is dragged to, or that it is being saved. */
+  readonly note: string | null;
+  readonly waiting: boolean;
   /** Its name in full, for assistive tech. */
   readonly name: string;
   readonly hint: string;
@@ -127,11 +192,71 @@ interface Bar<T> {
 
 /** A link whose two tasks are both in the list. */
 interface Relation<T, L> {
-  readonly link: L;
+  /** `null` for one that is being saved, and is not the app's yet. */
+  readonly link: L | null;
   readonly index: number;
   readonly type: GogGanttLinkType;
+  /** Being made or removed: the server has not answered. */
+  readonly waiting: boolean;
   readonly from: GanttItem<T>;
   readonly to: GanttItem<T>;
+}
+
+/** A change the reader is making, by dragging or from the menu. Nothing has been asked for yet. */
+interface Edit {
+  readonly mode: GanttEditMode;
+  /** The task's key; for a link, that of the task that goes first. */
+  readonly key: string;
+  /** From the menu: with arrow keys and buttons, and not with the pointer held. */
+  readonly byMenu: boolean;
+  readonly origin: GanttSpan | null;
+  readonly originProgress: number;
+  /** All the days it has been over. The axis keeps them: one that shrank would move the days under the pointer. */
+  readonly reach: GanttSpan | null;
+  readonly span: GanttSpan | null;
+  readonly progress: number | null;
+  /** A link's other end, when the pointer is on one, and where the pointer is, in days and px. */
+  readonly to: string | null;
+  readonly type: GogGanttLinkType;
+  readonly point: { readonly day: number; readonly y: number } | null;
+  readonly allowed: boolean;
+}
+
+/** A change the server has not answered. What it changed is drawn as asked until it does. */
+interface Waiting<T, L> {
+  readonly id: number;
+  readonly change: GogGanttChange<T, L>;
+  readonly key?: string;
+  readonly span?: GanttSpan | null;
+  readonly reach?: GanttSpan | null;
+  readonly progress?: number | null;
+  readonly from?: string;
+  readonly to?: string;
+}
+
+/** A press on a bar or on one of its handles that may become a drag. */
+interface Press<T> {
+  readonly pointerId: number;
+  readonly mode: GanttEditMode;
+  readonly item: GanttItem<T>;
+  /** For a link: out of the bar's end, or of its start. */
+  readonly fromEnd: boolean;
+  /** Where on the days it was pressed. */
+  readonly day: number;
+  readonly startX: number;
+  readonly startY: number;
+  x: number;
+  y: number;
+  started: boolean;
+  frame: number;
+  readonly listeners: AbortController;
+}
+
+/** What the menu offers for a task. */
+interface MenuTarget<T, L> {
+  readonly item: GanttItem<T>;
+  readonly kinds: ReadonlySet<GogGanttChangeKind>;
+  readonly links: readonly { readonly relation: Relation<T, L>; readonly title: string }[];
 }
 
 /** What a link is drawn by, in px. */
@@ -170,6 +295,10 @@ interface HeaderCell extends GanttSegment {
  * **It draws the plan and does not make it.** Nothing is sorted, moved or computed but the span of a
  * parent that has no dates of its own; what depends on what, and what is critical, the server says.
  *
+ * **It offers changes and makes none.** With `readonly` off and a `saveChange`, bars can be dragged,
+ * stretched and linked, and a menu does the same from the keyboard. What was asked for is drawn as waiting
+ * until `saveChange` answers; then the chart draws `tasks` again, whatever they have become.
+ *
  * **It works in whole days, and the end is the last one, included** — as a finish date is said.
  * `gog-scheduler` works in hours, and its end is exclusive.
  */
@@ -178,7 +307,11 @@ interface HeaderCell extends GanttSegment {
   imports: [
     GogButtonComponent,
     GogButtonToggleGroupComponent,
+    GogContextMenuComponent,
+    GogContextMenuContentDirective,
+    GogContextMenuTriggerDirective,
     GogIconComponent,
+    GogMenuItemDirective,
     GogProgressbarComponent,
     GogScrollComponent,
     GogTooltipDirective,
@@ -193,6 +326,7 @@ interface HeaderCell extends GanttSegment {
     // On the host, where the day's width is worked out from both.
     '[style.--gog-gantt-list-width]': 'listWidth()',
     '[style.--gog-gantt-days]': 'axis()?.days ?? 1',
+    '(keydown.escape)': 'onEscape($event)',
   },
 })
 export class GogGanttComponent<T = unknown, L = unknown> {
@@ -216,6 +350,9 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   /** A CSS colour, such as a status' from the server; it wins over `taskVariant`. */
   readonly taskColor = input<GogOptionAccessor<T, string | null | undefined> | null>(null);
 
+  /** `true` on a task that cannot be changed while the rest can. */
+  readonly taskReadonly = input<GogOptionAccessor<T, boolean | null | undefined>>('readonly');
+
   /** What waits for what, by the tasks' keys. One to a task that is not in sight is not drawn. */
   readonly links = input<readonly L[]>([]);
   /** The key of the task that goes first. */
@@ -237,6 +374,18 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   readonly expanded = model<readonly unknown[] | null>(null);
   /** Weekdays shaded where days can be told apart, 0 = Sunday: `[0, 6]`. A bar still counts them. */
   readonly closedDays = input<readonly number[]>([]);
+  /** Off, and with a `saveChange`, the reader can change the plan. */
+  readonly readonly = input(true, { transform: booleanAttribute });
+  /** What the reader is offered, of the four. Without `'link'` no link can be made or removed. */
+  readonly changes = input<readonly GogGanttChangeKind[]>(CHANGES);
+  /** Says no to days a task may not take, as it is dragged over them. */
+  readonly canPlace = input<((place: GogGanttPlace<T>) => boolean) | null>(null);
+  /**
+   * Asks the server for a change. Until it answers, the chart draws what was asked for as waiting, and the task takes no
+   * other change. Put the new `tasks` in place before the answer ends: that is what is drawn next. An error
+   * puts the task back and comes out of `gogSaveError`.
+   */
+  readonly saveChange = input<((change: GogGanttChange<T, L>) => GogGanttSaveResult) | null>(null);
   /** The tasks are being fetched: a bar on the toolbar, and the chart inert and dim. */
   readonly loading = input(false, { transform: booleanAttribute });
   readonly size = input<GogSize>('md');
@@ -253,6 +402,8 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   readonly gogTaskClick = output<T>();
   /** A link's line was pressed. For the pointer alone: the lines are not in the tab order. */
   readonly gogLinkClick = output<L>();
+  /** `saveChange` failed. The chart has put back what it drew, and said so to assistive tech. */
+  readonly gogSaveError = output<{ change: GogGanttChange<T, L>; error: unknown }>();
 
   protected readonly columns = contentChildren(GogGanttColumnComponent);
   private readonly barSlot = contentChild<GogGanttBarDirective<T>>(GogGanttBarDirective);
@@ -269,6 +420,8 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
   private readonly uid = nextGogControlId('gog-gantt');
+  private readonly injector = inject(Injector);
+  private readonly ngZone = inject(NgZone);
 
   protected readonly labels = computed(() => {
     const configured = Object.entries(this.config.labels ?? {}).filter(
@@ -307,32 +460,78 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   /** Known in the browser only, so that a page rendered yesterday hydrates as it was rendered. */
   protected readonly today = signal<number | null>(null);
 
+  // ── What is being changed ─────────────────────────────────────────────────────
+
+  protected readonly editing = computed(
+    () => !this.readonly() && this.saveChange() !== null && !this.loading(),
+  );
+  /** Every way a link can be made leaves a dot at the bars' ends, which the percent makes way for. */
+  protected readonly linking = computed(() => this.editing() && this.changes().includes('link'));
+  protected readonly edit = signal<Edit | null>(null);
+  protected readonly menuEdit = computed(() => (this.edit()?.byMenu ? this.edit() : null));
+  private readonly waiting = signal<readonly Waiting<T, L>[]>([]);
+  private saves = 0;
+  private press: Press<T> | null = null;
+  /** Set when a drag ends, so that the click the same press makes is not also a press. */
+  private suppressClick = false;
+  /** The task whose handles are drawn: the one the pointer was last on. */
+  private readonly hovered = signal<string | null>(null);
+  /** At the scale of `'fit'`, growing days would run away from the pointer, so they wait for the drop. */
+  private readonly heldPlan = signal<{ first: number; last: number } | null>(null);
+  /** The last answer, for assistive tech. */
+  private readonly said = signal('');
+
+  /** The tasks drawn as asked for and not as given. */
+  private readonly held = computed(() => {
+    const edit = this.edit();
+    const held = new Map<string, { span?: GanttSpan | null; progress?: number | null }>();
+    for (const { key, span, progress } of this.waiting()) {
+      if (key !== undefined) held.set(key, { span, progress });
+    }
+    if (edit && edit.mode !== 'link') held.set(edit.key, edit);
+    return held;
+  });
+
   private readonly tree = computed(() => {
+    const held = this.held();
     const zone = this.zone();
     const [key, parent] = [this.taskKey(), this.taskParent()];
     const [start, end] = [this.taskStart(), this.taskEnd()];
     return ganttTree(this.tasks(), {
       key: (task) => readOption(task, key),
       parent: (task) => readOption(task, parent),
-      start: (task) => readDay(readOption(task, start), zone),
-      end: (task) => readDay(readOption(task, end), zone),
+      start: (task) =>
+        held.get(String(readOption(task, key)))?.span?.start ??
+        readDay(readOption(task, start), zone),
+      end: (task) =>
+        held.get(String(readOption(task, key)))?.span?.end ?? readDay(readOption(task, end), zone),
     });
   });
+  private readonly byKey = computed(
+    () => new Map(this.tree().items.map((item) => [item.key, item])),
+  );
   /** The width the days have, in px, for `'fit'` to choose its units by; a guess until measured. */
   private readonly room = signal(DEFAULT_ROOM);
   protected readonly nested = computed(() => this.tree().roots.length < this.tree().items.length);
 
   /** The plan's first and last day. All of it, not only the open rows: closing a branch must not move the days. */
-  private readonly plan = computed(() => {
-    let first = Infinity;
-    let last = -Infinity;
-    for (const { span } of this.tree().items) {
-      if (!span) continue;
-      first = Math.min(first, span.start);
-      last = Math.max(last, span.end);
-    }
-    return first > last ? null : { first, last };
-  });
+  private readonly plan = computed(
+    () => {
+      const held = this.heldPlan();
+      if (held) return held;
+      let first = Infinity;
+      let last = -Infinity;
+      const reaches = [this.edit(), ...this.waiting()].map((held) => held?.reach);
+      const spans = this.tree().items.map((item) => item.span);
+      for (const span of [...spans, ...reaches]) {
+        if (!span) continue;
+        first = Math.min(first, span.start);
+        last = Math.max(last, span.end);
+      }
+      return first > last ? null : { first, last };
+    },
+    { equal: (a, b) => a?.first === b?.first && a?.last === b?.last },
+  );
 
   /** The days drawn, or `null` before there is a date to start from. */
   protected readonly axis = computed(() => {
@@ -366,7 +565,10 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   });
 
   private readonly relations = computed(() => {
-    const byKey = new Map(this.tree().items.map((item) => [item.key, item]));
+    const byKey = this.byKey();
+    const leaving = new Set(
+      this.waiting().flatMap(({ change }) => (change.change === 'unlink' ? [change.link] : [])),
+    );
     const [from, to, type] = [this.linkFrom(), this.linkTo(), this.linkType()];
     return this.links().flatMap((link, index): Relation<T, L>[] => {
       const first = byKey.get(String(readOption(link, from)));
@@ -374,9 +576,18 @@ export class GogGanttComponent<T = unknown, L = unknown> {
       if (!first || !second || first === second) return [];
       const read = readOption(link, type);
       const known = read && GANTT_LINK_TYPES.includes(read) ? read : 'FS';
-      return [{ link, index, type: known, from: first, to: second }];
+      return [{ link, index, type: known, from: first, to: second, waiting: leaving.has(link) }];
     });
   });
+  /** The links asked for and not answered. */
+  private readonly askedRelations = computed(() =>
+    this.waiting().flatMap(({ id, change, from, to }): Relation<T, L>[] => {
+      const [first, second] = [this.byKey().get(from ?? ''), this.byKey().get(to ?? '')];
+      if (change.change !== 'link' || !first || !second) return [];
+      const { type } = change;
+      return [{ link: null, index: -id, type, from: first, to: second, waiting: true }];
+    }),
+  );
 
   /** What each task waits for and what follows it, in words: the lines say it to the eye alone. */
   private readonly linkNames = computed(() => {
@@ -446,7 +657,7 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     this.rows().forEach((row, index) => {
       if (row.bar) shown.set(row.item, index);
     });
-    return this.relations().flatMap((relation) => {
+    return [...this.relations(), ...this.askedRelations()].flatMap((relation) => {
       const [from, to] = [shown.get(relation.from), shown.get(relation.to)];
       return from === undefined || to === undefined ? [] : [{ ...relation, rows: [from, to] }];
     });
@@ -462,23 +673,66 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     return ends;
   });
 
+  /** A row's bar as a link sees it, in px. */
+  private edgesOf(row: number, scale: Scale): GanttLinkBar {
+    const { from, days, milestone } = this.rows()[row].bar!;
+    const y = (row + 0.5) * scale.row;
+    if (!milestone) return { start: from * scale.day, end: (from + days) * scale.day, y };
+    const middle = (from + 0.5) * scale.day;
+    return { start: middle - scale.tip, end: middle + scale.tip, y };
+  }
+
   protected readonly linkPaths = computed(() => {
     const scale = this.scale();
     if (!scale) return [];
-    const rows = this.rows();
-    const edges = (index: number): GanttLinkBar => {
-      const { from, days, milestone } = rows[index].bar!;
-      const y = (index + 0.5) * scale.row;
-      if (!milestone) return { start: from * scale.day, end: (from + days) * scale.day, y };
-      const middle = (from + 0.5) * scale.day;
-      return { start: middle - scale.tip, end: middle + scale.tip, y };
-    };
-    return this.drawnRelations().map(({ link, index, type, rows: [from, to] }) => ({
+    return this.drawnRelations().map(({ link, index, type, waiting, rows: [from, to] }) => ({
       link,
       index,
-      path: ganttLinkPath(edges(from), edges(to), type, scale.row),
+      waiting,
+      path: ganttLinkPath(this.edgesOf(from, scale), this.edgesOf(to, scale), type, scale.row),
     }));
   });
+
+  /** The link being drawn: to the pointer, or, on a bar that will do, as it would be. */
+  protected readonly draftPath = computed(() => {
+    const [edit, scale, axis] = [this.edit(), this.scale(), this.axis()];
+    if (edit?.mode !== 'link' || !edit.point || !scale || !axis) return null;
+    const rows = this.rows();
+    const from = rows.findIndex((row) => row.bar && row.item.key === edit.key);
+    if (from < 0) return null;
+    const bar = this.edgesOf(from, scale);
+    const to = rows.findIndex((row) => row.bar && row.item.key === edit.to);
+    if (to >= 0 && edit.allowed) {
+      return ganttLinkPath(bar, this.edgesOf(to, scale), edit.type, scale.row);
+    }
+    const x = leavesEnd(edit.type) ? bar.end : bar.start;
+    return `M${x} ${bar.y}L${(edit.point.day - axis.start) * scale.day} ${edit.point.y}`;
+  });
+
+  /** What of a bar the pointer can take hold of, on the one row it is over. */
+  protected readonly handles = computed(() => {
+    const item = this.byKey().get(this.hovered() ?? '');
+    if (!item || !this.editing() || this.menuEdit()) return null;
+    const kinds = this.edit() ? new Set<GogGanttChangeKind>() : this.kindsOf(item);
+    return {
+      key: item.key,
+      resize: kinds.has('resize'),
+      progress: kinds.has('progress'),
+      link: kinds.has('link'),
+    };
+  });
+
+  /** In the live region: the change being made from the menu, or how the last one ended. */
+  protected readonly statusText = computed(() => {
+    const edit = this.menuEdit();
+    const item = edit && this.byKey().get(edit.key);
+    if (!edit || !item) return this.said();
+    const text = this.labels().ganttEditing(this.titleOf(item), edit.mode, this.editValue(edit));
+    return edit.allowed ? text : `${text}. ${this.labels().placeUnavailable}`;
+  });
+  protected readonly linkTypes = computed(() =>
+    GANTT_LINK_TYPES.map((id) => ({ id, name: this.labels().ganttLinkType(id) })),
+  );
 
   private readonly activeKey = signal<string | null>(null);
   /** The row that is the tab stop: the one last used, or the nearest parent of it still in sight. */
@@ -527,6 +781,10 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   protected readonly hostClasses = computed(() => {
     const classes = ['gog-gantt', `gog-gantt--${this.size()}`, `gog-gantt--zoom-${this.zoom()}`];
     if (this.loading()) classes.push('gog-gantt--loading');
+    const edit = this.edit();
+    if (edit && !edit.byMenu) classes.push('gog-gantt--dragging', `gog-gantt--drag-${edit.mode}`);
+    if (edit?.byMenu && edit.mode === 'link') classes.push('gog-gantt--picking');
+    if (edit?.allowed === false) classes.push('gog-gantt--refused');
     return classes.join(' ');
   });
 
@@ -539,7 +797,7 @@ export class GogGanttComponent<T = unknown, L = unknown> {
   private placedAt: number | null = null;
 
   constructor() {
-    const zone = inject(NgZone);
+    const zone = this.ngZone;
     const destroyRef = inject(DestroyRef);
     let midnight: ReturnType<typeof setTimeout> | undefined;
     const readToday = (): void => {
@@ -574,6 +832,22 @@ export class GogGanttComponent<T = unknown, L = unknown> {
         scroller.removeEventListener('scroll', remember);
       });
     });
+    // A drag also ends in a click, on whatever is under the pointer.
+    const onClick = (event: Event): void => {
+      if (!this.suppressClick) return;
+      event.stopPropagation();
+      event.preventDefault();
+    };
+    this.host.addEventListener('click', onClick, true);
+    destroyRef.onDestroy(() => {
+      this.destroyed = true;
+      this.endPress();
+      this.host.removeEventListener('click', onClick, true);
+    });
+    // Nothing can be asked for any more: the tasks are being fetched, or the app took the right away.
+    effect(() => {
+      if (!this.editing()) untracked(() => this.cancelEdit());
+    });
     // New days or a new scale: the day the reader had in the middle stays there. Until they scroll it
     // is today, or the end of the plan nearest to it: a finished plan must not open on empty days.
     afterRenderEffect(() => {
@@ -587,6 +861,8 @@ export class GogGanttComponent<T = unknown, L = unknown> {
       });
     });
   }
+
+  private destroyed = false;
 
   /** Opens every task. */
   expandAll(): void {
@@ -632,6 +908,11 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     if (inner && !ours) return;
     // The empty days beside a bar are not the task.
     if ((event.target as Element).classList.contains('gog-gantt__days')) return;
+    const edit = this.menuEdit();
+    if (edit) {
+      if (edit.mode === 'link') this.pickLink(row.item);
+      return;
+    }
     this.gogTaskClick.emit(row.item.task);
   }
 
@@ -640,6 +921,7 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     const onRow = target === event.currentTarget;
     if (!onRow && !target.classList.contains('gog-gantt__bar')) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (this.onEditKeydown(row, event)) return;
     const rows = this.rows();
     const index = rows.indexOf(row);
     const rtl = getComputedStyle(this.host).direction === 'rtl';
@@ -709,6 +991,452 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     this.listSize.set(Math.min(Math.max(this.measuredList() + delta, LEAST_LIST), all));
   }
 
+  // ── Changing the plan ─────────────────────────────────────────────────────────
+
+  /** What of `changes` this task takes now. */
+  private kindsOf(item: GanttItem<T>): ReadonlySet<GogGanttChangeKind> {
+    const kinds = new Set<GogGanttChangeKind>();
+    const locked = readOption(item.task, this.taskReadonly()) === true || this.isWaiting(item.key);
+    if (!this.editing() || locked) return kinds;
+    const milestone = readOption(item.task, this.taskMilestone()) === true;
+    for (const kind of this.changes()) {
+      if (kind !== 'link') {
+        // A bracket is where its tasks are, and with no dates there is nothing to take hold of.
+        if (!item.span || item.summary) continue;
+        if (milestone && kind !== 'move') continue;
+        if (kind === 'progress' && this.progressOf(item.task) === null) continue;
+      }
+      kinds.add(kind);
+    }
+    return kinds;
+  }
+
+  private isWaiting(key: string): boolean {
+    return this.waiting().some((other) => other.key === key);
+  }
+
+  private progressOf(task: T): number | null {
+    const read = Number(readOption(task, this.taskProgress()) ?? NaN);
+    return Number.isNaN(read) ? null : Math.round(clampProgress(read));
+  }
+
+  private startEdit(item: GanttItem<T>, mode: GanttEditMode, byMenu: boolean): void {
+    // The days may grow while it lasts, and what is in sight must not move.
+    this.placedAt = null;
+    this.rememberCentre();
+    const progress = mode === 'progress' ? (this.progressOf(item.task) ?? 0) : null;
+    this.said.set('');
+    this.edit.set({
+      mode,
+      key: item.key,
+      byMenu,
+      origin: item.span,
+      originProgress: progress ?? 0,
+      reach: item.span,
+      span: mode === 'progress' || mode === 'link' ? null : item.span,
+      progress,
+      to: null,
+      type: 'FS',
+      point: null,
+      allowed: true,
+    });
+  }
+
+  private moveEdit(edit: Edit, span: GanttSpan): void {
+    if (edit.span?.start === span.start && edit.span.end === span.end) return;
+    const task = this.byKey().get(edit.key)?.task;
+    if (task === undefined) return;
+    const zone = this.zone();
+    const allowed =
+      this.canPlace()?.({
+        change: edit.mode === 'move' ? 'move' : 'resize',
+        task,
+        start: instantOf(span.start, zone),
+        end: instantOf(span.end, zone),
+      }) ?? true;
+    const reach = {
+      start: Math.min(edit.reach?.start ?? span.start, span.start),
+      end: Math.max(edit.reach?.end ?? span.end, span.end),
+    };
+    this.edit.set({ ...edit, span, reach, allowed });
+  }
+
+  /** What an edit has come to, in words. */
+  private editValue({ mode, span, progress }: Edit): string {
+    if (mode === 'progress') return `${progress}%`;
+    if (!span) return '';
+    return this.formats().dates.formatRange(utcDateOf(span.start), utcDateOf(span.end));
+  }
+
+  /** Whether a link may go from one to the other: one between two tasks is enough. A circle is the server's to refuse. */
+  private canLink(from: GanttItem<T> | undefined, to: GanttItem<T> | undefined): boolean {
+    if (!from || !to || from.key === to.key || !this.kindsOf(to).has('link')) return false;
+    return ![...this.relations(), ...this.askedRelations()].some(
+      (relation) => relation.from.key === from.key && relation.to.key === to.key,
+    );
+  }
+
+  /** Asks for what the edit came to. `false`: it may not be, and the edit goes on. */
+  private commitEdit(edit: Edit): boolean {
+    if (!edit.allowed) return false;
+    this.edit.set(null);
+    const item = this.byKey().get(edit.key);
+    const { mode, key, origin, span, progress, originProgress, type } = edit;
+    // The task may have gone from `tasks` meanwhile.
+    if (!item) return true;
+    const { task } = item;
+    if (mode === 'link') {
+      const other = this.byKey().get(edit.to ?? '');
+      if (!other) return true;
+      const ends = { from: key, to: other.key };
+      this.save({ change: 'link', from: task, to: other.task, type }, ends, [item, other]);
+    } else if (mode === 'progress') {
+      if (progress === null || progress === originProgress) return true;
+      const change = { change: mode, task, progress, previousProgress: originProgress } as const;
+      this.save(change, { key, progress }, [item]);
+    } else if (span && origin && (span.start !== origin.start || span.end !== origin.end)) {
+      const zone = this.zone();
+      this.save(
+        {
+          change: mode === 'move' ? 'move' : 'resize',
+          task,
+          start: instantOf(span.start, zone),
+          end: instantOf(span.end, zone),
+          previousStart: instantOf(origin.start, zone),
+          previousEnd: instantOf(origin.end, zone),
+        },
+        { key, span, reach: edit.reach },
+        [item],
+      );
+    }
+    return true;
+  }
+
+  private save(
+    change: GogGanttChange<T, L>,
+    held: Omit<Waiting<T, L>, 'id' | 'change'>,
+    items: readonly GanttItem<T>[],
+  ): void {
+    const save = this.saveChange();
+    if (!save) return;
+    const id = ++this.saves;
+    const title = this.formats().list.format(items.map((item) => this.titleOf(item)));
+    this.said.set('');
+    this.waiting.update((waiting) => [...waiting, { ...held, id, change }]);
+    const end = (text: string): void => {
+      this.waiting.update((waiting) => waiting.filter((other) => other.id !== id));
+      this.said.set(text);
+    };
+    settleSave(
+      () => save(change),
+      () => end(this.labels().ganttSaved(title)),
+      (error) => {
+        // An output of a component that is gone throws.
+        if (this.destroyed) return;
+        end(this.labels().ganttNotSaved(title));
+        this.gogSaveError.emit({ change, error });
+      },
+    );
+  }
+
+  private cancelEdit(): void {
+    if (this.press?.started) this.swallowNextClick();
+    this.endPress();
+    this.edit.set(null);
+  }
+
+  protected onEscape(event: Event): void {
+    const edit = this.edit();
+    if (!edit) return;
+    // Ours, and not the dialog's the chart may be in.
+    event.stopPropagation();
+    event.preventDefault();
+    if (edit.byMenu) this.closeMenuEdit();
+    else this.cancelEdit();
+  }
+
+  // ── … from the menu, for the keyboard and touch
+
+  /** What a right-click, a long press or the menu key is on. `null` leaves the browser's own menu. */
+  protected readonly resolveMenuTarget = (element: HTMLElement): MenuTarget<T, L> | null => {
+    const id = element.closest('.gog-gantt__row')?.id;
+    const item = this.rows().find((row) => row.id === id)?.item;
+    if (!item || this.edit()?.byMenu) return null;
+    const kinds = this.kindsOf(item);
+    const links = !kinds.has('link')
+      ? []
+      : this.relations().flatMap((relation) => {
+          if (relation.waiting || (relation.from !== item && relation.to !== item)) return [];
+          const other = relation.from === item ? relation.to : relation.from;
+          return this.kindsOf(other).has('link') ? [{ relation, title: this.titleOf(other) }] : [];
+        });
+    return kinds.size ? { item, kinds, links } : null;
+  };
+
+  /** For the menu's template to know what it is handed. */
+  protected readonly menuTargets: readonly MenuTarget<T, L>[] = [];
+
+  /** A pen held still opens the menu, and is not a drag after that. */
+  protected onMenuOpened(): void {
+    if (!this.edit()?.byMenu) this.cancelEdit();
+  }
+
+  protected startMenuEdit({ item }: MenuTarget<T, L>, mode: GanttEditMode): void {
+    const current = this.byKey().get(item.key);
+    if (!current) return;
+    this.startEdit(current, mode, true);
+    this.focusTask(item.key);
+  }
+
+  protected unlink({ relation }: MenuTarget<T, L>['links'][number]): void {
+    const { link, from, to } = relation;
+    if (link !== null) this.save({ change: 'unlink', link }, {}, [from, to]);
+  }
+
+  /** One step of the menu's edit: a day or a week, 5% or 20%. */
+  protected nudge(direction: 1 | -1, large = false): void {
+    const edit = this.menuEdit();
+    if (!edit) return;
+    if (edit.mode === 'progress') {
+      const step = direction * PROGRESS_STEP * (large ? LARGE_PROGRESS : 1);
+      this.edit.set({ ...edit, progress: clampProgress((edit.progress ?? 0) + step) });
+    } else if (edit.span) {
+      this.moveEdit(edit, shiftSpan(edit.span, edit.mode, direction * (large ? 7 : 1)));
+      afterNextRender(
+        () =>
+          this.rowElement(edit.key)
+            ?.querySelector('.gog-gantt__bar')
+            ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }),
+        { injector: this.injector },
+      );
+    }
+  }
+
+  protected selectLinkType(type: unknown): void {
+    const edit = this.menuEdit();
+    if (edit) this.edit.set({ ...edit, type: type as GogGanttLinkType });
+  }
+
+  protected saveMenuEdit(): void {
+    const edit = this.menuEdit();
+    if (edit && this.commitEdit(edit)) this.focusTask(edit.key);
+  }
+
+  protected closeMenuEdit(): void {
+    const edit = this.menuEdit();
+    this.cancelEdit();
+    if (edit) this.focusTask(edit.key);
+  }
+
+  private pickLink(item: GanttItem<T>): void {
+    const edit = this.menuEdit();
+    if (!edit) return;
+    const allowed = this.canLink(this.byKey().get(edit.key), item);
+    if (allowed) this.commitEdit({ ...edit, to: item.key, allowed });
+    else this.edit.set({ ...edit, allowed });
+  }
+
+  /** Whether the key was the menu edit's. While a link's other end is chosen, the arrows still go between tasks. */
+  private onEditKeydown(row: Row<T>, event: KeyboardEvent): boolean {
+    const edit = this.menuEdit();
+    if (!edit) return false;
+    if (edit.mode === 'link') {
+      if (event.key !== 'Enter') return false;
+      event.preventDefault();
+      this.pickLink(row.item);
+      return true;
+    }
+    const forward = getComputedStyle(this.host).direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      this.nudge(event.key === forward ? 1 : -1, event.shiftKey);
+    } else if (event.key === 'Enter') {
+      this.saveMenuEdit();
+    } else if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+      return false;
+    }
+    event.preventDefault();
+    return true;
+  }
+
+  private rowElement(key: string): HTMLElement | null {
+    const row = this.rows().find((candidate) => candidate.item.key === key);
+    return row ? this.grid().nativeElement.querySelector(`#${row.id}`) : null;
+  }
+
+  private focusTask(key: string): void {
+    // After the menu has closed, and given focus back to where it was opened.
+    afterNextRender(
+      () => this.focusRow(this.rows().find((candidate) => candidate.item.key === key)),
+      { injector: this.injector },
+    );
+  }
+
+  // ── … with a mouse or a pen
+
+  protected onBarEnter(row: Row<T>, event: PointerEvent): void {
+    if (this.editing() && event.pointerType !== 'touch') this.hovered.set(row.item.key);
+  }
+
+  /** Nothing happens until the pointer has gone some way, so that a click stays a click. */
+  protected onDaysDown(row: Row<T>, event: PointerEvent): void {
+    if (!this.editing() || this.edit() || this.press) return;
+    // A finger scrolls, and held still it opens the menu.
+    if (event.button !== 0 || event.pointerType === 'touch') return;
+    const part = (event.target as Element).closest<HTMLElement>('[data-edit]')?.dataset['edit'];
+    if (!part) return;
+    const mode = (part.startsWith('link') ? 'link' : part) as GanttEditMode;
+    const kind = mode === 'start' || mode === 'end' ? 'resize' : mode;
+    if (!this.kindsOf(row.item).has(kind)) return;
+    const [x, y] = [event.clientX, event.clientY];
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    this.press = {
+      pointerId: event.pointerId,
+      mode,
+      item: row.item,
+      fromEnd: part === 'link-end',
+      day: this.dayAt(x),
+      startX: x,
+      startY: y,
+      x,
+      y,
+      started: false,
+      frame: 0,
+      listeners,
+    };
+    // Only while it is down, and outside the zone: a pointer passing over the chart must cost nothing.
+    const doc = this.host.ownerDocument;
+    this.ngZone.runOutsideAngular(() => {
+      doc.addEventListener('pointermove', (move) => this.onPressMove(move), { signal });
+      doc.addEventListener('pointerup', (up) => this.onPressUp(up), { signal });
+      doc.addEventListener(
+        'pointercancel',
+        ({ pointerId }) => pointerId === this.press?.pointerId && this.cancelEdit(),
+        { signal },
+      );
+    });
+  }
+
+  private onPressMove(event: PointerEvent): void {
+    const press = this.press;
+    if (press?.pointerId !== event.pointerId) return;
+    [press.x, press.y] = [event.clientX, event.clientY];
+    if (!press.started) {
+      if (Math.hypot(press.x - press.startX, press.y - press.startY) < DRAG_THRESHOLD) return;
+      press.started = true;
+      try {
+        // For the moves outside the window.
+        this.host.setPointerCapture?.(event.pointerId);
+      } catch {
+        // A pointer that is already gone cannot be captured.
+      }
+      this.host.ownerDocument.getSelection?.()?.removeAllRanges();
+      if (this.zoom() === 'fit') this.heldPlan.set(this.plan());
+      this.startEdit(press.item, press.mode, false);
+      const frame = (): void => {
+        if (this.scrollAtEdge(press)) this.followPress(press);
+        press.frame = requestAnimationFrame(frame);
+      };
+      press.frame = requestAnimationFrame(frame);
+    }
+    this.followPress(press);
+  }
+
+  private onPressUp(event: PointerEvent): void {
+    const press = this.press;
+    if (press?.pointerId !== event.pointerId) return;
+    this.endPress();
+    if (!press.started) return;
+    this.swallowNextClick();
+    const edit = this.edit();
+    // The app's own function, so back in its zone.
+    this.ngZone.run(() => {
+      if (!edit || !this.commitEdit(edit)) this.edit.set(null);
+    });
+  }
+
+  private endPress(): void {
+    this.press?.listeners.abort();
+    if (this.press?.frame) cancelAnimationFrame(this.press.frame);
+    this.press = null;
+    this.heldPlan.set(null);
+  }
+
+  private swallowNextClick(): void {
+    this.suppressClick = true;
+    setTimeout(() => (this.suppressClick = false));
+  }
+
+  private followPress(press: Press<T>): void {
+    const edit = this.edit();
+    const axis = this.axis();
+    if (!edit || !axis) return;
+    let day = this.dayAt(press.x);
+    if (this.heldPlan()) day = Math.min(Math.max(day, axis.start), axis.end);
+    if (press.mode === 'link') {
+      this.followLink(press, edit, day);
+    } else if (press.mode === 'progress') {
+      const { start, end } = edit.origin!;
+      const part = ((day - start) / (end - start + 1)) * 100;
+      const progress = clampProgress(Math.round(part / PROGRESS_STEP) * PROGRESS_STEP);
+      if (progress !== edit.progress) this.edit.set({ ...edit, progress });
+    } else {
+      this.moveEdit(edit, shiftSpan(edit.origin!, press.mode, Math.round(day - press.day)));
+    }
+  }
+
+  private followLink(press: Press<T>, edit: Edit, day: number): void {
+    const under = this.host.ownerDocument.elementsFromPoint?.(press.x, press.y) ?? [];
+    const bar = under.find(
+      (element) => element.classList.contains('gog-gantt__bar') && this.host.contains(element),
+    );
+    const id = bar?.closest('.gog-gantt__row')?.id;
+    const to = this.rows().find((row) => row.id === id)?.item;
+    const span = to?.span;
+    const entersEnd = !!span && (day - span.start) / (span.end - span.start + 1) > END_PART;
+    const first = this.grid().nativeElement.querySelector('.gog-gantt__row');
+    const other = to && to.key !== edit.key ? to : undefined;
+    this.edit.set({
+      ...edit,
+      to: other?.key ?? null,
+      type: `${press.fromEnd ? 'F' : 'S'}${entersEnd ? 'F' : 'S'}`,
+      point: { day, y: press.y - (first?.getBoundingClientRect().top ?? 0) },
+      allowed: !other || this.canLink(press.item, other),
+    });
+  }
+
+  /** The day under a point, with its fraction. */
+  private dayAt(x: number): number {
+    const days = this.grid().nativeElement.querySelector('.gog-gantt__row .gog-gantt__days');
+    const axis = this.axis();
+    if (!days || !axis) return 0;
+    const rect = days.getBoundingClientRect();
+    const from = getComputedStyle(this.host).direction === 'rtl' ? rect.right - x : x - rect.left;
+    return axis.start + (from / (rect.width || 1)) * axis.days;
+  }
+
+  /** With the pointer held at an edge of the days, they go on. */
+  private scrollAtEdge({ mode, x, y }: Press<T>): boolean {
+    const scroller = this.viewport();
+    const rect = scroller.getBoundingClientRect();
+    const list = this.measuredList();
+    const rtl = getComputedStyle(this.host).direction === 'rtl';
+    const [left, right] = [rect.left + (rtl ? 0 : list), rect.right - (rtl ? list : 0)];
+    const [was, wasTop] = [scroller.scrollLeft, scroller.scrollTop];
+    if (x < left + SCROLL_EDGE) scroller.scrollLeft -= SCROLL_STEP;
+    else if (x > right - SCROLL_EDGE) scroller.scrollLeft += SCROLL_STEP;
+    if (mode === 'link') {
+      const head = this.grid().nativeElement.querySelector<HTMLElement>('.gog-gantt__head');
+      if (y < rect.top + (head?.offsetHeight ?? 0)) scroller.scrollTop -= SCROLL_STEP;
+      else if (y > rect.bottom - SCROLL_EDGE) scroller.scrollTop += SCROLL_STEP;
+    }
+    if (scroller.scrollLeft !== was) {
+      this.placedAt = null;
+      this.rememberCentre();
+    }
+    return scroller.scrollLeft !== was || scroller.scrollTop !== wasTop;
+  }
+
   protected at(days: number): string {
     return `calc(var(--gog-gantt-day) * ${days})`;
   }
@@ -729,9 +1457,10 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     const milestone = !summary && readOption(task, this.taskMilestone()) === true;
     // A milestone is one day, whatever its other date says.
     const end = milestone ? span.start : span.end;
-    const read = Number(readOption(task, this.taskProgress()) ?? NaN);
-    const progress =
-      milestone || Number.isNaN(read) ? null : Math.round(Math.min(Math.max(read, 0), 100));
+    const held = this.held().get(item.key);
+    const progress = milestone ? null : (held?.progress ?? this.progressOf(task));
+    const waiting = this.isWaiting(item.key);
+    const edit = this.edit();
     const variant = readOption(task, this.taskVariant());
     const color = this.taskColor();
     const zone = this.zone();
@@ -739,6 +1468,9 @@ export class GogGanttComponent<T = unknown, L = unknown> {
     const hint = [dates, progress === null ? '' : labels.ganttProgress(progress)]
       .filter(Boolean)
       .join(', ');
+    let note = progress === null ? null : `${progress}%`;
+    if (waiting) note = labels.ganttSaving;
+    else if (edit && edit.key === item.key && edit.mode !== 'link') note = this.editValue(edit);
     return {
       from: span.start - axis.start,
       days: end - span.start + 1,
@@ -747,7 +1479,11 @@ export class GogGanttComponent<T = unknown, L = unknown> {
       variant: variant && SEVERITIES.includes(variant) ? variant : 'accent',
       color: (color !== null && readOption(task, color)) || null,
       progress,
-      name: [title, hint, this.linkNames().get(item)].filter(Boolean).join(', '),
+      note,
+      waiting,
+      name: [title, hint, waiting && labels.ganttSaving, this.linkNames().get(item)]
+        .filter(Boolean)
+        .join(', '),
       hint,
       context: {
         $implicit: task,

@@ -1020,8 +1020,11 @@ export type GogTokenName =
   | '--gog-gantt-divider-active-width'
   | '--gog-gantt-divider-color'
   | '--gog-gantt-divider-press-color'
+  | '--gog-gantt-edit-padding-block'
+  | '--gog-gantt-edit-padding-inline'
   | '--gog-gantt-focus-ring-color'
   | '--gog-gantt-font-family'
+  | '--gog-gantt-handle-color'
   | '--gog-gantt-head-color'
   | '--gog-gantt-head-font-weight'
   | '--gog-gantt-indent'
@@ -1042,6 +1045,7 @@ export type GogTokenName =
   | '--gog-gantt-month-zoom-day-width'
   | '--gog-gantt-note-color'
   | '--gog-gantt-quarter-zoom-day-width'
+  | '--gog-gantt-refused-color'
   | '--gog-gantt-row-hover-bg'
   | '--gog-gantt-row-press-bg'
   | '--gog-gantt-sm-font-size'
@@ -4341,8 +4345,11 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-gantt-divider-active-width',
       '--gog-gantt-divider-color',
       '--gog-gantt-divider-press-color',
+      '--gog-gantt-edit-padding-block',
+      '--gog-gantt-edit-padding-inline',
       '--gog-gantt-focus-ring-color',
       '--gog-gantt-font-family',
+      '--gog-gantt-handle-color',
       '--gog-gantt-head-color',
       '--gog-gantt-head-font-weight',
       '--gog-gantt-indent',
@@ -4363,6 +4370,7 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-gantt-month-zoom-day-width',
       '--gog-gantt-note-color',
       '--gog-gantt-quarter-zoom-day-width',
+      '--gog-gantt-refused-color',
       '--gog-gantt-row-hover-bg',
       '--gog-gantt-row-press-bg',
       '--gog-gantt-sm-font-size',

@@ -2444,6 +2444,11 @@
   --gog-gantt-link-hover-color: var(--gog-accent-color);
   --gog-gantt-link-press-color: var(--gog-text-color);
   --gog-gantt-link-width: var(--gog-control-border-width);
+  /* What a bar is taken hold of by, and the outline of a place it may not go to. */
+  --gog-gantt-handle-color: var(--gog-text-color);
+  --gog-gantt-refused-color: var(--gog-danger-color);
+  --gog-gantt-edit-padding-block: var(--gog-space-8);
+  --gog-gantt-edit-padding-inline: var(--gog-space-16);
   --gog-gantt-milestone-size: var(--gog-space-16);
   --gog-gantt-summary-color: var(--gog-text-color);
   --gog-gantt-summary-width: var(--gog-space-4);

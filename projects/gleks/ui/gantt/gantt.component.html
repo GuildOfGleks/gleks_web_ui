@@ -37,6 +37,48 @@
   }
 </div>
 
+<!-- The live region is always here, so that what is put in it is announced; seen only with the rest of it. -->
+<div class="gog-gantt__edit" [class.gog-gantt__edit--open]="menuEdit()">
+  <div class="gog-gantt__status" role="status">{{ statusText() }}</div>
+  @if (menuEdit(); as edit) {
+    @if (edit.mode === 'link') {
+      <gog-button-toggle-group
+        size="sm"
+        [options]="linkTypes()"
+        optionValue="id"
+        optionLabel="name"
+        [value]="edit.type"
+        [ariaLabel]="labels().ganttLink"
+        (valueChange)="selectLinkType($event)"
+      />
+    } @else {
+      <span class="gog-gantt__hint">{{ labels().ganttEditHint }}</span>
+      <gog-button
+        variant="outline"
+        size="sm"
+        [debounce]="0"
+        [ariaLabel]="labels().ganttStep(edit.mode, false)"
+        (gogClick)="nudge(-1)"
+        >&minus;</gog-button
+      >
+      <gog-button
+        variant="outline"
+        size="sm"
+        [debounce]="0"
+        [ariaLabel]="labels().ganttStep(edit.mode, true)"
+        (gogClick)="nudge(1)"
+        >+</gog-button
+      >
+      <gog-button size="sm" [debounce]="0" [disabled]="!edit.allowed" (gogClick)="saveMenuEdit()">{{
+        labels().ganttSave
+      }}</gog-button>
+    }
+    <gog-button variant="ghost" size="sm" [debounce]="0" (gogClick)="closeMenuEdit()">{{
+      labels().cancel
+    }}</gog-button>
+  }
+</div>
+
 <gog-scroll
   #scroller
   class="gog-gantt__scroller"
@@ -46,7 +88,13 @@
 >
   <!-- What `cqi` is measured by. -->
   <div class="gog-gantt__frame">
-    <div #canvas class="gog-gantt__canvas">
+    <div
+      #canvas
+      class="gog-gantt__canvas"
+      [gogContextMenu]="actions"
+      [gogContextMenuResolve]="resolveMenuTarget"
+      [gogContextMenuDisabled]="!editing()"
+    >
       <!-- One layer behind every row, not a cell for each task and day. -->
       <div class="gog-gantt__backdrop" aria-hidden="true">
         @for (cell of closedCells(); track cell.day) {
@@ -65,13 +113,20 @@
       </div>
 
       <!-- Under the bars and the list. Said in the names of the tasks, so not said here. -->
-      @if (linkPaths().length) {
+      @if (linkPaths().length || draftPath()) {
         <svg class="gog-gantt__links" aria-hidden="true">
           @for (item of linkPaths(); track item.index) {
-            <g class="gog-gantt__link" (click)="gogLinkClick.emit(item.link)">
+            <g
+              class="gog-gantt__link"
+              [class.gog-gantt__link--waiting]="item.waiting"
+              (click)="item.link !== null && gogLinkClick.emit(item.link)"
+            >
               <path class="gog-gantt__link-target" [attr.d]="item.path" />
               <path class="gog-gantt__link-line" [attr.d]="item.path" />
             </g>
+          }
+          @if (draftPath(); as path) {
+            <path class="gog-gantt__link-draft" [attr.d]="path" />
           }
         </svg>
       }
@@ -177,7 +232,7 @@
                 </div>
               }
             </div>
-            <div class="gog-gantt__days" role="gridcell">
+            <div class="gog-gantt__days" role="gridcell" (pointerdown)="onDaysDown(row, $event)">
               @if (row.bar; as bar) {
                 <ng-template #tooltip>
                   <ng-container
@@ -188,18 +243,24 @@
                 <button
                   type="button"
                   class="gog-gantt__bar"
+                  data-edit="move"
                   [class.gog-gantt__bar--milestone]="bar.milestone"
                   [class.gog-gantt__bar--summary]="bar.summary"
                   [class.gog-gantt__bar--success]="bar.variant === 'success'"
                   [class.gog-gantt__bar--danger]="bar.variant === 'danger'"
                   [class.gog-gantt__bar--warning]="bar.variant === 'warning'"
                   [class.gog-gantt__bar--info]="bar.variant === 'info'"
+                  [class.gog-gantt__bar--waiting]="bar.waiting"
+                  [class.gog-gantt__bar--edited]="edit()?.key === row.item.key"
+                  [class.gog-gantt__bar--target]="edit()?.to === row.item.key"
                   [style.--gog-gantt-variant-color]="bar.color"
                   [style.inset-inline-start]="at(bar.from)"
                   [style.width]="at(bar.days)"
                   [tabindex]="row === activeRow() ? 0 : -1"
                   [attr.aria-label]="bar.name"
                   [gogTooltip]="tooltipTemplate() ? tooltip : bar.hint"
+                  [gogTooltipDisabled]="edit() !== null"
+                  (pointerenter)="onBarEnter(row, $event)"
                 >
                   @if (!bar.milestone && !bar.summary) {
                     <span class="gog-gantt__fill" [class.gog-gantt__fill--worded]="barTemplate()">
@@ -220,13 +281,52 @@
                     }
                   }
                 </button>
-                @if (bar.progress !== null) {
+                <!-- On the one row the pointer is over. The menu has the same for everyone else. -->
+                @if (handles(); as handles) {
+                  @if (handles.key === row.item.key) {
+                    <span
+                      class="gog-gantt__handles"
+                      aria-hidden="true"
+                      [style.inset-inline-start]="at(bar.from)"
+                      [style.width]="at(bar.days)"
+                    >
+                      @if (handles.resize) {
+                        <span
+                          class="gog-gantt__handle gog-gantt__handle--start"
+                          data-edit="start"
+                        ></span>
+                        <span
+                          class="gog-gantt__handle gog-gantt__handle--end"
+                          data-edit="end"
+                        ></span>
+                      }
+                      @if (handles.progress) {
+                        <span
+                          class="gog-gantt__knob"
+                          data-edit="progress"
+                          [style.inset-inline-start.%]="bar.progress"
+                        ></span>
+                      }
+                      @if (handles.link) {
+                        <span
+                          class="gog-gantt__dot gog-gantt__dot--start"
+                          data-edit="link-start"
+                        ></span>
+                        <span
+                          class="gog-gantt__dot gog-gantt__dot--end"
+                          data-edit="link-end"
+                        ></span>
+                      }
+                    </span>
+                  }
+                }
+                @if (bar.note !== null) {
                   <span
                     class="gog-gantt__percent"
-                    [class.gog-gantt__percent--linked]="linkedEnds().has(row.item)"
+                    [class.gog-gantt__percent--linked]="linking() || linkedEnds().has(row.item)"
                     aria-hidden="true"
                     [style.inset-inline-start]="at(bar.from + bar.days)"
-                    >{{ bar.progress }}%</span
+                    >{{ bar.note }}</span
                   >
                 }
               } @else {
@@ -252,3 +352,38 @@
     </div>
   </div>
 </gog-scroll>
+
+<gog-context-menu #actions [ariaLabel]="labels().ganttActions" (gogOpened)="onMenuOpened()">
+  <ng-template gogContextMenuContent let-target [gogContextMenuContentTypeOf]="menuTargets">
+    @if (target) {
+      @if (target.kinds.has('move')) {
+        <button gogMenuItem type="button" (click)="startMenuEdit(target, 'move')">
+          {{ labels().moveEvent }}
+        </button>
+      }
+      @if (target.kinds.has('resize')) {
+        <button gogMenuItem type="button" (click)="startMenuEdit(target, 'start')">
+          {{ labels().ganttChangeStart }}
+        </button>
+        <button gogMenuItem type="button" (click)="startMenuEdit(target, 'end')">
+          {{ labels().resizeEvent }}
+        </button>
+      }
+      @if (target.kinds.has('progress')) {
+        <button gogMenuItem type="button" (click)="startMenuEdit(target, 'progress')">
+          {{ labels().ganttChangeProgress }}
+        </button>
+      }
+      @if (target.kinds.has('link')) {
+        <button gogMenuItem type="button" (click)="startMenuEdit(target, 'link')">
+          {{ labels().ganttLink }}
+        </button>
+      }
+      @for (link of target.links; track link.relation.index) {
+        <button gogMenuItem type="button" (click)="unlink(link)">
+          {{ labels().ganttUnlink(link.title) }}
+        </button>
+      }
+    }
+  </ng-template>
+</gog-context-menu>
