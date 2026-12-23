@@ -138,6 +138,9 @@ const LEAST_DAYS: Readonly<Record<Exclude<GogGanttZoom, 'fit'>, number>> = {
 /** What a label of the header's lower line needs, in px: "23", "Dec 23", "Dec". */
 const LABEL_WIDTH = { day: 24, week: 56, month: 40 };
 
+/** What stands after the last bar, in px: its progress, and a line that goes around it. */
+const TAIL_WIDTH = 56;
+
 /** The finest units whose labels fit when a day is `width` px. */
 function fitUnits(width: number): Exclude<GogGanttZoom, 'fit'> {
   if (width >= LABEL_WIDTH.day) return 'day';
@@ -167,6 +170,10 @@ export function axisOf(
     end = nextUnit(end, step, firstDayOfWeek);
     const least = start + LEAST_DAYS[scale];
     if (end < least) end = nextUnit(least - 1, step, firstDayOfWeek);
+  } else {
+    // A plan that ends with its last unit would have the edge cut that off.
+    const tail = Math.min(TAIL_WIDTH, room / 4) / (room || 1);
+    while (end - last - 1 < (end - start) * tail) end = nextUnit(end, step, firstDayOfWeek);
   }
   return { start, end, days: end - start, minor, major };
 }

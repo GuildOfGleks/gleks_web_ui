@@ -679,6 +679,13 @@ Each is additive: nothing here breaks an existing consumer, and none blocks anot
   sense but the tag. Worth ten minutes and a decision written down either way, so the next reader
   of `ripple.md` does not re-derive the expired half.
 
+- **A PDF viewer, a spreadsheet viewer and a text editor** (the owner's wish of 2026-12-23, planned for 21.24.0, in this order). The
+  engines are other people's and the rest is ours: toolbar, themes, keyboard, labels. Each in an entry point of its own, with its engine
+  as an optional peer dependency, so only an app that uses one installs it. Each needs a written plan first.
+  1. **PDF** on `pdfjs-dist` (Apache 2.0): pages, zoom, search, text that can be selected.
+  2. **Spreadsheets, to read and not to edit**: sheets and cells. The parser is still to be chosen; SheetJS left npm, and the
+     version there is an old one.
+  3. **A text editor** on ProseMirror or Tiptap (MIT); CKEditor is GPL or paid, so it cannot be ours. The largest of the three.
 - **Missing components**, in rough order of how often a real site wants them.
   ~~`alert`/`banner`~~ **came off this list on 2026-09-12** — `gog-alert` ships in the in-progress
   21.13.0, plan and iterations in `docs/alert.md`. `avatar` **came off on 2026-10-04**, shipped

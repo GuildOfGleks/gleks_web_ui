@@ -115,6 +115,13 @@ describe('axisOf', () => {
     expect(axisOf(first, last, 'fit', 1, 200).minor).toBe('week');
     expect(axisOf(first, first + 700, 'fit', 1, 400).minor).toBe('quarter');
   });
+
+  it('keeps room with fit for what stands after a bar that ends with the last unit', () => {
+    const axis = axisOf(first, day('2027-01-10'), 'fit', 1, 800);
+    expect(iso(axis.end)).toBe('2027-01-18');
+    // Before anything is measured.
+    expect(axisOf(first, first, 'fit', 1, 0).days).toBe(92);
+  });
 });
 
 describe('ganttTree', () => {

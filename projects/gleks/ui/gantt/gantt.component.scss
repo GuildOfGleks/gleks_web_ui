@@ -84,10 +84,17 @@
 }
 
 /* On a phone the five scales at their usual size are wider than the screen. */
-@container (max-width: 440px) {
+@container (max-width: 520px) {
   .gog-gantt__zooms {
+    --gog-button-sm-padding: var(--gog-button-xsm-padding);
+    --gog-button-sm-font-size: var(--gog-button-xsm-font-size);
     --gog-button-md-padding: var(--gog-button-xsm-padding);
-    --gog-button-md-font-size: var(--gog-button-sm-font-size);
+    --gog-button-md-font-size: var(--gog-button-xsm-font-size);
+    --gog-button-lg-padding: var(--gog-button-xsm-padding);
+    --gog-button-lg-font-size: var(--gog-button-xsm-font-size);
+    --gog-button-slg-padding: var(--gog-button-xsm-padding);
+    --gog-button-slg-font-size: var(--gog-button-xsm-font-size);
+    --gog-button-toggle-letter-spacing: normal;
   }
 }
 

@@ -263,3 +263,16 @@ Measured in Chrome on a production build, with two columns, editing on and 1000 
 - **Until it is measured, 30 rows are drawn**: all of them would be the very cost it is there to avoid, and on a server there is no height.
 - **`check:install` passed again on 2026-12-23**, with all four iterations in: `/gantt` is 40.4 kB as a lazy load, and the initial bundle is still
   115.33 kB.
+
+## Tried on a real app (2026-12-23)
+
+Both charts of the surveyed app, which drew them with Highcharts, beside the originals on the same made-up data; not yet with the app's own server.
+
+- **Its two components are 752 lines instead of 1607**, templates and styles included. What went is the tree, the dates of parents, the timers that restored the
+  scale, and the colours of a progress.
+- **506 tasks open in 0.7 s instead of 1.5 to 2.3**, the page's own load included, with 494 elements instead of 5318.
+- **Found here and fixed in the library**: with `'fit'`, a plan that ends with its last week had the last percent, a milestone's half and the lines around them cut off
+  by the edge; and on a phone the scales were cut to a letter, since the rule that makes them smaller set tokens that only one `size` reads.
+- **Not here, and there**: a menu that saves the chart as a picture, a PDF or a spreadsheet, and opens it on the full screen; choosing a stretch of time with the mouse.
+  Nobody has asked for them yet.
+- **A task with no dates says so.** The original drew it for one day at the start of the project, which nobody had planned.
