@@ -192,3 +192,8 @@ seen with the app's own server.
 - **The recipe for `p-chart` is in `PRIMENG.md`.** There is no automatic conversion: the data is built in code, and a template does not show it.
 - **`check:install` passed on 2026-12-23**, with the whole of 21.23.0 in: `/chart` is 13.5 kB as a lazy load, and the initial bundle is still 116.2 kB. Run it again if
   the package changes its shape before the release.
+
+### The rest of the app's charts
+
+Its other six pages, eight more charts, are drawn by `gog-chart` too, and Chart.js and Highcharts are out of the app: 70.5 kB of the first alone. A chart of visits and
+visitors, on two scales, became two charts. Nothing was missing from the component for any of them.

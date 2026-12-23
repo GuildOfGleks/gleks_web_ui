@@ -94,6 +94,11 @@
   margin-inline-start: auto;
 }
 
+/* Alone in a header with no title, it still stands at the end. */
+.gog-dialog__close:only-child {
+  margin-inline-start: auto;
+}
+
 .gog-dialog__close,
 .gog-dialog__maximize {
   justify-content: center;

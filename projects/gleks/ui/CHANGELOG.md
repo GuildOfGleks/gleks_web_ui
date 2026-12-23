@@ -39,6 +39,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
 
 - `gog-scroll` under `dir="rtl"`: the horizontal thumb was drawn outside its track, and `gogReachEnd` did not fire for the
   horizontal axis.
+- A dialog and a drawer with no `title`: the close button stood at the start of the header.
 
 ## [21.22.0] - planned
 
