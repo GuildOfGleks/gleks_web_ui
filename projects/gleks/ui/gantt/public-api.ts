@@ -14,3 +14,4 @@ export {
 } from './gantt-slots';
 export type { GogGanttBarContext, GogGanttCellContext } from './gantt-slots';
 export type { GogGanttZoom } from './gantt-layout';
+export type { GogGanttLinkType } from './gantt-links';

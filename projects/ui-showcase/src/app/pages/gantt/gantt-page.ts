@@ -12,6 +12,7 @@ import {
   GogGanttColumnComponent,
   GogGanttComponent,
   GogGanttTooltipDirective,
+  type GogGanttLinkType,
   type GogGanttZoom,
 } from '@guildofgleks/ui/gantt';
 
@@ -29,6 +30,12 @@ interface Work {
   readonly lead?: string;
   readonly status: 'Done' | 'In progress' | 'Late' | 'Planned';
   readonly milestone?: boolean;
+}
+
+interface Relation {
+  readonly before: number;
+  readonly after: number;
+  readonly kind?: GogGanttLinkType;
 }
 
 const VARIANTS: Readonly<Record<Work['status'], GogSeverity>> = {
@@ -60,6 +67,7 @@ export class GanttPage {
   protected readonly zoom = signal<GogGanttZoom>('week');
   protected readonly loading = signal(true);
   protected readonly pressed = signal('');
+  protected readonly pressedLink = signal('');
 
   protected readonly plan: readonly Work[] = [
     { id: 1, name: 'Discovery', status: 'Done', lead: 'Mila Horvat' },
@@ -144,6 +152,16 @@ export class GanttPage {
       status: 'Planned',
     },
     { id: 13, name: 'Training', status: 'Planned', lead: 'Mila Horvat' },
+  ];
+  protected readonly links: readonly Relation[] = [
+    { before: 2, after: 3, kind: 'SS' },
+    { before: 3, after: 5 },
+    { before: 3, after: 6 },
+    { before: 6, after: 5, kind: 'FF' },
+    { before: 5, after: 7 },
+    { before: 7, after: 10 },
+    { before: 7, after: 12 },
+    { before: 10, after: 11, kind: 'SS' },
   ];
   protected readonly variantOf = (work: Work): GogSeverity => VARIANTS[work.status];
 

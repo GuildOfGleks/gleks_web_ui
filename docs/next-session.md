@@ -23,8 +23,8 @@ From a look at the showcase. Each is done when its line says so.
 
 ## First thing to do
 
-`gog-gantt` (`docs/gantt.md`, approved 2026-12-23 for 21.23.0): its status table says what is left. Iteration 1, read-only, is built;
-iteration 2, the links, is next. Its code stays on the branch `gantt` until 21.22.0 is published, so that release cannot carry half of it. Then `gog-descriptions`
+`gog-gantt` (`docs/gantt.md`, approved 2026-12-23 for 21.23.0): its status table says what is left. Iterations 1 and 2, read-only with links, are built;
+iteration 3, editing, is next. Its code stays on the branch `gantt` until 21.22.0 is published, so that release cannot carry half of it. Then `gog-descriptions`
 (`docs/component-proposals.md`), which needs a plan first. `gog-timeline` is built.
 
 ## Done on the branch

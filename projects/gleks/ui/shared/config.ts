@@ -608,6 +608,14 @@ export interface GogGlobalConfig {
     ganttList?: string;
     ganttProgress?: (percent: number) => string;
     ganttNoDates?: string;
+    /**
+     * What `gog-gantt` adds to a task's name for its links: the tasks it waits for, by the kind of link,
+     * and the ones after it. `tasks` is their titles as a list. Defaults: `'waits for …'` (`'FS'`),
+     * `'starts with …'` (`'SS'`), `'finishes with …'` (`'FF'`), `'finishes once … starts'` (`'SF'`);
+     * `'followed by …'`.
+     */
+    ganttWaitsFor?: (tasks: string, type: 'FS' | 'SS' | 'FF' | 'SF') => string;
+    ganttFollowedBy?: (tasks: string) => string;
     loadingTasks?: string;
   };
   /**

@@ -44,6 +44,14 @@ export const GANTT_API: readonly DocApi[] = [
         type: 'GogOptionAccessor<T, string | null | undefined> | null',
         default: 'null',
       },
+      { name: 'links', type: 'readonly L[]', default: '[]' },
+      { name: 'linkFrom', type: 'GogOptionAccessor<L, unknown>', default: "'from'" },
+      { name: 'linkTo', type: 'GogOptionAccessor<L, unknown>', default: "'to'" },
+      {
+        name: 'linkType',
+        type: "GogOptionAccessor<L, GogGanttLinkType ('FS' | 'SS' | 'FF' | 'SF') | null | undefined>",
+        default: "'type'",
+      },
       {
         name: 'titleHeader',
         type: 'string | undefined',
@@ -81,6 +89,7 @@ export const GANTT_API: readonly DocApi[] = [
       { name: 'zoomChange', payload: 'GogGanttZoom' },
       { name: 'expandedChange', payload: 'readonly unknown[] | null' },
       { name: 'gogTaskClick', payload: 'T' },
+      { name: 'gogLinkClick', payload: 'L' },
     ],
   },
   {

@@ -32,6 +32,27 @@
       </gog-gantt-column>
     </gog-gantt>
 
+    <h3>links and linkType</h3>
+    <p class="gantt-page__note">
+      By the tasks' keys: finish to start unless it says otherwise. Close a task, and the lines to
+      what was under it go. Pressed: {{ pressedLink() || 'nothing yet' }}.
+    </p>
+    <gog-gantt
+      ariaLabel="Links"
+      timeZone="UTC"
+      [tasks]="plan"
+      taskParent="parentId"
+      taskTitle="name"
+      taskStart="from"
+      taskEnd="to"
+      taskProgress="done"
+      [links]="links"
+      linkFrom="before"
+      linkTo="after"
+      linkType="kind"
+      (gogLinkClick)="pressedLink.set($event.before + ' → ' + $event.after)"
+    />
+
     <h3>size</h3>
     @for (size of sizes; track size) {
       <gog-gantt
@@ -123,6 +144,10 @@
           taskEnd="to"
           taskProgress="done"
           [closedDays]="[5, 6]"
+          [links]="links"
+          linkFrom="before"
+          linkTo="after"
+          linkType="kind"
         >
           <gog-gantt-column field="lead" header="Assignee" />
         </gog-gantt>
@@ -151,8 +176,9 @@
     lead="A treegrid: Up and Down between tasks, Left and Right to close and open, Enter to choose, Tab to the bar."
   >
     <p class="gantt-page__note">
-      A bar is a button named in full, with its days and progress. The colour is never the only sign
-      of a status: put it in a column.
+      A bar is a button named in full, with its days, its progress, what it waits for and what
+      follows it; the lines are for the pointer alone. The colour is never the only sign of a
+      status: put it in a column.
     </p>
   </app-doc-section>
 </app-doc-page>

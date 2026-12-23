@@ -231,6 +231,96 @@ describe('GogGanttComponent', () => {
     expect(texts(fixture, '.gog-gantt__unit-label')).toContain('Dezember 2026');
   });
 
+  describe('links', () => {
+    const LINKED: readonly Task[] = [
+      { id: 1, title: 'Design' },
+      { id: 2, parent: 1, title: 'Screens', start: '2026-12-21', end: '2026-12-25', progress: 40 },
+      { id: 3, parent: 1, title: 'Approved', start: '2026-12-28', milestone: true },
+      { id: 4, title: 'Build', start: '2027-01-04', end: '2027-01-08', progress: 0 },
+      { id: 5, title: 'Training' },
+    ];
+    const LINKS = [
+      { from: 2, to: 3 },
+      { from: 3, to: 4 },
+      { from: 2, to: 4, type: 'SS' },
+      { from: 4, to: 99 },
+      { from: 4, to: 4 },
+      { from: 4, to: 5 },
+    ];
+    const paths = (fixture: ComponentFixture<unknown>): Element[] => [
+      ...(fixture.nativeElement as HTMLElement).querySelectorAll('.gog-gantt__link'),
+    ];
+    const names = (fixture: ComponentFixture<unknown>): (string | undefined)[] =>
+      all(fixture, '.gog-gantt__bar').map(
+        (bar) => bar.getAttribute('aria-label')?.split('2026, ')[1],
+      );
+
+    /** There is no layout here: a day is 10px wide, and a row 40px high. */
+    beforeEach(() => {
+      const real = window.getComputedStyle.bind(window);
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+        const days = element.classList.contains('gog-gantt__days');
+        const row = element.classList.contains('gog-gantt__row');
+        if (!days && !row && !pseudo) return real(element);
+        const drawn = Number(
+          (element.closest('.gog-gantt') as HTMLElement).style.getPropertyValue('--gog-gantt-days'),
+        );
+        return { width: days ? `${drawn * 10}px` : '16px', height: '40px' } as CSSStyleDeclaration;
+      });
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('draws one between two tasks that are in sight and have a bar', async () => {
+      const fixture = await create({ tasks: LINKED, links: LINKS });
+      expect(paths(fixture)).toHaveLength(3);
+      fixture.componentInstance.collapseAll();
+      await fixture.whenStable();
+      expect(paths(fixture)).toHaveLength(0);
+    });
+
+    it('says them in the names of the tasks they join, drawn or not', async () => {
+      const fixture = await create({ tasks: LINKED, links: LINKS });
+      expect(names(fixture).slice(1, 3)).toEqual([
+        '40% done, followed by Approved and Build',
+        'waits for Screens, followed by Build',
+      ]);
+      expect(all(fixture, '.gog-gantt__bar')[3].getAttribute('aria-label')).toMatch(
+        /waits for Approved, starts with Screens, followed by Training$/,
+      );
+    });
+
+    it('reads the server’s own words through the accessors', async () => {
+      const fixture = await create({
+        tasks: LINKED,
+        links: [{ before: 2, after: 4, kind: 'finish' }],
+        linkFrom: 'before',
+        linkTo: 'after',
+        linkType: ({ kind }: { kind: string }) => (kind === 'finish' ? 'FF' : null),
+      });
+      expect(paths(fixture)).toHaveLength(1);
+      expect(all(fixture, '.gog-gantt__bar')[3].getAttribute('aria-label')).toContain(
+        'finishes with Screens',
+      );
+    });
+
+    it('moves the percent past a line at the bar’s end', async () => {
+      const fixture = await create({ tasks: LINKED, links: [{ from: 2, to: 4 }] });
+      const linked = all(fixture, '.gog-gantt__percent').map((el) =>
+        el.classList.contains('gog-gantt__percent--linked'),
+      );
+      expect(linked).toEqual([true, false]);
+    });
+
+    it('tells of a press on a line, and not as a press on a task', async () => {
+      const fixture = await create({ tasks: LINKED, links: LINKS });
+      const clicked: unknown[] = [];
+      fixture.componentInstance.gogLinkClick.subscribe((link) => clicked.push(link));
+      fixture.componentInstance.gogTaskClick.subscribe((task) => clicked.push(task));
+      paths(fixture)[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      expect(clicked).toEqual([LINKS[1]]);
+    });
+  });
+
   it('draws columns by field and by template, and fills the bar', async () => {
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();

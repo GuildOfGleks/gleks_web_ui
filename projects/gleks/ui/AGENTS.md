@@ -583,6 +583,14 @@ provideGogConfig({
     ganttList: 'Breite der Aufgabenliste',
     ganttProgress: (percent) => `${percent} % erledigt`,
     ganttNoDates: 'Ohne Termin',
+    ganttWaitsFor: (tasks, type) =>
+      ({
+        FS: `wartet auf ${tasks}`,
+        SS: `beginnt mit ${tasks}`,
+        FF: `endet mit ${tasks}`,
+        SF: `endet, sobald ${tasks} beginnt`,
+      })[type],
+    ganttFollowedBy: (tasks) => `danach ${tasks}`,
     loadingTasks: 'Aufgaben werden geladen',
     allDay: 'Ganztägig',
     moreEvents: (count) => `+${count} weitere`,
@@ -2767,10 +2775,10 @@ hour grid scrolls inside it), `-gutter-width`, `-event-*`, `-today-*`, `-now-col
 `-drag-shadow`, `-selection-bg` (the stretch dragged across to create), `-closed-bg`, `-blocked-*`,
 `-refused-color`, `-resource-*`, `-timeline-*`, `-year-*`.
 
-#### `gog-gantt<T>`
+#### `gog-gantt<T, L>`
 
 **Import from `@guildofgleks/ui/gantt`** (since 21.23.0): `GogGanttComponent`, `GogGanttColumnComponent`, the three
-slot directives, and the types `GogGanttZoom`, `GogGanttBarContext`, `GogGanttCellContext`. The root does not export it.
+slot directives, and the types `GogGanttZoom`, `GogGanttLinkType`, `GogGanttBarContext`, `GogGanttCellContext`. The root does not export it.
 
 A plan of work: a tree of tasks and their bars along the days. Read-only so far.
 
@@ -2809,6 +2817,10 @@ A plan of work: a tree of tasks and their bars along the days. Read-only so far.
 | `taskMilestone`  | `GogOptionAccessor<T, boolean \| null \| undefined>`                   | `'milestone'`     | a diamond on its day; only `true` counts                                     |
 | `taskVariant`    | `GogOptionAccessor<T, GogSeverity \| null \| undefined>`               | `'variant'`       | the bar's colour; anything else is `'accent'`                                |
 | `taskColor`      | `GogOptionAccessor<T, string \| null \| undefined> \| null`            | `null`            | a CSS colour from the server, over `taskVariant`                             |
+| `links`          | `readonly L[]`                                                         | `[]`              | what waits for what; see below                                               |
+| `linkFrom`       | `GogOptionAccessor<L, unknown>`                                        | `'from'`          | the key of the task that goes first                                          |
+| `linkTo`         | `GogOptionAccessor<L, unknown>`                                        | `'to'`            |                                                                              |
+| `linkType`       | `GogOptionAccessor<L, GogGanttLinkType \| null \| undefined>`          | `'type'`          | `'FS'`, `'SS'`, `'FF'` or `'SF'`; anything else is `'FS'`                    |
 | `titleHeader`    | `string \| undefined`                                                  | `'Task'`          | via `GOG_CONFIG.labels.ganttTask`                                            |
 | `titleWidth`     | `string`                                                               | `'16rem'`         | the first column's                                                           |
 | `zoom`           | `GogGanttZoom` (`'day'\|'week'\|'month'\|'quarter'\|'fit'`), **model** | `'week'`          | `'fit'`: the whole plan in the width there is                                |
@@ -2822,7 +2834,8 @@ A plan of work: a tree of tasks and their bars along the days. Read-only so far.
 | `timeZone`       | `string \| undefined`                                                  | the browser's own | via `GOG_CONFIG.datepicker.timeZone`                                         |
 | `ariaLabel`      | `string`                                                               | `''`              | names the grid; give it one                                                  |
 
-Output: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed, or Enter on its row. Methods:
+Outputs: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed, or Enter on its row; `gogLinkClick` (`L`): a
+link's line was pressed. Methods:
 `expandAll()`, `collapseAll()`, `scrollToToday()`.
 
 `gog-gantt-column`: `field` (a property path), `header`, `width` (`'8rem'`), `align` (`'start'|'center'|'end'`), and a
@@ -2839,6 +2852,11 @@ Output: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed
   clock: send date-only strings if the server keeps dates.
 - **A task with no dates keeps its row and says "No dates".** If there are tasks under it that have some, it spans them as a
   bracket (`summary`). A parent with dates of its own is drawn by them.
+- **Links**: `[links]="relations()"`, read by the tasks' keys. `'FS'`, the second task starts when the first finishes; `'SS'`, they start
+  together; `'FF'`, they finish together; `'SF'`, the second finishes when the first starts. Map a server's own words with a function:
+  `[linkType]="typeOf"`. A line is drawn when both tasks are in sight and have a bar; under a closed parent it is not.
+- **`gogLinkClick` is for the pointer alone**: the lines are not in the tab order. Every task's name says what it waits for and what follows
+  it, so offer whatever the press opens from the task as well.
 - **It opens on today**, or on the end of the plan nearest to it, and keeps the day in the middle when the scale changes.
 - **It computes no schedule**: no critical path, no shifting of what depends on what. Mark a critical task with `taskVariant`.
 - **Colour is never the only sign**: put the status in a column too.
@@ -2846,7 +2864,7 @@ Output: `gogTaskClick` (`T`): the bar or the task's line in the list was pressed
   sight. The reader moves the divider beside the list; until then the list takes at most half the chart.
 
 Labels (`GOG_CONFIG.labels`): `today`, `dayView`, `weekView`, `monthView`, `quarterView`, `fitView`, `ganttZooms`, `expandAll`,
-`collapseAll`, `ganttTask`, `ganttDays`, `ganttList`, `ganttProgress(percent)`, `ganttNoDates`, `quarter(quarter)`,
+`collapseAll`, `ganttTask`, `ganttDays`, `ganttList`, `ganttProgress(percent)`, `ganttNoDates`, `ganttWaitsFor(tasks, type)`, `ganttFollowedBy(tasks)`, `quarter(quarter)`,
 `loadingTasks`. Tokens: `--gog-gantt-*`: `-<scale>-zoom-day-width`, `-<size>-row-height`, `-bar-*`, `-milestone-size`,
 `-summary-*`, `-today-*`, `-closed-bg`, `-line-*`, `-indent`.
 

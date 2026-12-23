@@ -37,10 +37,16 @@
   }
 </div>
 
-<div #scroller class="gog-gantt__scroller" [attr.inert]="loading() ? '' : null">
-  <!-- What `cqi` is measured by: the scroller itself would count its own scrollbar. -->
+<gog-scroll
+  #scroller
+  class="gog-gantt__scroller"
+  axis="both"
+  [focusable]="false"
+  [attr.inert]="loading() ? '' : null"
+>
+  <!-- What `cqi` is measured by. -->
   <div class="gog-gantt__frame">
-    <div class="gog-gantt__canvas">
+    <div #canvas class="gog-gantt__canvas">
       <!-- One layer behind every row, not a cell for each task and day. -->
       <div class="gog-gantt__backdrop" aria-hidden="true">
         @for (cell of closedCells(); track cell.day) {
@@ -57,6 +63,18 @@
           <span class="gog-gantt__today" [style.inset-inline-start]="at(todayAt()! + 0.5)"></span>
         }
       </div>
+
+      <!-- Under the bars and the list. Said in the names of the tasks, so not said here. -->
+      @if (linkPaths().length) {
+        <svg class="gog-gantt__links" aria-hidden="true">
+          @for (item of linkPaths(); track item.index) {
+            <g class="gog-gantt__link" (click)="gogLinkClick.emit(item.link)">
+              <path class="gog-gantt__link-target" [attr.d]="item.path" />
+              <path class="gog-gantt__link-line" [attr.d]="item.path" />
+            </g>
+          }
+        </svg>
+      }
 
       <div #grid class="gog-gantt__grid" role="treegrid" [attr.aria-label]="ariaLabel() || null">
         <div class="gog-gantt__head" role="row">
@@ -205,6 +223,7 @@
                 @if (bar.progress !== null) {
                   <span
                     class="gog-gantt__percent"
+                    [class.gog-gantt__percent--linked]="linkedEnds().has(row.item)"
                     aria-hidden="true"
                     [style.inset-inline-start]="at(bar.from + bar.days)"
                     >{{ bar.progress }}%</span
@@ -232,4 +251,4 @@
       ></div>
     </div>
   </div>
-</div>
+</gog-scroll>

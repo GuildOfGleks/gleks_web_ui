@@ -24,6 +24,7 @@ import { GogButtonComponent } from '@guildofgleks/ui/button';
 import { GogButtonToggleGroupComponent } from '@guildofgleks/ui/button-toggle';
 import { GogIconComponent } from '@guildofgleks/ui/icon';
 import { GogProgressbarComponent } from '@guildofgleks/ui/progressbar';
+import { GogScrollComponent } from '@guildofgleks/ui/scroll';
 import {
   getByPath,
   GOG_CONFIG,
@@ -52,6 +53,14 @@ import {
   segmentsOf,
   utcDateOf,
 } from './gantt-layout';
+import {
+  entersEnd,
+  GANTT_LINK_TYPES,
+  type GanttLinkBar,
+  ganttLinkPath,
+  type GogGanttLinkType,
+  leavesEnd,
+} from './gantt-links';
 import {
   type GogGanttBarContext,
   GogGanttBarDirective,
@@ -87,6 +96,14 @@ const DEFAULT_LABELS = {
   ganttList: 'Task list width',
   ganttProgress: (percent: number): string => `${percent}% done`,
   ganttNoDates: 'No dates',
+  ganttWaitsFor: (tasks: string, type: GogGanttLinkType): string =>
+    ({
+      FS: `waits for ${tasks}`,
+      SS: `starts with ${tasks}`,
+      FF: `finishes with ${tasks}`,
+      SF: `finishes once ${tasks} starts`,
+    })[type],
+  ganttFollowedBy: (tasks: string): string => `followed by ${tasks}`,
   quarter: (quarter: number): string => `Q${quarter}`,
   expandAll: 'Expand all',
   collapseAll: 'Collapse all',
@@ -106,6 +123,23 @@ interface Bar<T> {
   readonly name: string;
   readonly hint: string;
   readonly context: GogGanttBarContext<T>;
+}
+
+/** A link whose two tasks are both in the list. */
+interface Relation<T, L> {
+  readonly link: L;
+  readonly index: number;
+  readonly type: GogGanttLinkType;
+  readonly from: GanttItem<T>;
+  readonly to: GanttItem<T>;
+}
+
+/** What a link is drawn by, in px. */
+interface Scale {
+  readonly day: number;
+  readonly row: number;
+  /** From the middle of a milestone's day to the diamond's tip. */
+  readonly tip: number;
 }
 
 interface Row<T> {
@@ -146,6 +180,7 @@ interface HeaderCell extends GanttSegment {
     GogButtonToggleGroupComponent,
     GogIconComponent,
     GogProgressbarComponent,
+    GogScrollComponent,
     GogTooltipDirective,
     NgTemplateOutlet,
   ],
@@ -160,7 +195,7 @@ interface HeaderCell extends GanttSegment {
     '[style.--gog-gantt-days]': 'axis()?.days ?? 1',
   },
 })
-export class GogGanttComponent<T = unknown> {
+export class GogGanttComponent<T = unknown, L = unknown> {
   /** A flat list; siblings are drawn in the order given. Never changed. */
   readonly tasks = input<readonly T[]>([]);
   /** Unique in the list. What `taskParent` and `expanded` hold. */
@@ -180,6 +215,14 @@ export class GogGanttComponent<T = unknown> {
   readonly taskVariant = input<GogOptionAccessor<T, GogSeverity | null | undefined>>('variant');
   /** A CSS colour, such as a status' from the server; it wins over `taskVariant`. */
   readonly taskColor = input<GogOptionAccessor<T, string | null | undefined> | null>(null);
+
+  /** What waits for what, by the tasks' keys. One to a task that is not in sight is not drawn. */
+  readonly links = input<readonly L[]>([]);
+  /** The key of the task that goes first. */
+  readonly linkFrom = input<GogOptionAccessor<L, unknown>>('from');
+  readonly linkTo = input<GogOptionAccessor<L, unknown>>('to');
+  /** Anything that is not a `GogGanttLinkType` is `'FS'`: the second starts when the first finishes. */
+  readonly linkType = input<GogOptionAccessor<L, GogGanttLinkType | null | undefined>>('type');
 
   /** Over the first column. Unset, falls back to `GOG_CONFIG.labels.ganttTask`, then to `'Task'`. */
   readonly titleHeader = input<string | undefined>(undefined);
@@ -208,6 +251,8 @@ export class GogGanttComponent<T = unknown> {
 
   /** A task was pressed, on its bar or in the list, or Enter on its row. */
   readonly gogTaskClick = output<T>();
+  /** A link's line was pressed. For the pointer alone: the lines are not in the tab order. */
+  readonly gogLinkClick = output<L>();
 
   protected readonly columns = contentChildren(GogGanttColumnComponent);
   private readonly barSlot = contentChild<GogGanttBarDirective<T>>(GogGanttBarDirective);
@@ -218,7 +263,10 @@ export class GogGanttComponent<T = unknown> {
 
   private readonly config = inject(GOG_CONFIG);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly scroller = viewChild.required<ElementRef<HTMLElement>>('scroller');
+  private readonly scroller = viewChild.required('scroller', {
+    read: ElementRef<HTMLElement>,
+  });
+  private readonly canvas = viewChild.required<ElementRef<HTMLElement>>('canvas');
   private readonly grid = viewChild.required<ElementRef<HTMLElement>>('grid');
   private readonly uid = nextGogControlId('gog-gantt');
 
@@ -252,6 +300,7 @@ export class GogGanttComponent<T = unknown> {
       month: format({ month: 'short' }),
       monthOfYear: format({ month: 'long', year: 'numeric' }),
       year: format({ year: 'numeric' }),
+      list: new Intl.ListFormat(this.resolvedLocale(), { type: 'conjunction' }),
     };
   });
 
@@ -316,6 +365,43 @@ export class GogGanttComponent<T = unknown> {
       : null;
   });
 
+  private readonly relations = computed(() => {
+    const byKey = new Map(this.tree().items.map((item) => [item.key, item]));
+    const [from, to, type] = [this.linkFrom(), this.linkTo(), this.linkType()];
+    return this.links().flatMap((link, index): Relation<T, L>[] => {
+      const first = byKey.get(String(readOption(link, from)));
+      const second = byKey.get(String(readOption(link, to)));
+      if (!first || !second || first === second) return [];
+      const read = readOption(link, type);
+      const known = read && GANTT_LINK_TYPES.includes(read) ? read : 'FS';
+      return [{ link, index, type: known, from: first, to: second }];
+    });
+  });
+
+  /** What each task waits for and what follows it, in words: the lines say it to the eye alone. */
+  private readonly linkNames = computed(() => {
+    const labels = this.labels();
+    const list = this.formats().list;
+    const names = new Map<GanttItem<T>, string>();
+    const waits = new Map<GanttItem<T>, Map<GogGanttLinkType | null, string[]>>();
+    const note = (item: GanttItem<T>, type: GogGanttLinkType | null, other: GanttItem<T>): void => {
+      const byType = waits.get(item) ?? new Map<GogGanttLinkType | null, string[]>();
+      waits.set(item, byType);
+      byType.set(type, [...(byType.get(type) ?? []), this.titleOf(other)]);
+    };
+    for (const { type, from, to } of this.relations()) note(to, type, from);
+    for (const { from, to } of this.relations()) note(from, null, to);
+    for (const [item, byType] of waits) {
+      const parts = [...byType].map(([type, titles]) =>
+        type
+          ? labels.ganttWaitsFor(list.format(titles), type)
+          : labels.ganttFollowedBy(list.format(titles)),
+      );
+      names.set(item, parts.join(', '));
+    }
+    return names;
+  });
+
   private readonly expandedKeys = computed(() => {
     const expanded = this.expanded();
     return expanded && new Set(expanded.map(String));
@@ -328,7 +414,7 @@ export class GogGanttComponent<T = unknown> {
     const add = (siblings: readonly GanttItem<T>[]): void => {
       siblings.forEach((item, index) => {
         const open = item.children.length > 0 && (expanded?.has(item.key) ?? true);
-        const title = readOption(item.task, this.taskTitle()) ?? '';
+        const title = this.titleOf(item);
         rows.push({
           item,
           id: `${this.uid}-row-${item.index}`,
@@ -347,6 +433,51 @@ export class GogGanttComponent<T = unknown> {
     };
     add(this.tree().roots);
     return rows;
+  });
+
+  /** Measured, in the browser: a path cannot be told in a day's width, which is a CSS length. */
+  private readonly scale = signal<Scale | null>(null, {
+    equal: (a, b) => a?.day === b?.day && a?.row === b?.row && a?.tip === b?.tip,
+  });
+
+  /** The links between two tasks that are both in sight and both have a bar. */
+  private readonly drawnRelations = computed(() => {
+    const shown = new Map<GanttItem<T>, number>();
+    this.rows().forEach((row, index) => {
+      if (row.bar) shown.set(row.item, index);
+    });
+    return this.relations().flatMap((relation) => {
+      const [from, to] = [shown.get(relation.from), shown.get(relation.to)];
+      return from === undefined || to === undefined ? [] : [{ ...relation, rows: [from, to] }];
+    });
+  });
+
+  /** The tasks with a line at their end, whose percent makes way for it. */
+  protected readonly linkedEnds = computed(() => {
+    const ends = new Set<GanttItem<T>>();
+    for (const { type, from, to } of this.drawnRelations()) {
+      if (leavesEnd(type)) ends.add(from);
+      if (entersEnd(type)) ends.add(to);
+    }
+    return ends;
+  });
+
+  protected readonly linkPaths = computed(() => {
+    const scale = this.scale();
+    if (!scale) return [];
+    const rows = this.rows();
+    const edges = (index: number): GanttLinkBar => {
+      const { from, days, milestone } = rows[index].bar!;
+      const y = (index + 0.5) * scale.row;
+      if (!milestone) return { start: from * scale.day, end: (from + days) * scale.day, y };
+      const middle = (from + 0.5) * scale.day;
+      return { start: middle - scale.tip, end: middle + scale.tip, y };
+    };
+    return this.drawnRelations().map(({ link, index, type, rows: [from, to] }) => ({
+      link,
+      index,
+      path: ganttLinkPath(edges(from), edges(to), type, scale.row),
+    }));
   });
 
   private readonly activeKey = signal<string | null>(null);
@@ -424,17 +555,19 @@ export class GogGanttComponent<T = unknown> {
     afterNextRender(() => {
       readToday();
       gogWarnIfUnnamed(this.grid().nativeElement, 'gog-gantt', 'Give it an `ariaLabel`.');
-      const scroller = this.scroller().nativeElement;
+      const scroller = this.viewport();
       const remember = (): void => this.rememberCentre();
       zone.runOutsideAngular(() =>
         scroller.addEventListener('scroll', remember, { passive: true }),
       );
       // Not where there is no layout to measure.
       const resized =
-        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.readRoom());
+        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.readSizes());
       resized?.observe(scroller);
       const list = this.grid().nativeElement.querySelector('.gog-gantt__list');
       if (list) resized?.observe(list);
+      // Its size is the days' width and the rows' height, whatever changed them.
+      resized?.observe(this.canvas().nativeElement);
       destroyRef.onDestroy(() => {
         resized?.disconnect();
         clearTimeout(midnight);
@@ -448,8 +581,9 @@ export class GogGanttComponent<T = unknown> {
       if (!axis || today === null) return;
       const opening = plan ? Math.min(Math.max(today, plan.first), plan.last) : today;
       untracked(() => {
+        this.readScale();
         this.scrollToDay(this.centre ?? opening + 0.5);
-        this.placedAt = Math.abs(this.scroller().nativeElement.scrollLeft);
+        this.placedAt = Math.abs(this.viewport().scrollLeft);
       });
     });
   }
@@ -583,6 +717,10 @@ export class GogGanttComponent<T = unknown> {
     return `calc(${row.item.level - 1} * var(--gog-gantt-indent) + var(--gog-gantt-cell-padding-x))`;
   }
 
+  private titleOf(item: GanttItem<T>): string {
+    return readOption(item.task, this.taskTitle()) ?? '';
+  }
+
   private barOf(item: GanttItem<T>, title: string): Bar<T> | null {
     const { span, task, summary } = item;
     const axis = this.axis();
@@ -609,7 +747,7 @@ export class GogGanttComponent<T = unknown> {
       variant: variant && SEVERITIES.includes(variant) ? variant : 'accent',
       color: (color !== null && readOption(task, color)) || null,
       progress,
-      name: [title, hint].filter(Boolean).join(', '),
+      name: [title, hint, this.linkNames().get(item)].filter(Boolean).join(', '),
       hint,
       context: {
         $implicit: task,
@@ -642,10 +780,15 @@ export class GogGanttComponent<T = unknown> {
     element?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
+  /** What scrolls: `gog-scroll`'s own box. */
+  private viewport(): HTMLElement {
+    return this.scroller().nativeElement.querySelector('.gog-scroll__viewport')!;
+  }
+
   /** What of the scroller the days have, and how wide a day is, in px. */
   private measure(): { readonly room: number; readonly day: number } | null {
     const axis = this.axis();
-    const scroller = this.scroller().nativeElement;
+    const scroller = this.viewport();
     if (!axis) return null;
     const list = this.measuredList();
     const day = (scroller.scrollWidth - list) / axis.days;
@@ -658,8 +801,27 @@ export class GogGanttComponent<T = unknown> {
     return (all ? list?.scrollWidth : list?.getBoundingClientRect().width) ?? 0;
   }
 
+  private readSizes(): void {
+    this.readRoom();
+    this.readScale();
+  }
+
+  private readScale(): void {
+    const [axis, grid] = [this.axis(), this.grid().nativeElement];
+    const row = grid.querySelector('.gog-gantt__row');
+    const days = row?.querySelector('.gog-gantt__days');
+    if (!axis || !row || !days) return;
+    // Computed and not `getBoundingClientRect`, which an opening dialog's transform would shrink.
+    const width = parseFloat(getComputedStyle(days).width);
+    const height = parseFloat(getComputedStyle(row).height);
+    if (!(width > 0 && height > 0)) return;
+    const milestone = grid.querySelector('.gog-gantt__bar--milestone');
+    const side = milestone ? parseFloat(getComputedStyle(milestone, '::before').width) : 0;
+    this.scale.set({ day: width / axis.days, row: height, tip: ((side || 0) * Math.SQRT2) / 2 });
+  }
+
   private readRoom(): void {
-    const room = this.scroller().nativeElement.clientWidth - this.measuredList();
+    const room = this.viewport().clientWidth - this.measuredList();
     if (room > 0) this.room.set(room);
   }
 
@@ -667,7 +829,7 @@ export class GogGanttComponent<T = unknown> {
     const [axis, measured] = [this.axis(), this.measure()];
     if (!axis || !measured) return;
     // Under RTL it counts down from zero.
-    const scrolled = Math.abs(this.scroller().nativeElement.scrollLeft);
+    const scrolled = Math.abs(this.viewport().scrollLeft);
     if (this.placedAt !== null && Math.abs(scrolled - this.placedAt) < 1) return;
     this.placedAt = null;
     this.centre = axis.start + (scrolled + measured.room / 2) / measured.day;
@@ -676,7 +838,7 @@ export class GogGanttComponent<T = unknown> {
   private scrollToDay(day: number, behavior: ScrollBehavior = 'auto'): void {
     const [axis, measured] = [this.axis(), this.measure()];
     if (!axis || !measured) return;
-    const scroller = this.scroller().nativeElement;
+    const scroller = this.viewport();
     const left = Math.max(0, (day - axis.start) * measured.day - measured.room / 2);
     const direction = getComputedStyle(this.host).direction === 'rtl' ? -1 : 1;
     scroller.scrollTo?.({ left: left * direction, behavior });

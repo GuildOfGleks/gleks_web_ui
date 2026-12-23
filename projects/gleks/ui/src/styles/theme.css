@@ -2440,6 +2440,10 @@
   --gog-gantt-bar-danger-color: var(--gog-danger-color);
   --gog-gantt-bar-warning-color: var(--gog-warning-color);
   --gog-gantt-bar-info-color: var(--gog-info-color);
+  --gog-gantt-link-color: var(--gog-muted-text-color);
+  --gog-gantt-link-hover-color: var(--gog-accent-color);
+  --gog-gantt-link-press-color: var(--gog-text-color);
+  --gog-gantt-link-width: var(--gog-control-border-width);
   --gog-gantt-milestone-size: var(--gog-space-16);
   --gog-gantt-summary-color: var(--gog-text-color);
   --gog-gantt-summary-width: var(--gog-space-4);

@@ -104,11 +104,11 @@
 /* ── The scroller, and the three layers in it ─────────────────────────────── */
 
 .gog-gantt__scroller {
+  /* Below the header, which stays in place. */
+  --gog-scroll-track-start: calc(var(--gog-gantt-row-height) * 1.5);
+
   min-height: 0;
   max-height: var(--gog-gantt-max-height);
-  overflow: auto;
-  /* What is scrolled to must not end up under the header. */
-  scroll-padding-block-start: calc(var(--gog-gantt-row-height) * 1.5);
   border: var(--gog-gantt-line-width) solid var(--gog-gantt-line-color);
   background-color: var(--gog-gantt-bg);
 }
@@ -159,6 +159,59 @@
   min-width: 0;
 }
 
+/* ── Links ────────────────────────────────────────────────────────────────── */
+
+.gog-gantt__links {
+  /* Or the backdrop, which is positioned, takes the pointer. */
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: stretch;
+  width: calc(var(--gog-gantt-day) * var(--gog-gantt-days));
+  height: calc(100% - var(--gog-gantt-row-height) * 1.5);
+  margin-block-start: calc(var(--gog-gantt-row-height) * 1.5);
+  margin-inline-start: var(--gog-gantt-list-width);
+  fill: none;
+  /* The lines answer the pointer, and the days between them do not. */
+  pointer-events: none;
+}
+
+:host-context([dir='rtl']) .gog-gantt__links {
+  transform: scaleX(-1);
+}
+
+.gog-gantt__link-line {
+  stroke: var(--gog-gantt-link-color);
+  stroke-width: var(--gog-gantt-link-width);
+  stroke-linejoin: round;
+}
+
+/* What the pointer has to hit: the line itself is too thin for it. */
+.gog-gantt__link-target {
+  stroke: transparent;
+  stroke-width: 12px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.gog-gantt__link:hover .gog-gantt__link-line {
+  stroke: var(--gog-gantt-link-hover-color);
+}
+
+.gog-gantt__link:active .gog-gantt__link-line {
+  stroke: var(--gog-gantt-link-press-color);
+}
+
+/* The rows lie over the lines, so only what is drawn in them takes the pointer. */
+.gog-gantt__grid {
+  pointer-events: none;
+}
+
+.gog-gantt__head,
+.gog-gantt__list,
+.gog-gantt__bar {
+  pointer-events: auto;
+}
+
 /* ── Rows ─────────────────────────────────────────────────────────────────── */
 
 .gog-gantt__head,
@@ -176,6 +229,12 @@
   background-color: var(--gog-gantt-bg);
   color: var(--gog-gantt-head-color);
   font-weight: var(--gog-gantt-head-font-weight);
+}
+
+.gog-gantt__row,
+.gog-gantt__bar {
+  /* Scrolled to, it must not end up under the header. */
+  scroll-margin-block-start: calc(var(--gog-gantt-row-height) * 1.5);
 }
 
 .gog-gantt__row {
@@ -470,6 +529,13 @@
   font-size: var(--gog-gantt-unit-font-size);
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* Past where a line leaves the bar and turns; one that goes straight on passes behind it. */
+.gog-gantt__percent--linked {
+  inset-block: 25%;
+  background-color: var(--gog-gantt-bg);
+  margin-inline-start: 16px;
 }
 
 /* Beside the list wherever the days are scrolled to: it belongs to no day. */

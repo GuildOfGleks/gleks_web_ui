@@ -1030,6 +1030,10 @@ export type GogTokenName =
   | '--gog-gantt-line-color'
   | '--gog-gantt-line-height'
   | '--gog-gantt-line-width'
+  | '--gog-gantt-link-color'
+  | '--gog-gantt-link-hover-color'
+  | '--gog-gantt-link-press-color'
+  | '--gog-gantt-link-width'
   | '--gog-gantt-loading-opacity'
   | '--gog-gantt-max-height'
   | '--gog-gantt-md-font-size'
@@ -4347,6 +4351,10 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-gantt-line-color',
       '--gog-gantt-line-height',
       '--gog-gantt-line-width',
+      '--gog-gantt-link-color',
+      '--gog-gantt-link-hover-color',
+      '--gog-gantt-link-press-color',
+      '--gog-gantt-link-width',
       '--gog-gantt-loading-opacity',
       '--gog-gantt-max-height',
       '--gog-gantt-md-font-size',

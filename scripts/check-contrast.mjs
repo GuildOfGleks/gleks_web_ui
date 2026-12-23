@@ -674,6 +674,9 @@ const WASH_PAIRS = [
     '--gog-gantt-summary-color',
     '--gog-gantt-today-color',
     '--gog-gantt-divider-color',
+    '--gog-gantt-link-color',
+    '--gog-gantt-link-hover-color',
+    '--gog-gantt-link-press-color',
     '--gog-gantt-focus-ring-color',
   ].map((ink) => [`gantt ${ink}`, ink, '--gog-gantt-bg', ['--gog-gantt-bg'], 3]),
   // A timeline's words; the ring of a mark, which is what shows the mark on a theme whose status

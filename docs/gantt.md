@@ -173,7 +173,7 @@ are `aria-hidden`. The title column stays in sight when the days scroll.
 | #   | What                                                                                                                                                           | Status        |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | 1   | `@guildofgleks/ui/gantt`, read-only: the tree, columns, the divider between the halves, bars, parents, milestones, progress, zoom, today, weekends, RTL, slots | ✅ 2026-12-23 |
-| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    |               |
+| 2   | Links: four kinds, the routing of the lines, closed parents, `gogLinkClick`                                                                                    | ✅ 2026-12-23 |
 | 3   | Editing: move, stretch, progress, link and unlink, the menu, `canPlace`, `saveChange`                                                                          |               |
 | 4   | Size: measured at 500 and 2000 tasks with 1000 links; `virtualize` if the numbers ask for it                                                                   |               |
 
@@ -208,3 +208,15 @@ Built as planned, on the branch `gantt`. What differs, or was not in the plan:
 - **DOM**: about 11 elements a task with two columns, and the days are one layer behind all the rows.
 - **It opens on today, or on the end of the plan nearest to it**: a finished plan opened on empty days at first.
 - **`check:install` passed on 2026-12-23**: `/gantt` is a new entry point, 27.4 kB as a lazy load, and nothing was removed.
+
+## Iteration 2, as it finished (2026-12-23)
+
+- **The lines are one SVG under the bars**, its paths in px from a day's width measured in the browser: an arrow and the 12px a line
+  goes before it turns are not a number of days. A page rendered on the server has none until it hydrates.
+- **The rows let the pointer through** where nothing is drawn, so the lines under them can be pressed: 12px wide, however thin they look.
+- **A link under a closed parent is not drawn, and is still said** in the names of its tasks. It is not moved to the parent: that would
+  draw a link the plan does not have.
+- **A percent makes way** for a line that leaves the bar's end, and a line that goes straight on passes behind it.
+- **`gogLinkClick` is for the pointer alone.** Removing a link from the keyboard comes with the menu, in iteration 3.
+- **The chart scrolls in a `gog-scroll`**, which iteration 1 had missed, though the rule was written down. The owner saw it. Two older components had
+  missed it too (`gog-splitter-pane`, the folded `gog-menubar`), so `npm run check:native-scroll` now holds the rule.

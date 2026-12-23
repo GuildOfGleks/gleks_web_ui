@@ -13,7 +13,7 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   tasks with a parent's key becomes a tree, with your columns beside the titles (`gog-gantt-column`), and bars with progress,
   milestones and brackets over parents that have no dates of their own. Five scales, the whole plan in the width there is among
   them; weekends shaded; a colour per task from the theme or from the server; `gogGanttBar`, `gogGanttTooltip` and
-  `gogGanttCell` slots. Read-only: it draws the plan and does not make it. Dates are whole days, and the end is the last one.
+  `gogGanttCell` slots. `links` draws what waits for what, in the four usual kinds, and says it in the tasks' names. Read-only: it draws the plan and does not make it. Dates are whole days, and the end is the last one.
 
 ## [21.22.0] - planned
 
