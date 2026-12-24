@@ -37,12 +37,6 @@ Both wait for the same thing: NVDA, JAWS and VoiceOver, each on its own platform
 
 ## Rough edges
 
-- **`ui-showcase` scrolls with the browser's own scrollbars** in 32 of its files. The library's components use `gog-scroll`, and
-  `check:native-scroll` holds them to it; the showcase is not checked.
-- **The lab's theme generator opens two dialogs for one press.** Its page has a `<gog-dynamic-dialog />` of its own beside the one in the
-  app's root, and both draw what `DialogService` opens. Removing the page's own is probably the whole fix.
-- **The lab's initial bundle is mostly the library**: about 1000 kB on 2026-10-05, 474 kB of it `@guildofgleks/ui`, against a warning at
-  1.1 MB and an error at 1.3 MB. Not measured since every component got an entry point of its own; the lab may now have a cheap saving.
 - **`check:contrast` has no general rule for two colours that touch.** The progress bar's pair is entered by hand. Telling a boundary
   that carries information from a deliberately faint wash is a judgement; write the rule when a second component needs it.
 
@@ -58,6 +52,8 @@ Neither jsdom nor a desktop browser can stand in for these:
 ## For 22.0.0
 
 - Remove what is deprecated: 93 `@deprecated` tags on 2026-12-23, the class names without `Gog` and the size `slg` among them.
+- `ICON_DEFS` only from `@guildofgleks/ui/icons`: without the re-exports of the root and `/icon`, `gog-icon` can load that entry point
+  again, and `shared/glyphs` goes with its generator (`docs/icon-entry-point.md`).
 - `gog-radio-group` as a generic component, as the other collection controls are. It changes types, which a minor may not.
 
 ## What is not here

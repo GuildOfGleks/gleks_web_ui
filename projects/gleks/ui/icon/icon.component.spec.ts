@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import { GogIconComponent } from './icon.component';
 import { CORE_ICON_DEFS, GOG_ICONS, provideGogIcons } from '@guildofgleks/ui/shared';
 import { ICON_DEFS } from '@guildofgleks/ui/icons';
+import { GLYPHS } from '@guildofgleks/ui/shared/glyphs';
 
 import { catalogue, resetCatalogue } from './icon-catalogue';
 
@@ -40,7 +41,7 @@ describe('GogIconComponent', () => {
     expect(svg()?.querySelector('path')).toBeTruthy();
   });
 
-  describe('two sets: core eager, the rest from @guildofgleks/ui/icons', () => {
+  describe('two sets: core eager, the rest from @guildofgleks/ui/shared/glyphs', () => {
     beforeEach(() => resetCatalogue());
 
     it('draws a core glyph on the first render, without loading the catalogue', () => {
@@ -64,7 +65,11 @@ describe('GogIconComponent', () => {
       expect(catalogue()).not.toBeNull();
     });
 
-    it('splits the 136 glyphs into the two sets with nothing lost', () => {
+    it('loads the same glyphs that ICON_DEFS exports', () => {
+      expect(GLYPHS).toEqual(ICON_DEFS);
+    });
+
+    it('splits the 142 glyphs into the two sets with nothing lost', () => {
       const core = Object.keys(CORE_ICON_DEFS);
       expect(core.length).toBeGreaterThan(0);
       for (const name of core) {

@@ -30,6 +30,8 @@ import { LIBRARY_SOURCE_DIRS, UI_ROOT } from './library-sources.mjs';
 
 const ICONS_FILE = path.join(UI_ROOT, 'shared/icons.ts');
 const CATALOGUE_DIR = path.join(UI_ROOT, 'icons');
+/** Both copies of the catalogue: every name is written in them, which says nothing about who draws it. */
+const CATALOGUE_DIRS = [CATALOGUE_DIR, path.join(UI_ROOT, 'shared/glyphs')];
 
 const source = readFileSync(ICONS_FILE, 'utf8');
 
@@ -47,7 +49,7 @@ function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {
     const full = path.join(dir, entry);
     if (statSync(full).isDirectory()) {
-      if (!['node_modules', 'schematics'].includes(entry) && full !== CATALOGUE_DIR)
+      if (!['node_modules', 'schematics'].includes(entry) && !CATALOGUE_DIRS.includes(full))
         walk(full, out);
     } else if (/\.(ts|html)$/.test(entry) && !entry.endsWith('.spec.ts') && full !== ICONS_FILE) {
       out.push(full);

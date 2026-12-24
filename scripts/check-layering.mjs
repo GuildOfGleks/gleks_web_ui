@@ -39,6 +39,9 @@
  *                          of pure re-exports splits by route even for an app that imports
  *                          nothing but the root; a root with code of its own does not
  *                          (docs/component-entry-points.md, iteration 2b).
+ *   I. glyphs-are-lazy     Nothing imports `@guildofgleks/ui/shared/glyphs` statically. It is the
+ *                          copy of the icon catalogue that `gog-icon` loads with `import()`, and
+ *                          one static edge puts 39 kB back in every chunk that draws an icon.
  *   E. split-imports-by-package
  *                          A split entry point's directory may not reach into `src/` or another
  *                          split directory by relative path. ng-packagr refuses an entry point that
@@ -146,6 +149,14 @@ async function main() {
       const sharedSub = SHARED_SUB_ENTRY_POINTS.find(
         (name) => specifier === `${SHARED_PACKAGE}/${name}`,
       );
+      if (sharedSub === 'glyphs') {
+        problems.push(
+          `[glyphs-are-lazy] ${rel(file)}\n` +
+            `      imports ${specifier} statically — it is loaded with import() and nothing else, or\n` +
+            `      the whole icon catalogue is eager again. The public set is ${ROOT_PACKAGE}/icons`,
+        );
+        continue;
+      }
       if (sharedSub) {
         if (from === 'shared') {
           problems.push(

@@ -90,3 +90,20 @@ catalogue has been looked through.
   reaches through a dynamic import from initial code, which no chunk weight can see. **It passed
   on 2026-12-10**; it must run again at the end of the release if anything else changes the
   package's shape.
+
+## It was not lazy (2026-12-24, for 21.23.2)
+
+**From 21.21.0 to 21.23.1 the catalogue was in the first load of every app that draws an icon**, 38.8 kB raw. The root and `/icon` re-export
+`ICON_DEFS` from `/icons`, so that no import would break, and esbuild follows a static edge to any module that is in the build, whether or
+not the name is used. The dynamic `import()` is what put the module in the build.
+
+- **The fix is a second copy.** `gog-icon` loads `@guildofgleks/ui/shared/glyphs`, internal, generated from `icons/icon-defs.ts` by
+  `npm run generate:glyphs` and imported statically by nothing (`check:layering` rule I; `check:icon-core` keeps the copies equal). A module
+  that `/icons` only re-exports does not help: it is the same module. The price is about 40 kB more in the package.
+- An app that imports `ICON_DEFS` still has it wherever that import is, and downloads the copy too if it names a catalogue glyph it did not
+  register.
+- **`check:install` had passed all along.** Every page of its app is a lazy route, the first one too, so "in a lazy chunk" was true of a chunk
+  that every page loaded at once. `notInitial` now counts what the first page's chunk imports statically as the first load.
+- **`check:install`, 2026-12-24**: with the old wiring put back it failed with `[not-lazy] "lucide-house" … is in the first load`; with the
+  fix it passed: 296 files, +3 / -0, and every page of its app 5.2 kB of transfer lighter (`/icons` 6.9 → 1.6 kB).
+- In 22.0.0 the re-exports can go, and the copy with them.

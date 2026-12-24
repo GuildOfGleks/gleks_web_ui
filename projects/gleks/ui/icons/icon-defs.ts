@@ -37,9 +37,9 @@ import { CORE_ICON_DEFS, GogBuiltinIconName } from '@guildofgleks/ui/shared';
  * library's components render by themselves — are read from `CORE_ICON_DEFS` in `shared`, which
  * every component already loads; the rest are written out here.
  *
- * **This module is loaded lazily.** `gog-icon` imports it with a dynamic `import()` the first
- * time it is asked for a built-in that is neither registered nor core, so an app that never names
- * one never downloads it. Importing `ICON_DEFS` statically makes it eager — which is the way to
+ * **Run `npm run generate:glyphs` after editing this file.** `gog-icon` loads a generated copy of it,
+ * lazily, the first time it is asked for a built-in that is neither registered nor core. Importing
+ * `ICON_DEFS` statically makes this one eager — which is the way to
  * opt out: `provideGogIcons(ICON_DEFS)` draws every built-in on the first render, at 7 KB gzip.
  */
 export const ICON_DEFS: Record<GogBuiltinIconName, string> = {

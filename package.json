@@ -31,6 +31,7 @@
     "generate:tokens": "node scripts/generate-tokens.mjs",
     "generate:theme-starter": "node scripts/generate-theme-starter.mjs",
     "generate:deprecations": "node scripts/generate-deprecations.mjs",
+    "generate:glyphs": "node scripts/generate-glyphs.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
     "check:logical-properties": "node scripts/check-logical-properties.mjs",
     "check:native-scroll": "node scripts/check-native-scroll.mjs",
@@ -56,7 +57,7 @@
     "check:bundle-import": "node scripts/check-bundle-import.mjs",
     "check:subpaths": "node scripts/check-subpaths.mjs",
     "check:agents-api": "node scripts/check-agents-api.mjs",
-    "check:icon-core": "node scripts/check-icon-core.mjs",
+    "check:icon-core": "node scripts/check-icon-core.mjs && node scripts/generate-glyphs.mjs --check",
     "check:legacy": "node scripts/check-legacy.mjs",
     "deployTest": "scripts/deploy-lab.sh",
     "deployProd": "scripts/deploy-lab.sh --target prod"

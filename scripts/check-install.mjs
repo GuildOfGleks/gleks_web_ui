@@ -94,6 +94,7 @@ const INTERNAL = new Set([
   `${PACKAGE}/shared`,
   `${PACKAGE}/shared/date`,
   `${PACKAGE}/shared/dropdown`,
+  `${PACKAGE}/shared/glyphs`,
   `${PACKAGE}/shared/tree`,
   `${PACKAGE}/shared/virtual`,
 ]);
@@ -233,7 +234,7 @@ const SMOKE = {
       await page.waitForSelector('.gog-chart__tooltip', { timeout: 5000 });
     },
   },
-  // A built-in no library component renders comes from `/icons`, loaded by `gog-icon` with a
+  // A built-in no library component renders comes from `/shared/glyphs`, loaded by `gog-icon` with a
   // dynamic import (docs/icon-entry-point.md). The page imports only `/icon`: the glyph must still
   // be in the prerendered HTML (the server waits for the chunk), survive hydration with no console
   // error, and the glyph's markup must sit in a lazy chunk and in no initial one. The page's own
@@ -587,15 +588,24 @@ function lazyChunkSizes(buildOutput) {
  * fetched by that navigation. Initial chunks are not in `byFile`, so they are never counted.
  */
 function lazyWeight(browserDir, file, byFile) {
+  return [...staticLazyChunks(browserDir, file, byFile)].reduce(
+    (sum, name) => sum + byFile.get(name).bytes,
+    0,
+  );
+}
+
+/** `file` and every lazy chunk it imports statically, `import './x'` for side effects included. */
+function staticLazyChunks(browserDir, file, byFile) {
   const seen = new Set();
   const visit = (name) => {
     if (seen.has(name) || !byFile.has(name)) return;
     seen.add(name);
     const source = readFileSync(path.join(browserDir, name), 'utf8');
-    for (const [, imported] of source.matchAll(/from\s*"\.\/(chunk-[\w-]+\.js)"/g)) visit(imported);
+    for (const [, imported] of source.matchAll(/(?:from|import)\s*"\.\/(chunk-[\w-]+\.js)"/g))
+      visit(imported);
   };
   visit(file);
-  return [...seen].reduce((sum, name) => sum + byFile.get(name).bytes, 0);
+  return seen;
 }
 
 async function waitForServer(url, timeoutMs = 30_000) {
@@ -793,21 +803,25 @@ async function main() {
       // Code a page loads with a dynamic import from the *initial* bundle is not in the page's
       // chunk graph at all, so its weight cannot prove it lazy. `notInitial` names text that must
       // be in some lazy chunk and in no initial one.
+      // The first page is a lazy route too, so what its chunk imports statically is in the first load
+      // although the CLI lists it as lazy. The whole icon catalogue was, from 21.21.0 to 21.23.1.
+      const firstLoad = staticLazyChunks(browserDir, lazy.byName.get('ep-root'), lazy.byFile);
       for (const marker of page.smoke.notInitial ?? []) {
         const js = readdirSync(browserDir).filter((name) => name.endsWith('.js'));
         const inInitial = js.filter(
           (name) =>
-            !lazy.byFile.has(name) &&
+            (!lazy.byFile.has(name) || firstLoad.has(name)) &&
             readFileSync(path.join(browserDir, name), 'utf8').includes(marker),
         );
         const inLazy = js.some(
           (name) =>
             lazy.byFile.has(name) &&
+            !firstLoad.has(name) &&
             readFileSync(path.join(browserDir, name), 'utf8').includes(marker),
         );
         if (inInitial.length > 0) {
           problems.push(
-            `[not-lazy] "${marker}" (${page.specifier}) is in the initial bundle: ${inInitial.join(', ')}`,
+            `[not-lazy] "${marker}" (${page.specifier}) is in the first load: ${inInitial.join(', ')}`,
           );
         } else if (!inLazy) {
           problems.push(
