@@ -91,7 +91,7 @@ export const PAGE_SEO: Readonly<Record<string, PageSeo>> = {
   'general/theme-generator': {
     title: `Theme Generator — Build an Angular UI Theme`,
     description:
-      'Pick colours, radii and spacing in the browser and copy out a ready CSS block that themes ' +
+      'Roll a new theme or start from a shipped one, tune it live and copy the CSS that themes ' +
       'every Guild of Gleks UI component. No build step, no Sass, no theming API to learn.',
   },
   'general/compare': {

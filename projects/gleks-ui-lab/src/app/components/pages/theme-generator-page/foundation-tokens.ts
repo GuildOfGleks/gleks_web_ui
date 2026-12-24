@@ -182,12 +182,3 @@ export const FOUNDATION_GROUPS: readonly FoundationGroup[] = [
 export const FOUNDATION_TOKEN_NAMES: readonly string[] = FOUNDATION_GROUPS.flatMap(
   (group) => group.tokens,
 );
-
-export const PALETTE_TOKEN_NAMES: readonly string[] =
-  FOUNDATION_GROUPS.find((group) => group.title === 'Palette')?.tokens ?? [];
-
-export const FONT_TOKEN_NAMES: readonly string[] = [
-  '--gog-font-heading',
-  '--gog-font-body',
-  '--gog-font-mono',
-];

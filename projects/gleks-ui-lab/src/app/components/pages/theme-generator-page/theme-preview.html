@@ -1,0 +1,55 @@
+<gog-panel>
+  <h3 gogPanelHeader>Team</h3>
+
+  <gog-tabs ariaLabel="Team sections" size="sm">
+    <gog-tab label="Members" iconName="user">
+      <div class="preview__stack">
+        <gog-table ariaLabel="Members" size="sm" [value]="members" fullWidth>
+          <gog-column field="name" header="Name" sortable />
+          <gog-column field="role" header="Role" sortable />
+          <gog-column field="status" header="Status">
+            <ng-template gogColumnBody [gogColumnBodyTypeOf]="members" let-row>
+              <gog-tag size="sm" [variant]="statusVariants[row.status]">
+                {{ row.status }}
+              </gog-tag>
+            </ng-template>
+          </gog-column>
+        </gog-table>
+        <gog-alert severity="warning" heading="Two seats left">
+          A third invitation needs a larger plan.
+        </gog-alert>
+      </div>
+    </gog-tab>
+    <gog-tab label="Billing" iconName="file">
+      <div class="preview__stack">
+        <gog-radio-group label="Billed" name="preview-plan" [options]="plans" [(value)]="plan" />
+        <gog-alert severity="success" heading="Paid until March">Nothing to do here.</gog-alert>
+      </div>
+    </gog-tab>
+  </gog-tabs>
+</gog-panel>
+
+<gog-panel>
+  <h3 gogPanelHeader>Invite someone</h3>
+
+  <div class="preview__form">
+    <gog-inputfield label="Full name" placeholder="Mila Kovacs" iconStart="user" fullWidth />
+    <gog-inputfield
+      label="Email"
+      placeholder="name@example.com"
+      errorMessage="Enter a full address"
+      fullWidth
+    />
+    <gog-select label="Role" inputId="preview-role" [options]="roles" [(value)]="role" fullWidth />
+    <gog-datepicker label="Starts on" inputId="preview-date" fullWidth />
+    <gog-checkbox label="Send a welcome letter" [checked]="true" />
+    <gog-toggle label="Can invite others" [checked]="true" />
+  </div>
+
+  <div class="preview__actions">
+    <gog-button variant="primary">Invite</gog-button>
+    <gog-button variant="outline">Save draft</gog-button>
+    <gog-button variant="ghost">Cancel</gog-button>
+    <gog-button variant="secondary" (gogClick)="confirmRemoval()">Open a dialog</gog-button>
+  </div>
+</gog-panel>

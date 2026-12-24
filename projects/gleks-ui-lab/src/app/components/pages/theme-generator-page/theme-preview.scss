@@ -1,0 +1,26 @@
+:host {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.preview__stack {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding-top: 16px;
+}
+
+.preview__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+.preview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}

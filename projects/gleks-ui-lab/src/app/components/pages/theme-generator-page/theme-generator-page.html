@@ -2,510 +2,202 @@
   <a routerLink="/general/theming" class="generator-header__back">← Back to Theming</a>
   <h1 class="generator-header__title font-heading">Theme Generator</h1>
   <p class="generator-header__intro">
-    Change a foundation token below and the whole gallery updates at once, live across the entire
-    site — not just this page. Hit Randomize for a fresh palette and fonts in one click, or
-    fine-tune a single component further down. Export the result when you're happy with it and paste
-    it into your own project; nothing here is saved, reloading the page resets everything.
+    Start from a theme the package ships, or roll a whole new one, then tune it. The site itself is
+    the preview: everything on it follows, until you reload. What you copy at the end is only what
+    you changed.
   </p>
-  <div class="generator-header__actions">
-    <gog-button variant="primary" (gogClick)="randomizeAll()">🎲 Randomize everything</gog-button>
-    <gog-button variant="outline" (gogClick)="resetAll()">Reset all overrides</gog-button>
+</div>
+
+<div class="generator">
+  <gog-panel class="generator__controls" size="sm">
+    <h2 gogPanelHeader>Your theme</h2>
+
+    <div class="controls">
+      <gog-button variant="primary" iconName="refresh" fullWidth (gogClick)="randomize()">
+        Roll a new theme
+      </gog-button>
+
+      <gog-select
+        label="Or start from"
+        inputId="generator-base"
+        size="sm"
+        fullWidth
+        [options]="baseOptions"
+        [value]="base()"
+        (valueChange)="chooseBase($event)"
+      />
+
+      <div class="controls__color">
+        <input
+          type="color"
+          class="controls__swatch"
+          aria-label="Pick the accent"
+          [value]="accent()"
+          (input)="setAccent($any($event.target).value)"
+        />
+        <gog-inputfield
+          label="Accent"
+          size="sm"
+          fullWidth
+          [value]="accent()"
+          (valueChange)="setAccent($event)"
+        />
+      </div>
+      <div class="controls__color">
+        <input
+          type="color"
+          class="controls__swatch"
+          aria-label="Pick the background"
+          [value]="background()"
+          (input)="setBackground($any($event.target).value)"
+        />
+        <gog-inputfield
+          label="Background"
+          size="sm"
+          fullWidth
+          [value]="background()"
+          (valueChange)="setBackground($event)"
+        />
+      </div>
+
+      <gog-slider
+        label="Corners"
+        fullWidth
+        [min]="0"
+        [max]="24"
+        [valueFormat]="pixels"
+        [value]="radius()"
+        (valueChange)="setRadius($event)"
+      />
+      <gog-slider
+        label="Spacing"
+        fullWidth
+        [min]="0.75"
+        [max]="1.25"
+        [step]="0.05"
+        [valueFormat]="times"
+        [value]="density()"
+        (valueChange)="setDensity($event)"
+      />
+      <gog-slider
+        label="Borders of controls"
+        fullWidth
+        [min]="1"
+        [max]="3"
+        [valueFormat]="pixels"
+        [value]="border()"
+        (valueChange)="setBorder($event)"
+      />
+
+      <gog-button-toggle-group
+        ariaLabel="Labels and headings"
+        size="sm"
+        fullWidth
+        [options]="casingOptions"
+        [value]="casing()"
+        (valueChange)="setCasing($event)"
+      />
+
+      <gog-select
+        label="Font of titles and labels"
+        inputId="generator-heading-font"
+        size="sm"
+        fullWidth
+        [options]="fontOptions"
+        [value]="headingFont()"
+        (valueChange)="setFont('--gog-font-heading', $event)"
+      />
+      <gog-select
+        label="Font of text"
+        inputId="generator-body-font"
+        size="sm"
+        fullWidth
+        [options]="fontOptions"
+        [value]="bodyFont()"
+        (valueChange)="setFont('--gog-font-body', $event)"
+      />
+
+      <gog-button
+        variant="ghost"
+        size="sm"
+        fullWidth
+        [disabled]="changedNames().length === 0"
+        (gogClick)="startOver()"
+      >
+        Undo every change
+      </gog-button>
+    </div>
+  </gog-panel>
+
+  <div class="generator__result">
+    @if (problems().length > 0) {
+      <gog-alert severity="warning" heading="Hard to read">
+        <ul class="generator__problems">
+          @for (problem of problems(); track problem.label) {
+            <li>
+              {{ problem.label }}: {{ problem.ratio.toFixed(1) }}:1, needs {{ problem.needed }}:1
+            </li>
+          }
+        </ul>
+        <gog-button size="sm" variant="outline" (gogClick)="repair()">Make it readable</gog-button>
+      </gog-alert>
+    } @else {
+      <p class="generator__passed">
+        All {{ checkedPairs }} colour pairs checked here pass WCAG AA.
+      </p>
+    }
+
+    <app-theme-preview />
   </div>
 </div>
 
-<section class="foundation">
-  <h2 class="foundation__title font-heading">Foundation</h2>
-  <p class="foundation__intro">
-    Every component derives from these — palette, fonts, spacing, radius, motion, elevation. Change
-    one and watch the whole gallery below follow.
-  </p>
-  <p class="foundation__intro">
-    <strong>Elevation is ten knobs and no steps</strong>, which is deliberate: the six heights every
-    raised surface reads (<code>--gog-elevation-0</code> … <code>-5</code>) are generated from those
-    ten, so a card, a dropdown, a toast and a dialog all move together and keep their order. Turn
-    <code>--gog-elevation-key-y</code> to <code>0</code> and raise the blur and the whole library
-    starts glowing instead of dropping shadows — that is how <code>terminal</code> is built.
-    Randomize picks one of those styles rather than jittering the ten apart from each other.
-  </p>
-  <p class="foundation__intro">
-    <strong>The cheapest one to try first is <code>--gog-density</code></strong> (Character Layer,
-    below). Set it to <code>0.85</code> and every padding and gap in the gallery tightens at once:
-    it multiplies the ten-step spacing scale that all of them derive from, so a whole compact theme
-    is one number rather than fifty overrides. Open the Select card afterwards and look inside the
-    panel: its option rows go from <code>12px 24px</code> of padding to <code>10.2px 20.4px</code>,
-    because those are scale steps rather than literals. That is the part
-    <app-since version="21.9.0" /> finished — dropdown panel gaps, icon offsets, error-line offsets
-    and the badge's overhang follow density now as well, where fourteen lengths used to ignore it.
-    Four things deliberately still do not: the glyph box, the focus-ring offset, the float-label
-    reserve and the scrollbar and toggle thumb insets are legibility and geometry fitted to a fixed
-    track, not spacing.
-  </p>
-
-  <div class="foundation__groups">
-    @for (group of foundationGroups(); track group.title) {
-      <div class="foundation__group">
-        <h3 class="foundation__group-title">{{ group.title }}</h3>
-        <div class="foundation__rows">
-          @for (row of group.rows; track row.name) {
-            <app-token-row-editor
-              [name]="row.name"
-              [control]="row.control"
-              [value]="currentValue(row.name)"
-              [overridden]="isOverridden(row.name)"
-              (valueChange)="onTokenInput(row.name, $event)"
-              (resetRequested)="resetToken(row.name)"
-            />
-          }
-        </div>
-      </div>
-    }
-  </div>
-</section>
-
-<section class="gallery">
-  <h2 class="gallery__title font-heading">Component Gallery</h2>
-  <p class="gallery__intro">
-    Every component the library ships, live, all at once — so a foundation change is visible
-    everywhere immediately instead of one dropdown selection at a time.
-  </p>
-
-  <div class="gallery__grid">
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Accordion</h3>
-      <gog-accordion [items]="accordionItems" [expandFirst]="true">
-        <ng-template gogAccordionContent let-item>
-          <p>{{ item.body }}</p>
-        </ng-template>
-      </gog-accordion>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Alert</h3>
-      <gog-alert severity="warning" heading="Read-only" live="off">
-        Billing needs attention before this workspace can be edited.
-      </gog-alert>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Autocomplete</h3>
-      <gog-autocomplete
-        inputId="gallery-autocomplete"
-        label="City"
-        placeholder="Start typing…"
-        [options]="selectOptions"
-        [appendToBody]="true"
-      />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Avatar</h3>
-      <gog-avatar-group [max]="4" ariaLabel="Team">
-        <gog-avatar name="Ada Lovelace" />
-        <gog-avatar name="Grace Hopper" />
-        <gog-avatar name="Alan Turing" />
-        <gog-avatar name="Edsger Dijkstra" />
-        <gog-avatar name="Barbara Liskov" />
-      </gog-avatar-group>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Badge</h3>
-      <gog-button gogBadge="3" badgeAriaLabel="3 unread">Inbox</gog-button>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Breadcrumbs</h3>
-      <gog-breadcrumbs>
-        <a *gogBreadcrumb href="#">Workspace</a>
-        <a *gogBreadcrumb href="#">Projects</a>
-        <span *gogBreadcrumb>Settings</span>
-      </gog-breadcrumbs>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Button</h3>
-      <div class="gallery__row">
-        <gog-button variant="primary">Primary</gog-button>
-        <gog-button variant="secondary">Secondary</gog-button>
-        <gog-button variant="outline">Outline</gog-button>
-        <gog-button variant="ghost">Ghost</gog-button>
-      </div>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Button Toggle</h3>
-      <gog-button-toggle-group ariaLabel="View" [options]="selectOptions" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Calendar</h3>
-      <gog-calendar />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Card</h3>
-      <gog-card>
-        <h4 gogCardHeader>Quarterly summary</h4>
-        <p>One self-contained thing, usually one of many in a grid.</p>
-      </gog-card>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Checkbox</h3>
-      <gog-checkbox label="Checked option" [checked]="true" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Chip</h3>
-      <div class="gallery__row">
-        <gog-chip>Angular</gog-chip>
-        <gog-chip iconName="info">Informational</gog-chip>
-      </div>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Collapsible</h3>
-      <gog-collapsible [open]="true">
-        <button type="button" gogCollapsibleTrigger class="gallery__collapsible-trigger">
-          Shipping details
-        </button>
-        <p gogCollapsibleContent class="gallery__collapsible-panel">
-          Ships within 2 business days via standard courier.
-        </p>
-      </gog-collapsible>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Datepicker</h3>
-      <gog-datepicker
-        inputId="gallery-datepicker"
-        label="Date of birth"
-        [max]="today"
-        [appendToBody]="true"
-      />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Dialog</h3>
-      <gog-button variant="primary" type="button" (gogClick)="openDialogPreview()">
-        Open dialog
-      </gog-button>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Divider</h3>
-      <gog-divider>OR</gog-divider>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Empty State</h3>
-      <gog-empty-state iconName="search" heading="No results" live="off" size="sm">
-        Nothing matches this search.
-      </gog-empty-state>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">File Upload</h3>
-      <gog-file-upload label="Attachments" hint="PDF or images" size="sm" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Icon</h3>
-      <div class="gallery__row">
-        <gog-icon name="check" />
-        <gog-icon name="info" />
-        <gog-icon name="warning" />
-      </div>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Input Field</h3>
-      <gog-inputfield inputId="gallery-inputfield" label="Name" value="Ada Lovelace" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Menu</h3>
-      <gog-button variant="outline" type="button" [gogMenuTrigger]="galleryMenu">
-        Document actions
-      </gog-button>
-      <gog-menu #galleryMenu ariaLabel="Document actions">
-        <button gogMenuItem type="button">Rename</button>
-        <button gogMenuItem type="button">Duplicate</button>
-        <button gogMenuItem type="button">Delete</button>
-      </gog-menu>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Multiselect</h3>
-      <gog-multiselect
-        inputId="gallery-multiselect"
-        label="Features"
-        [options]="multiselectOptions"
-        [value]="['toast']"
-        [appendToBody]="true"
-      />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Paginator</h3>
-      <gog-paginator [page]="2" [totalPages]="5" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Panel</h3>
-      <gog-panel size="md">
-        <h4 gogPanelHeader>Notifications</h4>
-        <p>A titled region of a page — a real landmark, and it can collapse.</p>
-      </gog-panel>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Progress Bar</h3>
-      <gog-progressbar [value]="42" ariaLabel="Upload progress" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Radio Group</h3>
-      <gog-radio-group label="Delivery" [options]="radioOptions" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Rating</h3>
-      <gog-rating label="Your rating" [value]="3" />
-      <gog-rating readonly [value]="4.5" size="sm" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Ripple</h3>
-      <button type="button" class="gallery__ripple-surface" gogRipple>Click me</button>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Scroll</h3>
-      <gog-scroll
-        class="gallery__scroll"
-        size="thin"
-        [autoHide]="false"
-        ariaLabel="Scrollable list"
-      >
-        @for (line of scrollPreviewLines; track line) {
-          <p class="gallery__scroll-line">{{ line }}</p>
-        }
-      </gog-scroll>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Select</h3>
-      <gog-select
-        inputId="gallery-select"
-        label="Framework"
-        [options]="selectOptions"
-        value="angular"
-        [appendToBody]="true"
-      />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Skeleton</h3>
-      <gog-skeleton shape="text" [lines]="3" style="width: 220px" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Slider</h3>
-      <gog-slider label="Volume" [min]="0" [max]="100" [step]="5" [value]="45" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Popover</h3>
-      <button type="button" gogButton variant="outline" [gogPopoverTrigger]="galleryPopover">
-        Shipping
-      </button>
-      <gog-popover #galleryPopover ariaLabel="Shipping">Leaves the warehouse today.</gog-popover>
-    </article>
-
-    <article class="gallery__card gallery__card--wide">
-      <h3 class="gallery__card-title">Scheduler</h3>
-      <gog-scheduler
-        view="agenda"
-        timeZone="UTC"
-        [views]="[]"
-        [date]="schedulerDate"
-        [events]="schedulerEvents"
-      />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Spinner</h3>
-      <gog-spinner size="lg" ariaLabel="Loading" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Stepper</h3>
-      <gog-scroll axis="horizontal" size="thin" ariaLabel="Stepper">
-        <gog-stepper [steps]="stepperSteps" [activeIndex]="1" size="sm" />
-      </gog-scroll>
-    </article>
-
-    <article class="gallery__card gallery__card--wide">
-      <h3 class="gallery__card-title">Table</h3>
-      <gog-table ariaLabel="Components" [value]="tableRows" size="md">
-        <gog-column field="component" header="Component" [sortable]="true"></gog-column>
-        <gog-column field="status" header="Status"></gog-column>
-      </gog-table>
-    </article>
-
-    <article class="gallery__card gallery__card--wide">
-      <h3 class="gallery__card-title">Tabs</h3>
-      <gog-tabs ariaLabel="Account">
-        <gog-tab label="Profile">Profile content.</gog-tab>
-        <gog-tab label="Settings" iconName="info">Settings content.</gog-tab>
-        <gog-tab label="Billing" [disabled]="true">Not available.</gog-tab>
-      </gog-tabs>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Tag</h3>
-      <div class="gallery__row">
-        <gog-tag variant="success">Available</gog-tag>
-        <gog-tag variant="danger">Deprecated</gog-tag>
-        <gog-tag variant="warning">Beta</gog-tag>
-        <gog-tag variant="info">New</gog-tag>
-      </div>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Text Area</h3>
-      <!-- Left resizable (the default) and given a value: `--gog-textarea-*` is almost entirely
-           the resize grip's own chrome, which is only painted on a textarea that can be resized,
-           and `clearable` is what shows the one token that is not. -->
-      <gog-textarea
-        inputId="gallery-textarea"
-        label="Notes"
-        [rows]="3"
-        [clearable]="true"
-        value="Ships within two business days."
-      />
-    </article>
-
-    <article class="gallery__card gallery__card--wide">
-      <h3 class="gallery__card-title">Chart</h3>
-      <gog-chart ariaLabel="The eight colours" [data]="chartRows">
-        @for (color of chartColors; track color) {
-          <gog-chart-series
-            [value]="chartValue(color)"
-            [label]="'Colour ' + color"
-            [color]="color"
-          />
-        }
-      </gog-chart>
-    </article>
-
-    <article class="gallery__card gallery__card--wide">
-      <h3 class="gallery__card-title">Gantt</h3>
-      <gog-gantt
-        ariaLabel="Project plan"
-        timeZone="UTC"
-        size="sm"
-        [zooms]="[]"
-        [tasks]="ganttTasks"
-      />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Descriptions</h3>
-      <gog-descriptions ariaLabel="Employee" dividers>
-        <gog-description label="Department" value="Finance" />
-        <gog-description label="Phone" [value]="null" />
-      </gog-descriptions>
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Timeline</h3>
-      <gog-timeline timeZone="UTC" [events]="previewEvents" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Toast</h3>
-      <gog-toast [toast]="previewToast" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Toggle</h3>
-      <gog-toggle label="Notifications" />
-    </article>
-
-    <article class="gallery__card">
-      <h3 class="gallery__card-title">Tooltip</h3>
-      <gog-button variant="outline" gogTooltip="A themed tooltip">Hover me</gog-button>
-    </article>
-  </div>
-</section>
-
-<section class="fine-tune">
-  <h2 class="fine-tune__title font-heading">Fine-tune a single component</h2>
-  <p class="fine-tune__intro">
-    Every token for one component, individually — for when the foundation isn't granular enough and
-    one component genuinely needs to differ from the rest.
-  </p>
-
-  <gog-autocomplete
-    label="Component"
-    inputId="generator-component"
-    placeholder="Search components…"
-    [options]="componentOptions"
-    [value]="selectedComponentId()"
-    [appendToBody]="true"
-    (valueChange)="onComponentChange($event)"
-  />
-
-  <div class="fine-tune__editor">
-    <div class="fine-tune__editor-header">
-      <h3 class="fine-tune__editor-title">{{ selectedLabel() }} tokens</h3>
-    </div>
-
-    @if (tokenNames().length === 0) {
-      <p class="fine-tune__loading">Loading tokens…</p>
+<section class="generator-section">
+  <h2 id="copy-it" class="generator-section__title font-heading">Copy it</h2>
+  <p class="generator-section__intro">
+    @if (changedNames().length === 0) {
+      Nothing is changed yet, so the theme as it ships is all you need.
     } @else {
-      <gog-scroll class="fine-tune__list" size="thin" ariaLabel="Component tokens">
-        @for (row of tokenRows(); track row.name) {
+      Your changes sit on top of the theme you started from.
+    }
+    Put <code>data-theme="{{ base() }}"</code> on <code>&lt;html&gt;</code>, and this in your global
+    stylesheet.
+  </p>
+  <app-markdown [markdown]="exportMarkdown()" />
+</section>
+
+<section class="generator-section">
+  <gog-panel collapsible [open]="false">
+    <h2 gogPanelHeader>Token by token</h2>
+    <p class="generator-section__intro">
+      For the one component that has to differ from the rest, or a foundation token the controls
+      above do not reach. What you change here goes into the same CSS.
+    </p>
+
+    <gog-autocomplete
+      label="Component or group"
+      inputId="generator-component"
+      placeholder="Search…"
+      [options]="detailOptions"
+      [value]="detailId()"
+      [appendToBody]="true"
+      (valueChange)="chooseDetail($event)"
+    />
+
+    @if (detailRows().length === 0) {
+      <p class="generator-section__intro">Loading tokens…</p>
+    } @else {
+      <gog-scroll class="generator-section__tokens" size="thin" ariaLabel="Tokens">
+        @for (row of detailRows(); track row.name) {
           <app-token-row-editor
             [name]="row.name"
             [control]="row.control"
-            [value]="currentValue(row.name)"
-            [overridden]="isOverridden(row.name)"
-            (valueChange)="onTokenInput(row.name, $event)"
+            [value]="valueOf(row.name)"
+            [overridden]="isChanged(row.name)"
+            (valueChange)="setToken(row.name, $event)"
             (resetRequested)="resetToken(row.name)"
           />
         }
       </gog-scroll>
     }
-  </div>
-</section>
-
-<section class="generator-output">
-  <h2 class="generator-output__title font-heading">Export CSS</h2>
-  <p class="generator-output__intro">
-    Every foundation token's current value, ready to paste into your project after the library
-    import — plus a second block for anything fine-tuned individually above, if you used it. This
-    already reproduces the whole look: every other token in the library reads one of these through
-    <code>var(...)</code>, which is why changing 44 values here visibly changes far more than 44
-    things in the gallery above.
-  </p>
-  <app-markdown [markdown]="exportCssMarkdown()" />
-
-  <gog-accordion class="generator-output__full" [items]="fullyResolvedSections">
-    <ng-template gogAccordionContent>
-      <p class="generator-output__full-intro">
-        Every token the library ships (including the ones the block above only affects indirectly,
-        through <code>var(...)</code>), each with its current resolved value spelled out literally —
-        for double-checking, or for overriding one derived value directly instead of through the
-        foundation token it normally follows.
-      </p>
-      @if (fullyResolvedCssMarkdown(); as css) {
-        <app-markdown [markdown]="css" />
-      } @else {
-        <p class="generator-output__loading">Loading…</p>
-      }
-    </ng-template>
-  </gog-accordion>
+  </gog-panel>
 </section>

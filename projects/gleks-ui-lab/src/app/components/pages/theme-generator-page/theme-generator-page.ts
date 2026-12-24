@@ -8,102 +8,59 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  GogButtonDirective,
-  GogPopoverTriggerDirective,
-  GogPopoverComponent,
-  GogAccordionComponent,
   GogAlertComponent,
   GogAutocompleteComponent,
-  GogAvatarComponent,
-  GogAvatarGroupComponent,
-  GogBreadcrumbsComponent,
-  GogEmptyStateComponent,
-  GogFileUploadComponent,
-  GogBreadcrumbDirective,
-  GogRatingComponent,
-  GogStepperComponent,
-  type GogStep,
-  GogBadgeDirective,
   GogButtonComponent,
   GogButtonToggleGroupComponent,
-  GogCardComponent,
-  GogCheckboxComponent,
-  GogChipComponent,
-  GogCollapsibleComponent,
-  GogCardHeaderDirective,
-  GogCollapsibleContentDirective,
-  GogCollapsibleTriggerDirective,
-  GogDividerComponent,
-  GogAccordionContentDirective,
-  GogMenuItemDirective,
-  GogMenuTriggerDirective,
-  GogPanelHeaderDirective,
-  GogRippleDirective,
-  GogIconComponent,
   GogInputfieldComponent,
-  GogMenuComponent,
-  GogMultiselectComponent,
-  GogPaginatorComponent,
   GogPanelComponent,
-  GogProgressbarComponent,
-  GogRadioGroupComponent,
+  GogPanelHeaderDirective,
   GogScrollComponent,
   GogSelectComponent,
-  GogSkeletonComponent,
   GogSliderComponent,
-  GogSpinnerComponent,
-  GogTabComponent,
-  GogTabsComponent,
-  GogTagComponent,
-  GogTextareaComponent,
-  GogToastComponent,
-  GogDescriptionComponent,
-  GogDescriptionsComponent,
-  GogTimelineComponent,
-  GogToggleComponent,
-  GogTooltipDirective,
+  ThemeService,
   type GogDropdownOption,
 } from '@guildofgleks/ui';
-import { GogCalendarComponent, GogDatepickerComponent } from '@guildofgleks/ui/datepicker';
-import {
-  GogConfirmationDialogComponent,
-  DialogService,
-  type ConfirmDialogData,
-} from '@guildofgleks/ui/dialog';
-import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
-import { GogGanttComponent } from '@guildofgleks/ui/gantt';
-import { GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
-import { GogColumn, GogTableComponent } from '@guildofgleks/ui/table';
-import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
-import { MarkdownComponent } from '../../shared/markdown/markdown';
+
 import { injectFullLibraryCss } from '../../shared/full-library-css';
+import { MarkdownComponent } from '../../shared/markdown/markdown';
 import { ThemeGeneratorState } from '../../shared/theme-generator-state';
+import { THEME_OPTIONS } from '../../shared/theme-options';
 import { classifyToken, type TokenControl } from '../../shared/token-value';
-import { GENERATOR_COMPONENTS, extractTokenNames } from './generator-catalog';
 import { FOUNDATION_GROUPS, FOUNDATION_TOKEN_NAMES } from './foundation-tokens';
-import { randomizeFoundation } from './theme-random';
-import { TokenRowEditor } from './token-row-editor';
+import { GENERATOR_COMPONENTS, extractTokenNames } from './generator-catalog';
+import { FONT_CHOICES } from './theme-fonts';
 import {
-  PREVIEW_ACCORDION_ITEMS,
-  PREVIEW_MULTISELECT_OPTIONS,
-  PREVIEW_RADIO_OPTIONS,
-  PREVIEW_SCROLL_LINES,
-  PREVIEW_SELECT_OPTIONS,
-  PREVIEW_TABLE_ROWS,
-  PREVIEW_TIMELINE_EVENTS,
-  PREVIEW_TOAST,
-  PREVIEW_CHART_ROWS,
-  PREVIEW_GANTT_TASKS,
-} from './preview-fixtures';
+  CHECKED_PAIRS,
+  accentTokens,
+  contrastProblems,
+  groundTokens,
+  readable,
+  repairedTokens,
+  toHex,
+} from './theme-palette';
+import { ThemePreview } from './theme-preview';
+import { randomTheme } from './theme-random';
+import { casingTokens, radiusTokens } from './theme-shape';
+import { TokenRowEditor } from './token-row-editor';
+
+/** Tokens a control writes that are not in the foundation list. */
+const EXTRA_TOKENS = [
+  'color-scheme',
+  '--gog-spinner-overlay-bg',
+  '--gog-accordion-radius',
+  '--gog-accordion-body-radius',
+  '--gog-toast-radius',
+  '--gog-slider-track-radius',
+] as const;
+
+const PRESETS_WITHOUT_A_FILE = ['light', 'dark'];
+
+type FontToken = '--gog-font-heading' | '--gog-font-body';
 
 interface TokenRowView {
   readonly name: string;
   readonly control: TokenControl;
-}
-
-interface FoundationGroupView {
-  readonly title: string;
-  readonly rows: readonly TokenRowView[];
 }
 
 @Component({
@@ -111,245 +68,199 @@ interface FoundationGroupView {
   imports: [
     RouterLink,
     MarkdownComponent,
-    SinceBadgeComponent,
+    ThemePreview,
     TokenRowEditor,
-    GogAccordionComponent,
     GogAlertComponent,
-    GogAccordionContentDirective,
     GogAutocompleteComponent,
-    GogAvatarComponent,
-    GogAvatarGroupComponent,
-    GogBreadcrumbsComponent,
-    GogEmptyStateComponent,
-    GogFileUploadComponent,
-    GogBreadcrumbDirective,
-    GogRatingComponent,
-    GogStepperComponent,
-    GogBadgeDirective,
     GogButtonComponent,
     GogButtonToggleGroupComponent,
-    GogCalendarComponent,
-    GogCardComponent,
-    GogCardHeaderDirective,
-    GogCheckboxComponent,
-    GogChipComponent,
-    GogCollapsibleComponent,
-    GogCollapsibleTriggerDirective,
-    GogCollapsibleContentDirective,
-    GogDatepickerComponent,
-    GogDividerComponent,
-    GogIconComponent,
     GogInputfieldComponent,
-    GogMenuComponent,
-    GogMenuTriggerDirective,
-    GogMenuItemDirective,
-    GogMultiselectComponent,
-    GogPaginatorComponent,
     GogPanelComponent,
     GogPanelHeaderDirective,
-    GogProgressbarComponent,
-    GogRadioGroupComponent,
-    GogRippleDirective,
     GogScrollComponent,
     GogSelectComponent,
-    GogSkeletonComponent,
     GogSliderComponent,
-    GogSpinnerComponent,
-    GogTableComponent,
-    GogColumn,
-    GogTabComponent,
-    GogTabsComponent,
-    GogTagComponent,
-    GogTextareaComponent,
-    GogToastComponent,
-    GogTimelineComponent,
-    GogToggleComponent,
-    GogTooltipDirective,
-    GogButtonDirective,
-    GogPopoverTriggerDirective,
-    GogPopoverComponent,
-    GogSchedulerComponent,
-    GogChartComponent,
-    GogChartSeriesComponent,
-    GogDescriptionComponent,
-    GogDescriptionsComponent,
-    GogGanttComponent,
   ],
   templateUrl: './theme-generator-page.html',
   styleUrl: './theme-generator-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThemeGeneratorPage {
-  private readonly dialogService = inject(DialogService);
   private readonly fullLibraryCss = injectFullLibraryCss();
-  protected readonly state = inject(ThemeGeneratorState);
+  private readonly themeService = inject(ThemeService);
+  private readonly state = inject(ThemeGeneratorState);
 
-  protected readonly schedulerDate = new Date('2026-10-14T12:00:00Z');
-  protected readonly schedulerEvents = [
-    { title: 'Standup', start: '2026-10-14T09:00:00Z', end: '2026-10-14T09:30:00Z' },
-    {
-      title: 'Release',
-      start: '2026-10-15T14:00:00Z',
-      end: '2026-10-15T16:00:00Z',
-      variant: 'success',
-    },
+  private readonly read = (name: string): string => this.state.currentValue(name);
+  private readonly origin = (name: string): string => this.state.originOf(name);
+
+  // ── The controls ──
+  protected readonly baseOptions: GogDropdownOption[] = THEME_OPTIONS.map((theme) => ({
+    id: theme.value,
+    name: theme.label,
+  }));
+  protected readonly base = this.themeService.theme;
+
+  protected readonly accent = computed(() => toHex(this.read('--gog-accent-color')) ?? '#000000');
+  protected readonly background = computed(
+    () => toHex(this.read('--gog-background-color')) ?? '#ffffff',
+  );
+  protected readonly radius = computed(() => this.numberOf('--gog-radius', 8));
+  protected readonly density = computed(() => this.numberOf('--gog-density', 1));
+  protected readonly border = computed(() => this.numberOf('--gog-control-border-width', 1));
+  protected readonly casing = computed(() =>
+    this.read('--gog-text-transform') === 'uppercase' ? 'uppercase' : 'none',
+  );
+
+  protected readonly pixels = (value: number): string => `${value}px`;
+  protected readonly times = (value: number): string => `×${value}`;
+
+  protected readonly casingOptions = [
+    { id: 'none', name: 'As written' },
+    { id: 'uppercase', name: 'Capitals' },
   ];
 
-  // ── Foundation editor — edit one of these, everything derived from it updates at once. ──
-  protected readonly foundationGroups = computed<FoundationGroupView[]>(() =>
-    FOUNDATION_GROUPS.map((group) => ({
-      title: group.title,
-      rows: group.tokens.map((name) => ({
-        name,
-        control: classifyToken(this.state.defaultOf(name)),
-      })),
+  protected readonly fontOptions: GogDropdownOption[] = [
+    { id: '', name: "The theme's own" },
+    ...FONT_CHOICES.map(({ id, name }) => ({ id, name })),
+  ];
+  protected readonly headingFont = computed(() => this.fontIdOf('--gog-font-heading'));
+  protected readonly bodyFont = computed(() => this.fontIdOf('--gog-font-body'));
+
+  protected readonly checkedPairs = CHECKED_PAIRS;
+  protected readonly problems = computed(() => contrastProblems(this.read));
+
+  // ── The result ──
+  protected readonly changedNames = computed(() => {
+    const order = new Map([...FOUNDATION_TOKEN_NAMES, ...EXTRA_TOKENS].map((name, i) => [name, i]));
+    const rank = (name: string): number => order.get(name) ?? Number.MAX_SAFE_INTEGER;
+    return Object.entries(this.state.overrides())
+      .filter(([name, value]) => value !== this.state.defaultOf(name))
+      .map(([name]) => name)
+      .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  });
+
+  protected readonly exportMarkdown = computed(() => {
+    const base = this.base();
+    const imports = ["@import '@guildofgleks/ui/styles/index.css';"];
+    if (!PRESETS_WITHOUT_A_FILE.includes(base)) {
+      imports.push(`@import '@guildofgleks/ui/styles/presets/${base}.css';`);
+    }
+    const names = this.changedNames();
+    const block =
+      names.length === 0
+        ? []
+        : [
+            '',
+            `:root[data-theme='${base}'],`,
+            `[data-theme='${base}'] {`,
+            ...names.map((name) => `  ${name}: ${this.read(name)};`),
+            '}',
+          ];
+    return ['```css', ...imports, ...block, '```'].join('\n');
+  });
+
+  // ── One component, or one group of foundation tokens, token by token ──
+  protected readonly detailOptions: GogDropdownOption[] = [
+    ...FOUNDATION_GROUPS.map(({ title }) => ({ id: title, name: `Foundation: ${title}` })),
+    ...GENERATOR_COMPONENTS.map(({ id, label }) => ({ id, name: label })),
+  ];
+  protected readonly detailId = signal('button');
+
+  private readonly detailNames = computed(() => {
+    const id = this.detailId();
+    const group = FOUNDATION_GROUPS.find(({ title }) => title === id);
+    if (group) return group.tokens;
+    const css = this.fullLibraryCss();
+    const component = GENERATOR_COMPONENTS.find((c) => c.id === id);
+    return css && component ? extractTokenNames(css, component.prefixes) : [];
+  });
+
+  // The kind of control comes from the theme's own value, so a row does not turn into another one mid-edit.
+  protected readonly detailRows = computed<TokenRowView[]>(() =>
+    this.detailNames().map((name) => ({
+      name,
+      control: classifyToken(this.state.defaultOf(name)),
     })),
   );
 
-  protected readonly exportCssMarkdown = computed(() => {
-    const lines: string[] = [];
-    for (const group of FOUNDATION_GROUPS) {
-      lines.push(`  /* ${group.title} */`);
-      for (const name of group.tokens) {
-        lines.push(`  ${name}: ${this.state.currentValue(name)};`);
-      }
-    }
-
-    const foundationSet = new Set<string>(FOUNDATION_TOKEN_NAMES);
-    const componentOverrides = Object.keys(this.state.overrides()).filter(
-      (name) => !foundationSet.has(name),
-    );
-
-    let css =
-      '```css\n:root,\n:root[data-theme],\n:root[data-gog-theme] {\n' +
-      lines.join('\n') +
-      '\n}\n```';
-    if (componentOverrides.length > 0) {
-      const componentLines = componentOverrides
-        .sort()
-        .map((name) => `  ${name}: ${this.state.currentValue(name)};`);
-      css +=
-        '\n\n```css\n/* Fine-tuned individually, below */\n:root,\n:root[data-theme],\n:root[data-gog-theme] {\n' +
-        componentLines.join('\n') +
-        '\n}\n```';
-    }
-    return css;
-  });
-
-  // Every `--gog-*` token the installed library declares, not just the 44 foundation ones —
-  // for double-checking that the compact block above really does reproduce everything visible.
-  // Most of these are never written directly; they read `var(--gog-accent-color)` etc. in the
-  // real stylesheet, so their *value* changes when a foundation token does even though the
-  // *declaration* doesn't — which is why randomizing 44 tokens visibly changes far more than
-  // 44 things on screen.
-  protected readonly allTokenNames = computed(() => {
-    const css = this.fullLibraryCss();
-    return css ? extractTokenNames(css, ['--gog-']) : [];
-  });
-
-  protected readonly fullyResolvedCssMarkdown = computed(() => {
-    const names = this.allTokenNames();
-    if (names.length === 0) return undefined;
-
-    const lines = names.map((name) => `  ${name}: ${this.state.currentValue(name)};`);
-    return (
-      '```css\n:root,\n:root[data-theme],\n:root[data-gog-theme] {\n' +
-      lines.join('\n') +
-      '\n}\n```'
-    );
-  });
-
-  protected readonly fullyResolvedSections = [
-    { id: 'fully-resolved', title: 'Show every token, fully resolved (advanced)' },
-  ];
-
-  // ── Fine-tune a single component (secondary/advanced) ──────────────────────────────────
-  protected readonly components = GENERATOR_COMPONENTS;
-  protected readonly componentOptions: GogDropdownOption[] = GENERATOR_COMPONENTS.map((c) => ({
-    id: c.id,
-    name: c.label,
-  }));
-
-  protected readonly selectedComponentId = signal<string>('button');
-  protected readonly selectedLabel = computed(
-    () => this.components.find((c) => c.id === this.selectedComponentId())?.label ?? '',
-  );
-
-  protected readonly tokenNames = computed(() => {
-    const css = this.fullLibraryCss();
-    if (!css) return [];
-    const def = this.components.find((c) => c.id === this.selectedComponentId());
-    return def ? extractTokenNames(css, def.prefixes) : [];
-  });
-
-  // The control kind is derived from each token's *default* value, not whatever's currently
-  // typed into it, so it doesn't reclassify mid-edit — a fixed property of the token, not of
-  // the current edit state.
-  protected readonly tokenRows = computed<TokenRowView[]>(() =>
-    this.tokenNames().map((name) => ({ name, control: classifyToken(this.state.defaultOf(name)) })),
-  );
-
-  // Preview fixtures for the component gallery.
-  protected readonly accordionItems = PREVIEW_ACCORDION_ITEMS;
-  protected readonly selectOptions = PREVIEW_SELECT_OPTIONS;
-  protected readonly multiselectOptions = PREVIEW_MULTISELECT_OPTIONS;
-  protected readonly radioOptions = PREVIEW_RADIO_OPTIONS;
-  protected readonly tableRows = PREVIEW_TABLE_ROWS;
-  protected readonly scrollPreviewLines = PREVIEW_SCROLL_LINES;
-  protected readonly previewEvents = PREVIEW_TIMELINE_EVENTS;
-  protected readonly ganttTasks = PREVIEW_GANTT_TASKS;
-  protected readonly chartRows = PREVIEW_CHART_ROWS;
-  protected readonly chartColors = [1, 2, 3, 4, 5, 6, 7, 8] as const;
-  protected readonly chartValue =
-    (color: number) =>
-    (row: { readonly values: readonly number[] }): number =>
-      row.values[color - 1];
-  protected readonly previewToast = PREVIEW_TOAST;
-  protected readonly stepperSteps: readonly GogStep[] = [
-    { label: 'Account', state: 'complete' },
-    { label: 'Address' },
-    { label: 'Review' },
-  ];
-  protected readonly today = new Date();
-
   constructor() {
-    // Captures every foundation token's real default once, up front — the gallery and the
-    // Foundation editor both need it immediately, not just whichever component is selected
-    // in the fine-tune dropdown below.
-    effect(() => this.state.captureDefaults(FOUNDATION_TOKEN_NAMES));
-    // Captures the fine-tune section's tokens the moment their names first appear — before
-    // any override the user makes could shadow it (see ThemeGeneratorState.captureDefaults).
-    effect(() => this.state.captureDefaults(this.tokenNames()));
-    // Captures every token in the library for the "fully resolved" export block below.
-    effect(() => this.state.captureDefaults(this.allTokenNames()));
+    this.state.captureDefaults([...FOUNDATION_TOKEN_NAMES, ...EXTRA_TOKENS]);
+    effect(() => this.state.captureDefaults(this.detailNames()));
   }
 
-  protected currentValue(name: string): string {
-    return this.state.currentValue(name);
+  protected chooseBase(theme: unknown): void {
+    if (typeof theme !== 'string') return;
+    this.state.resetAll();
+    this.themeService.setTheme(theme);
   }
 
-  protected isOverridden(name: string): boolean {
+  protected randomize(): void {
+    const { base, tokens } = randomTheme();
+    this.themeService.setTheme(base);
+    this.state.replaceAll(tokens);
+  }
+
+  protected startOver(): void {
+    this.state.resetAll();
+  }
+
+  protected setAccent(value: string): void {
+    const hex = toHex(value);
+    if (hex) this.state.setMany(accentTokens(hex, this.read));
+  }
+
+  protected setBackground(value: string): void {
+    const hex = toHex(value);
+    if (!hex) return;
+    const ground = groundTokens(hex, this.origin);
+    const read = (name: string): string => ground[name] ?? this.read(name);
+    // An accent the reader picked stays as it is, and the contrast note speaks up. One they never touched follows.
+    const picked = this.accent() !== toHex(this.origin('--gog-accent-color'));
+    const accent = picked
+      ? this.accent()
+      : readable(this.origin('--gog-accent-color'), [hex, ground['--gog-surface-color']]);
+    this.state.setMany({ ...ground, ...accentTokens(accent, read) });
+  }
+
+  protected setRadius(value: number): void {
+    this.state.setMany(radiusTokens(value));
+  }
+
+  protected setDensity(value: number): void {
+    this.state.set('--gog-density', String(Number(value.toFixed(2))));
+  }
+
+  protected setBorder(value: number): void {
+    this.state.set('--gog-control-border-width', `${value}px`);
+  }
+
+  protected setCasing(value: unknown): void {
+    this.state.setMany(casingTokens(value === 'uppercase'));
+  }
+
+  protected setFont(token: FontToken, id: unknown): void {
+    const font = FONT_CHOICES.find((choice) => choice.id === id);
+    if (font) this.state.set(token, font.stack);
+    else this.state.reset(token);
+  }
+
+  protected repair(): void {
+    this.state.setMany(repairedTokens(this.read));
+  }
+
+  protected chooseDetail(id: unknown): void {
+    if (typeof id === 'string') this.detailId.set(id);
+  }
+
+  protected valueOf(name: string): string {
+    return this.read(name);
+  }
+
+  protected isChanged(name: string): boolean {
     return name in this.state.overrides();
   }
 
-  protected randomizeAll(): void {
-    // Anchored to each token's real shipped *default*, never its current (possibly already
-    // randomized) value — jittering off the current value compounds across repeated clicks,
-    // since classifyToken's slider bounds scale with whatever value they're fed. A few clicks
-    // in, everything drifts toward unusably huge. Anchoring to the fixed default means every
-    // click samples fresh from the same bounded range, no matter how many times it's pressed.
-    const random = randomizeFoundation((name) => this.state.defaultOf(name));
-    for (const [name, value] of Object.entries(random)) {
-      this.state.set(name, value);
-    }
-  }
-
-  protected onComponentChange(value: string | number | null): void {
-    if (typeof value !== 'string') return;
-    this.selectedComponentId.set(value);
-  }
-
-  protected onTokenInput(name: string, value: string): void {
+  protected setToken(name: string, value: string): void {
     this.state.set(name, value);
   }
 
@@ -357,21 +268,13 @@ export class ThemeGeneratorPage {
     this.state.reset(name);
   }
 
-  protected resetAll(): void {
-    this.state.resetAll();
+  private numberOf(name: string, fallback: number): number {
+    const value = Number.parseFloat(this.read(name));
+    return Number.isFinite(value) ? value : fallback;
   }
 
-  protected openDialogPreview(): void {
-    this.dialogService.open<boolean>({
-      title: 'Preview dialog',
-      component: GogConfirmationDialogComponent,
-      role: 'alertdialog',
-      data: {
-        title: 'Delete workspace?',
-        description: 'This action cannot be undone.',
-        confirmText: 'Delete',
-        cancelText: 'Cancel',
-      } satisfies ConfirmDialogData,
-    });
+  private fontIdOf(token: FontToken): string {
+    const stack = this.state.overrides()[token];
+    return FONT_CHOICES.find((choice) => choice.stack === stack)?.id ?? '';
   }
 }

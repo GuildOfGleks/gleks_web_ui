@@ -1,5 +1,5 @@
 .generator-header {
-  margin-bottom: 2em;
+  margin-bottom: 1.6em;
 
   &__back {
     display: inline-block;
@@ -22,20 +22,73 @@
   &__intro {
     color: var(--gog-muted-text-color);
     line-height: 1.6;
-    margin: 0 0 1.2em;
+    margin: 0;
     max-width: 68ch;
-  }
-
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
   }
 }
 
-.foundation,
-.gallery,
-.fine-tune {
+.generator {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  margin-bottom: 2.4em;
+
+  &__controls {
+    min-width: 0;
+  }
+
+  &__result {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  &__passed {
+    margin: 0;
+    font-size: var(--gog-text-sm);
+    color: var(--gog-muted-text-color);
+  }
+
+  &__problems {
+    margin: 0 0 12px;
+    padding-inline-start: 1.2em;
+  }
+}
+
+.controls {
+  display: grid;
+  gap: 16px;
+
+  &__color {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  &__color gog-inputfield {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  &__swatch {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 36px;
+    padding: 2px;
+    border: 1px solid var(--gog-control-boundary-color);
+    border-radius: var(--gog-radius);
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: var(--gog-focus-ring-width) solid var(--gog-accent-color);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.generator-section {
   margin-bottom: 2.4em;
 
   &__title {
@@ -49,214 +102,27 @@
   &__intro {
     color: var(--gog-muted-text-color);
     line-height: 1.6;
-    margin: 0 0 1.2em;
+    margin: 0 0 1em;
     max-width: 68ch;
-  }
-}
 
-.foundation__groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.foundation__group {
-  min-width: 0;
-  border: 1px solid var(--gog-border-color);
-  border-radius: var(--gog-radius);
-  background-color: var(--gog-surface-color);
-  overflow: hidden;
-}
-
-.foundation__group-title {
-  margin: 0;
-  padding: 10px 16px;
-  font-size: var(--gog-text-sm);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--gog-muted-text-color);
-  border-bottom: 1px solid var(--gog-border-color);
-}
-
-.gallery__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.gallery__card {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--gog-border-color);
-  border-radius: var(--gog-radius);
-  background-color: var(--gog-background-color);
-
-  &--wide {
-    grid-column: span 2;
-  }
-}
-
-.gallery__card-title {
-  margin: 0 0 12px;
-  font-size: var(--gog-text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--gog-muted-text-color);
-}
-
-.gallery__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-/* Two tiles need a surface the library does not provide, and both want the same one: a plain
-   control of the kind a consumer would write. `gog-collapsible` is headless (no
-   `--gog-collapsible-*` chrome beyond disabled/max-height/transition), and `[gogRipple]` is
-   applied to markup the consumer owns, so on that tile only the ripple's own tokens are on
-   display. Same chrome, declared once. */
-.gallery__collapsible-trigger,
-.gallery__ripple-surface {
-  cursor: pointer;
-  border: var(--gog-control-border-width) var(--gog-control-border-style) var(--gog-border-color);
-  border-radius: var(--gog-radius);
-  background: var(--gog-surface-color);
-  color: var(--gog-text-color);
-  font-size: var(--gog-text-sm);
-  font-family: var(--gog-font-body);
-}
-
-.gallery__collapsible-trigger {
-  padding: 8px 12px;
-
-  &:hover {
-    border-color: var(--gog-accent-color);
-    color: var(--gog-accent-color);
-  }
-}
-
-.gallery__collapsible-panel {
-  margin: 8px 0 0;
-  color: var(--gog-muted-text-color);
-  font-size: var(--gog-text-sm);
-}
-
-.gallery__ripple-surface {
-  padding: 10px 16px;
-}
-
-.gallery__scroll {
-  height: 90px;
-}
-
-.gallery__scroll-line {
-  margin: 0 0 8px;
-  font-size: var(--gog-text-sm);
-  color: var(--gog-muted-text-color);
-}
-
-.fine-tune {
-  &__editor {
-    margin-top: 16px;
-    min-width: 0;
-    border: 1px solid var(--gog-border-color);
-    border-radius: var(--gog-radius);
-    background-color: var(--gog-surface-color);
-    overflow: hidden;
+    code {
+      font-family: var(--gog-font-mono);
+      font-size: 0.9em;
+      background-color: var(--gog-hover-color);
+      border-radius: 4px;
+      padding: 0.15em 0.4em;
+    }
   }
 
-  &__editor-header {
-    padding: 12px 16px;
-    border-bottom: 1px solid var(--gog-border-color);
-  }
-
-  &__editor-title {
-    margin: 0;
-    font-size: var(--gog-text-sm);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--gog-muted-text-color);
-  }
-
-  &__loading {
-    padding: 16px;
-    color: var(--gog-muted-text-color);
-  }
-
-  &__list {
+  &__tokens {
     height: 420px;
+    margin-top: 16px;
+    border: 1px solid var(--gog-border-color);
   }
 }
 
-.generator-output {
-  &__title {
-    font-size: var(--gog-text-xl);
-    color: var(--gog-accent-color);
-    border-bottom: 1px solid var(--gog-border-color);
-    padding-bottom: 0.3em;
-    margin: 0 0 0.5em;
-  }
-
-  &__intro {
-    color: var(--gog-muted-text-color);
-    line-height: 1.6;
-    margin: 0 0 1em;
-    max-width: 68ch;
-
-    code {
-      font-family: var(--gog-font-mono);
-      font-size: 0.9em;
-      background-color: var(--gog-hover-color);
-      border-radius: 4px;
-      padding: 0.15em 0.4em;
-    }
-  }
-
-  &__full {
-    margin-top: 1.2em;
-  }
-
-  &__full-intro {
-    color: var(--gog-muted-text-color);
-    line-height: 1.6;
-    margin: 0 0 1em;
-
-    code {
-      font-family: var(--gog-font-mono);
-      font-size: 0.9em;
-      background-color: var(--gog-hover-color);
-      border-radius: 4px;
-      padding: 0.15em 0.4em;
-    }
-  }
-
-  &__loading {
-    color: var(--gog-muted-text-color);
-    padding: 4px;
-  }
-}
-
-@media (max-width: 900px) {
-  .foundation__groups {
+@media (max-width: 1100px) {
+  .generator {
     grid-template-columns: 1fr;
-  }
-
-  .gallery__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .gallery__card--wide {
-    grid-column: span 2;
-  }
-}
-
-@media (max-width: 560px) {
-  .gallery__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery__card--wide {
-    grid-column: span 1;
   }
 }
