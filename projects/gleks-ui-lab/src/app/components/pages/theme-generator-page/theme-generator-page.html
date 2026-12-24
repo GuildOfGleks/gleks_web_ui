@@ -3,8 +3,8 @@
   <h1 class="generator-header__title font-heading">Theme Generator</h1>
   <p class="generator-header__intro">
     Start from a theme the package ships, or roll a whole new one, then tune it. The site itself is
-    the preview: everything on it follows, until you reload. What you copy at the end is only what
-    you changed.
+    the preview: everything on it follows. The address of this page keeps the theme, so a reload or
+    a link brings it back. What you copy at the end is only what you changed.
   </p>
 </div>
 
@@ -13,9 +13,33 @@
     <h2 gogPanelHeader>Your theme</h2>
 
     <div class="controls">
-      <gog-button variant="primary" iconName="refresh" fullWidth (gogClick)="randomize()">
+      <gog-button variant="primary" fullWidth (gogClick)="randomize()">
         Roll a new theme
       </gog-button>
+      <div class="controls__steps">
+        <gog-button
+          variant="outline"
+          size="sm"
+          fullWidth
+          [disabled]="!canGoBack()"
+          [debounce]="0"
+          (gogClick)="goBack()"
+        >
+          <gog-icon name="undo" />
+          Back
+        </gog-button>
+        <gog-button
+          variant="outline"
+          size="sm"
+          fullWidth
+          [disabled]="!canGoForward()"
+          [debounce]="0"
+          (gogClick)="goForward()"
+        >
+          <gog-icon name="redo" />
+          Forward
+        </gog-button>
+      </div>
 
       <gog-select
         label="Or start from"
@@ -130,6 +154,25 @@
   </gog-panel>
 
   <div class="generator__result">
+    @if (brokenLink()) {
+      <gog-alert severity="danger" heading="This link holds no theme">
+        It may have been cut short on the way. Nothing was changed.
+      </gog-alert>
+    }
+    <div class="generator__pair">
+      <gog-button variant="outline" size="sm" (gogClick)="showOther()">
+        <gog-icon [name]="dark() ? 'sun' : 'moon'" />
+        Show the {{ otherName() }} one
+      </gog-button>
+      @if (hasOwnOther()) {
+        <p>The {{ otherName() }} one has colours of its own. Shape and fonts are shared.</p>
+        <gog-button variant="ghost" size="sm" (gogClick)="matchOther()"
+          >Match it to this</gog-button
+        >
+      } @else {
+        <p>The {{ otherName() }} one is computed from this theme until you change its colours.</p>
+      }
+    </div>
     @if (problems().length > 0) {
       <gog-alert severity="warning" heading="Hard to read">
         <ul class="generator__problems">
@@ -155,13 +198,30 @@
   <h2 id="copy-it" class="generator-section__title font-heading">Copy it</h2>
   <p class="generator-section__intro">
     @if (changedNames().length === 0) {
-      Nothing is changed yet, so the theme as it ships is all you need.
+      Nothing is changed yet, so this theme is as the package ships it.
     } @else {
       Your changes sit on top of the theme you started from.
     }
-    Put <code>data-theme="{{ base() }}"</code> on <code>&lt;html&gt;</code>, and this in your global
-    stylesheet.
+    @if (exported() === 'both') {
+      Put this in your global stylesheet, and <code>data-theme="{{ base() }}"</code> or
+      <code>data-theme="{{ other().base }}"</code> on <code>&lt;html&gt;</code>.
+    } @else {
+      Put <code>data-theme="{{ base() }}"</code> on <code>&lt;html&gt;</code>, and this in your
+      global stylesheet.
+    }
   </p>
+  <div class="generator-section__bar">
+    <gog-button-toggle-group
+      ariaLabel="What to copy"
+      size="sm"
+      [options]="exportOptions"
+      [(value)]="exported"
+    />
+    <gog-button variant="outline" size="sm" (gogClick)="copyLink()">
+      <gog-icon name="link" />
+      {{ linkNote() }}
+    </gog-button>
+  </div>
   <app-markdown [markdown]="exportMarkdown()" />
 </section>
 

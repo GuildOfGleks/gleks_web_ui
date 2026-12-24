@@ -44,6 +44,19 @@
     min-width: 0;
   }
 
+  &__pair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+
+    p {
+      margin: 0;
+      font-size: var(--gog-text-sm);
+      color: var(--gog-muted-text-color);
+    }
+  }
+
   &__passed {
     margin: 0;
     font-size: var(--gog-text-sm);
@@ -59,6 +72,12 @@
 .controls {
   display: grid;
   gap: 16px;
+
+  &__steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
 
   &__color {
     display: flex;
@@ -112,6 +131,14 @@
       border-radius: 4px;
       padding: 0.15em 0.4em;
     }
+  }
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
   }
 
   &__tokens {
