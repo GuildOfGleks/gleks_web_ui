@@ -216,3 +216,8 @@ jobs:
       # only real consumer, so a compile error here means a consumer-facing break.
       - name: Build ui-showcase
         run: npm run build:showcase
+
+      # The lab builds against the published package, so this does not see a library change. It is here
+      # for the lab's own code: its shell, and the colours, the pairs and the links of the theme generator.
+      - name: Test gleks-ui-lab
+        run: npm run test:lab

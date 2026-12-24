@@ -1,23 +1,38 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
 import { App } from './app';
 
-describe('App', () => {
+describe('App shell', () => {
+  async function render(): Promise<HTMLElement> {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [provideRouter([]), provideHttpClient()],
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  it('names the site and lists the components in the navigation', async () => {
+    const page = await render();
+
+    expect(page.querySelector('.logo-title')?.textContent).toContain('GUILD OF GLEKS UI');
+    const links = Array.from(page.querySelectorAll('#lab-nav a'), (a) => a.getAttribute('href'));
+    expect(links).toContain('/components/button');
+    expect(links).toContain('/components/table');
   });
 
-  it('should render title', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('gleks-ui-lab');
+  it('scrolls the page and its outline with gog-scroll, and mounts both overlay outlets', async () => {
+    const page = await render();
+
+    expect(page.querySelector('gog-scroll.lab-main-scroll router-outlet')).toBeTruthy();
+    expect(page.querySelector('.lab-sidebar-right gog-scroll app-toc')).toBeTruthy();
+    expect(page.querySelector('gog-dynamic-dialog')).toBeTruthy();
+    expect(page.querySelector('gog-toast-container')).toBeTruthy();
   });
 });
