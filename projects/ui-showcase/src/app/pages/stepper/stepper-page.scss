@@ -13,8 +13,6 @@
   gap: var(--gog-space-12);
   max-width: 44rem;
   margin-block-end: var(--gog-space-16);
-  // A horizontal row is as wide as its longest words, which is more than a phone has.
-  overflow-x: auto;
 }
 
 .stepper-page__panel {

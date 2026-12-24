@@ -268,7 +268,11 @@
     title="The row template's context"
     lead="Four values, so a custom row can decorate what the host already resolved instead of deriving it again."
   >
-    <div class="dropdown-templates-page__scroll">
+    <gog-scroll
+      axis="horizontal"
+      class="dropdown-templates-page__scroll"
+      ariaLabel="Row template context"
+    >
       <table class="dropdown-templates-page__table">
         <thead>
           <tr>
@@ -302,7 +306,7 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
 
     <p class="dropdown-templates-page__note">
       The row below reads all four. <code>selected</code> and <code>disabled</code> are there for

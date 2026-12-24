@@ -6,6 +6,7 @@ import {
   type GogDateRange,
   type GogFloatLabelVariant,
   type GogSize,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 import {
   GogCalendarComponent,
@@ -42,6 +43,7 @@ const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
 @Component({
   selector: 'app-datepicker-page',
   imports: [
+    GogScrollComponent,
     JsonPipe,
     ReactiveFormsModule,
     GogCalendarComponent,

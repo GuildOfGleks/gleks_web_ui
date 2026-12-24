@@ -7,7 +7,7 @@ import {
   type TemplateRef,
   viewChild,
 } from '@angular/core';
-import { GogButtonDirective, GogIconComponent } from '@guildofgleks/ui';
+import { GogButtonDirective, GogIconComponent, GogScrollComponent } from '@guildofgleks/ui';
 import {
   GogConfirmationDialogComponent,
   type ConfirmDialogData,
@@ -43,6 +43,7 @@ interface ConfigRow {
 @Component({
   selector: 'app-dialog-page',
   imports: [
+    GogScrollComponent,
     GogButtonDirective,
     GogDialogComponent,
     GogDialogFooterDirective,

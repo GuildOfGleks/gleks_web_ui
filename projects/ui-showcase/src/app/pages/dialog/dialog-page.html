@@ -217,7 +217,7 @@
     title="Configuration"
     lead="DialogConfig, as DialogService.open() takes it."
   >
-    <div class="dialog-page__scroll">
+    <gog-scroll axis="horizontal" ariaLabel="DialogConfig">
       <table class="dialog-page__table">
         <thead>
           <tr>
@@ -242,7 +242,7 @@
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
     <p class="dialog-page__note">
       The <code>GOG_CONFIG</code> keys are <code>labels.closeDialog</code>,
       <code>labels.maximizeDialog</code> and <code>labels.restoreDialog</code>, read by the outlet —

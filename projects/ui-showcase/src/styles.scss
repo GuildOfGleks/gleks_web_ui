@@ -3,6 +3,11 @@ body {
   height: 100%;
 }
 
+/* The document is the page's scroller, so its scrollbar can only be coloured, not replaced. */
+html {
+  scrollbar-color: var(--gog-scroll-thumb-bg) var(--gog-scroll-track-bg);
+}
+
 body {
   margin: 0;
   background: var(--gog-background-color);

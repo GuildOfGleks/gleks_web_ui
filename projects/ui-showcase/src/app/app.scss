@@ -50,11 +50,17 @@
   position: sticky;
   inset-block-start: var(--shell-bar-height);
   align-self: start;
+  display: flex;
+  flex-direction: column;
   max-height: calc(100vh - var(--shell-bar-height));
-  overflow-y: auto;
   padding-block: var(--gog-space-12);
   border-inline-end: 1px solid var(--gog-border-color);
   font-size: var(--gog-text-sm);
+}
+
+.shell__nav-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
 }
 
 .shell__group {
@@ -97,6 +103,8 @@
 
 .shell__main {
   grid-area: main;
+  // Whatever a page raises stays under the toolbar.
+  isolation: isolate;
   min-width: 0;
   padding-block: var(--gog-space-24);
   padding-inline: var(--gog-space-32);

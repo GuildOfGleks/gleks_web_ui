@@ -35,7 +35,7 @@
     <h2 class="overview__group-title">
       {{ group.label }} <span class="overview__count">{{ group.units.length }}</span>
     </h2>
-    <div class="overview__scroll">
+    <gog-scroll axis="horizontal" [ariaLabel]="group.label">
       <table class="overview__table">
         <colgroup>
           <col class="overview__col-unit" />
@@ -89,6 +89,6 @@
           </tbody>
         }
       </table>
-    </div>
+    </gog-scroll>
   </section>
 }

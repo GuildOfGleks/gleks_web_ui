@@ -6,6 +6,7 @@ import {
   type GogIconName,
   type GogSize,
   type GogTagVariant,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -16,6 +17,7 @@ import { DocSection } from '../../doc/doc-section';
 @Component({
   selector: 'app-tag-page',
   imports: [
+    GogScrollComponent,
     GogTagIconDirective,
     GogIconComponent,
     GogTagComponent,

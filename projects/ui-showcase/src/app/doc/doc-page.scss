@@ -26,10 +26,11 @@
   margin-block: 0 var(--gog-space-12);
   padding-block: var(--gog-space-8);
   padding-inline: var(--gog-space-12);
-  overflow-x: auto;
+  overflow-wrap: anywhere;
   border: 1px solid var(--gog-border-color);
   background: var(--gog-surface-color);
   font-size: var(--gog-text-xs);
+  white-space: pre-wrap;
 }
 
 .doc-page__parts {

@@ -22,12 +22,14 @@
       <code>circle</code> for a person, <code>rounded</code> for an organisation or a product. The
       picture takes the avatar's own corner, so the two can never disagree.
     </p>
-    <div class="avatar-page__row">
-      @for (shape of shapes; track shape) {
-        <gog-avatar [shape]="shape" [src]="ada" name="Ada Lovelace" size="lg" />
-        <gog-avatar [shape]="shape" name="Acme Incorporated" size="lg" />
-      }
-    </div>
+    <gog-scroll axis="horizontal" ariaLabel="Avatars">
+      <div class="avatar-page__row">
+        @for (shape of shapes; track shape) {
+          <gog-avatar [shape]="shape" [src]="ada" name="Ada Lovelace" size="lg" />
+          <gog-avatar [shape]="shape" name="Acme Incorporated" size="lg" />
+        }
+      </div>
+    </gog-scroll>
   </app-doc-section>
 
   <app-doc-section
@@ -40,18 +42,20 @@
       Per grapheme, not per UTF-16 unit — the fox is one character of two code units, and taking
       <code>name[0]</code> would draw half of it.
     </p>
-    <div class="avatar-page__row">
-      @for (person of names; track person) {
+    <gog-scroll axis="horizontal" ariaLabel="Avatars">
+      <div class="avatar-page__row">
+        @for (person of names; track person) {
+          <figure class="avatar-page__figure">
+            <gog-avatar [name]="person" />
+            <figcaption>{{ person }}</figcaption>
+          </figure>
+        }
         <figure class="avatar-page__figure">
-          <gog-avatar [name]="person" />
-          <figcaption>{{ person }}</figcaption>
+          <gog-avatar name="Acme Incorporated" initials="AC" shape="rounded" />
+          <figcaption>initials="AC"</figcaption>
         </figure>
-      }
-      <figure class="avatar-page__figure">
-        <gog-avatar name="Acme Incorporated" initials="AC" shape="rounded" />
-        <figcaption>initials="AC"</figcaption>
-      </figure>
-    </div>
+      </div>
+    </gog-scroll>
 
     <h3>with a badge</h3>
     <p class="avatar-page__note">
@@ -60,10 +64,12 @@
       corner, and because an image's children are not read, the count reaches a screen reader as the
       avatar's description (<code>aria-describedby</code>).
     </p>
-    <div class="avatar-page__row">
-      <gog-avatar [src]="ada" name="Ada Lovelace" gogBadge="3" />
-      <gog-avatar name="Grace Hopper" size="lg" gogBadge="" badgeDot badgeVariant="success" />
-    </div>
+    <gog-scroll axis="horizontal" ariaLabel="Avatars">
+      <div class="avatar-page__row">
+        <gog-avatar [src]="ada" name="Ada Lovelace" gogBadge="3" />
+        <gog-avatar name="Grace Hopper" size="lg" gogBadge="" badgeDot badgeVariant="success" />
+      </div>
+    </gog-scroll>
   </app-doc-section>
 
   <app-doc-section
@@ -76,28 +82,32 @@
       Press the button: the URL alternates between one that fails and one that loads. Each new
       <code>src</code> starts over, so a picture that failed once does not stay failed.
     </p>
-    <div class="avatar-page__row">
-      <gog-avatar [src]="swapSrc()" name="Grace Hopper" size="lg" />
-      <button type="button" (click)="toggleSrc()">swap src</button>
-    </div>
+    <gog-scroll axis="horizontal" ariaLabel="Avatars">
+      <div class="avatar-page__row">
+        <gog-avatar [src]="swapSrc()" name="Grace Hopper" size="lg" />
+        <button type="button" (click)="toggleSrc()">swap src</button>
+      </div>
+    </gog-scroll>
 
     <h3>the skeleton circle is its placeholder</h3>
     <p class="avatar-page__note">
       The avatar's sizes are <code>--gog-skeleton-circle-size-*</code> by reference. Toggle the row:
       nothing beside it moves.
     </p>
-    <div class="avatar-page__row">
-      @for (size of sizes; track size) {
-        @if (loading()) {
-          <gog-skeleton shape="circle" [size]="size" />
-        } @else {
-          <gog-avatar [size]="size" [src]="grace" name="Grace Hopper" />
+    <gog-scroll axis="horizontal" ariaLabel="Avatars">
+      <div class="avatar-page__row">
+        @for (size of sizes; track size) {
+          @if (loading()) {
+            <gog-skeleton shape="circle" [size]="size" />
+          } @else {
+            <gog-avatar [size]="size" [src]="grace" name="Grace Hopper" />
+          }
         }
-      }
-      <button type="button" (click)="loading.set(!loading())">
-        {{ loading() ? 'load' : 'unload' }}
-      </button>
-    </div>
+        <button type="button" (click)="loading.set(!loading())">
+          {{ loading() ? 'load' : 'unload' }}
+        </button>
+      </div>
+    </gog-scroll>
   </app-doc-section>
 
   <app-doc-section
@@ -114,14 +124,16 @@
     </p>
     <div class="avatar-page__stack">
       @for (max of maxes; track $index) {
-        <div class="avatar-page__row">
-          <code class="avatar-page__caption">max={{ max ?? 'unset' }}</code>
-          <gog-avatar-group [max]="max" ariaLabel="Team">
-            @for (person of team; track person.name) {
-              <gog-avatar [name]="person.name" [src]="person.src" />
-            }
-          </gog-avatar-group>
-        </div>
+        <gog-scroll axis="horizontal" ariaLabel="Avatars">
+          <div class="avatar-page__row">
+            <code class="avatar-page__caption">max={{ max ?? 'unset' }}</code>
+            <gog-avatar-group [max]="max" ariaLabel="Team">
+              @for (person of team; track person.name) {
+                <gog-avatar [name]="person.name" [src]="person.src" />
+              }
+            </gog-avatar-group>
+          </div>
+        </gog-scroll>
       }
     </div>
 
@@ -134,14 +146,16 @@
     </p>
     <div class="avatar-page__stack">
       @for (size of sizes; track size) {
-        <div class="avatar-page__row">
-          <code class="avatar-page__caption">{{ size }}</code>
-          <gog-avatar-group [size]="size" [max]="4" ariaLabel="Members">
-            @for (person of crowd; track person) {
-              <gog-avatar [name]="person" />
-            }
-          </gog-avatar-group>
-        </div>
+        <gog-scroll axis="horizontal" ariaLabel="Avatars">
+          <div class="avatar-page__row">
+            <code class="avatar-page__caption">{{ size }}</code>
+            <gog-avatar-group [size]="size" [max]="4" ariaLabel="Members">
+              @for (person of crowd; track person) {
+                <gog-avatar [name]="person" />
+              }
+            </gog-avatar-group>
+          </div>
+        </gog-scroll>
       }
     </div>
   </app-doc-section>

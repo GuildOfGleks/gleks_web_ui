@@ -39,26 +39,28 @@
       moves on; "Fail" marks it with an error. With <code>linear</code> on, a step ahead becomes a
       button only once every step before it is complete; switch it off and every step is reachable.
     </p>
-    <div class="stepper-page__flow">
-      <gog-stepper [steps]="flow()" [linear]="flowLinear()" [(activeIndex)]="flowIndex" />
-      <p class="stepper-page__panel">
-        Step {{ flowIndex() + 1 }}: <strong>{{ flowCurrent().label }}</strong> — the app renders
-        this from <code>activeIndex</code>.
-      </p>
-      <div class="stepper-page__row">
-        <button type="button" (click)="completeCurrent()">complete</button>
-        <button type="button" (click)="failCurrent()">fail</button>
-        <button type="button" (click)="resetFlow()">reset</button>
-        <label>
-          <input
-            type="checkbox"
-            [checked]="flowLinear()"
-            (change)="flowLinear.set(!flowLinear())"
-          />
-          linear
-        </label>
+    <gog-scroll axis="horizontal" ariaLabel="Stepper flow">
+      <div class="stepper-page__flow">
+        <gog-stepper [steps]="flow()" [linear]="flowLinear()" [(activeIndex)]="flowIndex" />
+        <p class="stepper-page__panel">
+          Step {{ flowIndex() + 1 }}: <strong>{{ flowCurrent().label }}</strong> — the app renders
+          this from <code>activeIndex</code>.
+        </p>
+        <div class="stepper-page__row">
+          <button type="button" (click)="completeCurrent()">complete</button>
+          <button type="button" (click)="failCurrent()">fail</button>
+          <button type="button" (click)="resetFlow()">reset</button>
+          <label>
+            <input
+              type="checkbox"
+              [checked]="flowLinear()"
+              (change)="flowLinear.set(!flowLinear())"
+            />
+            linear
+          </label>
+        </div>
       </div>
-    </div>
+    </gog-scroll>
   </app-doc-section>
 
   <app-doc-section
@@ -88,13 +90,15 @@
     lead="A named ordered list; aria-current='step'; each state as words; reachable steps are buttons and the rest are not tab stops."
   >
     <h3>what assistive tech gets</h3>
-    <div class="stepper-page__stack">
-      <app-doc-attrs target="ol">
-        <gog-stepper [steps]="allStates.slice(0, 3)" [activeIndex]="2" />
-      </app-doc-attrs>
-      <app-doc-attrs target="[aria-current]">
-        <gog-stepper [steps]="allStates.slice(0, 3)" [activeIndex]="2" />
-      </app-doc-attrs>
-    </div>
+    <gog-scroll axis="horizontal" ariaLabel="Stepper attributes">
+      <div class="stepper-page__stack">
+        <app-doc-attrs target="ol">
+          <gog-stepper [steps]="allStates.slice(0, 3)" [activeIndex]="2" />
+        </app-doc-attrs>
+        <app-doc-attrs target="[aria-current]">
+          <gog-stepper [steps]="allStates.slice(0, 3)" [activeIndex]="2" />
+        </app-doc-attrs>
+      </div>
+    </gog-scroll>
   </app-doc-section>
 </app-doc-page>

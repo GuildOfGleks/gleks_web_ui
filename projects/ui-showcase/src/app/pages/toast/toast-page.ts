@@ -17,6 +17,7 @@ import {
   type ToastPosition,
   ToastService,
   type ToastType,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -36,6 +37,7 @@ const NO_ACTION = (): void => undefined;
 @Component({
   selector: 'app-toast-page',
   imports: [
+    GogScrollComponent,
     GogButtonDirective,
     GogIconComponent,
     GogToastComponent,

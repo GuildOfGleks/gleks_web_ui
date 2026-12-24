@@ -156,7 +156,7 @@
     title="Configuration"
     lead="ToastConfig, as ToastService.show() takes it."
   >
-    <div class="toast-page__scroll">
+    <gog-scroll axis="horizontal" ariaLabel="ToastConfig">
       <table class="toast-page__table">
         <thead>
           <tr>
@@ -181,7 +181,7 @@
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
     <p class="toast-page__note">
       <code>GOG_CONFIG.toast.position</code> and <code>.duration</code> are read once, by the root
       <code>ToastService</code>, so they are app-wide: a <code>provideGogConfig</code> lower down

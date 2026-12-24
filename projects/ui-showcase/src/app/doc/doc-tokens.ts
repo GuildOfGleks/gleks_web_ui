@@ -10,7 +10,7 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { GOG_TOKEN_GROUPS, ThemeService } from '@guildofgleks/ui';
+import { GOG_TOKEN_GROUPS, ThemeService, GogScrollComponent } from '@guildofgleks/ui';
 
 /**
  * Every token of the named `theme.css` sections, with the value it resolves to at `:root` in the
@@ -18,6 +18,7 @@ import { GOG_TOKEN_GROUPS, ThemeService } from '@guildofgleks/ui';
  */
 @Component({
   selector: 'app-doc-tokens',
+  imports: [GogScrollComponent],
   template: `
     @if (groups().length === 0) {
       <p class="doc-tokens__none">
@@ -27,7 +28,7 @@ import { GOG_TOKEN_GROUPS, ThemeService } from '@guildofgleks/ui';
     }
     @for (group of groups(); track group.section) {
       <h3>{{ group.section }} · {{ group.tokens.length }}</h3>
-      <div class="doc-api__scroll">
+      <gog-scroll axis="horizontal" [ariaLabel]="group.section + ' tokens'">
         <table>
           <colgroup>
             <col class="doc-tokens__name" />
@@ -54,7 +55,7 @@ import { GOG_TOKEN_GROUPS, ThemeService } from '@guildofgleks/ui';
             }
           </tbody>
         </table>
-      </div>
+      </gog-scroll>
     }
   `,
   styles: `

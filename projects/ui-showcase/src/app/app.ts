@@ -7,6 +7,7 @@ import {
   ThemeService,
   GogToastContainerComponent,
   GogToggleComponent,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 import { GogDynamicDialogComponent } from '@guildofgleks/ui/dialog';
 
@@ -17,6 +18,7 @@ import { THEMES } from './shell/themes';
 @Component({
   selector: 'app-root',
   imports: [
+    GogScrollComponent,
     RouterOutlet,
     RouterLink,
     RouterLinkActive,

@@ -72,8 +72,8 @@
 // Caps one panel on purpose; the content scrolls inside the cap.
 .collapsible-page__capped {
   --gog-collapsible-max-height: 6rem;
+}
 
-  &.gog-collapsible__content--open {
-    overflow-y: auto;
-  }
+.collapsible-page__capped-scroll {
+  max-height: 6rem;
 }

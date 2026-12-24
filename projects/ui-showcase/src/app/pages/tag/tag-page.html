@@ -21,17 +21,19 @@
 
   <app-doc-section id="content" title="Content & layout">
     <h3>shape × icon</h3>
-    <div class="tag-page__grid">
-      @for (shape of shapes; track shape) {
-        <span class="tag-page__label">shape="{{ shape }}"</span>
-        <gog-tag [shape]="shape" variant="success">Paid</gog-tag>
-        <gog-tag [shape]="shape" variant="success" iconName="success">Paid</gog-tag>
-        <gog-tag [shape]="shape" variant="warning">
-          <ng-template gogTagIcon><gog-icon name="clock" /></ng-template>
-          Due in 3 days
-        </gog-tag>
-      }
-    </div>
+    <gog-scroll axis="horizontal" ariaLabel="Shape by icon">
+      <div class="tag-page__grid">
+        @for (shape of shapes; track shape) {
+          <span class="tag-page__label">shape="{{ shape }}"</span>
+          <gog-tag [shape]="shape" variant="success">Paid</gog-tag>
+          <gog-tag [shape]="shape" variant="success" iconName="success">Paid</gog-tag>
+          <gog-tag [shape]="shape" variant="warning">
+            <ng-template gogTagIcon><gog-icon name="clock" /></ng-template>
+            Due in 3 days
+          </gog-tag>
+        }
+      </div>
+    </gog-scroll>
     <p class="tag-page__note">
       <code>iconName</code> takes any built-in or registered name; the
       <code>gogTagIcon</code> template (the third tag) replaces it with any markup, and wins when

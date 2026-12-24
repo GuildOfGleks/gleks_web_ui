@@ -3,8 +3,10 @@
   margin-block-end: var(--gog-space-16);
 }
 
-.doc-matrix__scroll {
-  overflow-x: auto;
+// A `gog-scroll` is a stacking context, so a panel opened in one matrix would be drawn under the next.
+:host(:focus-within) {
+  position: relative;
+  z-index: 1;
 }
 
 // Content width, never squeezed to the container: a cell must show the component at its own

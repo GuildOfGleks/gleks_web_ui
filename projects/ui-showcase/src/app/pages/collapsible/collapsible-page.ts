@@ -5,6 +5,7 @@ import {
   GogCollapsibleTriggerDirective,
   GogIconComponent,
   GogSelectComponent,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -27,6 +28,7 @@ interface A11yRow {
 @Component({
   selector: 'app-collapsible-page',
   imports: [
+    GogScrollComponent,
     GogCollapsibleComponent,
     GogCollapsibleContentDirective,
     GogCollapsibleTriggerDirective,

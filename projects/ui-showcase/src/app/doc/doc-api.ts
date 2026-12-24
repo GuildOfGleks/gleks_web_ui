@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, type Type } from '@angular/core';
+import { GogScrollComponent } from '@guildofgleks/ui';
 
 import { exportName } from '../registry/registry';
 
@@ -29,9 +30,10 @@ export interface DocApi {
 
 @Component({
   selector: 'app-doc-api',
+  imports: [GogScrollComponent],
   template: `
     <h3>{{ symbol() }}</h3>
-    <div class="doc-api__scroll">
+    <gog-scroll axis="horizontal" [ariaLabel]="symbol() + ' API'">
       <table class="doc-api">
         <colgroup>
           <col class="doc-api__name" />
@@ -92,7 +94,7 @@ export interface DocApi {
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
   `,
   styleUrl: './doc-table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

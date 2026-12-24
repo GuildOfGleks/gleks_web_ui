@@ -6,6 +6,7 @@ import {
   GogSkeletonComponent,
   type GogAvatarShape,
   type GogSize,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -33,6 +34,7 @@ interface Fallback {
 @Component({
   selector: 'app-avatar-page',
   imports: [
+    GogScrollComponent,
     GogAvatarComponent,
     GogAvatarGroupComponent,
     GogBadgeDirective,

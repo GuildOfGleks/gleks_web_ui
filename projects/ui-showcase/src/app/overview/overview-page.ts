@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, VERSION } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ThemeService } from '@guildofgleks/ui';
+import { GogScrollComponent, ThemeService } from '@guildofgleks/ui';
 import packageJson from '@guildofgleks/ui/package.json';
 
 import { registryByGroup, registryCounts } from '../registry/registry';
 import { ShowcaseSettings } from '../shell/showcase-settings';
 
 /**
- * Everything the library exports, by unit. Plain HTML on purpose: the page that lists the
- * components must stay readable when one of them is broken.
+ * Everything the library exports, by unit. Plain HTML on purpose, but for the scroller the shell uses
+ * too: the page that lists the components must stay readable when one of them is broken.
  */
 @Component({
   selector: 'app-overview-page',
-  imports: [RouterLink],
+  imports: [GogScrollComponent, RouterLink],
   templateUrl: './overview-page.html',
   styleUrl: './overview-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

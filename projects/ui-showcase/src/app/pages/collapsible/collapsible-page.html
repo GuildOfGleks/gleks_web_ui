@@ -69,7 +69,7 @@
       Open, the content is as tall as it is: <code>--gog-collapsible-max-height</code> defaults to
       <code>max-content</code>, which animates where <code>interpolate-size</code> is supported and
       snaps open elsewhere. Set a length only to cap a panel on purpose — the rest is clipped, so
-      the second panel below scrolls on its own.
+      the second panel below holds a <code>gog-scroll</code> of the same height.
     </p>
     <div class="collapsible-page__stack">
       <gog-collapsible [(open)]="cappedOpen">
@@ -78,11 +78,13 @@
           <gog-icon name="chevron-down" class="collapsible-page__chevron" />
         </button>
         <div gogCollapsibleContent class="collapsible-page__capped">
-          <ul class="collapsible-page__body">
-            @for (version of [9, 8, 7, 6, 5, 4, 3, 2]; track version) {
-              <li>v{{ version }}.0 — fixes and polish.</li>
-            }
-          </ul>
+          <gog-scroll class="collapsible-page__capped-scroll" ariaLabel="Changelog">
+            <ul class="collapsible-page__body">
+              @for (version of [9, 8, 7, 6, 5, 4, 3, 2]; track version) {
+                <li>v{{ version }}.0 — fixes and polish.</li>
+              }
+            </ul>
+          </gog-scroll>
         </div>
       </gog-collapsible>
     </div>

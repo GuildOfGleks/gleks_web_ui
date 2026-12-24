@@ -22,32 +22,34 @@
   </header>
 
   <nav class="shell__nav" aria-label="Showcase">
-    <a
-      class="shell__link"
-      routerLink="/"
-      routerLinkActive="shell__link--active"
-      [routerLinkActiveOptions]="{ exact: true }"
-      >Overview</a
-    >
-    <a class="shell__link" routerLink="/specimen" routerLinkActive="shell__link--active"
-      >Specimen</a
-    >
+    <gog-scroll class="shell__nav-scroll" size="thin" [focusable]="false">
+      <a
+        class="shell__link"
+        routerLink="/"
+        routerLinkActive="shell__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Overview</a
+      >
+      <a class="shell__link" routerLink="/specimen" routerLinkActive="shell__link--active"
+        >Specimen</a
+      >
 
-    @for (group of groups; track group.group) {
-      <p class="shell__group">{{ group.label }}</p>
-      @for (row of group.units; track row.unit.id) {
-        @if (row.page) {
-          <a
-            class="shell__link"
-            [routerLink]="['/', row.unit.id]"
-            routerLinkActive="shell__link--active"
-            >{{ row.unit.name }}</a
-          >
-        } @else {
-          <span class="shell__link shell__link--pending">{{ row.unit.name }}</span>
+      @for (group of groups; track group.group) {
+        <p class="shell__group">{{ group.label }}</p>
+        @for (row of group.units; track row.unit.id) {
+          @if (row.page) {
+            <a
+              class="shell__link"
+              [routerLink]="['/', row.unit.id]"
+              routerLinkActive="shell__link--active"
+              >{{ row.unit.name }}</a
+            >
+          } @else {
+            <span class="shell__link shell__link--pending">{{ row.unit.name }}</span>
+          }
         }
       }
-    }
+    </gog-scroll>
   </nav>
 
   <main class="shell__main">

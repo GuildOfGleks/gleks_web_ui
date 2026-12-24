@@ -10,6 +10,7 @@ import {
   GogMultiselectComponent,
   GogSelectComponent,
   type GogDropdownOption,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
@@ -27,6 +28,7 @@ interface Member {
 @Component({
   selector: 'app-dropdown-templates-page',
   imports: [
+    GogScrollComponent,
     GogAutocompleteComponent,
     GogButtonComponent,
     GogDropdownChevronDirective,

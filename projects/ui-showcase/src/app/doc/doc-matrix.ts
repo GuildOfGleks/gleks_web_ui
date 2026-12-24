@@ -1,7 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   contentChild,
   Directive,
   inject,
@@ -47,10 +49,10 @@ export class DocCell<R, C> {
  */
 @Component({
   selector: 'app-doc-matrix',
-  imports: [NgTemplateOutlet],
+  imports: [GogScrollComponent, NgTemplateOutlet],
   template: `
     @let c = cell();
-    <div class="doc-matrix__scroll">
+    <gog-scroll axis="horizontal" [ariaLabel]="scrollLabel()">
       <table class="doc-matrix">
         <thead>
           <tr>
@@ -85,7 +87,7 @@ export class DocCell<R, C> {
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
   `,
   styleUrl: './doc-matrix.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -95,6 +97,10 @@ export class DocMatrix {
   /** Empty when the columns are not an axis but aspects of one row, e.g. `control` and `result`. */
   readonly colAxis = input('');
   protected readonly cell = contentChild.required(DocCell);
+
+  protected readonly scrollLabel = computed(() =>
+    this.colAxis() ? `${this.rowAxis()} by ${this.colAxis()}` : this.rowAxis(),
+  );
 
   protected label(value: unknown): string {
     if (typeof value === 'object' && value !== null && 'name' in value) return String(value.name);

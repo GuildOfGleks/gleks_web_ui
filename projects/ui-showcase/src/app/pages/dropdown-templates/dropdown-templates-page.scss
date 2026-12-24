@@ -1,5 +1,5 @@
 // A row of fields that each open a panel: in the page's own flow, not in a matrix, whose
-// scroller would clip the panel.
+// scroller clips the panel where it scrolls.
 .dropdown-templates-page__row {
   display: flex;
   flex-wrap: wrap;
@@ -42,7 +42,6 @@
 }
 
 .dropdown-templates-page__scroll {
-  overflow-x: auto;
   margin-block-end: var(--gog-space-16);
 }
 

@@ -1,5 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import { GogStepperComponent, type GogSize, type GogStep } from '@guildofgleks/ui';
+import {
+  GogStepperComponent,
+  type GogSize,
+  type GogStep,
+  GogScrollComponent,
+} from '@guildofgleks/ui';
 
 import { DocAttrs } from '../../doc/doc-attrs';
 import { DocCell, DocMatrix } from '../../doc/doc-matrix';
@@ -13,7 +18,15 @@ interface Labelled<T> {
 
 @Component({
   selector: 'app-stepper-page',
-  imports: [GogStepperComponent, DocAttrs, DocCell, DocMatrix, DocPage, DocSection],
+  imports: [
+    GogScrollComponent,
+    GogStepperComponent,
+    DocAttrs,
+    DocCell,
+    DocMatrix,
+    DocPage,
+    DocSection,
+  ],
   templateUrl: './stepper-page.html',
   styleUrl: './stepper-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

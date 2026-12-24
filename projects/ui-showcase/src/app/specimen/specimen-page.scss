@@ -141,11 +141,6 @@
   gap: var(--gog-space-8);
 }
 
-// A horizontal stepper is as wide as its longest words, which is more than a phone has.
-.specimen__scroll {
-  overflow-x: auto;
-}
-
 .specimen__wrap {
   flex-wrap: wrap;
 }

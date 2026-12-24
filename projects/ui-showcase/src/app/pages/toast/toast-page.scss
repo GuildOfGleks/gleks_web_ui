@@ -20,10 +20,6 @@
   max-width: 60rem;
 }
 
-.toast-page__scroll {
-  overflow-x: auto;
-}
-
 // The API table's look, for a type the API section cannot render: ToastConfig is an interface.
 .toast-page__table {
   width: 100%;
@@ -67,7 +63,7 @@
 
 .toast-page__out {
   margin-block: 0 var(--gog-space-12);
-  overflow-x: auto;
+  overflow-wrap: anywhere;
   font-size: var(--gog-text-xs);
   white-space: pre-wrap;
 }

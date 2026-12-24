@@ -2,7 +2,7 @@
   <app-doc-section
     id="states"
     title="States"
-    lead="Every field here is live — press the calendar button to open one. Inside a matrix the panel is clipped by the matrix's own scroller, so the sections below open theirs in the page's own flow instead."
+    lead="Every field here is live — press the calendar button to open one. Where a matrix has to scroll sideways its scroller clips the panel, so the sections below open theirs in the page's own flow instead."
   >
     <h3>size × state</h3>
     <p class="datepicker-page__note">
@@ -296,34 +296,38 @@
       app's config says. Open the field: its arrows read the same German as the calendar beside it.
     </p>
     <div class="datepicker-page__row">
-      <div class="datepicker-page__block">
-        <p class="datepicker-page__note"><code>gog-calendar</code></p>
-        <gog-calendar
-          locale="de-DE"
-          todayLabel="Heute"
-          thisMonthLabel="Dieser Monat"
-          previousMonthLabel="Voriger Monat"
-          nextMonthLabel="Nächster Monat"
-          previousYearLabel="Voriges Jahr"
-          nextYearLabel="Nächstes Jahr"
-          [showThisMonthButton]="true"
-          size="sm"
-        />
-      </div>
-      <div class="datepicker-page__block">
-        <p class="datepicker-page__note"><code>gog-datepicker</code></p>
-        <gog-datepicker
-          label="Datum"
-          locale="de-DE"
-          todayLabel="Heute"
-          thisMonthLabel="Dieser Monat"
-          previousMonthLabel="Voriger Monat"
-          nextMonthLabel="Nächster Monat"
-          previousYearLabel="Voriges Jahr"
-          nextYearLabel="Nächstes Jahr"
-          [showThisMonthButton]="true"
-        />
-      </div>
+      <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+        <div class="datepicker-page__block">
+          <p class="datepicker-page__note"><code>gog-calendar</code></p>
+          <gog-calendar
+            locale="de-DE"
+            todayLabel="Heute"
+            thisMonthLabel="Dieser Monat"
+            previousMonthLabel="Voriger Monat"
+            nextMonthLabel="Nächster Monat"
+            previousYearLabel="Voriges Jahr"
+            nextYearLabel="Nächstes Jahr"
+            [showThisMonthButton]="true"
+            size="sm"
+          />
+        </div>
+      </gog-scroll>
+      <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+        <div class="datepicker-page__block">
+          <p class="datepicker-page__note"><code>gog-datepicker</code></p>
+          <gog-datepicker
+            label="Datum"
+            locale="de-DE"
+            todayLabel="Heute"
+            thisMonthLabel="Dieser Monat"
+            previousMonthLabel="Voriger Monat"
+            nextMonthLabel="Nächster Monat"
+            previousYearLabel="Voriges Jahr"
+            nextYearLabel="Nächstes Jahr"
+            [showThisMonthButton]="true"
+          />
+        </div>
+      </gog-scroll>
     </div>
   </app-doc-section>
 
@@ -415,27 +419,35 @@
       silently doing nothing.
     </p>
     <div class="datepicker-page__row">
-      <div class="datepicker-page__block">
-        <p class="datepicker-page__note">default: Today only</p>
-        <gog-calendar size="sm" />
-      </div>
-      <div class="datepicker-page__block">
-        <p class="datepicker-page__note">[showThisMonthButton]="true"</p>
-        <gog-calendar size="sm" [showThisMonthButton]="true" />
-      </div>
-      <div class="datepicker-page__block">
-        <p class="datepicker-page__note">[min]="nextYear": Today is disabled</p>
-        <gog-calendar
-          size="sm"
-          [min]="nextYear"
-          [defaultMonth]="nextYear"
-          [showThisMonthButton]="true"
-        />
-      </div>
-      <div class="datepicker-page__block">
-        <p class="datepicker-page__note">[showTodayButton]="false": no footer at all</p>
-        <gog-calendar size="sm" [showTodayButton]="false" />
-      </div>
+      <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+        <div class="datepicker-page__block">
+          <p class="datepicker-page__note">default: Today only</p>
+          <gog-calendar size="sm" />
+        </div>
+      </gog-scroll>
+      <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+        <div class="datepicker-page__block">
+          <p class="datepicker-page__note">[showThisMonthButton]="true"</p>
+          <gog-calendar size="sm" [showThisMonthButton]="true" />
+        </div>
+      </gog-scroll>
+      <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+        <div class="datepicker-page__block">
+          <p class="datepicker-page__note">[min]="nextYear": Today is disabled</p>
+          <gog-calendar
+            size="sm"
+            [min]="nextYear"
+            [defaultMonth]="nextYear"
+            [showThisMonthButton]="true"
+          />
+        </div>
+      </gog-scroll>
+      <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+        <div class="datepicker-page__block">
+          <p class="datepicker-page__note">[showTodayButton]="false": no footer at all</p>
+          <gog-calendar size="sm" [showTodayButton]="false" />
+        </div>
+      </gog-scroll>
     </div>
 
     <h3>the five sizes</h3>
@@ -448,10 +460,12 @@
     </p>
     <div class="datepicker-page__row">
       @for (size of sizes; track size) {
-        <div class="datepicker-page__block">
-          <p class="datepicker-page__note">{{ size }}</p>
-          <gog-calendar [size]="size" [showTodayButton]="false" />
-        </div>
+        <gog-scroll axis="horizontal" class="datepicker-page__scroll" ariaLabel="Calendar">
+          <div class="datepicker-page__block">
+            <p class="datepicker-page__note">{{ size }}</p>
+            <gog-calendar [size]="size" [showTodayButton]="false" />
+          </div>
+        </gog-scroll>
       }
     </div>
 
