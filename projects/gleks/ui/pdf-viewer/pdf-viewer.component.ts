@@ -4,7 +4,9 @@ import {
   Component,
   DOCUMENT,
   ElementRef,
+  Injector,
   PLATFORM_ID,
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   computed,
@@ -32,6 +34,7 @@ import {
   PDF_CONFIG,
   PDF_ENGINE,
   type PdfDocument,
+  type PdfEngine,
   explainEngineError,
   openDocument,
   reasonOf,
@@ -54,6 +57,8 @@ import {
   topOf,
 } from './pdf-layout';
 import { GogPdfViewerPageComponent } from './pdf-page.component';
+import { type PdfMatch, PdfSearch } from './pdf-search';
+import { steadySelection } from './pdf-selection';
 
 /** An address, or the bytes: a file behind a login is loaded by the app and given as a `Blob`. */
 export type GogPdfSource = string | Blob | Uint8Array;
@@ -65,6 +70,8 @@ export type GogPdfError = 'network' | 'broken' | 'engine';
 const MEASURED_AT_ONCE = 50;
 /** A place reached by the viewer itself is off by less than this from the one it asked for. */
 const SAME_PLACE = 2;
+/** A search starts when the typing rests. */
+const TYPING_DELAY = 250;
 
 /**
  * A PDF on the page: its pages one under another, with our own toolbar around them. `docs/pdf-viewer.md` has the argument.
@@ -86,7 +93,7 @@ const SAME_PLACE = 2;
   ],
   templateUrl: './pdf-viewer.component.html',
   styleUrl: './pdf-viewer.component.scss',
-  host: { class: 'gog-pdf-viewer' },
+  host: { class: 'gog-pdf-viewer', '(keydown)': 'onKeydown($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GogPdfViewerComponent {
@@ -107,6 +114,7 @@ export class GogPdfViewerComponent {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly dom = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly loadEngine = inject(PDF_ENGINE);
   private readonly config = inject(PDF_CONFIG);
@@ -125,6 +133,15 @@ export class GogPdfViewerComponent {
     fitWidth: this.given?.pdfFitWidth ?? 'Fit width',
     fitPage: this.given?.pdfFitPage ?? 'Whole page',
     download: this.given?.pdfDownload ?? 'Download',
+    search: this.given?.pdfSearch ?? 'Search the document',
+    previousMatch: this.given?.pdfPreviousMatch ?? 'Previous match',
+    nextMatch: this.given?.pdfNextMatch ?? 'Next match',
+    closeSearch: this.given?.pdfCloseSearch ?? 'Close the search',
+    match:
+      this.given?.pdfMatchPosition ??
+      ((position: number, count: number) => `${position} of ${count}`),
+    noMatches: this.given?.filterEmpty ?? 'No matches',
+    noText: this.given?.pdfNoText ?? 'This document has no text to search',
     loading: this.given?.pdfLoading ?? 'Loading the document',
     locked: this.given?.pdfLocked ?? 'This document is protected with a password.',
     password: this.given?.pdfPassword ?? 'Password',
@@ -137,6 +154,7 @@ export class GogPdfViewerComponent {
 
   protected readonly status = signal<'empty' | 'loading' | 'password' | 'ready' | 'error'>('empty');
   protected readonly failure = signal<GogPdfError | null>(null);
+  protected readonly engine = signal<PdfEngine | null>(null);
   protected readonly opened = signal<PdfDocument | null>(null);
   protected readonly ready = computed(() => this.status() === 'ready');
   protected readonly name = computed(() => this.ariaLabel() || this.labels.viewer);
@@ -178,8 +196,27 @@ export class GogPdfViewerComponent {
   protected readonly wrongPassword = signal(false);
   private givePassword: ((password: string) => void) | null = null;
 
+  protected readonly search = new PdfSearch();
+  protected readonly searching = signal(false);
+  protected readonly query = signal('');
+  protected readonly none: readonly PdfMatch[] = [];
+  protected readonly outcome = computed(() => {
+    const total = this.search.total();
+    if (total > 0) return this.labels.match(this.search.position(), total);
+    if (this.search.state() !== 'done') return '';
+    return this.search.hasText() ? this.labels.noMatches : this.labels.noText;
+  });
+  private searched = '';
+  private typing: ReturnType<typeof setTimeout> | undefined;
+  private readonly searchRow = viewChild<ElementRef<HTMLElement>>('searchRow');
+  private readonly searchButton = viewChild<unknown, ElementRef<HTMLElement>>('searchButton', {
+    read: ElementRef,
+  });
+
   private readonly pages = viewChild<ElementRef<HTMLElement>>('pages');
   private anchor: PdfAnchor = { index: 0, share: 0 };
+  /** What is halfway across the viewer, as a share of the width of the pages: a zoom goes in and out around it. */
+  private middle = 0.5;
   /** Where the viewer has put the scroll by itself, until the reader moves it. */
   private placed: number | null = null;
   private hidden = false;
@@ -196,6 +233,16 @@ export class GogPdfViewerComponent {
 
     if (!this.isBrowser) return;
 
+    // A match on a page that is far away: the page comes first, and says where the match is once its text is there.
+    afterRenderEffect(() => {
+      const index = this.search.current()?.match.page;
+      if (index === undefined || !this.pages()) return;
+      untracked(() => {
+        const [first, last] = this.near();
+        if (index < first || index > last) this.goTo(index + 1);
+      });
+    });
+
     afterRenderEffect((onCleanup) => {
       const pages = this.pages()?.nativeElement;
       if (!pages) return;
@@ -207,18 +254,24 @@ export class GogPdfViewerComponent {
       const observer =
         typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => this.measure());
       observer?.observe(viewport);
+      const letGo = steadySelection(pages);
       untracked(() => this.measure());
       onCleanup(() => {
         viewport.removeEventListener('scroll', onScroll);
         viewport.removeEventListener('wheel', onWheel);
         observer?.disconnect();
+        letGo();
       });
     });
 
     // The pages have another size now, and what the reader was looking at goes back to its place.
     afterRenderEffect(() => {
       this.sheets();
-      if (this.pages()) untracked(() => this.place(this.anchor));
+      if (!this.pages()) return;
+      untracked(() => {
+        this.centre();
+        this.place(this.anchor);
+      });
     });
 
     afterRenderEffect(() => {
@@ -234,6 +287,80 @@ export class GogPdfViewerComponent {
     const index = Math.min(Math.max(Math.round(page) || 1, 1), count) - 1;
     this.report(index + 1);
     this.place({ index, share: 0 });
+  }
+
+  /**
+   * Marks every place with this text, scrolls to the nearest one ahead, and resolves with how many there are. Case, accents
+   * and line breaks do not count. An empty text puts the marks away. Before the document is open, it waits for it.
+   */
+  async find(text: string): Promise<number> {
+    clearTimeout(this.typing);
+    this.query.set(text);
+    this.searched = text;
+    const document = this.opened();
+    if (!document) return 0;
+    if (text && !this.hideTools()) this.searching.set(true);
+    return this.search.run(document, text, this.page() - 1);
+  }
+
+  /** The next match, and after the last one the first. */
+  findNext(): void {
+    this.search.step(1);
+  }
+
+  findPrevious(): void {
+    this.search.step(-1);
+  }
+
+  protected type(text: string): void {
+    this.query.set(text);
+    clearTimeout(this.typing);
+    this.typing = setTimeout(() => void this.find(text), TYPING_DELAY);
+  }
+
+  protected enter(direction: 1 | -1): void {
+    if (this.query() !== this.searched) void this.find(this.query());
+    else this.search.step(direction);
+  }
+
+  protected openSearch(): void {
+    this.searching.set(true);
+    afterNextRender(
+      () => this.searchRow()?.nativeElement.querySelector<HTMLInputElement>('input')?.select(),
+      { injector: this.injector },
+    );
+  }
+
+  protected closeSearch(): void {
+    this.searching.set(false);
+    void this.find('');
+    this.searchButton()?.nativeElement.querySelector<HTMLElement>('button')?.focus();
+  }
+
+  /** The browser's own search sees only the pages that are drawn. By the key's place: the letter on it depends on the layout. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (
+      event.code !== 'KeyF' ||
+      !(event.ctrlKey || event.metaKey) ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
+    if (this.hideTools() || !this.ready()) return;
+    event.preventDefault();
+    this.openSearch();
+  }
+
+  /** Brings the match into sight, if it is not there already. */
+  protected reveal(place: DOMRect): void {
+    const room = this.viewport().getBoundingClientRect();
+    const top = place.top < room.top || place.bottom > room.bottom;
+    const left = place.left < room.left || place.right > room.right;
+    if (!top && !left) return;
+    this.viewport().scrollBy({
+      top: top ? place.top - room.top - (room.height - place.height) / 2 : 0,
+      left: left ? place.left - room.left - (room.width - place.width) / 2 : 0,
+    });
   }
 
   protected commitPage(): void {
@@ -285,6 +412,10 @@ export class GogPdfViewerComponent {
   }
 
   private open(src: GogPdfSource | null, signal: AbortSignal): void {
+    clearTimeout(this.typing);
+    this.search.reset();
+    this.searching.set(false);
+    this.query.set('');
     this.opened.set(null);
     this.sizes.set([]);
     this.failure.set(null);
@@ -292,6 +423,7 @@ export class GogPdfViewerComponent {
     this.wrongPassword.set(false);
     this.givePassword = null;
     this.anchor = { index: 0, share: 0 };
+    this.middle = 0.5;
     this.reported = 0;
     this.near.set([0, 0]);
     this.status.set(src ? 'loading' : 'empty');
@@ -325,10 +457,12 @@ export class GogPdfViewerComponent {
       if (signal.aborted) return;
 
       this.sizes.set(Array.from({ length: document.numPages }, () => first));
+      this.engine.set(engine);
       this.opened.set(document);
       this.password.set('');
       this.status.set('ready');
       this.gogLoad.emit(document.numPages);
+      if (this.query()) void this.find(this.query());
       await this.measurePages(document, signal);
     } catch (error) {
       if (signal.aborted || this.ready()) return;
@@ -412,12 +546,21 @@ export class GogPdfViewerComponent {
     this.near.set(pagesNear(boxes, viewport.scrollTop, viewport.clientHeight));
   }
 
+  private centre(): void {
+    const viewport = this.viewport();
+    viewport.scrollLeft =
+      this.middle * viewport.scrollWidth - viewport.clientWidth / 2 + leftmost(viewport);
+  }
+
   /** What is in sight now: which pages to draw, and which one to report. */
   private look(): void {
     const boxes = this.boxes();
     if (boxes.length === 0) return;
-    const { scrollTop, clientHeight } = this.viewport();
+    const viewport = this.viewport();
+    const { scrollTop, clientHeight } = viewport;
     if (clientHeight === 0) return;
+    this.middle =
+      (viewport.scrollLeft - leftmost(viewport) + viewport.clientWidth / 2) / viewport.scrollWidth;
     this.near.set(pagesNear(boxes, scrollTop, clientHeight));
     // Near the end several pages are in sight, and the one asked for may not reach the top.
     if (this.placed !== null && Math.abs(scrollTop - this.placed) < SAME_PLACE) return;
@@ -442,6 +585,12 @@ export class GogPdfViewerComponent {
       Math.min(Math.max(+scale.toFixed(2), ZOOM_STEPS[0]), ZOOM_STEPS[ZOOM_STEPS.length - 1]),
     );
   }
+}
+
+/** `scrollLeft` at the left edge: right to left, it counts down from 0 at the right one. */
+function leftmost(viewport: HTMLElement): number {
+  const rtl = getComputedStyle(viewport).direction === 'rtl';
+  return rtl ? viewport.clientWidth - viewport.scrollWidth : 0;
 }
 
 async function sizeOf(document: PdfDocument, number: number): Promise<PdfSize> {

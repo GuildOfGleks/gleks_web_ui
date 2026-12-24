@@ -586,6 +586,12 @@ provideGogConfig({
     pdfFitPage: 'Ganze Seite',
     pdfDownload: 'Herunterladen',
     pdfLoading: 'Dokument wird geladen',
+    pdfSearch: 'Dokument durchsuchen',
+    pdfPreviousMatch: 'Vorheriger Treffer',
+    pdfNextMatch: 'Nächster Treffer',
+    pdfCloseSearch: 'Suche schließen',
+    pdfMatchPosition: (position, count) => `${position} von ${count}`,
+    pdfNoText: 'Dieses Dokument hat keinen Text zum Durchsuchen',
     pdfLocked: 'Dieses Dokument ist mit einem Passwort geschützt.',
     pdfPassword: 'Passwort',
     pdfWrongPassword: 'Dieses Passwort ist falsch',
@@ -3047,13 +3053,18 @@ Served from elsewhere, `provideGogPdfViewer({ assetsUrl: '/static/pdfjs/' })`. T
 | `ariaLabel` | `string`                               | `''`      | names the document; unset, `labels.pdfViewer`                                                          |
 
 Outputs: `gogLoad` `number`, how many pages; `gogError` `GogPdfError`: `'network'` (it did not arrive), `'broken'` (it is not a PDF
-that can be read), `'engine'` (`pdfjs-dist` or its worker did not start; development mode says why). Method: `goTo(page)`.
+that can be read), `'engine'` (`pdfjs-dist` or its worker did not start; development mode says why). Methods: `goTo(page)`;
+`find(text)`, which marks every place, goes to the nearest one ahead and resolves with how many there are (`''` puts the marks away), `findNext()`,
+`findPrevious()`.
 
 - **A protected file is not an error**: the viewer asks for the password itself.
 - A PDF's script never runs. Its links open in a new tab, and only `http`, `https` and `mailto` ones.
 - **A strict CSP** needs nothing for text and fonts. Images in JPEG 2000, which some scanners write, need `'wasm-unsafe-eval'` in
   `script-src`, also on the worker's own response; without it the place of the image is empty.
-- The text cannot be selected or searched yet, and there is no printing: offer the download.
+- Text can be selected and copied, and a screen reader reads it, on the pages near the window; the others get theirs as they are scrolled to. A scan has no text.
+- The search does not count case, Latin accents or line breaks. A word hyphenated over two lines is not found whole. **Ctrl+F opens it while the focus is
+  in the viewer** and has its tools: the browser's own search sees only the pages that are drawn.
+- There is no printing: offer the download.
 - Tokens: `--gog-pdf-viewer-*`. `-height` is the whole viewer. The page stays white in a dark theme.
 
 #### `gog-tree`

@@ -47,6 +47,15 @@
   white-space: nowrap;
 }
 
+.gog-pdf-viewer__search-field {
+  flex: 0 1 var(--gog-pdf-viewer-search-width);
+  min-width: 0;
+}
+
+.gog-pdf-viewer__found:empty {
+  display: none;
+}
+
 .gog-pdf-viewer__download {
   margin-inline-start: auto;
 }

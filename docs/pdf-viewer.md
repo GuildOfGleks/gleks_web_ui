@@ -105,7 +105,7 @@ To be written down for the reader: a server must send `.mjs` as JavaScript, or t
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 0   | A trial, thrown away: the engine and its worker in a clean CLI app with SSR, from a packed tarball; the CSP; a 300-page file, time and memory | ✅     |
 | 1   | Pages, scroll, `page`, `zoom`, loading and errors, links, the password, the toolbar, SSR, RTL, a phone                                        | ✅     |
-| 2   | Text: selecting, search, what a screen reader gets                                                                                            | —      |
+| 2   | Text: selecting, search, what a screen reader gets                                                                                            | ✅     |
 | 3   | The `ng generate` step for `angular.json`; README, AGENTS, showcase; `check:install` with a page for it                                       | —      |
 
 Iteration 0 can change this plan, and what it finds is written here before iteration 1. If the engine cannot be bundled by the CLI without a trick, the
@@ -162,3 +162,18 @@ embedded font and the scan. **Not tried**: a JBIG2 scan (nothing here can write 
 
 The changelog entry waits for the merge: the open version is a patch, and this is a minor. AGENTS.md says "since 21.24.0", which
 has to follow if the number becomes another one.
+
+## Iteration 2, as it finished (2026-12-24)
+
+- **The text is the engine's `TextLayer` without its stylesheet**, laid out once per page. Its sizes hang on `--scale-factor`, so a zoom does
+  not touch it and a selection survives. It leaves a canvas in `<body>` to measure letters, which that stylesheet would have hidden; we hide it.
+- **A drag over the gaps between spans** makes a browser select to the end of the page. `pdf-selection.ts` keeps it steady the way PDF.js's own viewer does.
+- **The text of a page that is part of a selection stays** when the page goes far away, or the copy would lose it.
+- **Matches are boxes**, measured from ranges of that text and kept as shares of the page. They can be a pixel or two off the drawn letters:
+  the text is in a face of the browser's, stretched to the width of the line.
+- **Ctrl+F is taken only while the focus is in the viewer**, by the key's place and not its letter, so that it works in a Cyrillic layout.
+- A zoom goes in and out around the middle of what is in sight, across as well as down.
+
+Our part is 12 kB minified and gzipped. Seen in a browser: pages turned by 90, 180 and 270 degrees, a match over two lines, selecting with a mouse and
+through a zoom, all of it under the strict CSP. **Not tried**: a screen reader, Safari, Firefox, selecting on a phone.
+**Known limit**: a word hyphenated over two lines is not found whole.

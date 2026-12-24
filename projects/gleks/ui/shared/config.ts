@@ -498,6 +498,16 @@ export interface GogGlobalConfig {
     pdfFitPage?: string;
     pdfDownload?: string;
     pdfLoading?: string;
+    /**
+     * Its search; with nothing found it says `filterEmpty`. Defaults: `'Search the document'`, `'Previous match'`, `'Next
+     * match'`, `'Close the search'`, `"3 of 12"`, and for a scan `'This document has no text to search'`.
+     */
+    pdfSearch?: string;
+    pdfPreviousMatch?: string;
+    pdfNextMatch?: string;
+    pdfCloseSearch?: string;
+    pdfMatchPosition?: (position: number, count: number) => string;
+    pdfNoText?: string;
     pdfLocked?: string;
     pdfPassword?: string;
     pdfWrongPassword?: string;

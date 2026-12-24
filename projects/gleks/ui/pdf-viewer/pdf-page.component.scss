@@ -3,6 +3,8 @@
   position: relative;
   display: block;
   flex: none;
+  /* The matches are blended with the page, and with nothing under it. */
+  isolation: isolate;
   direction: ltr;
   background-color: var(--gog-pdf-viewer-page-bg);
   box-shadow: var(--gog-pdf-viewer-page-shadow);
@@ -18,6 +20,82 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.gog-pdf-viewer-page__match {
+  position: absolute;
+  background-color: var(--gog-pdf-viewer-match-bg);
+  mix-blend-mode: multiply;
+  forced-color-adjust: none;
+  pointer-events: none;
+}
+
+.gog-pdf-viewer-page__match--current {
+  outline: var(--gog-pdf-viewer-match-outline-width) solid var(--gog-pdf-viewer-match-outline-color);
+  background-color: var(--gog-pdf-viewer-match-current-bg);
+}
+
+/* The engine writes the spans in it: transparent letters over the drawn ones, there to be selected and read out. */
+.gog-pdf-viewer-page__text {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: clip;
+  color: transparent;
+  line-height: var(--gog-line-height-none);
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+  forced-color-adjust: none;
+}
+
+.gog-pdf-viewer-page__text ::ng-deep {
+  span,
+  br {
+    position: absolute;
+    white-space: pre;
+    cursor: text;
+    transform-origin: 0 0;
+  }
+
+  span {
+    z-index: 1;
+  }
+
+  ::selection {
+    color: transparent;
+    background-color: var(--gog-pdf-viewer-selection-bg);
+  }
+
+  br::selection {
+    background-color: transparent;
+  }
+
+  .gog-pdf-viewer-page__end {
+    position: absolute;
+    inset: 100% 0 0;
+    cursor: default;
+    user-select: none;
+  }
+}
+
+.gog-pdf-viewer-page__text--selecting ::ng-deep .gog-pdf-viewer-page__end {
+  top: 0;
+}
+
+/* A page turned in the file: the engine lays its text out unturned and names the angle. */
+.gog-pdf-viewer-page__text[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+
+.gog-pdf-viewer-page__text[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+
+.gog-pdf-viewer-page__text[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
 }
 
 .gog-pdf-viewer-page__link {

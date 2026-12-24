@@ -1451,6 +1451,10 @@ export type GogTokenName =
   | '--gog-pdf-viewer-link-focus-color'
   | '--gog-pdf-viewer-link-hover-bg'
   | '--gog-pdf-viewer-link-press-bg'
+  | '--gog-pdf-viewer-match-bg'
+  | '--gog-pdf-viewer-match-current-bg'
+  | '--gog-pdf-viewer-match-outline-color'
+  | '--gog-pdf-viewer-match-outline-width'
   | '--gog-pdf-viewer-message-gap'
   | '--gog-pdf-viewer-message-max-width'
   | '--gog-pdf-viewer-message-padding'
@@ -1458,6 +1462,8 @@ export type GogTokenName =
   | '--gog-pdf-viewer-page-field-width'
   | '--gog-pdf-viewer-page-gap'
   | '--gog-pdf-viewer-page-shadow'
+  | '--gog-pdf-viewer-search-width'
+  | '--gog-pdf-viewer-selection-bg'
   | '--gog-pdf-viewer-toolbar-bg'
   | '--gog-pdf-viewer-toolbar-gap'
   | '--gog-pdf-viewer-toolbar-padding'
@@ -4526,6 +4532,10 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-pdf-viewer-link-focus-color',
       '--gog-pdf-viewer-link-hover-bg',
       '--gog-pdf-viewer-link-press-bg',
+      '--gog-pdf-viewer-match-bg',
+      '--gog-pdf-viewer-match-current-bg',
+      '--gog-pdf-viewer-match-outline-color',
+      '--gog-pdf-viewer-match-outline-width',
       '--gog-pdf-viewer-message-gap',
       '--gog-pdf-viewer-message-max-width',
       '--gog-pdf-viewer-message-padding',
@@ -4533,6 +4543,8 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-pdf-viewer-page-field-width',
       '--gog-pdf-viewer-page-gap',
       '--gog-pdf-viewer-page-shadow',
+      '--gog-pdf-viewer-search-width',
+      '--gog-pdf-viewer-selection-bg',
       '--gog-pdf-viewer-toolbar-bg',
       '--gog-pdf-viewer-toolbar-gap',
       '--gog-pdf-viewer-toolbar-padding',

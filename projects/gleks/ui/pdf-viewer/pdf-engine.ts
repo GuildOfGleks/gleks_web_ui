@@ -6,7 +6,10 @@ import {
 } from '@angular/core';
 import type * as PdfJs from 'pdfjs-dist';
 
-export type PdfEngine = Pick<typeof PdfJs, 'GlobalWorkerOptions' | 'getDocument' | 'version'>;
+export type PdfEngine = Pick<
+  typeof PdfJs,
+  'GlobalWorkerOptions' | 'TextLayer' | 'getDocument' | 'version'
+>;
 export type PdfDocument = PdfJs.PDFDocumentProxy;
 export type PdfPage = PdfJs.PDFPageProxy;
 export type PdfTask = PdfJs.PDFDocumentLoadingTask;

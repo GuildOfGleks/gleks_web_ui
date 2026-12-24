@@ -2532,6 +2532,12 @@
   --gog-pdf-viewer-link-focus-color: #1d4ed8;
   --gog-pdf-viewer-focus-ring-width: var(--gog-focus-ring-width);
   --gog-pdf-viewer-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-pdf-viewer-selection-bg: rgba(29, 78, 216, 0.28);
+  --gog-pdf-viewer-match-bg: #ffe066;
+  --gog-pdf-viewer-match-current-bg: #ffb74d;
+  --gog-pdf-viewer-match-outline-width: 2px;
+  --gog-pdf-viewer-match-outline-color: #1d4ed8;
+  --gog-pdf-viewer-search-width: 32ch;
   --gog-pdf-viewer-message-gap: var(--gog-space-16);
   --gog-pdf-viewer-message-padding: var(--gog-space-16) var(--gog-space-32);
   --gog-pdf-viewer-message-max-width: 48ch;

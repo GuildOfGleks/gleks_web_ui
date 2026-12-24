@@ -36,6 +36,19 @@
       </gog-button>
     </div>
 
+    <gog-button
+      #searchButton
+      variant="ghost"
+      size="sm"
+      [debounce]="0"
+      [ariaLabel]="labels.search"
+      [ariaExpanded]="searching()"
+      [disabled]="!ready()"
+      (gogClick)="searching() ? closeSearch() : openSearch()"
+    >
+      <gog-icon name="search" />
+    </gog-button>
+
     <div class="gog-pdf-viewer__group">
       <gog-button
         variant="ghost"
@@ -79,6 +92,59 @@
       <gog-icon name="download" />
     </gog-button>
   </div>
+
+  @if (searching() && ready()) {
+    <div
+      #searchRow
+      class="gog-pdf-viewer__toolbar"
+      role="search"
+      [attr.aria-label]="labels.search"
+      (keydown.escape)="$event.stopPropagation(); closeSearch()"
+    >
+      <gog-inputfield
+        class="gog-pdf-viewer__search-field"
+        size="sm"
+        [ariaLabel]="labels.search"
+        [placeholder]="labels.search"
+        [value]="query()"
+        (valueChange)="type($event)"
+        (keydown.enter)="enter(1)"
+        (keydown.shift.enter)="enter(-1)"
+      />
+      <div class="gog-pdf-viewer__group">
+        <gog-button
+          variant="ghost"
+          size="sm"
+          [debounce]="0"
+          [ariaLabel]="labels.previousMatch"
+          [disabled]="search.total() === 0"
+          (gogClick)="findPrevious()"
+        >
+          <gog-icon name="chevron-up" />
+        </gog-button>
+        <gog-button
+          variant="ghost"
+          size="sm"
+          [debounce]="0"
+          [ariaLabel]="labels.nextMatch"
+          [disabled]="search.total() === 0"
+          (gogClick)="findNext()"
+        >
+          <gog-icon name="chevron-down" />
+        </gog-button>
+        <gog-button
+          variant="ghost"
+          size="sm"
+          [debounce]="0"
+          [ariaLabel]="labels.closeSearch"
+          (gogClick)="closeSearch()"
+        >
+          <gog-icon name="close" />
+        </gog-button>
+      </div>
+      <span class="gog-pdf-viewer__found" role="status">{{ outcome() }}</span>
+    </div>
+  }
 }
 
 <gog-scroll
@@ -96,11 +162,15 @@
             [attr.aria-label]="labels.position($index + 1, count())"
             [style.width.px]="sheet.width"
             [style.height.px]="sheet.height"
+            [engine]="engine()!"
             [document]="opened()!"
             [number]="$index + 1"
             [scale]="sheet.scale"
             [near]="$index >= near()[0] && $index <= near()[1]"
+            [matches]="search.marks().get($index) ?? none"
+            [current]="search.current()?.match?.page === $index ? search.current() : null"
             (follow)="followTo($event)"
+            (reached)="reveal($event)"
           />
         }
       </div>

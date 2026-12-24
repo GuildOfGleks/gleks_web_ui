@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   effect,
   inject,
   input,
@@ -13,8 +14,10 @@ import {
 
 import { GOG_CONFIG } from '@guildofgleks/ui/shared';
 
-import type { PdfDocument, PdfPage } from './pdf-engine';
+import type { PdfDocument, PdfEngine, PdfPage } from './pdf-engine';
 import { PIXELS_PER_POINT, sharpness } from './pdf-layout';
+import { type PdfMatch, type PdfPageText, piecesOf, textOf } from './pdf-search';
+import { END } from './pdf-selection';
 
 interface PdfLink {
   readonly href: string | null;
@@ -24,6 +27,21 @@ interface PdfLink {
   readonly top: number;
   readonly width: number;
   readonly height: number;
+}
+
+/** A box over the text, as shares of the page, so that it holds at any zoom. */
+interface PdfMark {
+  readonly current: boolean;
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** The text of a page as it lies over the picture. */
+interface PdfWords {
+  readonly text: PdfPageText;
+  readonly spans: readonly HTMLElement[];
 }
 
 /** While the scale is still changing, the drawn page is stretched, and drawn again once it rests. */
@@ -37,7 +55,18 @@ const SAFE_LINK = /^(https?|mailto):/i;
 @Component({
   selector: 'gog-pdf-viewer-page',
   template: `
-    <div #sheet class="gog-pdf-viewer-page__sheet"></div>
+    <div #sheet class="gog-pdf-viewer-page__sheet" aria-hidden="true"></div>
+    @for (box of boxes(); track $index) {
+      <div
+        class="gog-pdf-viewer-page__match"
+        [class.gog-pdf-viewer-page__match--current]="box.current"
+        [style.left.%]="box.left"
+        [style.top.%]="box.top"
+        [style.width.%]="box.width"
+        [style.height.%]="box.height"
+      ></div>
+    }
+    <div #text class="gog-pdf-viewer-page__text"></div>
     @for (link of links(); track $index) {
       @if (link.href) {
         <a
@@ -66,16 +95,28 @@ const SAFE_LINK = /^(https?|mailto):/i;
     }
   `,
   styleUrl: './pdf-page.component.scss',
-  host: { class: 'gog-pdf-viewer-page' },
+  // The engine writes the sizes in its text by this name.
+  host: { class: 'gog-pdf-viewer-page', '[style.--scale-factor]': 'pixels()' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GogPdfViewerPageComponent {
+  readonly engine = input.required<PdfEngine>();
   readonly document = input.required<PdfDocument>();
   /** Counted from 1, as the engine counts. */
   readonly number = input.required<number>();
   readonly scale = input.required<number>();
   readonly near = input.required<boolean>();
+  readonly matches = input<readonly PdfMatch[]>([]);
+  readonly current = input<{ readonly match: PdfMatch } | null>(null);
   readonly follow = output<unknown>();
+  /** Where the current match is on the screen, once it is known. */
+  readonly reached = output<DOMRect>();
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly pixels = computed(() => this.scale() * PIXELS_PER_POINT);
+  private readonly text = viewChild.required<ElementRef<HTMLElement>>('text');
+  private readonly words = signal<PdfWords | null>(null);
+  protected readonly boxes = signal<readonly PdfMark[]>([]);
 
   private readonly sheet = viewChild.required<ElementRef<HTMLElement>>('sheet');
   protected readonly links = signal<readonly PdfLink[]>([]);
@@ -105,6 +146,94 @@ export class GogPdfViewerPageComponent {
         stop.abort();
       });
     });
+
+    // The text is laid out once: its sizes follow the zoom by themselves, and a selection survives it.
+    effect((onCleanup) => {
+      const engine = this.engine();
+      const document = this.document();
+      const number = this.number();
+      const layer = this.text().nativeElement;
+      if (!this.near()) return;
+      const stop = new AbortController();
+      untracked(() => void this.write(engine, document, number, layer, stop.signal));
+      onCleanup(() => {
+        stop.abort();
+        this.words.set(null);
+        // What is selected can be copied from pages that are far away by now.
+        if (!layer.ownerDocument.getSelection()?.containsNode(layer, true)) layer.replaceChildren();
+      });
+    });
+
+    effect(() => {
+      const words = this.words();
+      const matches = this.matches();
+      const current = this.current();
+      untracked(() => this.mark(words, matches, current?.match ?? null));
+    });
+  }
+
+  private async write(
+    engine: PdfEngine,
+    document: PdfDocument,
+    number: number,
+    layer: HTMLElement,
+    stopped: AbortSignal,
+  ): Promise<void> {
+    try {
+      const page = await document.getPage(number);
+      const content = await page.getTextContent();
+      if (stopped.aborted) return;
+      layer.replaceChildren();
+      const words = new engine.TextLayer({
+        textContentSource: content,
+        container: layer,
+        viewport: page.getViewport({ scale: this.pixels() }),
+      });
+      await words.render();
+      hideMeasures(layer.ownerDocument);
+      if (stopped.aborted) return;
+      if (content.lang) layer.lang = content.lang;
+      const end = layer.ownerDocument.createElement('div');
+      end.className = END;
+      layer.append(end);
+      this.words.set({ text: textOf(content), spans: words.textDivs });
+    } catch (error) {
+      if (!stopped.aborted) console.error(`[gog-pdf-viewer] The text of page ${number}.`, error);
+    }
+  }
+
+  private mark(
+    words: PdfWords | null,
+    matches: readonly PdfMatch[],
+    current: PdfMatch | null,
+  ): void {
+    const page = this.host.getBoundingClientRect();
+    if (!words || matches.length === 0 || page.width === 0) {
+      this.boxes.set([]);
+      return;
+    }
+    const range = this.host.ownerDocument.createRange();
+    const boxes: PdfMark[] = [];
+    let reached: DOMRect | null = null;
+    for (const match of matches) {
+      for (const { item, from, to } of piecesOf(words.text, match)) {
+        const node = words.spans[item]?.firstChild;
+        if (!node) continue;
+        range.setStart(node, from);
+        range.setEnd(node, to);
+        const rect = range.getBoundingClientRect();
+        if (match === current) reached ??= rect;
+        boxes.push({
+          current: match === current,
+          left: ((rect.left - page.left) / page.width) * 100,
+          top: ((rect.top - page.top) / page.height) * 100,
+          width: (rect.width / page.width) * 100,
+          height: (rect.height / page.height) * 100,
+        });
+      }
+    }
+    this.boxes.set(boxes);
+    if (reached) this.reached.emit(reached);
   }
 
   private async draw(
@@ -147,6 +276,15 @@ export class GogPdfViewerPageComponent {
     release(sheet);
     sheet.replaceChildren();
     this.links.set([]);
+  }
+}
+
+/** The engine measures letters on canvases it leaves in the body, and its own stylesheet, not loaded here, hides them. */
+function hideMeasures(document: Document): void {
+  for (const canvas of Array.from(
+    document.querySelectorAll<HTMLElement>('body > .hiddenCanvasElement'),
+  )) {
+    canvas.style.display = 'none';
   }
 }
 

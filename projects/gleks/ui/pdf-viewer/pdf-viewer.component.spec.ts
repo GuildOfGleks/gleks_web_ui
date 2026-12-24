@@ -44,6 +44,8 @@ function fakeEngine({
       width: (number === 3 ? 842 : 595) * scale,
       height: (number === 3 ? 595 : 842) * scale,
     }),
+    getTextContent: () =>
+      Promise.resolve({ items: [{ str: `Page ${number}: the rent`, hasEOL: true }], lang: 'en' }),
   });
   const document = {
     numPages: pages,
@@ -52,8 +54,27 @@ function fakeEngine({
     getDestination: () => Promise.resolve([3]),
     getPageIndex: () => Promise.resolve(2),
   };
+  class TextLayer {
+    readonly textDivs: HTMLElement[] = [];
+    constructor(
+      private readonly given: {
+        textContentSource: { items: { str: string }[] };
+        container: HTMLElement;
+      },
+    ) {}
+    render(): Promise<void> {
+      for (const { str } of this.given.textContentSource.items) {
+        const span = globalThis.document.createElement('span');
+        span.textContent = str;
+        this.textDivs.push(span);
+        this.given.container.append(span);
+      }
+      return Promise.resolve();
+    }
+  }
   const engine = {
     version,
+    TextLayer,
     GlobalWorkerOptions: { workerSrc: '' },
     getDocument: (options: Record<string, unknown>) => {
       asked.push(options);
@@ -172,6 +193,46 @@ describe('GogPdfViewerComponent', () => {
     expect(root.textContent).toContain('This password is not right');
     await type('open');
     expect(host.loaded).toEqual([5]);
+  });
+
+  it('has the text of the pages near the window, in the language of the file', async () => {
+    const { root } = await render();
+    const text = root.querySelector<HTMLElement>('.gog-pdf-viewer-page__text')!;
+    expect(text.textContent).toBe('Page 1: the rent');
+    expect(text.lang).toBe('en');
+  });
+
+  it('searches from its own row, by the button or Ctrl+F, and says how it went', async () => {
+    const { root, settle, button } = await render();
+    const press = new KeyboardEvent('keydown', { code: 'KeyF', ctrlKey: true, cancelable: true });
+    root.querySelector('gog-pdf-viewer')!.dispatchEvent(press);
+    await settle();
+    expect(press.defaultPrevented).toBe(true);
+
+    const field = root.querySelector<HTMLInputElement>('[role="search"] input')!;
+    const search = async (text: string): Promise<string | undefined> => {
+      field.value = text;
+      field.dispatchEvent(new Event('input'));
+      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await settle();
+      return root.querySelector('[role="search"] [role="status"]')?.textContent?.trim();
+    };
+    expect(await search('RENT')).toBe('1 of 5');
+    expect(await search('RENT')).toBe('2 of 5');
+    expect(await search('deposit')).toBe('No matches');
+
+    button('Close the search').click();
+    await settle();
+    expect(root.querySelector('[role="search"]')).toBeNull();
+  });
+
+  it('leaves Ctrl+F to the browser when it has no tools', async () => {
+    const { host, root, settle } = await render();
+    host.hideTools.set(true);
+    await settle();
+    const press = new KeyboardEvent('keydown', { code: 'KeyF', ctrlKey: true, cancelable: true });
+    root.querySelector('gog-pdf-viewer')!.dispatchEvent(press);
+    expect(press.defaultPrevented).toBe(false);
   });
 
   it('says why a file was not opened', async () => {
