@@ -99,6 +99,13 @@ jobs:
       - name: Elevation check
         run: npm run check:elevation
 
+      # A preset that restyles one component names the ones that look the same beside it (21.23.2).
+      # Siblings are found by their default in theme.css, so a component added later is held to it.
+      # Before it: `material` and `primeng` had grey edges on the input and accent ones on the
+      # datepicker, the autocomplete and the radio.
+      - name: Preset siblings check
+        run: npm run check:preset-siblings
+
       # The perceptual half of the palette gate (21.12.0), the companion to `check:contrast`.
       # WCAG's ratio is a luminance formula: it cannot say whether a state step is visible, whether
       # a status colour has stopped being a colour, or whether two statuses are the same hue. Three

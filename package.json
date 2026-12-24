@@ -19,6 +19,7 @@
     "lint": "ng lint @gleks/ui && ng lint ui-showcase && ng lint gleks-ui-lab",
     "check:tokens": "node scripts/check-tokens.mjs && node scripts/generate-tokens.mjs --check",
     "check:elevation": "node scripts/check-elevation.mjs",
+    "check:preset-siblings": "node scripts/check-preset-siblings.mjs",
     "check:oklch": "node scripts/check-oklch.mjs",
     "check:chart-palette": "node scripts/check-chart-palette.mjs",
     "suggest:color": "node scripts/suggest-color.mjs",

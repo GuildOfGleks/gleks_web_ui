@@ -16,6 +16,10 @@ _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and 
   their own whatever `--gog-letter-spacing` said; it is a share of that token now. `light`, `dark` and `terminal` look as they did.
   Write "no spacing" in a theme of yours as `0px`; `normal` still works.
 - **`slate`, `one-dark` and `one-light` round the accordion, the toast and the slider's track**, which stayed square beside everything else.
+- **`material`, `primeng` and `primeng-dark` reach the controls they had missed.** The autocomplete, the datepicker, the radio, the input
+  group's text and the picklist have the grey edge of the input beside them instead of an accent one, a radio's label is as dark as a
+  checkbox's, and the slider's track is round. In `material` a split button is a pill, as a button is.
+- **A toast appears at once in `ledger`, `terminal` and `bevel`**, the presets that have no motion.
 
 ### Changed
 

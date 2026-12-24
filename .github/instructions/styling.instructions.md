@@ -114,6 +114,8 @@ Rules when touching tokens:
   `ledger.css` for what a theme with real character looks like once it uses this layer instead
   of the roughly ten per-component overrides each one used to need for casing and tracking
   alone (`docs/themes.md`, iteration 3's write-up has the exact count).
+- A preset that does name a component token names its siblings too: the edge of every control, the label of
+  every box, both buttons. `npm run check:preset-siblings` finds them by their default in `theme.css`.
 - Document any new app-level token in the README's theming table.
 - Do not hardcode brand colors when a token exists.
 

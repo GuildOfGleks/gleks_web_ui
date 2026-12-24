@@ -87,6 +87,7 @@
   --gog-button-font-family: var(--gog-font-body);
   --gog-button-font-weight: 500;
   --gog-button-radius: 20px;
+  --gog-split-button-radius: 20px;
 
   /* Field labels — on-surface-variant grey. */
   --gog-field-label-color: var(--gog-muted-text-color);
@@ -97,11 +98,22 @@
   --gog-select-field-border: #8c8692;
   --gog-multiselect-field-border: #8c8692;
   --gog-multiselect-checkbox-border: #8c8692;
+  --gog-autocomplete-border-color: #8c8692;
+  --gog-datepicker-border-color: #8c8692;
+  --gog-input-group-text-border-color: #8c8692;
+  --gog-picklist-border-color: #8c8692;
 
   /* Checkbox — small square radius. */
   --gog-checkbox-radius: 2px;
   --gog-checkbox-border-color: #8c8692;
   --gog-checkbox-label-color: var(--gog-text-color);
+
+  /* Radio — the checkbox's edge and label. */
+  --gog-radio-border-color: #8c8692;
+  --gog-radio-label-color: var(--gog-text-color);
+
+  /* Slider — a rounded track. */
+  --gog-slider-track-radius: 999px;
 
   /* Accordion — rounded panel, surface header. */
   --gog-accordion-font-family: var(--gog-font-body);

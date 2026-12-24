@@ -110,10 +110,21 @@
   --gog-select-field-border: #71717a;
   --gog-multiselect-field-border: #71717a;
   --gog-multiselect-checkbox-border: #71717a;
+  --gog-autocomplete-border-color: #71717a;
+  --gog-datepicker-border-color: #71717a;
+  --gog-input-group-text-border-color: #71717a;
+  --gog-picklist-border-color: #71717a;
 
   /* Checkbox */
   --gog-checkbox-border-color: #71717a;
   --gog-checkbox-label-color: var(--gog-text-color);
+
+  /* Radio — the checkbox's edge and label. */
+  --gog-radio-border-color: #71717a;
+  --gog-radio-label-color: var(--gog-text-color);
+
+  /* Slider — a rounded track. */
+  --gog-slider-track-radius: 999px;
 
   /* Accordion — surface header. */
   --gog-accordion-font-family: var(--gog-font-body);

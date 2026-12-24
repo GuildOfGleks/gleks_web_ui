@@ -83,4 +83,5 @@
   --gog-duration-fast: 0s;
   --gog-duration-base: 0s;
   --gog-duration-slow: 0s;
+  --gog-toast-transition-duration: 0s;
 }
