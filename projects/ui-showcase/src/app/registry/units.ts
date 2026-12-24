@@ -139,10 +139,19 @@ import {
   GogGanttTooltipDirective,
 } from '@guildofgleks/ui/gantt';
 import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
+import { GogPdfViewerComponent } from '@guildofgleks/ui/pdf-viewer';
 
 export type GogUnitGroup = 'actions' | 'form' | 'display' | 'layout' | 'overlay';
 export type GogEntryPoint =
-  'root' | 'table' | 'datepicker' | 'dialog' | 'drawer' | 'scheduler' | 'gantt' | 'chart';
+  | 'root'
+  | 'table'
+  | 'datepicker'
+  | 'dialog'
+  | 'drawer'
+  | 'scheduler'
+  | 'gantt'
+  | 'chart'
+  | 'pdf-viewer';
 
 export type GogPart =
   | { readonly kind: 'component'; readonly type: Type<unknown> }
@@ -365,6 +374,13 @@ export const UNITS: readonly GogUnit[] = [
     group: 'display',
     entry: 'chart',
     parts: [cmp(GogChartComponent), cmp(GogChartSeriesComponent)],
+  },
+  {
+    id: 'pdf-viewer',
+    name: 'PDF viewer',
+    group: 'display',
+    entry: 'pdf-viewer',
+    parts: [cmp(GogPdfViewerComponent)],
   },
   {
     id: 'gantt',

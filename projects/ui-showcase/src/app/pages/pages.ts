@@ -14,6 +14,7 @@ import { RATING_API } from './rating/rating.api';
 import { DRAWER_API } from './drawer/drawer.api';
 import { SCHEDULER_API } from './scheduler/scheduler.api';
 import { CHART_API } from './chart/chart.api';
+import { PDF_VIEWER_API } from './pdf-viewer/pdf-viewer.api';
 import { GANTT_API } from './gantt/gantt.api';
 import { EMPTY_STATE_API } from './empty-state/empty-state.api';
 import { BADGE_API } from './badge/badge.api';
@@ -217,6 +218,11 @@ export const PAGES: Readonly<Record<string, DocPageEntry>> = {
     load: () => import('./chart/chart-page').then((m) => m.ChartPage),
     api: CHART_API,
     tokens: ['Chart'],
+  },
+  'pdf-viewer': {
+    load: () => import('./pdf-viewer/pdf-viewer-page').then((m) => m.PdfViewerPage),
+    api: PDF_VIEWER_API,
+    tokens: ['PDF viewer'],
   },
   gantt: {
     load: () => import('./gantt/gantt-page').then((m) => m.GanttPage),

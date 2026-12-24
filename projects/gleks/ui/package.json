@@ -34,7 +34,13 @@
     "@angular/core": "^21.2.0 || ^22.0.0",
     "@angular/forms": "^21.2.0 || ^22.0.0",
     "@angular/platform-browser": "^21.2.0 || ^22.0.0",
+    "pdfjs-dist": "^4.10.38",
     "rxjs": "^6.5.3 || ^7.4.0"
+  },
+  "peerDependenciesMeta": {
+    "pdfjs-dist": {
+      "optional": true
+    }
   },
   "dependencies": {
     "tslib": "^2.3.0"

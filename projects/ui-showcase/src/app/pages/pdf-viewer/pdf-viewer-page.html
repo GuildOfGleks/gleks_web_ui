@@ -1,0 +1,65 @@
+<app-doc-page unit="pdf-viewer">
+  <app-doc-section
+    id="states"
+    title="States"
+    lead="Forty pages, the seventh on its side. The first page has two links: out of the document, and to page 30."
+  >
+    <gog-pdf-viewer
+      id="contract"
+      ariaLabel="Contract"
+      fileName="contract.pdf"
+      [src]="contract"
+      [(page)]="page"
+      [(zoom)]="zoom"
+      (gogLoad)="count.set($event)"
+    />
+    <p>
+      <code>page: {{ page() }}, zoom: {{ zoom() }}, gogLoad: {{ count() }}</code>
+    </p>
+    <div class="pdf-viewer-page__row">
+      <gog-button variant="secondary" (gogClick)="page.set(12)">Page 12</gog-button>
+      <gog-button variant="secondary" (gogClick)="zoom.set('page')">Whole page</gog-button>
+    </div>
+  </app-doc-section>
+
+  <app-doc-section
+    id="failures"
+    title="Waiting and failing"
+    lead="A protected file asks for its password: it is “open”. The others did not arrive, and are not a PDF."
+  >
+    <div class="pdf-viewer-page__grid">
+      <gog-pdf-viewer id="locked" ariaLabel="A protected file" [src]="locked" />
+      <gog-pdf-viewer
+        id="missing"
+        ariaLabel="A file that is gone"
+        src="no-such-file.pdf"
+        (gogError)="missing.set($event)"
+      />
+      <gog-pdf-viewer
+        id="broken"
+        ariaLabel="A file that is not a PDF"
+        [src]="broken"
+        (gogError)="failed.set($event)"
+      />
+      <gog-pdf-viewer id="empty" ariaLabel="No file" />
+    </div>
+    <p>
+      <code>gogError: {{ missing() }}, {{ failed() }}</code>
+    </p>
+  </app-doc-section>
+
+  <app-doc-section
+    id="preview"
+    title="A preview"
+    lead="hideTools leaves only the pages. The height is --gog-pdf-viewer-height."
+  >
+    <gog-pdf-viewer
+      id="preview-viewer"
+      class="pdf-viewer-page__preview"
+      ariaLabel="A preview"
+      hideTools
+      zoom="page"
+      [src]="contract"
+    />
+  </app-doc-section>
+</app-doc-page>

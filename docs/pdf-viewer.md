@@ -143,3 +143,18 @@ page, and it was the tab's.
 1. **Browsers**: as old a Chrome as a safe engine allows, so 4.10.38 now and the newest with Angular 22.
 2. **The first version** as above. Print, thumbnails and turning come after, turning first.
 3. **The entry in `angular.json`** is written by a schematic, `ng generate @guildofgleks/ui:pdf-viewer`, and the README has it for doing by hand.
+
+## Iteration 1, in progress (2026-12-24)
+
+On the branch `pdf-viewer`, not on `master`. Built: the entry point (12 kB gzipped), pages, scroll, `page`, `zoom`, the
+toolbar, links, the password, the failures, labels, tokens, the optional peer, a showcase page and specs.
+
+- **`gogError` has no `'password'`.** A protected file is not a failure: the viewer asks for the password and goes on.
+- **A viewer that is hidden measures nothing.** In a closed tab every page has no height, and it reported the last one.
+- **The root does not export it**, by the list in `scripts/library-sources.mjs`, beside `primeng-compat`.
+
+Seen in a browser: the dark theme, fit to width, the outside link, the inside link to page 30, a `javascript:` link
+dropped. **Not yet seen or done**: the light theme, RTL, 390 px, zoom and pinch, the password form, `gogError` for a missing
+file (the showcase's dev server answers any address with its own page, so it reads as broken there), a wrong worker path,
+SSR, scans and embedded fonts under a strict CSP, the showcase's own tests and production build, `AGENTS.md`, `README.md`,
+the changelog.

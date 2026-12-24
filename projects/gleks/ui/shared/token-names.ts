@@ -1437,6 +1437,31 @@ export type GogTokenName =
   | '--gog-panel-xsm-gap'
   | '--gog-panel-xsm-padding-x'
   | '--gog-panel-xsm-padding-y'
+  | '--gog-pdf-viewer-bg'
+  | '--gog-pdf-viewer-border-color'
+  | '--gog-pdf-viewer-border-width'
+  | '--gog-pdf-viewer-color'
+  | '--gog-pdf-viewer-focus-ring-offset'
+  | '--gog-pdf-viewer-focus-ring-width'
+  | '--gog-pdf-viewer-font-family'
+  | '--gog-pdf-viewer-font-size'
+  | '--gog-pdf-viewer-group-gap'
+  | '--gog-pdf-viewer-height'
+  | '--gog-pdf-viewer-line-height'
+  | '--gog-pdf-viewer-link-focus-color'
+  | '--gog-pdf-viewer-link-hover-bg'
+  | '--gog-pdf-viewer-link-press-bg'
+  | '--gog-pdf-viewer-message-gap'
+  | '--gog-pdf-viewer-message-max-width'
+  | '--gog-pdf-viewer-message-padding'
+  | '--gog-pdf-viewer-page-bg'
+  | '--gog-pdf-viewer-page-field-width'
+  | '--gog-pdf-viewer-page-gap'
+  | '--gog-pdf-viewer-page-shadow'
+  | '--gog-pdf-viewer-toolbar-bg'
+  | '--gog-pdf-viewer-toolbar-gap'
+  | '--gog-pdf-viewer-toolbar-padding'
+  | '--gog-pdf-viewer-zoom-width'
   | '--gog-picklist-bg'
   | '--gog-picklist-border-color'
   | '--gog-picklist-border-style'
@@ -4481,6 +4506,37 @@ export const GOG_TOKEN_GROUPS: readonly GogTokenGroup[] = [
       '--gog-scheduler-year-mark-height',
       '--gog-scheduler-year-mark-offset',
       '--gog-scheduler-year-month-min-width',
+    ],
+  },
+  {
+    section: 'PDF viewer',
+    layer: 'component',
+    tokens: [
+      '--gog-pdf-viewer-bg',
+      '--gog-pdf-viewer-border-color',
+      '--gog-pdf-viewer-border-width',
+      '--gog-pdf-viewer-color',
+      '--gog-pdf-viewer-focus-ring-offset',
+      '--gog-pdf-viewer-focus-ring-width',
+      '--gog-pdf-viewer-font-family',
+      '--gog-pdf-viewer-font-size',
+      '--gog-pdf-viewer-group-gap',
+      '--gog-pdf-viewer-height',
+      '--gog-pdf-viewer-line-height',
+      '--gog-pdf-viewer-link-focus-color',
+      '--gog-pdf-viewer-link-hover-bg',
+      '--gog-pdf-viewer-link-press-bg',
+      '--gog-pdf-viewer-message-gap',
+      '--gog-pdf-viewer-message-max-width',
+      '--gog-pdf-viewer-message-padding',
+      '--gog-pdf-viewer-page-bg',
+      '--gog-pdf-viewer-page-field-width',
+      '--gog-pdf-viewer-page-gap',
+      '--gog-pdf-viewer-page-shadow',
+      '--gog-pdf-viewer-toolbar-bg',
+      '--gog-pdf-viewer-toolbar-gap',
+      '--gog-pdf-viewer-toolbar-padding',
+      '--gog-pdf-viewer-zoom-width',
     ],
   },
   {

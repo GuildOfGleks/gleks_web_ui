@@ -1,0 +1,42 @@
+/* A picture of paper: white in every theme, and never mirrored. */
+:host {
+  position: relative;
+  display: block;
+  flex: none;
+  direction: ltr;
+  background-color: var(--gog-pdf-viewer-page-bg);
+  box-shadow: var(--gog-pdf-viewer-page-shadow);
+}
+
+.gog-pdf-viewer-page__sheet {
+  position: absolute;
+  inset: 0;
+}
+
+/* Made by script, so it has no attribute of this component's. */
+:host ::ng-deep .gog-pdf-viewer-page__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gog-pdf-viewer-page__link {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.gog-pdf-viewer-page__link:hover {
+  background-color: var(--gog-pdf-viewer-link-hover-bg);
+}
+
+.gog-pdf-viewer-page__link:active {
+  background-color: var(--gog-pdf-viewer-link-press-bg);
+}
+
+.gog-pdf-viewer-page__link:focus-visible {
+  outline: var(--gog-pdf-viewer-focus-ring-width) solid var(--gog-pdf-viewer-link-focus-color);
+  outline-offset: var(--gog-pdf-viewer-focus-ring-offset);
+}

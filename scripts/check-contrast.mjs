@@ -657,6 +657,14 @@ const WASH_PAIRS = [
     4.5,
   ]),
   ['chart zero line', '--gog-chart-zero-color', '--gog-chart-bg', ['--gog-chart-bg'], 3],
+  // What the PDF viewer says where the page would be.
+  [
+    'pdf viewer message',
+    '--gog-pdf-viewer-color',
+    '--gog-pdf-viewer-bg',
+    ['--gog-pdf-viewer-bg'],
+    4.5,
+  ],
   // A gantt's words over its rows and its shaded days, the lines that mean something, and today's date.
   ...[
     '--gog-gantt-color',
@@ -1407,6 +1415,7 @@ function collectVariantPairs(uiSrcDir, files) {
 const CONTROL_BOUNDARIES = [
   '.gog-carousel__arrow',
   '.gog-image-viewer__',
+  '.gog-pdf-viewer-page__',
   '.gog-video-player__button',
   // Text-entry and dropdown controls: the border is the affordance.
   '.gog-input__field',
@@ -1466,6 +1475,7 @@ const BOUNDARIES_NOT_IDENTIFYING = [
 const BOUNDARY_GROUNDS = new Map([
   // The viewer is dark in every theme.
   ['.gog-image-viewer__', ['--gog-image-viewer-bg']],
+  ['.gog-pdf-viewer-page__', ['--gog-pdf-viewer-page-bg']],
   // So is the player's bar, a shade over the video; white on it is 5.7:1 over a white picture.
   ['.gog-video-player__button', ['--gog-video-player-screen-bg']],
   ['.gog-select__filter-input', ['--gog-select-panel-bg']],

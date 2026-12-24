@@ -1,0 +1,85 @@
+/*
+ * Token layering (see styles/theme.css):
+ *   --gog-pdf-viewer-<name>          the actual values, in styles/theme.css.
+ *
+ * How large a page is comes from the template: its size on paper times the scale.
+ */
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: var(--gog-pdf-viewer-height);
+  border: var(--gog-pdf-viewer-border-width) solid var(--gog-pdf-viewer-border-color);
+  color: var(--gog-pdf-viewer-color);
+  background-color: var(--gog-pdf-viewer-bg);
+  font-family: var(--gog-pdf-viewer-font-family);
+  font-size: var(--gog-pdf-viewer-font-size);
+  line-height: var(--gog-pdf-viewer-line-height);
+  contain: layout style;
+}
+
+.gog-pdf-viewer__toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gog-pdf-viewer-toolbar-gap);
+  padding: var(--gog-pdf-viewer-toolbar-padding);
+  border-block-end: var(--gog-pdf-viewer-border-width) solid var(--gog-pdf-viewer-border-color);
+  background-color: var(--gog-pdf-viewer-toolbar-bg);
+}
+
+.gog-pdf-viewer__group {
+  display: flex;
+  align-items: center;
+  gap: var(--gog-pdf-viewer-group-gap);
+}
+
+.gog-pdf-viewer__page-field {
+  width: var(--gog-pdf-viewer-page-field-width);
+}
+
+.gog-pdf-viewer__zoom {
+  width: var(--gog-pdf-viewer-zoom-width);
+}
+
+.gog-pdf-viewer__count {
+  white-space: nowrap;
+}
+
+.gog-pdf-viewer__download {
+  margin-inline-start: auto;
+}
+
+.gog-pdf-viewer__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* As wide as its widest page, so that a page wider than the viewer is scrolled to from its start. */
+.gog-pdf-viewer__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gog-pdf-viewer-page-gap);
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  padding: var(--gog-pdf-viewer-page-gap);
+}
+
+.gog-pdf-viewer__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gog-pdf-viewer-message-gap);
+  box-sizing: border-box;
+  max-width: var(--gog-pdf-viewer-message-max-width);
+  margin-inline: auto;
+  padding: var(--gog-pdf-viewer-message-padding);
+}
+
+.gog-pdf-viewer__text {
+  margin: 0;
+  text-align: center;
+}

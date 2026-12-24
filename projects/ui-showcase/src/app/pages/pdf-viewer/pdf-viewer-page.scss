@@ -1,0 +1,19 @@
+.pdf-viewer-page__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gog-space-8);
+}
+
+.pdf-viewer-page__grid {
+  --gog-pdf-viewer-height: 24rem;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--gog-space-16);
+}
+
+.pdf-viewer-page__preview {
+  --gog-pdf-viewer-height: 20rem;
+
+  max-width: 24rem;
+}

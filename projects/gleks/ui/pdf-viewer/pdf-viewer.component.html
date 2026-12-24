@@ -1,0 +1,135 @@
+@if (!hideTools()) {
+  <div class="gog-pdf-viewer__toolbar">
+    <div class="gog-pdf-viewer__group">
+      <gog-button
+        variant="ghost"
+        size="sm"
+        [debounce]="0"
+        [ariaLabel]="labels.previousPage"
+        [disabled]="!ready() || page() <= 1"
+        (gogClick)="goTo(page() - 1)"
+      >
+        <gog-icon name="chevron-up" />
+      </gog-button>
+      <gog-numberfield
+        class="gog-pdf-viewer__page-field"
+        size="sm"
+        [ariaLabel]="labels.page"
+        [min]="1"
+        [max]="count() || 1"
+        [grouping]="false"
+        [disabled]="!ready()"
+        [(value)]="typedPage"
+        (keydown.enter)="commitPage()"
+        (focusout)="commitPage()"
+      />
+      <span class="gog-pdf-viewer__count">{{ ready() ? labels.count(count()) : '' }}</span>
+      <gog-button
+        variant="ghost"
+        size="sm"
+        [debounce]="0"
+        [ariaLabel]="labels.nextPage"
+        [disabled]="!ready() || page() >= count()"
+        (gogClick)="goTo(page() + 1)"
+      >
+        <gog-icon name="chevron-down" />
+      </gog-button>
+    </div>
+
+    <div class="gog-pdf-viewer__group">
+      <gog-button
+        variant="ghost"
+        size="sm"
+        [debounce]="0"
+        [ariaLabel]="labels.zoomOut"
+        [disabled]="!ready() || scale() <= steps[0]"
+        (gogClick)="step(-1)"
+      >
+        <gog-icon name="zoom-out" />
+      </gog-button>
+      <gog-select
+        class="gog-pdf-viewer__zoom"
+        size="sm"
+        [ariaLabel]="labels.zoom"
+        [options]="zoomOptions()"
+        [disabled]="!ready()"
+        [value]="zoom()"
+        (valueChange)="zoom.set($event)"
+      />
+      <gog-button
+        variant="ghost"
+        size="sm"
+        [debounce]="0"
+        [ariaLabel]="labels.zoomIn"
+        [disabled]="!ready() || scale() >= steps[steps.length - 1]"
+        (gogClick)="step(1)"
+      >
+        <gog-icon name="zoom-in" />
+      </gog-button>
+    </div>
+
+    <gog-button
+      class="gog-pdf-viewer__download"
+      variant="ghost"
+      size="sm"
+      [ariaLabel]="labels.download"
+      [disabled]="!ready()"
+      (gogClick)="download()"
+    >
+      <gog-icon name="download" />
+    </gog-button>
+  </div>
+}
+
+<gog-scroll
+  class="gog-pdf-viewer__scroll"
+  axis="both"
+  [ariaLabel]="name()"
+  [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+>
+  @switch (status()) {
+    @case ('ready') {
+      <div #pages class="gog-pdf-viewer__pages">
+        @for (size of sizes(); track $index) {
+          <gog-pdf-viewer-page
+            role="group"
+            [attr.aria-label]="labels.position($index + 1, count())"
+            [style.width.px]="size.width * pixels()"
+            [style.height.px]="size.height * pixels()"
+            [document]="opened()!"
+            [number]="$index + 1"
+            [scale]="scale()"
+            [near]="$index >= near()[0] && $index <= near()[1]"
+            (follow)="followTo($event)"
+          />
+        }
+      </div>
+    }
+    @case ('loading') {
+      <div class="gog-pdf-viewer__message">
+        <gog-spinner />
+        <p class="gog-pdf-viewer__text" role="status">{{ labels.loading }}</p>
+      </div>
+    }
+    @case ('password') {
+      <form class="gog-pdf-viewer__message" (submit)="$event.preventDefault(); unlock()">
+        <p class="gog-pdf-viewer__text">{{ labels.locked }}</p>
+        <gog-inputfield
+          type="password"
+          autocomplete="off"
+          [label]="labels.password"
+          [errorMessage]="wrongPassword() ? labels.wrongPassword : ''"
+          [(value)]="password"
+        />
+        <gog-button type="submit" [disabled]="!password()">{{ labels.open }}</gog-button>
+      </form>
+    }
+    @case ('error') {
+      <div class="gog-pdf-viewer__message">
+        <p class="gog-pdf-viewer__text" role="alert">
+          {{ failure() === 'network' ? labels.networkError : labels.error }}
+        </p>
+      </div>
+    }
+  }
+</gog-scroll>

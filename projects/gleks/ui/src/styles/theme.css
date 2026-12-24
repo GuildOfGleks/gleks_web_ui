@@ -2507,6 +2507,35 @@
   --gog-scheduler-year-mark-offset: var(--gog-space-4);
   --gog-scheduler-year-mark-height: calc(var(--gog-control-border-width) * 2);
 
+  /* ── PDF viewer ────────────────────────────────────────────────────────────
+     The ground and the toolbar follow the theme. The page is a picture of paper, so it stays white, and what is
+     drawn over it is coloured for white in every theme. */
+  --gog-pdf-viewer-height: calc(var(--gog-space-48) * 12);
+  --gog-pdf-viewer-bg: var(--gog-hover-color);
+  --gog-pdf-viewer-color: var(--gog-text-color);
+  --gog-pdf-viewer-border-color: var(--gog-border-color);
+  --gog-pdf-viewer-border-width: var(--gog-border-width);
+  --gog-pdf-viewer-font-family: var(--gog-font-body);
+  --gog-pdf-viewer-font-size: var(--gog-text-sm);
+  --gog-pdf-viewer-line-height: var(--gog-line-height-normal);
+  --gog-pdf-viewer-toolbar-bg: var(--gog-surface-color);
+  --gog-pdf-viewer-toolbar-gap: var(--gog-space-16);
+  --gog-pdf-viewer-toolbar-padding: var(--gog-space-8);
+  --gog-pdf-viewer-group-gap: var(--gog-space-4);
+  --gog-pdf-viewer-page-field-width: 9ch;
+  --gog-pdf-viewer-zoom-width: 20ch;
+  --gog-pdf-viewer-page-gap: var(--gog-space-16);
+  --gog-pdf-viewer-page-bg: #ffffff;
+  --gog-pdf-viewer-page-shadow: var(--gog-elevation-1);
+  --gog-pdf-viewer-link-hover-bg: rgba(29, 78, 216, 0.12);
+  --gog-pdf-viewer-link-press-bg: rgba(29, 78, 216, 0.24);
+  --gog-pdf-viewer-link-focus-color: #1d4ed8;
+  --gog-pdf-viewer-focus-ring-width: var(--gog-focus-ring-width);
+  --gog-pdf-viewer-focus-ring-offset: var(--gog-focus-ring-offset);
+  --gog-pdf-viewer-message-gap: var(--gog-space-16);
+  --gog-pdf-viewer-message-padding: var(--gog-space-16) var(--gog-space-32);
+  --gog-pdf-viewer-message-max-width: 48ch;
+
   /* ── Gantt ─────────────────────────────────────────────────────────────────
      A surface, like the scheduler. How wide a day is belongs to the scale, not to the size. */
   --gog-gantt-bg: var(--gog-surface-color);

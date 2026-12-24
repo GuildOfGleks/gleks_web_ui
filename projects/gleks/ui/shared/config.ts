@@ -481,6 +481,30 @@ export interface GogGlobalConfig {
     notSpecified?: string;
     /** `gog-chart` with no values to draw. Default `'No data'`. */
     chartEmpty?: string;
+    /**
+     * `gog-pdf-viewer`: its name when it has no `ariaLabel`, its toolbar and its messages. The page buttons are
+     * `previousPage` and `nextPage`, and the zoom ones `zoomIn` and `zoomOut`. Defaults: `'PDF document'`, `'Page'`,
+     * `"of 12"`, `"Page 3 of 12"`, `'Zoom'`, `'Fit width'`, `'Whole page'`, `'Download'`, `'Loading the document'`,
+     * `'This document is protected with a password.'`, `'Password'`, `'This password is not right'`, `'Open'`,
+     * `'The document could not be loaded.'` (it did not arrive), `'The document could not be opened.'`, and `'Go to a
+     * place in the document'` for a link inside it.
+     */
+    pdfViewer?: string;
+    pdfPage?: string;
+    pdfPageCount?: (count: number) => string;
+    pdfPagePosition?: (page: number, count: number) => string;
+    pdfZoom?: string;
+    pdfFitWidth?: string;
+    pdfFitPage?: string;
+    pdfDownload?: string;
+    pdfLoading?: string;
+    pdfLocked?: string;
+    pdfPassword?: string;
+    pdfWrongPassword?: string;
+    pdfOpen?: string;
+    pdfNetworkError?: string;
+    pdfError?: string;
+    pdfLink?: string;
     /** `gog-tree`'s search box, given the tree's `ariaLabel`. Default `"Search: Departments"`. */
     treeSearch?: (tree: string) => string;
     /** `gog-datepicker`'s button that opens the calendar panel. */
