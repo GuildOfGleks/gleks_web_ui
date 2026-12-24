@@ -3021,9 +3021,14 @@ away. A screen reader gets a table with the same values.
 **Import from `@guildofgleks/ui/pdf-viewer`** (since 21.24.0): `GogPdfViewerComponent`, `provideGogPdfViewer`, and the types
 `GogPdfSource`, `GogPdfZoom`, `GogPdfError`, `GogPdfViewerConfig`. The root does not export it.
 
-A PDF on the page, with our own toolbar. It stands on `pdfjs-dist`, which **the app installs** (`npm install pdfjs-dist@4.10.38`; another
-major is refused, and newer ones up to 6.2.107 let a prepared file run a script) and whose files the app serves. In the `assets` of
-`angular.json`:
+A PDF on the page, with our own toolbar. It stands on `pdfjs-dist`, which the app installs and whose files the app serves. **One command does both**:
+
+```bash
+ng generate @guildofgleks/ui:pdf-viewer
+```
+
+It takes `--project`, and changes nothing the second time. By hand: `npm install pdfjs-dist@^4.10.38` (another major is refused, and newer ones up to
+6.2.107 let a prepared file run a script), and in the `assets` of `angular.json`:
 
 ```json
 { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "pdfjs" },

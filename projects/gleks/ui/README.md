@@ -45,6 +45,13 @@ yarn add @guildofgleks/ui
 ng add @guildofgleks/ui
 ```
 
+Showing PDF files with `gog-pdf-viewer` needs an engine, `pdfjs-dist`, that no other component does. One command installs it
+and adds its files to the `assets` in `angular.json` (since 21.24.0; the lines to write by hand are in `AGENTS.md`):
+
+```bash
+ng generate @guildofgleks/ui:pdf-viewer
+```
+
 Steps 2 and 3 are yours either way: a schematic can't know where in your app you want components
 or dialog and toast hosts.
 
@@ -70,7 +77,7 @@ import { GogButtonComponent } from '@guildofgleks/ui';
 import { GogSelectComponent } from '@guildofgleks/ui/select';
 // Both paths work: every component also has its own entry point ('@guildofgleks/ui/select'), and
 // the root only re-exports them, so a component used behind a lazy route ships with that route
-// either way (since 21.20.0). Seven are on their own entry point only, not the root:
+// either way (since 21.20.0). Eight are on their own entry point only, not the root:
 // '@guildofgleks/ui/table', '/datepicker', '/dialog', '/drawer', '/scheduler', '/gantt', '/chart' and '/pdf-viewer'.
 
 @Component({

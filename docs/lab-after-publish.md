@@ -29,6 +29,13 @@ delete the section too.
   way to set another. Look at the site's own headings and code in those four.
 - `npm run generate:theme-starter`: the letter spacing of four components is derived now.
 
+## 21.24.0
+
+- **A PDF viewer page**: the command, the three `assets` lines, a live demo with a file of the site's own. The site needs `pdfjs-dist` and the assets too, and its
+  server has to send `.mjs` as `text/javascript`: look at the deployed worker, not only at the local one.
+- On it: `src` from an `HttpClient` `Blob`, the password, `gogError`, `find()`, Ctrl+F, the CSP line for JPEG 2000, and what it does not do (printing, thumbnails).
+- The lists of entry points outside the root (Installation, the FAQ, the comparison page's counts), the token reference, the labels in Global Config, the sitemap.
+
 ---
 
 ## Checking your work

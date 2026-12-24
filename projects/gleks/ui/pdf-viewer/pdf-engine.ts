@@ -98,9 +98,7 @@ export function explainEngineError(error: unknown, assetsUrl: string): void {
   if (!isDevMode()) return;
   console.error(
     `[gog-pdf-viewer] The PDF engine did not start: ${error instanceof Error ? error.message : String(error)}\n` +
-      `Its files have to be served from ${assetsUrl}, and .mjs as text/javascript. In the "assets" of angular.json:\n` +
-      `  { "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "pdfjs" },\n` +
-      `  { "glob": "**/*", "input": "node_modules/pdfjs-dist/cmaps", "output": "pdfjs/cmaps" },\n` +
-      `  { "glob": "**/*", "input": "node_modules/pdfjs-dist/standard_fonts", "output": "pdfjs/standard_fonts" }`,
+      `Its files have to be served from ${assetsUrl}, and .mjs as text/javascript.\n` +
+      'To add them to angular.json: ng generate @guildofgleks/ui:pdf-viewer',
   );
 }

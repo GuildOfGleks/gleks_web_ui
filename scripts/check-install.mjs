@@ -234,6 +234,24 @@ const SMOKE = {
       await page.waitForSelector('.gog-chart__tooltip', { timeout: 5000 });
     },
   },
+  // The engine is the app's own dependency, and its worker a file the app serves: both come from the
+  // package's `pdf-viewer` schematic, run on the app before the build.
+  [`${PACKAGE}/pdf-viewer`]: {
+    imports: { [`${PACKAGE}/pdf-viewer`]: ['GogPdfViewerComponent'] },
+    components: ['GogPdfViewerComponent'],
+    fields: `protected readonly file = new TextEncoder().encode(${JSON.stringify(smokePdf())});`,
+    template: `<gog-pdf-viewer ariaLabel="Check document" [src]="file" />`,
+    expectHtml: ['Check document', 'gog-pdf-viewer__toolbar'],
+    minLazyBytes: 2048,
+    notInitial: ['Setting up fake worker failed'],
+    async interact(page) {
+      await page.waitForSelector('.gog-pdf-viewer-page__canvas', { timeout: 10000 });
+      await page.click('.gog-pdf-viewer__count');
+      await page.click('[aria-label="Search the document"]');
+      await page.type('[role="search"] input', 'RENT');
+      await page.waitForSelector('.gog-pdf-viewer-page__match--current', { timeout: 5000 });
+    },
+  },
   // A built-in no library component renders comes from `/shared/glyphs`, loaded by `gog-icon` with a
   // dynamic import (docs/icon-entry-point.md). The page imports only `/icon`: the glyph must still
   // be in the prerendered HTML (the server waits for the chunk), survive hydration with no console
@@ -276,6 +294,28 @@ const SMOKE = {
     },
   },
 };
+
+/** One page with the text "Check rent". */
+function smokePdf() {
+  const text = 'BT /F1 24 Tf 40 100 Td (Check rent) Tj ET';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Count 1 /Kids [5 0 R] >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    `<< /Length ${text.length} >>\nstream\n${text}\nendstream`,
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources << /Font << /F1 3 0 R >> >> >>',
+  ];
+  let file = '%PDF-1.7\n';
+  const starts = objects.map((body, i) => {
+    const start = file.length;
+    file += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    return `${String(start).padStart(10, '0')} 00000 n \n`;
+  });
+  const table = file.length;
+  const size = objects.length + 1;
+  file += `xref\n0 ${size}\n0000000000 65535 f \n${starts.join('')}`;
+  return `${file}trailer << /Size ${size} /Root 1 0 R >>\nstartxref\n${table}\n%%EOF`;
+}
 
 const problems = [];
 const notes = [];
@@ -760,6 +800,19 @@ async function main() {
       problems.push(
         `[ng-add] the schematic did not add the baseline stylesheet to angular.json (styles: ${JSON.stringify(styles)})`,
       );
+    }
+
+    step("Running the package's pdf-viewer schematic, which installs the engine");
+    run('npx', ['ng', 'generate', `${PACKAGE}:pdf-viewer`], { cwd: appDir, timeoutMs: 300_000 });
+    const withEngine = JSON.parse(readFileSync(path.join(appDir, 'angular.json'), 'utf8'));
+    const assets = withEngine.projects[APP].architect.build.options.assets ?? [];
+    if (!assets.some((asset) => asset.glob === 'pdf.worker.min.mjs')) {
+      problems.push(
+        `[pdf-viewer] the schematic did not add the worker to angular.json (assets: ${JSON.stringify(assets)})`,
+      );
+    }
+    if (!existsSync(path.join(appDir, 'node_modules/pdfjs-dist/package.json'))) {
+      problems.push('[pdf-viewer] the schematic did not install pdfjs-dist');
     }
 
     const pages = writeApp(appDir, covered);

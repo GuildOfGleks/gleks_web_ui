@@ -10,6 +10,11 @@
       "description": "Rewrites PrimeNG components in your templates as @guildofgleks/ui ones, and reports what is left.",
       "factory": "./migrate-primeng/index.cjs#migratePrimeng",
       "schema": "./migrate-primeng/schema.json"
+    },
+    "pdf-viewer": {
+      "description": "Installs pdfjs-dist, the engine of gog-pdf-viewer, and adds its files to your project's assets.",
+      "factory": "./pdf-viewer/index.cjs#pdfViewer",
+      "schema": "./pdf-viewer/schema.json"
     }
   }
 }

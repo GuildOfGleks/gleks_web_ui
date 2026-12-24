@@ -106,7 +106,7 @@ To be written down for the reader: a server must send `.mjs` as JavaScript, or t
 | 0   | A trial, thrown away: the engine and its worker in a clean CLI app with SSR, from a packed tarball; the CSP; a 300-page file, time and memory | ✅     |
 | 1   | Pages, scroll, `page`, `zoom`, loading and errors, links, the password, the toolbar, SSR, RTL, a phone                                        | ✅     |
 | 2   | Text: selecting, search, what a screen reader gets                                                                                            | ✅     |
-| 3   | The `ng generate` step for `angular.json`; README, AGENTS, showcase; `check:install` with a page for it                                       | —      |
+| 3   | The `ng generate` step for `angular.json`; README, AGENTS, showcase; `check:install` with a page for it                                       | ✅     |
 
 Iteration 0 can change this plan, and what it finds is written here before iteration 1. If the engine cannot be bundled by the CLI without a trick, the
 question goes back to the owner.
@@ -177,3 +177,20 @@ has to follow if the number becomes another one.
 Our part is 12 kB minified and gzipped. Seen in a browser: pages turned by 90, 180 and 270 degrees, a match over two lines, selecting with a mouse and
 through a zoom, all of it under the strict CSP. **Not tried**: a screen reader, Safari, Firefox, selecting on a phone.
 **Known limit**: a word hyphenated over two lines is not found whole.
+
+## Iteration 3, as it finished (2026-12-24)
+
+- **`ng generate @guildofgleks/ui:pdf-viewer`** adds `pdfjs-dist` to `package.json` and three entries to `assets`, for every application or for `--project`. A second run changes
+  nothing. An engine of another version is left alone, with a warning: it may be there for something else.
+- Its spec holds the version it installs to the one in the library's `peerDependencies`. With Angular 22 both move together, and so does `SUPPORTED` in `pdf-engine.ts`.
+- **`check:install` passed** against 21.23.1: 9 files more and none fewer; a page with the viewer in a clean SSR app, set up by that command alone, draws a file and finds a word in it.
+  The page loads 41 kB on demand, the controls of its toolbar included, and the engine is not in the first load.
+
+### Before the merge
+
+The changelog entry, under a minor (AGENTS.md, README.md and `lab-after-publish.md` say 21.24.0), and the entry points in `CLAUDE.md`:
+
+> - **`gog-pdf-viewer`**, from `@guildofgleks/ui/pdf-viewer`: a PDF on the page, with paging, zoom, text that can be selected, search, links, a password and a download. It needs
+>   `pdfjs-dist`, which `ng generate @guildofgleks/ui:pdf-viewer` installs and sets up. An app that does not use it installs nothing.
+
+Then the owner's next wish from the plan: turning, then printing and thumbnails.
