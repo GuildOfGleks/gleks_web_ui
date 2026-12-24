@@ -96,7 +96,7 @@
   --gog-focus-ring-width: 2px;
   --gog-focus-ring-offset: 2px;
   --gog-text-transform: none;
-  --gog-letter-spacing: normal;
+  --gog-letter-spacing: 0px;
 
   /* Button — medium weight, body font. */
   --gog-button-font-family: var(--gog-font-body);

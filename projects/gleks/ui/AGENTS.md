@@ -5,7 +5,7 @@ an app that **consumes** the published `@guildofgleks/ui` npm package. It is not
 authoring the library — if you are working inside the `gleks_web_ui` monorepo itself, read
 `.github/instructions/*.md` instead.
 
-Everything below reflects the library's actual source as of **`21.23.1`** — the version of the
+Everything below reflects the library's actual source as of **`21.23.2`** — the version of the
 package this file shipped in; `CHANGELOG.md` says what each version added. 21.7.0 removed the three
 abbreviated token prefixes and 21.5.0 removed a batch of deprecated API — see **Removed in 21.7.0**
 and **Removed in 21.5.0** near the end of this file, which exist so code written against an older
@@ -46,7 +46,7 @@ defaults.
   component's folder: `/button`, `/select`, `/toast`, `/avatar` (with `gog-avatar-group`), `/tabs`
   (with `gog-tab`), and so on. App-wide pieces have theirs: `/config` (`provideGogConfig`,
   `GOG_CONFIG`, `GogSize` and the other shared types), `/icon` (also `provideGogIcons` and the icon
-  registry), `/icons` (`ICON_DEFS`, every built-in glyph — loaded lazily by `gog-icon`, see
+  registry), `/icons` (`ICON_DEFS`, every built-in glyph, see
   [`gog-icon`](#gog-icon)), `/toast` (also `ToastService`), `/theme` (`ThemeService`), `/date` (the date helpers),
   `/dropdown` (the dropdown base classes), `/tokens` (`GOG_TOKEN_GROUPS`), `/ripple`, `/mask`
   (`gogMask` and `formatMask`). **The root
@@ -57,8 +57,8 @@ defaults.
   already were. The unprefixed names that came before (`ButtonComponent`, `TableComponent`, …)
   still import and still work — each is the same class under a second name — but are `@deprecated`
   and go in 22.0.0. Write the `Gog` names in new code; `GOG_DEPRECATIONS` lists all 46 old ones.
-- `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/tree`, `/shared/virtual` also
-  resolve — they are the package's internal entry points, shared so that `GOG_CONFIG` exists once.
+- `@guildofgleks/ui/shared` and `/shared/date`, `/shared/dropdown`, `/shared/glyphs`, `/shared/tree`,
+  `/shared/virtual` also resolve — they are the package's internal entry points, shared so that `GOG_CONFIG` exists once.
   They are not an API to build an app on.
 - SSR-safe: anything touching `window`/`document` is guarded with `isPlatformBrowser`/
   `afterNextRender`.
@@ -359,7 +359,10 @@ Full model is in `README.md`'s Theming section; short version:
   disagree with a field's); see their own file headers.
 
 - **A preset never makes a network request.** Each sets a font _stack_ resolving to a real system
-  face. Where a webfont is worth offering, it is a separate opt-in file — `terminal.fonts.css`
+  face — since 21.23.2 `slate` (Avenir, Trebuchet), `one-dark`/`one-light` (monospace headings, tabs,
+  buttons and labels over a system body) and `ledger` (a DIN over Arial) too. To use another, set
+  `--gog-font-heading`, `--gog-font-body` and `--gog-font-mono` on the same `[data-theme]` after the
+  preset. Where a webfont is worth offering, it is a separate opt-in file — `terminal.fonts.css`
   (IBM Plex Mono), `parchment.fonts.css` (EB Garamond) — imported **after** the preset, since it
   re-points the same tokens and later wins. Do not add an `@import url(…)` to a preset itself; put
   it in a companion file, or the import becomes a download nobody asked for.
@@ -1894,7 +1897,7 @@ gallery). Do not hand-copy the names into an array — that is what goes stale.
 
 **Most glyphs load on first use** (since 21.21.0). The 39 that library components draw themselves
 — chevrons, `close`, `check`, the statuses, the sort arrows, the password eye — ship with every
-component. The other 103 live in `@guildofgleks/ui/icons`, which `gog-icon` imports the first time
+component. The other 103 are in a chunk of their own, which `gog-icon` loads the first time
 it is asked for one of them, so an app that never names one never downloads them (about 5.5 kB
 over the wire). What that means in practice:
 

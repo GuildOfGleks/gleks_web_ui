@@ -19,6 +19,18 @@ delete the section too.
 
 ---
 
+## 21.23.2
+
+- **The icon gallery example stops importing `ICON_DEFS`** (`examples/icon/icon-gallery/example.ts`), or the catalogue stays in the site's
+  first load: take the names from a list typed as `GogBuiltinIconName[]`. Then measure the initial bundle again; it was 763 kB, 39 of
+  them the catalogue.
+- **`icon-doc-page`**: `gog-icon` loads its own copy of the glyphs, not `@guildofgleks/ui/icons`. That entry point is only for `ICON_DEFS`.
+- **`public/docs/theming.md`, _No preset downloads a font_**: `slate`, `one-dark`, `one-light` and `ledger` have a face of their own, and the
+  way to set another. Look at the site's own headings and code in those four.
+- `npm run generate:theme-starter`: the letter spacing of four components is derived now.
+
+---
+
 ## Checking your work
 
 `npm run check:app-contrast` — WCAG AA for both apps' **own** chrome, in all 12 themes. The lab

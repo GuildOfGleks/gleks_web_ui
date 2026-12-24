@@ -77,5 +77,5 @@
   --gog-density: 1.1;
   --gog-control-border-width: 1px;
   --gog-text-transform: none;
-  --gog-letter-spacing: normal;
+  --gog-letter-spacing: 0px;
 }

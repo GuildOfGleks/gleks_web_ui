@@ -5,6 +5,24 @@ All notable changes to `@guildofgleks/ui` are documented here. Format follows
 semantic versioning**: a patch fixes, a minor adds, and only a major breaks — see the README's
 _Versioning_ section. Before 21.16.0 a minor could carry a breaking change, and its entry said so.
 
+## [21.23.2] - planned
+
+### Fixed
+
+- **An app that draws an icon no longer downloads the whole catalogue on its first page.** Since 21.21.0 the glyphs no component draws
+  by itself were to load on first use; in fact every chunk with a `gog-icon` in it imported them, 39 kB before compression. Nothing to
+  change in your code. An app that imports `ICON_DEFS` itself still loads all of it, as before.
+- **A theme's letter spacing reaches every component.** The accordion, the tabs, the button toggle and the table's total had a spacing of
+  their own whatever `--gog-letter-spacing` said; it is a share of that token now. `light`, `dark` and `terminal` look as they did.
+  Write "no spacing" in a theme of yours as `0px`; `normal` still works.
+- **`slate`, `one-dark` and `one-light` round the accordion, the toast and the slider's track**, which stayed square beside everything else.
+
+### Changed
+
+- **Four presets have a face of their own instead of the system's**: `slate` Avenir or Trebuchet, `one-dark` and `one-light` the editor's
+  monospace for titles, tabs, buttons and labels, `ledger` a DIN over Arial. All are fonts the reader's system has; nothing is downloaded. To
+  have your own, set `--gog-font-heading`, `--gog-font-body` and `--gog-font-mono` on the same `[data-theme]` after the preset.
+
 ## [21.23.1] - 23.12.2026
 
 ### Fixed

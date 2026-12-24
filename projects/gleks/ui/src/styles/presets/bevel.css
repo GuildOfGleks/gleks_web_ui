@@ -86,7 +86,7 @@
   --gog-button-primary-border: #8a8ab0;
 
   --gog-text-transform: none;
-  --gog-letter-spacing: normal;
+  --gog-letter-spacing: 0px;
   --gog-duration-fast: 0s;
   --gog-duration-base: 0s;
   --gog-duration-slow: 0s;

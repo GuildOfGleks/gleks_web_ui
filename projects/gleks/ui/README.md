@@ -290,7 +290,7 @@ are a whole visual identity**, not a recolour:
   --gog-density: 0.85; /* one number = every padding and gap at once */
   --gog-control-border-width: 1px;
   --gog-text-transform: none;
-  --gog-letter-spacing: normal;
+  --gog-letter-spacing: 0px;
 }
 ```
 
@@ -313,8 +313,9 @@ and activated by `data-theme="<name>"`. All ten set palette **and** character:
 | `bevel`                 | the early-web desktop — raised buttons, sunken fields, grey and navy    |
 | `parchment`             | ink on laid paper — old-style serif, oxblood accent, roomy              |
 
-**No preset downloads a font.** Each sets a stack that resolves to a real system face — the
-platform's own monospace for `terminal`, Tahoma/Verdana for `bevel`, Iowan Old Style/Palatino for
+**No preset downloads a font.** Each sets a stack that resolves to a real system face — Avenir or
+Trebuchet for `slate`, monospace headings and buttons for `one-dark`/`one-light`, a DIN for `ledger`,
+the platform's own monospace for `terminal`, Tahoma/Verdana for `bevel`, Iowan Old Style/Palatino for
 `parchment` — so importing a preset never adds a network request. Where a webfont makes a visible
 difference, it lives in a separate opt-in file you import _after_ the preset:
 
@@ -329,12 +330,21 @@ through `ThemeService` — the OS setting with
 class with a `setTheme(dark ? 'primeng-dark' : 'primeng')` beside the line that toggles it. The
 preset's header has both.
 
+To use a font of your own, set it after the preset, on the same attribute:
+
+```css
+[data-theme='slate'] {
+  --gog-font-heading: 'Nunito', sans-serif;
+  --gog-font-body: 'Nunito', sans-serif;
+}
+```
+
 `terminal.fonts.css` (IBM Plex Mono) is the other one. `material` and `primeng` additionally set
 a few things the character layer has no vocabulary for (a pill button, a table's header font), and
 `bevel` sets one (a button's bevel must disagree with a field's). `AGENTS.md` has the per-preset
 detail and the full token list.
 
-Fonts are left alone on purpose (system stacks, no webfont download). Add
+`light` and `dark` use the system font on purpose (no webfont download). Add
 `@guildofgleks/ui/styles/fonts.css` for the showcase's typography.
 
 ### Making it fluid — one `clamp()`, not thirty
@@ -452,8 +462,8 @@ drops the animation, never the information.** A chevron still turns to show a pa
 toggle still moves; only the tween between the two states goes away.
 
 Icons work the same way — 142 Lucide glyphs ship with the package, and your own register by name.
-The 27 that components draw themselves come with them; the rest load the first time one is named,
-so they cost an app nothing until then (`@guildofgleks/ui/icons`, see `AGENTS.md`):
+The 39 that components draw themselves come with them; the rest load the first time one is named,
+so they cost an app nothing until then (see `AGENTS.md`):
 
 ```ts
 provideGogIcons({ cart: '<svg viewBox="0 0 24 24">…</svg>' });
