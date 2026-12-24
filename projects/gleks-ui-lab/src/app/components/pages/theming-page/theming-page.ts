@@ -16,6 +16,7 @@ import {
   GOG_DEPRECATIONS,
   GogAccordionContentDirective,
   type GogAccordionItem,
+  GogScrollComponent,
 } from '@guildofgleks/ui';
 import { MarkdownComponent } from '../../shared/markdown/markdown';
 import { isColorValue } from '../../shared/token-value';
@@ -34,6 +35,7 @@ interface FullCssSection extends GogAccordionItem {
     GogAccordionComponent,
     GogAccordionContentDirective,
     GogButtonDirective,
+    GogScrollComponent,
   ],
   templateUrl: './theming-page.html',
   styleUrl: './theming-page.scss',

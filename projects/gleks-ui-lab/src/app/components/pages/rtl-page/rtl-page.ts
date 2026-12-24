@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import { DemoComponent } from '../../shared/demo/demo';
 import { MarkdownComponent } from '../../shared/markdown/markdown';
 import { SinceBadgeComponent } from '../../shared/since-badge/since-badge';
@@ -76,7 +77,7 @@ const PHYSICAL: readonly { api: string; values: string; why: string }[] = [
 
 @Component({
   selector: 'app-rtl-page',
-  imports: [DemoComponent, MarkdownComponent, RouterLink, SinceBadgeComponent],
+  imports: [GogScrollComponent, DemoComponent, MarkdownComponent, RouterLink, SinceBadgeComponent],
   templateUrl: './rtl-page.html',
   styleUrl: './rtl-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

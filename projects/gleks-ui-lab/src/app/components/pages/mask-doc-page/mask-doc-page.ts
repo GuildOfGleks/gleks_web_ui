@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import { ApiTableComponent, type ApiRow } from '../../shared/api-table/api-table';
 import { DemoComponent } from '../../shared/demo/demo';
 import { GlobalConfigNote } from '../../shared/global-config-note/global-config-note';
@@ -82,6 +83,7 @@ const PATTERN_ROWS: readonly { char: string; accepts: string }[] = [
 @Component({
   selector: 'app-mask-doc-page',
   imports: [
+    GogScrollComponent,
     ApiTableComponent,
     DemoComponent,
     GlobalConfigNote,

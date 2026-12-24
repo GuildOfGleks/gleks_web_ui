@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import { ApiTableComponent, type ApiRow } from '../../shared/api-table/api-table';
 import { DemoComponent } from '../../shared/demo/demo';
 import { GlobalConfigNote } from '../../shared/global-config-note/global-config-note';
@@ -108,6 +109,7 @@ const KEYBOARD: readonly { keys: string; action: string }[] = [
 @Component({
   selector: 'app-menu-doc-page',
   imports: [
+    GogScrollComponent,
     ApiTableComponent,
     DemoComponent,
     GlobalConfigNote,

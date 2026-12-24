@@ -85,7 +85,7 @@
             <code>{{ item.removedIn }}</code
             >.
           </p>
-          <div class="token-table-scroll">
+          <gog-scroll axis="horizontal" size="thin" ariaLabel="Deprecated tokens">
             <table class="token-table">
               <thead>
                 <tr>
@@ -106,14 +106,14 @@
                 }
               </tbody>
             </table>
-          </div>
+          </gog-scroll>
         </ng-template>
       </gog-accordion>
     }
 
     <gog-accordion [items]="tokenSections" [multi]="true" size="md">
       <ng-template gogAccordionContent let-item>
-        <div class="token-table-scroll">
+        <gog-scroll axis="horizontal" size="thin" ariaLabel="Tokens">
           <table class="token-table">
             <thead>
               <tr>
@@ -145,7 +145,7 @@
               }
             </tbody>
           </table>
-        </div>
+        </gog-scroll>
       </ng-template>
     </gog-accordion>
 

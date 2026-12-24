@@ -12,7 +12,7 @@ import {
   input,
 } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
-import { GogScrollComponent } from '@guildofgleks/ui';
+import { GogScrollAxis, GogScrollComponent } from '@guildofgleks/ui';
 import { renderMarkdown } from './markdown-renderer';
 
 const COPIED_LABEL_DURATION_MS = 1500;
@@ -41,44 +41,48 @@ export class MarkdownComponent {
     this.sanitizer.bypassSecurityTrustHtml(renderMarkdown(this.markdown())),
   );
 
-  // The `<pre>` a fenced code block renders into is part of the raw [innerHTML] string
-  // (see markdown-renderer.ts), so it's never compiled by Angular — a literal `<gog-scroll>`
-  // tag inside that string would just sit there as an unknown, inert element. Getting the
-  // real component (not a CSS lookalike) means mounting it by hand after each render: wrap
-  // every `<pre>` the browser just parsed in a dynamically created GogScrollComponent, with the
-  // `<pre>` itself passed through as its projected content.
+  // A fenced code block's `<pre>` and a `<table>` are part of the raw [innerHTML] string (see
+  // markdown-renderer.ts), so they are never compiled by Angular — a literal `<gog-scroll>` tag
+  // inside that string would just sit there as an unknown, inert element. Getting the real
+  // component means mounting it by hand after each render: every such element is wrapped in a
+  // dynamically created GogScrollComponent, as its projected content.
   private scrollRefs: ComponentRef<GogScrollComponent>[] = [];
 
   constructor() {
     afterRenderEffect(() => {
       this.html(); // track: re-run whenever the rendered HTML changes
-      this.mountCodeBlockScrolls();
+      for (const ref of this.scrollRefs) ref.destroy();
+      this.scrollRefs = [];
+      this.mountScrolls('.code-block > pre', 'both', 'Code sample', 'code-block__scroll');
+      this.mountScrolls('table', 'horizontal', 'Table', 'table__scroll');
     });
   }
 
-  private mountCodeBlockScrolls(): void {
-    for (const ref of this.scrollRefs) ref.destroy();
-    this.scrollRefs = [];
-
-    const pres = this.elementRef.nativeElement.querySelectorAll<HTMLElement>('.code-block > pre');
-    for (const pre of Array.from(pres)) {
-      const parent = pre.parentElement;
+  private mountScrolls(
+    selector: string,
+    axis: GogScrollAxis,
+    ariaLabel: string,
+    className: string,
+  ): void {
+    const contents = this.elementRef.nativeElement.querySelectorAll<HTMLElement>(selector);
+    for (const content of Array.from(contents)) {
+      const parent = content.parentElement;
       if (!parent) continue;
 
-      // Captured *before* createComponent, which immediately detaches `pre` from here to
+      // Captured *before* createComponent, which immediately detaches `content` from here to
       // re-parent it into the new component's projected content.
-      const nextSibling = pre.nextSibling;
+      const nextSibling = content.nextSibling;
 
       const ref = this.viewContainerRef.createComponent(GogScrollComponent, {
         environmentInjector: this.environmentInjector,
-        projectableNodes: [[pre]],
+        projectableNodes: [[content]],
       });
       ref.setInput('size', 'thin');
-      ref.setInput('axis', 'both');
-      ref.setInput('ariaLabel', 'Code sample');
+      ref.setInput('axis', axis);
+      ref.setInput('ariaLabel', ariaLabel);
 
       const hostEl = ref.location.nativeElement as HTMLElement;
-      hostEl.classList.add('code-block__scroll');
+      hostEl.classList.add(className);
       parent.insertBefore(hostEl, nextSibling);
 
       this.scrollRefs.push(ref);

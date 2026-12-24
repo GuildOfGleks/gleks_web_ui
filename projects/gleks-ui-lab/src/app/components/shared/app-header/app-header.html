@@ -74,14 +74,15 @@
             <p class="nav-search__empty" role="status">No matches for "{{ searchQuery() }}"</p>
           }
           @if (searchResults().length > 0) {
-            <ul
-              id="nav-search-results"
-              class="nav-search__results"
-              role="listbox"
-              aria-label="Component search results"
-            >
-              @for (result of searchResults(); track result.path; let i = $index) {
-                <!--
+            <gog-scroll class="nav-search__scroll" size="thin" [focusable]="false">
+              <ul
+                id="nav-search-results"
+                class="nav-search__results"
+                role="listbox"
+                aria-label="Component search results"
+              >
+                @for (result of searchResults(); track result.path; let i = $index) {
+                  <!--
                   An option is deliberately not focusable and deliberately holds no control of
                   its own: `role="option"` takes presentational children, and this listbox is
                   driven by `aria-activedescendant` from the input, which is where focus stays
@@ -90,19 +91,20 @@
                   the pattern it is being asked to add. Arrow keys and Enter are handled on the
                   input (`onSearchKeydown`); this click is the mouse's path to the same place.
                 -->
-                <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus, @angular-eslint/template/click-events-have-key-events -->
-                <li
-                  class="nav-search__result"
-                  role="option"
-                  [id]="'nav-search-result-' + i"
-                  [class.nav-search__result--active]="i === activeResultIndex()"
-                  [attr.aria-selected]="i === activeResultIndex()"
-                  (click)="goToResult(result.path)"
-                >
-                  {{ result.label }}
-                </li>
-              }
-            </ul>
+                  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus, @angular-eslint/template/click-events-have-key-events -->
+                  <li
+                    class="nav-search__result"
+                    role="option"
+                    [id]="'nav-search-result-' + i"
+                    [class.nav-search__result--active]="i === activeResultIndex()"
+                    [attr.aria-selected]="i === activeResultIndex()"
+                    (click)="goToResult(result.path)"
+                  >
+                    {{ result.label }}
+                  </li>
+                }
+              </ul>
+            </gog-scroll>
           }
         </div>
       }

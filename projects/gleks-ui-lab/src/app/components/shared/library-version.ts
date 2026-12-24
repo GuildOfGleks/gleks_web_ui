@@ -1,4 +1,4 @@
-import packageJson from '@guildofgleks/ui/package.json';
+import { version } from '@guildofgleks/ui/package.json';
 
 /**
  * The version of `@guildofgleks/ui` this site was built against.
@@ -12,7 +12,7 @@ import packageJson from '@guildofgleks/ui/package.json';
  * Every `since` marker on the site is read against this: an API row carrying a version higher
  * than this one would mean the site is describing something the reader cannot install.
  */
-export const LIBRARY_VERSION: string = packageJson.version;
+export const LIBRARY_VERSION: string = version;
 
 /** The package's page on npm, pinned to the exact version above. */
 export const LIBRARY_NPM_URL = `https://www.npmjs.com/package/@guildofgleks/ui/v/${LIBRARY_VERSION}`;

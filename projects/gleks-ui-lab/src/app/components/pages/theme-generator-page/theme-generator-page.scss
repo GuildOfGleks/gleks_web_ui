@@ -90,7 +90,6 @@
   border: 1px solid var(--gog-border-color);
   border-radius: var(--gog-radius);
   background-color: var(--gog-background-color);
-  overflow-x: auto;
 
   &--wide {
     grid-column: span 2;

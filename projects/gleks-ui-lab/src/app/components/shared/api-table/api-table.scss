@@ -1,7 +1,3 @@
-.api-table-scroll {
-  overflow-x: auto;
-}
-
 .api-table {
   width: 100%;
   border-collapse: collapse;
@@ -56,7 +52,7 @@
 
 /* Narrow screens: the same tables, tighter, and breaking mid-token where a column can no longer
    hold a word. Ugly beats a sideways scroll here — on a phone the horizontal scrollbar is the
-   thing that makes the description column effectively invisible. The .api-table-scroll wrapper
+   thing that makes the description column effectively invisible. The gog-scroll around it
    stays as the last resort for the few tables even this cannot squeeze. */
 @media (max-width: 900px) {
   .api-table {

@@ -71,13 +71,14 @@ app-markdown {
     color: var(--gog-muted-text-color);
   }
 
+  .table__scroll {
+    margin: 0 0 1.4em;
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--gog-text-sm);
-    margin: 0 0 1.4em;
-    display: block;
-    overflow-x: auto;
 
     th,
     td {

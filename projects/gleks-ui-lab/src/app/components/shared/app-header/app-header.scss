@@ -136,8 +136,10 @@
     margin: 6px 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  &__scroll {
     max-height: 280px;
-    overflow-y: auto;
   }
 
   // An `<li role="option">`, not a button — see app.html. The button resets this block used to

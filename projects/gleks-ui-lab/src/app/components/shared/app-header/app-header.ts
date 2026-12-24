@@ -16,6 +16,7 @@ import {
   GogButtonComponent,
   GogTooltipDirective,
   GogIconComponent,
+  GogScrollComponent,
   ThemeService,
 } from '@guildofgleks/ui';
 
@@ -37,7 +38,13 @@ import { THEME_OPTIONS } from '../theme-options';
  */
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, GogButtonComponent, GogTooltipDirective, GogIconComponent],
+  imports: [
+    RouterLink,
+    GogButtonComponent,
+    GogTooltipDirective,
+    GogIconComponent,
+    GogScrollComponent,
+  ],
   templateUrl: './app-header.html',
   styleUrl: './app-header.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -189,10 +196,12 @@ export class AppHeader {
       if (results.length === 0) return;
       event.preventDefault();
       this.activeResultIndex.update((i) => (i + 1) % results.length);
+      this.revealActiveResult();
     } else if (event.key === 'ArrowUp') {
       if (results.length === 0) return;
       event.preventDefault();
       this.activeResultIndex.update((i) => (i - 1 + results.length) % results.length);
+      this.revealActiveResult();
     } else if (event.key === 'Enter') {
       const target = results[this.activeResultIndex()] ?? results[0];
       if (target) {
@@ -202,6 +211,13 @@ export class AppHeader {
     }
     // Escape is not handled here — the shell's document-level listener already closes the search
     // panel through `closeOverlays`, and handling it twice would just be redundant.
+  }
+
+  /** Focus stays in the input, so the browser does not scroll the list to the active option itself. */
+  private revealActiveResult(): void {
+    const id = this.activeResultId();
+    const option = this.elRef.nativeElement.querySelector(`#${id}`);
+    option?.scrollIntoView({ block: 'nearest' });
   }
 
   protected goToResult(path: string): void {

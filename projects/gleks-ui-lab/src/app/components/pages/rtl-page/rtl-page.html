@@ -31,7 +31,7 @@
       Mostly this is CSS logical properties doing the work, which is why it costs nothing at runtime
       and nothing in bundle size. A few places needed real decisions:
     </p>
-    <div class="api-table-scroll">
+    <gog-scroll axis="horizontal" size="thin" ariaLabel="What mirrors">
       <table class="api-table">
         <thead>
           <tr>
@@ -48,7 +48,7 @@
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
   </section>
 
   <section class="doc-section">
@@ -57,7 +57,7 @@
       Two APIs name a side in words, and those words keep meaning that side. Mirroring them would
       make a call site say one thing and do another.
     </p>
-    <div class="api-table-scroll">
+    <gog-scroll axis="horizontal" size="thin" ariaLabel="What stays physical">
       <table class="api-table">
         <thead>
           <tr>
@@ -80,7 +80,7 @@
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
   </section>
 
   <section class="doc-section">
@@ -92,7 +92,7 @@
       <code>translate</code> — the library declares three custom properties that flip on
       <code>[dir='rtl']</code>, and they are yours to use:
     </p>
-    <div class="api-table-scroll">
+    <gog-scroll axis="horizontal" size="thin" ariaLabel="Direction properties">
       <table class="api-table">
         <thead>
           <tr>
@@ -119,7 +119,7 @@
           }
         </tbody>
       </table>
-    </div>
+    </gog-scroll>
     <app-markdown [markdown]="signSnippet" />
     <p class="doc-section__meta">
       They are ordinary custom properties on the same cascade as everything else on the

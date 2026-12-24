@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { GogScrollComponent } from '@guildofgleks/ui';
 import { SinceBadgeComponent } from '../since-badge/since-badge';
 
 /**
@@ -68,7 +69,7 @@ const COLUMNS: Record<ApiTableKind, readonly Column[]> = {
  */
 @Component({
   selector: 'app-api-table',
-  imports: [SinceBadgeComponent],
+  imports: [GogScrollComponent, SinceBadgeComponent],
   templateUrl: './api-table.html',
   styleUrl: './api-table.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,4 +79,6 @@ export class ApiTableComponent {
   readonly kind = input<ApiTableKind>('inputs');
 
   protected readonly columns = computed(() => COLUMNS[this.kind()]);
+  /** Names the table's scroller, which is a region of its own on a narrow screen. */
+  protected readonly scrollLabel = computed(() => `API table: ${this.kind()}`);
 }

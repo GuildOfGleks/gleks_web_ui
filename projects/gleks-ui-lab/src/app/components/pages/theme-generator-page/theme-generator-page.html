@@ -190,7 +190,6 @@
       <gog-button variant="primary" type="button" (gogClick)="openDialogPreview()">
         Open dialog
       </gog-button>
-      <gog-dynamic-dialog />
     </article>
 
     <article class="gallery__card">
@@ -342,7 +341,9 @@
 
     <article class="gallery__card">
       <h3 class="gallery__card-title">Stepper</h3>
-      <gog-stepper [steps]="stepperSteps" [activeIndex]="1" size="sm" />
+      <gog-scroll axis="horizontal" size="thin" ariaLabel="Stepper">
+        <gog-stepper [steps]="stepperSteps" [activeIndex]="1" size="sm" />
+      </gog-scroll>
     </article>
 
     <article class="gallery__card gallery__card--wide">
