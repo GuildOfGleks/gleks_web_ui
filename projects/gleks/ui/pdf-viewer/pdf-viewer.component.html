@@ -48,6 +48,16 @@
     >
       <gog-icon name="search" />
     </gog-button>
+    <gog-button
+      variant="ghost"
+      size="sm"
+      [debounce]="0"
+      [ariaLabel]="labels.turn"
+      [disabled]="!ready()"
+      (gogClick)="turn()"
+    >
+      <gog-icon name="rotate" />
+    </gog-button>
 
     <div class="gog-pdf-viewer__group">
       <gog-button
@@ -166,6 +176,7 @@
             [document]="opened()!"
             [number]="$index + 1"
             [scale]="sheet.scale"
+            [rotation]="angle()"
             [near]="$index >= near()[0] && $index <= near()[1]"
             [matches]="search.marks().get($index) ?? none"
             [current]="search.current()?.match?.page === $index ? search.current() : null"

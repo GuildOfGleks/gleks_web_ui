@@ -496,6 +496,8 @@ export interface GogGlobalConfig {
     pdfZoom?: string;
     pdfFitWidth?: string;
     pdfFitPage?: string;
+    /** Its button that turns the pages by a quarter. Default `'Turn clockwise'`. */
+    pdfTurn?: string;
     pdfDownload?: string;
     pdfLoading?: string;
     /**

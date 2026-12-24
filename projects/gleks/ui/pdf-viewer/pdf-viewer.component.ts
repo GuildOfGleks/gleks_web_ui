@@ -52,9 +52,11 @@ import {
   nextZoom,
   pageAt,
   pageScale,
+  quarter,
   pagesNear,
   scaleOf,
   topOf,
+  turned,
 } from './pdf-layout';
 import { GogPdfViewerPageComponent } from './pdf-page.component';
 import { type PdfMatch, PdfSearch } from './pdf-search';
@@ -102,6 +104,11 @@ export class GogPdfViewerComponent {
   readonly page = model(1);
   /** `1` is the size on paper; `'width'` and `'page'` follow the size of the viewer. */
   readonly zoom = model<GogPdfZoom>('width');
+  /**
+   * How far the pages are turned clockwise from the way the file has them: `0`, `90`, `180` or `270`. It stays for the next
+   * `src`, and a download is not turned.
+   */
+  readonly rotation = model(0);
   /** What a download is called. Unset, the last part of the address. */
   readonly fileName = input('');
   readonly hideTools = input(false, { transform: booleanAttribute });
@@ -132,6 +139,7 @@ export class GogPdfViewerComponent {
     zoomOut: this.given?.zoomOut ?? 'Zoom out',
     fitWidth: this.given?.pdfFitWidth ?? 'Fit width',
     fitPage: this.given?.pdfFitPage ?? 'Whole page',
+    turn: this.given?.pdfTurn ?? 'Turn clockwise',
     download: this.given?.pdfDownload ?? 'Download',
     search: this.given?.pdfSearch ?? 'Search the document',
     previousMatch: this.given?.pdfPreviousMatch ?? 'Previous match',
@@ -159,8 +167,12 @@ export class GogPdfViewerComponent {
   protected readonly ready = computed(() => this.status() === 'ready');
   protected readonly name = computed(() => this.ariaLabel() || this.labels.viewer);
 
-  /** On paper, in points. Every page has the size of the first until it is measured. */
-  protected readonly sizes = signal<readonly PdfSize[]>([]);
+  /** On paper, in points, as the file has them. Every page has the size of the first until it is measured. */
+  private readonly measured = signal<readonly PdfSize[]>([]);
+  protected readonly angle = computed(() => quarter(this.rotation()));
+  private readonly sizes = computed(() =>
+    this.measured().map((size) => turned(size, this.angle())),
+  );
   protected readonly count = computed(() => this.sizes().length);
   private readonly room = signal<PdfSize>({ width: 0, height: 0 });
   protected readonly scale = computed(() => scaleOf(this.zoom(), this.sizes(), this.room()));
@@ -207,6 +219,7 @@ export class GogPdfViewerComponent {
     return this.search.hasText() ? this.labels.noMatches : this.labels.noText;
   });
   private searched = '';
+  private revealed: { readonly match: PdfMatch } | null = null;
   private typing: ReturnType<typeof setTimeout> | undefined;
   private readonly searchRow = viewChild<ElementRef<HTMLElement>>('searchRow');
   private readonly searchButton = viewChild<unknown, ElementRef<HTMLElement>>('searchButton', {
@@ -220,6 +233,8 @@ export class GogPdfViewerComponent {
   /** Where the viewer has put the scroll by itself, until the reader moves it. */
   private placed: number | null = null;
   private hidden = false;
+  /** The angle that the scroll was last placed for. */
+  private stood = 0;
   /** The last page this component reported, so that its own report is not taken for a request. */
   private reported = 0;
 
@@ -267,8 +282,15 @@ export class GogPdfViewerComponent {
     // The pages have another size now, and what the reader was looking at goes back to its place.
     afterRenderEffect(() => {
       this.sheets();
+      const angle = this.angle();
       if (!this.pages()) return;
       untracked(() => {
+        if (angle !== this.stood) {
+          // Halfway down a page is another place in it once it is turned: it starts from its top.
+          this.anchor = { index: this.page() - 1, share: 0 };
+          this.middle = 0.5;
+          this.stood = angle;
+        }
         this.centre();
         this.place(this.anchor);
       });
@@ -353,6 +375,10 @@ export class GogPdfViewerComponent {
 
   /** Brings the match into sight, if it is not there already. */
   protected reveal(place: DOMRect): void {
+    // A page that comes near again has its match again, and the reader has gone on by then.
+    const current = this.search.current();
+    if (current === this.revealed) return;
+    this.revealed = current;
     const room = this.viewport().getBoundingClientRect();
     const top = place.top < room.top || place.bottom > room.bottom;
     const left = place.left < room.left || place.right > room.right;
@@ -371,6 +397,10 @@ export class GogPdfViewerComponent {
 
   protected step(direction: 1 | -1): void {
     this.zoom.set(nextZoom(this.scale(), direction));
+  }
+
+  protected turn(): void {
+    this.rotation.set(quarter(this.angle() + 90));
   }
 
   protected unlock(): void {
@@ -417,7 +447,7 @@ export class GogPdfViewerComponent {
     this.searching.set(false);
     this.query.set('');
     this.opened.set(null);
-    this.sizes.set([]);
+    this.measured.set([]);
     this.failure.set(null);
     this.password.set('');
     this.wrongPassword.set(false);
@@ -456,7 +486,7 @@ export class GogPdfViewerComponent {
       const first = await sizeOf(document, 1);
       if (signal.aborted) return;
 
-      this.sizes.set(Array.from({ length: document.numPages }, () => first));
+      this.measured.set(Array.from({ length: document.numPages }, () => first));
       this.engine.set(engine);
       this.opened.set(document);
       this.password.set('');
@@ -476,7 +506,7 @@ export class GogPdfViewerComponent {
 
   /** Pages of another size than the first are rare and matter: a drawing on its side among the letters. */
   private async measurePages(document: PdfDocument, signal: AbortSignal): Promise<void> {
-    let sizes = [...this.sizes()];
+    let sizes = [...this.measured()];
     let changed = false;
     for (let index = 1; index < sizes.length; index++) {
       const size = await sizeOf(document, index + 1);
@@ -487,7 +517,7 @@ export class GogPdfViewerComponent {
       }
       const last = index === sizes.length - 1;
       if (changed && (last || index % MEASURED_AT_ONCE === 0)) {
-        this.sizes.set(sizes);
+        this.measured.set(sizes);
         sizes = [...sizes];
         changed = false;
       }

@@ -11,10 +11,14 @@
       [src]="contract"
       [(page)]="page"
       [(zoom)]="zoom"
+      [(rotation)]="rotation"
       (gogLoad)="count.set($event)"
     />
     <p>
-      <code>page: {{ page() }}, zoom: {{ zoom() }}, gogLoad: {{ count() }}</code>
+      <code
+        >page: {{ page() }}, zoom: {{ zoom() }}, rotation: {{ rotation() }}, gogLoad:
+        {{ count() }}</code
+      >
     </p>
     <div class="pdf-viewer-page__row">
       <gog-button variant="secondary" (gogClick)="page.set(12)">Page 12</gog-button>

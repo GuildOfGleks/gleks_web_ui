@@ -69,7 +69,7 @@ describe('GogIconComponent', () => {
       expect(GLYPHS).toEqual(ICON_DEFS);
     });
 
-    it('splits the 142 glyphs into the two sets with nothing lost', () => {
+    it('splits the 143 glyphs into the two sets with nothing lost', () => {
       const core = Object.keys(CORE_ICON_DEFS);
       expect(core.length).toBeGreaterThan(0);
       for (const name of core) {
@@ -77,7 +77,7 @@ describe('GogIconComponent', () => {
           CORE_ICON_DEFS[name as keyof typeof CORE_ICON_DEFS],
         );
       }
-      expect(Object.keys(ICON_DEFS).length).toBe(142);
+      expect(Object.keys(ICON_DEFS).length).toBe(143);
     });
   });
 

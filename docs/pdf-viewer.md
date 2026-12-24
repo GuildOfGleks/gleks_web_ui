@@ -188,9 +188,17 @@ through a zoom, all of it under the strict CSP. **Not tried**: a screen reader, 
 
 ### Before the merge
 
-The changelog entry, under a minor (AGENTS.md, README.md and `lab-after-publish.md` say 21.24.0), and the entry points in `CLAUDE.md`:
+The changelog entry, under a minor (AGENTS.md, README.md and `lab-after-publish.md` say 21.24.0), the new `rotate` icon in it, and the entry points in `CLAUDE.md`:
 
 > - **`gog-pdf-viewer`**, from `@guildofgleks/ui/pdf-viewer`: a PDF on the page, with paging, zoom, text that can be selected, search, links, a password and a download. It needs
 >   `pdfjs-dist`, which `ng generate @guildofgleks/ui:pdf-viewer` installs and sets up. An app that does not use it installs nothing.
 
-Then the owner's next wish from the plan: turning, then printing and thumbnails.
+## Turning, added on 2026-12-24
+
+`rotation`, two-way, in degrees clockwise on top of the angle that the file gives a page, and a button that adds a quarter. All pages turn together: a scan is
+usually wrong as a whole. The reader stays on the page, at its top. The angle stays for the next file, as the zoom does; the app sets it back if it wants to. The
+download is the file as it came.
+
+Found on the way and fixed: a match of the search was scrolled to again each time its page came near, and pulled the reader back. It is once for every step now.
+
+Next: printing and thumbnails.

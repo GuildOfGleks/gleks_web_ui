@@ -4,6 +4,8 @@ import {
   nextZoom,
   pageAt,
   pageScale,
+  quarter,
+  turned,
   pagesNear,
   type PdfBox,
   scaleOf,
@@ -67,6 +69,14 @@ describe('the layout of a PDF', () => {
   it('is as sharp as the screen until a canvas would be too large', () => {
     expect(sharpness(800, 1100, 2)).toBe(2);
     expect(3000 * 4000 * sharpness(3000, 4000, 3) ** 2).toBeCloseTo(2 ** 24);
+  });
+
+  it('stands a page at one of four angles, from any number', () => {
+    expect([0, 90, 360, 450, -90, 100, Number.NaN].map(quarter)).toEqual([
+      0, 90, 0, 90, 270, 90, 0,
+    ]);
+    expect(turned(A4, 180)).toEqual(A4);
+    expect(turned(A4, 270)).toEqual({ width: 842, height: 595 });
   });
 
   it('names a download after the address', () => {

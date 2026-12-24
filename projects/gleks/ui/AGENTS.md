@@ -584,6 +584,7 @@ provideGogConfig({
     pdfZoom: 'Zoom',
     pdfFitWidth: 'Breite',
     pdfFitPage: 'Ganze Seite',
+    pdfTurn: 'Im Uhrzeigersinn drehen',
     pdfDownload: 'Herunterladen',
     pdfLoading: 'Dokument wird geladen',
     pdfSearch: 'Dokument durchsuchen',
@@ -1882,7 +1883,7 @@ Decorative by default. `[ariaHidden]="false"` makes it a named image — `role="
 `aria-label` from `title`, else from `name` — for an icon that carries meaning no text beside it
 repeats. Inside a button with no text, name the button instead (`ariaLabel` on `gog-button`).
 
-The package ships **142** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
+The package ships **143** glyphs (`GogBuiltinIconName`), all from [Lucide](https://lucide.dev)
 and inlined so the package keeps zero runtime dependencies:
 
 | Group                | Names                                                                                                                                                                                                                                                                   |
@@ -1891,7 +1892,7 @@ and inlined so the package keeps zero runtime dependencies:
 | Confirm & dismiss    | `check`, `close`, `checkbox`, `checkbox-checked`                                                                                                                                                                                                                        |
 | Status               | `success`, `error`, `warning`, `info`                                                                                                                                                                                                                                   |
 | Sorting              | `sort`, `sort-up`, `sort-down`, `filter`                                                                                                                                                                                                                                |
-| Actions              | `search`, `plus`, `minus`, `trash`, `pencil`, `copy`, `download`, `upload`, `refresh`, `external-link`                                                                                                                                                                  |
+| Actions              | `search`, `plus`, `minus`, `trash`, `pencil`, `copy`, `download`, `upload`, `refresh`, `rotate`, `external-link`                                                                                                                                                        |
 | Chrome               | `menu`, `more-horizontal`, `more-vertical`, `settings`                                                                                                                                                                                                                  |
 | Objects & state      | `user`, `lock`, `mail`, `calendar`, `clock`, `eye`, `eye-off`, `star`, `star-filled`                                                                                                                                                                                    |
 | Navigation & layout  | `home`, `arrow-up`, `arrow-down`, `arrow-up-right`, `chevrons-left`, `chevrons-right`, `chevrons-up`, `chevrons-down`, `chevrons-up-down`, `log-in`, `log-out`, `grid`, `list`, `dashboard`, `layers`, `sliders`, `drag`, `maximize`, `minimize`, `zoom-in`, `zoom-out` |
@@ -3048,14 +3049,15 @@ Served from elsewhere, `provideGogPdfViewer({ assetsUrl: '/static/pdfjs/' })`. T
 />
 ```
 
-| Input       | Type                                   | Default   | Notes                                                                                                  |
-| ----------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `src`       | `string \| Blob \| Uint8Array \| null` | `null`    | an address, or the bytes; load a file behind a login with `HttpClient` and give the `Blob`             |
-| `page`      | `number`, two-way                      | `1`       | from 1; it follows the scroll, and setting it scrolls there                                            |
-| `zoom`      | `number \| 'width' \| 'page'`, two-way | `'width'` | `1` is the size on paper; the fits follow the size of the viewer, and a larger page is made to fit too |
-| `fileName`  | `string`                               | `''`      | what a download is called; unset, the last part of the address                                         |
-| `hideTools` | `boolean`                              | `false`   | the pages alone                                                                                        |
-| `ariaLabel` | `string`                               | `''`      | names the document; unset, `labels.pdfViewer`                                                          |
+| Input       | Type                                   | Default   | Notes                                                                                                                      |
+| ----------- | -------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src`       | `string \| Blob \| Uint8Array \| null` | `null`    | an address, or the bytes; load a file behind a login with `HttpClient` and give the `Blob`                                 |
+| `page`      | `number`, two-way                      | `1`       | from 1; it follows the scroll, and setting it scrolls there                                                                |
+| `zoom`      | `number \| 'width' \| 'page'`, two-way | `'width'` | `1` is the size on paper; the fits follow the size of the viewer, and a larger page is made to fit too                     |
+| `rotation`  | `number`, two-way                      | `0`       | `90`, `180` or `270`, clockwise from the way the file has the pages. It stays for the next `src`; a download is not turned |
+| `fileName`  | `string`                               | `''`      | what a download is called; unset, the last part of the address                                                             |
+| `hideTools` | `boolean`                              | `false`   | the pages alone                                                                                                            |
+| `ariaLabel` | `string`                               | `''`      | names the document; unset, `labels.pdfViewer`                                                                              |
 
 Outputs: `gogLoad` `number`, how many pages; `gogError` `GogPdfError`: `'network'` (it did not arrive), `'broken'` (it is not a PDF
 that can be read), `'engine'` (`pdfjs-dist` or its worker did not start; development mode says why). Methods: `goTo(page)`;

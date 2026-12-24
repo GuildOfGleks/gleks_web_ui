@@ -105,6 +105,8 @@ export class GogPdfViewerPageComponent {
   /** Counted from 1, as the engine counts. */
   readonly number = input.required<number>();
   readonly scale = input.required<number>();
+  /** Degrees added to the angle that the file gives the page. */
+  readonly rotation = input.required<number>();
   readonly near = input.required<boolean>();
   readonly matches = input<readonly PdfMatch[]>([]);
   readonly current = input<{ readonly match: PdfMatch } | null>(null);
@@ -117,6 +119,8 @@ export class GogPdfViewerPageComponent {
   private readonly text = viewChild.required<ElementRef<HTMLElement>>('text');
   private readonly words = signal<PdfWords | null>(null);
   protected readonly boxes = signal<readonly PdfMark[]>([]);
+  /** The angle of what is drawn. */
+  private drawn = 0;
 
   private readonly sheet = viewChild.required<ElementRef<HTMLElement>>('sheet');
   protected readonly links = signal<readonly PdfLink[]>([]);
@@ -131,14 +135,18 @@ export class GogPdfViewerPageComponent {
       const number = this.number();
       const near = this.near();
       const scale = this.scale();
+      const rotation = this.rotation();
       const sheet = this.sheet().nativeElement;
       if (!near) {
         untracked(() => this.clear(sheet));
         return;
       }
+      // A page of another scale is stretched until it is drawn again; one that lay the other way would be crushed.
+      if (rotation !== this.drawn) untracked(() => this.clear(sheet));
+      this.drawn = rotation;
       const stop = new AbortController();
       const timer = setTimeout(
-        () => void this.draw(document, number, scale, sheet, stop.signal),
+        () => void this.draw(document, number, scale, rotation, sheet, stop.signal),
         sheet.childElementCount > 0 ? REDRAW_DELAY : 0,
       );
       onCleanup(() => {
@@ -152,10 +160,11 @@ export class GogPdfViewerPageComponent {
       const engine = this.engine();
       const document = this.document();
       const number = this.number();
+      const rotation = this.rotation();
       const layer = this.text().nativeElement;
       if (!this.near()) return;
       const stop = new AbortController();
-      untracked(() => void this.write(engine, document, number, layer, stop.signal));
+      untracked(() => void this.write(engine, document, number, rotation, layer, stop.signal));
       onCleanup(() => {
         stop.abort();
         this.words.set(null);
@@ -176,6 +185,7 @@ export class GogPdfViewerPageComponent {
     engine: PdfEngine,
     document: PdfDocument,
     number: number,
+    turn: number,
     layer: HTMLElement,
     stopped: AbortSignal,
   ): Promise<void> {
@@ -187,7 +197,7 @@ export class GogPdfViewerPageComponent {
       const words = new engine.TextLayer({
         textContentSource: content,
         container: layer,
-        viewport: page.getViewport({ scale: this.pixels() }),
+        viewport: page.getViewport({ scale: this.pixels(), rotation: page.rotate + turn }),
       });
       await words.render();
       hideMeasures(layer.ownerDocument);
@@ -240,6 +250,7 @@ export class GogPdfViewerPageComponent {
     document: PdfDocument,
     number: number,
     scale: number,
+    turn: number,
     sheet: HTMLElement,
     signal: AbortSignal,
   ): Promise<void> {
@@ -247,9 +258,13 @@ export class GogPdfViewerPageComponent {
       const page = await document.getPage(number);
       if (signal.aborted) return;
 
-      const size = page.getViewport({ scale: scale * PIXELS_PER_POINT });
+      const rotation = page.rotate + turn;
+      const size = page.getViewport({ scale: scale * PIXELS_PER_POINT, rotation });
       const ratio = sharpness(size.width, size.height, window.devicePixelRatio || 1);
-      const viewport = page.getViewport({ scale: scale * PIXELS_PER_POINT * ratio });
+      const viewport = page.getViewport({
+        scale: scale * PIXELS_PER_POINT * ratio,
+        rotation,
+      });
       const canvas = sheet.ownerDocument.createElement('canvas');
       canvas.className = 'gog-pdf-viewer-page__canvas';
       canvas.width = Math.floor(viewport.width);
@@ -264,7 +279,7 @@ export class GogPdfViewerPageComponent {
       release(sheet);
       sheet.replaceChildren(canvas);
 
-      const links = await linksOf(page);
+      const links = await linksOf(page, rotation);
       if (!signal.aborted) this.links.set(links);
     } catch (error) {
       // A page cancelled half way, or a document closed under it, is not a failure.
@@ -296,8 +311,8 @@ function release(sheet: HTMLElement): void {
   }
 }
 
-async function linksOf(page: PdfPage): Promise<PdfLink[]> {
-  const viewport = page.getViewport({ scale: 1 });
+async function linksOf(page: PdfPage, rotation: number): Promise<PdfLink[]> {
+  const viewport = page.getViewport({ scale: 1, rotation });
   const annotations = await page.getAnnotations();
   return annotations.flatMap((annotation) => {
     if (annotation.subtype !== 'Link') return [];

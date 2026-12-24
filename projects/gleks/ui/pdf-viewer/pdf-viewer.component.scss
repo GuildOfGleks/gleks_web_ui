@@ -19,6 +19,9 @@
 }
 
 .gog-pdf-viewer__toolbar {
+  /* Buttons with an icon alone, narrow enough for two rows on a phone. */
+  --gog-button-sm-padding: var(--gog-button-xsm-padding);
+
   display: flex;
   flex: none;
   flex-wrap: wrap;

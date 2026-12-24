@@ -31,6 +31,17 @@ export const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5] as const;
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(Math.max(value, min), max);
 
+/** Any number of degrees as one of the four a page can stand at. */
+export function quarter(degrees: number): number {
+  const turns = Number.isFinite(degrees) ? Math.round(degrees / 90) : 0;
+  return (((turns % 4) + 4) % 4) * 90;
+}
+
+/** The size of a page that is turned. */
+export function turned(page: PdfSize, degrees: number): PdfSize {
+  return degrees % 180 === 0 ? page : { width: page.height, height: page.width };
+}
+
 /** The scale at which one page fits, or null while there is nothing to measure. */
 function fit(zoom: 'width' | 'page', page: PdfSize, room: PdfSize): number | null {
   if (!(page.width > 0 && page.height > 0 && room.width > 0 && room.height > 0)) return null;

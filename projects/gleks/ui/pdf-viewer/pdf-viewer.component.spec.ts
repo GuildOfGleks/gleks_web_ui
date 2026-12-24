@@ -15,6 +15,7 @@ import { type GogPdfSource, GogPdfViewerComponent } from './pdf-viewer.component
     [hideTools]="hideTools()"
     [(page)]="page"
     [(zoom)]="zoom"
+    [(rotation)]="rotation"
     (gogLoad)="loaded.push($event)"
     (gogError)="errors.push($event)"
   />`,
@@ -24,6 +25,7 @@ class Host {
   readonly hideTools = signal(false);
   readonly page = signal(1);
   readonly zoom = signal<GogPdfZoom>('width');
+  readonly rotation = signal(0);
   readonly loaded: number[] = [];
   readonly errors: string[] = [];
 }
@@ -40,6 +42,7 @@ function fakeEngine({
   const asked: Record<string, unknown>[] = [];
   const destroyed: number[] = [];
   const page = (number: number) => ({
+    rotate: 0,
     getViewport: ({ scale }: { scale: number }) => ({
       width: (number === 3 ? 842 : 595) * scale,
       height: (number === 3 ? 595 : 842) * scale,
@@ -176,6 +179,29 @@ describe('GogPdfViewerComponent', () => {
     button('Zoom in').click();
     await settle();
     expect(host.zoom()).toBe(1.25);
+  });
+
+  it('turns the pages by a quarter, and stays on the page', async () => {
+    const { host, root, settle, button } = await render();
+    host.page.set(2);
+    await settle();
+    const size = (): number[] => {
+      const { width, height } = root.querySelector<HTMLElement>('gog-pdf-viewer-page')!.style;
+      return [parseFloat(width), parseFloat(height)];
+    };
+    const [width, height] = size();
+
+    button('Turn clockwise').click();
+    await settle();
+    expect(host.rotation()).toBe(90);
+    expect(size()).toEqual([height, width]);
+    expect(host.page()).toBe(2);
+
+    host.rotation.set(270);
+    await settle();
+    button('Turn clockwise').click();
+    await settle();
+    expect(host.rotation()).toBe(0);
   });
 
   it('asks for a password until it is right', async () => {

@@ -19,6 +19,7 @@ export class PdfViewerPage {
   protected readonly broken = new TextEncoder().encode('This is a letter, and not a PDF.');
   protected readonly page = signal(1);
   protected readonly zoom = signal<GogPdfZoom>('width');
+  protected readonly rotation = signal(0);
   protected readonly count = signal(0);
   protected readonly missing = signal('');
   protected readonly failed = signal('');
