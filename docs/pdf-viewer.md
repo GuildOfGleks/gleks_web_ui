@@ -88,7 +88,7 @@ The worker has to be a file with an address, and a library cannot put one there 
 them elsewhere. Without the entry the viewer says so in development mode, with the lines to paste, and gives `gogError` the reason `'engine'`.
 
 To be written down for the reader: a server must send `.mjs` as JavaScript, or the worker does not start; a strict Content Security Policy needs
-`worker-src 'self'`, and iteration 0 finds out what else; a file from another origin needs CORS.
+`worker-src 'self'` and nothing more for a file like the trial's; a file from another origin needs CORS.
 
 ## Not in the first version
 
@@ -103,13 +103,40 @@ To be written down for the reader: a server must send `.mjs` as JavaScript, or t
 
 | #   | What                                                                                                                                          | Status |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 0   | A trial, thrown away: the engine and its worker in a clean CLI app with SSR, from a packed tarball; the CSP; a 300-page file, time and memory | —      |
+| 0   | A trial, thrown away: the engine and its worker in a clean CLI app with SSR, from a packed tarball; the CSP; a 300-page file, time and memory | ✅     |
 | 1   | Pages, scroll, `page`, `zoom`, loading and errors, links, the password, the toolbar, SSR, RTL, a phone                                        | —      |
 | 2   | Text: selecting, search, what a screen reader gets                                                                                            | —      |
 | 3   | The `ng generate` step for `angular.json`; README, AGENTS, showcase; `check:install` with a page for it                                       | —      |
 
 Iteration 0 can change this plan, and what it finds is written here before iteration 1. If the engine cannot be bundled by the CLI without a trick, the
 question goes back to the owner.
+
+## Iteration 0, as it finished (2026-12-24)
+
+A clean app of the workspace's CLI version with SSR, and a stand-in package in `node_modules` that imports the engine as the library will. The file: 300 pages of
+text, 1.35 MB, written for the trial. Chrome on a desktop, from a local server:
+
+| What                                           | Took                         |
+| ---------------------------------------------- | ---------------------------- |
+| The engine arrives and starts                  | 40 to 60 ms                  |
+| The document is open and its pages are counted | 250 to 370 ms from the start |
+| The first page is on the screen                | 245 ms on the faster run     |
+| A page of text drawn                           | 4 ms                         |
+| The text of all 300 pages read, 14 400 matches | 0.4 to 0.6 s                 |
+
+- **The CLI bundles it with no trick**, for the browser and for the server, and prerenders the page. The engine is a lazy chunk of its own, 96 kB compressed by the
+  CLI's estimate, and nothing of it is in the initial load.
+- **It works under a strict policy**: `default-src 'self'`, no `unsafe-eval`, no inline script. Not tried: a scan in JPEG 2000 or JBIG2, and a file with fonts in it,
+  which arrive as `blob:` or `data:`. Iteration 1 tries both.
+- **The worker goes to the app as `pdf.worker.min.mjs`**, with 1.4 MB of character maps and 0.8 MB of fonts beside it. They are files on the server, and none of them
+  was asked for by the trial's file.
+- **An app without `pdfjs-dist` fails its build with the name of the package**, which is a good message, and is why the root must not export the viewer.
+- **A server that sends `.mjs` with the wrong type breaks the worker**, and the engine's words for it are "Setting up fake worker failed". The viewer has to say it better.
+- **The engine clears a `javascript:` link by itself**: `url` is empty, and only `unsafeUrl` has it. We read `url` and never the other.
+- **`npm install` also brings `@napi-rs/canvas`**, 37 MB on the disk of a developer and nothing in the app. It is for Node, and we do not use it.
+
+**A trap for whoever measures next**: the engine draws in `requestAnimationFrame`, and a tab the browser holds back gave one frame a second. The first figure was 950 ms a
+page, and it was the tab's.
 
 ## Decided by the owner on 2026-12-24
 
