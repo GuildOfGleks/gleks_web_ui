@@ -1,0 +1,118 @@
+# `gog-pdf-viewer` — a document on the page
+
+Target: the first minor after 21.23.2. Asked for by the owner on 2026-12-23, **approved on 2026-12-24**. Purely additive, in an entry point of its
+own: `@guildofgleks/ui/pdf-viewer`.
+
+---
+
+## The question this plan exists to answer
+
+**What does an app get from us that a line of HTML does not give it?** `<iframe src="contract.pdf">` shows a PDF with the browser's own viewer,
+for no bytes at all. Where that is enough, it is the right answer, and `README.md` will say so. It stops being enough when:
+
+- **It has to work on a phone.** The browser's viewer inside a page is not to be relied on there.
+- **The app has to know or decide something**: which page is open, open at page 12, find a word, keep the place.
+- **It has to look like the rest**: the toolbar is the browser's, in the browser's language, light on a dark theme.
+- **The file is behind a login.** An iframe sends cookies and no `Authorization` header.
+
+The component is for those four. What it draws around the page is ours; what reads the PDF is not.
+
+---
+
+## What it is
+
+```html
+<gog-pdf-viewer [src]="contract()" ariaLabel="Contract 17" [(page)]="page" />
+```
+
+| Input       | Type                                   | Default            | Notes                                                                   |
+| ----------- | -------------------------------------- | ------------------ | ----------------------------------------------------------------------- |
+| `src`       | `string \| Blob \| Uint8Array \| null` | `null`             | An address, or the bytes. For a file behind a login, see the decisions. |
+| `page`      | `number`, two-way                      | `1`                | Counted from 1. Follows the scroll, and setting it scrolls there.       |
+| `zoom`      | `number \| 'width' \| 'page'`, two-way | `'width'`          | `1` is the size on paper. The two words follow the size of the viewer.  |
+| `fileName`  | `string`                               | from `src`         | What the download is called.                                            |
+| `hideTools` | `boolean`                              | `false`            | No toolbar: a preview, or an app with buttons of its own.               |
+| `ariaLabel` | `string`                               | `labels.pdfViewer` | Names the document.                                                     |
+
+`gogLoad` carries the number of pages, `gogError` a reason: `'network'`, `'broken'`, `'password'` or `'engine'`. The height is a token,
+`--gog-pdf-viewer-height`. Methods: `find(text)`, `findNext()`, `findPrevious()`.
+
+Toolbar: the page and how many there are, the one before and the one after, zoom out and in, the two fits, search, download.
+
+## What it costs
+
+Measured on 2026-12-24 for `pdfjs-dist` 4.10.38, the legacy build, minified, as served with gzip:
+
+| Part                 | Size    | When it loads                              |
+| -------------------- | ------- | ------------------------------------------ |
+| The engine           | 114 kB  | the first time a viewer has a `src`        |
+| Its worker           | 417 kB  | with it, on a thread of its own            |
+| Our part, the target | < 15 kB | with the route that has the viewer         |
+| Everybody else       | 0       | an app without the viewer installs nothing |
+
+It is by far the heaviest thing the library would stand on. There is no light engine for PDF to choose in its place, so the work is in keeping it
+away from everybody who does not open one.
+
+## Decisions
+
+- **PDF.js, by its display API.** Its ready-made viewer (`pdf_viewer.mjs`, 72 kB, and 169 kB of CSS before compression) is not used: it brings its own
+  look, page list and search, which are the parts that have to be ours. We use the canvas rendering and its text layer.
+- **An optional peer dependency, imported on first use, by us.** The entry point is not re-exported from the root, as `/chart` and `/dialog` are not. That is
+  a must here: a bundler resolves `import('pdfjs-dist')` before it drops unused code, so a root export would break the build of every app without it.
+- **`pdfjs-dist` 4.10.38 on the 21 line, by the owner's decision**: the oldest browsers that a safe engine allows. PDF.js has two published
+  flaws that let a prepared PDF run its own script on the page: CVE-2024-4367, fixed in 4.2.67, and CVE-2026-16633, from 5.6.83 to before 6.2.108.
+  4.10.38 stands between them, and OSV lists nothing for it (2026-12-24). It is made for **Chrome 103 and Safari 16.4**; 5.x asks for Chrome 110, and
+  6.x for 125 and Safari 18. The peer range is `^4.10.38`, whose line is closed, and another engine is refused with an error that names the version.
+  What that costs: a flaw found in 4.x from now on will be fixed only in a newer line. **Look at the advisories before each release**; if one
+  reaches 4.10.38, the engine moves up at once, whatever browser that costs.
+- **22.0.0 takes the newest PDF.js** and the browsers it asks for (`docs/backlog.md`, _For 22.0.0_).
+- **A PDF is a stranger's file, and is treated as one.** `isEvalSupported` and XFA forms are off, scripts inside the document are never run (their sandbox is not loaded),
+  and a link opens only for `http`, `https` and `mailto`, with `noopener`.
+- **A file behind a login is a `Blob`.** PDF.js does its own requests, so Angular's interceptors never see them. The app loads it with `HttpClient` and
+  `responseType: 'blob'`, and passes that. No input for headers: it would be a second and worse place for a token. The cost is that a file
+  given this way arrives whole; by address the server can send it in parts.
+- **Only the pages near the window have a canvas.** An A4 page at full size on a screen of double density is 1588 by 2246 points, 14 MB; two hundred of
+  them would end the tab. The rest are empty boxes of the right size, so the scrollbar is honest from the start.
+- **The scroller is `gog-scroll`**, as everywhere.
+- **Text can be selected, copied and read out**, from the text layer. A scan has no text, and nothing here invents it.
+- **Search is ours**, over the text of the pages, a page at a time so that a long document does not freeze. Matches are boxes laid over the text, measured from
+  its ranges: the CSS Custom Highlight API would need no boxes, and Safari has it only from 17.2.
+- **The page stays white in a dark theme.** It is a picture of a paper, and turning its colours over would lie about stamps and photographs. The ground and the
+  toolbar follow the theme.
+- **The server draws the frame and the toolbar**, and the document comes in the browser.
+
+## What the app has to do
+
+`npm install pdfjs-dist`, and one entry in the `assets` of `angular.json` that copies the worker, the fonts and the character maps out of it, into `pdfjs/`.
+The worker has to be a file with an address, and a library cannot put one there by itself. `provideGogPdfViewer({ assetsUrl })` is for an app that keeps
+them elsewhere. Without the entry the viewer says so in development mode, with the lines to paste, and gives `gogError` the reason `'engine'`.
+
+To be written down for the reader: a server must send `.mjs` as JavaScript, or the worker does not start; a strict Content Security Policy needs
+`worker-src 'self'`, and iteration 0 finds out what else; a file from another origin needs CORS.
+
+## Not in the first version
+
+| What                               | Why                                                                                             |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Print                              | Every page has to be drawn at print density first. The download opens in a program that prints. |
+| Small pictures of pages, contents  | A second scroller beside the first. Nothing in the first version is in their way.               |
+| Turning a page                     | Easy, and wanted for scans. The first thing to add after this.                                  |
+| Filling in forms, notes, signature | That is an editor. Values already in the fields are shown.                                      |
+
+## Iterations
+
+| #   | What                                                                                                                                          | Status |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 0   | A trial, thrown away: the engine and its worker in a clean CLI app with SSR, from a packed tarball; the CSP; a 300-page file, time and memory | —      |
+| 1   | Pages, scroll, `page`, `zoom`, loading and errors, links, the password, the toolbar, SSR, RTL, a phone                                        | —      |
+| 2   | Text: selecting, search, what a screen reader gets                                                                                            | —      |
+| 3   | The `ng generate` step for `angular.json`; README, AGENTS, showcase; `check:install` with a page for it                                       | —      |
+
+Iteration 0 can change this plan, and what it finds is written here before iteration 1. If the engine cannot be bundled by the CLI without a trick, the
+question goes back to the owner.
+
+## Decided by the owner on 2026-12-24
+
+1. **Browsers**: as old a Chrome as a safe engine allows, so 4.10.38 now and the newest with Angular 22.
+2. **The first version** as above. Print, thumbnails and turning come after, turning first.
+3. **The entry in `angular.json`** is written by a schematic, `ng generate @guildofgleks/ui:pdf-viewer`, and the README has it for doing by hand.

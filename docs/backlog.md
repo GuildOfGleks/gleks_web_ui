@@ -29,7 +29,7 @@ Both wait for the same thing: NVDA, JAWS and VoiceOver, each on its own platform
 - **A PDF viewer, a spreadsheet viewer and a text editor** (the owner's wish of 2026-12-23, planned for 21.24.0, in this order). The
   engines are other people's and the rest is ours: toolbar, themes, keyboard, labels. Each in an entry point of its own, with its engine
   as an optional peer dependency, so only an app that uses one installs it. Each needs a written plan first.
-  1. **PDF** on `pdfjs-dist` (Apache 2.0): pages, zoom, search, text that can be selected.
+  1. **PDF** on `pdfjs-dist` (Apache 2.0): `docs/pdf-viewer.md`, approved on 2026-12-24.
   2. **Spreadsheets, to read and not to edit**: sheets and cells. The parser is still to be chosen; SheetJS left npm, and the
      version there is an old one.
   3. **A text editor** on ProseMirror or Tiptap (MIT); CKEditor is GPL or paid, so it cannot be ours. The largest of the three.
@@ -51,6 +51,8 @@ Neither jsdom nor a desktop browser can stand in for these:
 
 ## For 22.0.0
 
+- **Drop the old browsers** (the owner, 2026-12-24): raise the floor, take the newest `pdfjs-dist` for `gog-pdf-viewer`, and remove the fallbacks kept
+  for them.
 - Remove what is deprecated: 93 `@deprecated` tags on 2026-12-23, the class names without `Gog` and the size `slg` among them.
 - `ICON_DEFS` only from `@guildofgleks/ui/icons`: without the re-exports of the root and `/icon`, `gog-icon` can load that entry point
   again, and `shared/glyphs` goes with its generator (`docs/icon-entry-point.md`).
