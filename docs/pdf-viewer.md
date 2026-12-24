@@ -104,7 +104,7 @@ To be written down for the reader: a server must send `.mjs` as JavaScript, or t
 | #   | What                                                                                                                                          | Status |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 0   | A trial, thrown away: the engine and its worker in a clean CLI app with SSR, from a packed tarball; the CSP; a 300-page file, time and memory | ✅     |
-| 1   | Pages, scroll, `page`, `zoom`, loading and errors, links, the password, the toolbar, SSR, RTL, a phone                                        | —      |
+| 1   | Pages, scroll, `page`, `zoom`, loading and errors, links, the password, the toolbar, SSR, RTL, a phone                                        | ✅     |
 | 2   | Text: selecting, search, what a screen reader gets                                                                                            | —      |
 | 3   | The `ng generate` step for `angular.json`; README, AGENTS, showcase; `check:install` with a page for it                                       | —      |
 
@@ -144,17 +144,21 @@ page, and it was the tab's.
 2. **The first version** as above. Print, thumbnails and turning come after, turning first.
 3. **The entry in `angular.json`** is written by a schematic, `ng generate @guildofgleks/ui:pdf-viewer`, and the README has it for doing by hand.
 
-## Iteration 1, in progress (2026-12-24)
+## Iteration 1, as it finished (2026-12-24)
 
-On the branch `pdf-viewer`, not on `master`. Built: the entry point (12 kB gzipped), pages, scroll, `page`, `zoom`, the
-toolbar, links, the password, the failures, labels, tokens, the optional peer, a showcase page and specs.
+On the branch `pdf-viewer`, not on `master`. The entry point is 12 kB gzipped.
 
 - **`gogError` has no `'password'`.** A protected file is not a failure: the viewer asks for the password and goes on.
 - **A viewer that is hidden measures nothing.** In a closed tab every page has no height, and it reported the last one.
+- **A fit goes by the size most pages have.** By the widest one, a single drawing on its side made every letter in the file
+  a third smaller on a phone. A page larger than the usual one is made smaller by itself.
 - **The root does not export it**, by the list in `scripts/library-sources.mjs`, beside `primeng-compat`.
+- **JPEG 2000 is decoded with WebAssembly**, so a strict CSP without `'wasm-unsafe-eval'` leaves the image out, and the engine only
+  whispers about it. Tried both ways with the same file. The viewer turns the engine's warnings on in development mode.
 
-Seen in a browser: the dark theme, fit to width, the outside link, the inside link to page 30, a `javascript:` link
-dropped. **Not yet seen or done**: the light theme, RTL, 390 px, zoom and pinch, the password form, `gogError` for a missing
-file (the showcase's dev server answers any address with its own page, so it reads as broken there), a wrong worker path,
-SSR, scans and embedded fonts under a strict CSP, the showcase's own tests and production build, `AGENTS.md`, `README.md`,
-the changelog.
+Seen in a browser: dark and light, RTL, 390 px, zoom, pinch, the page both ways, the password wrong and right, a file that did not
+arrive, one that is not a PDF, a worker that is not there, and, on the production build with SSR behind `default-src 'self'`, an
+embedded font and the scan. **Not tried**: a JBIG2 scan (nothing here can write one), a real phone, Chrome 103 to 110, Safari.
+
+The changelog entry waits for the merge: the open version is a patch, and this is a minor. AGENTS.md says "since 21.24.0", which
+has to follow if the number becomes another one.

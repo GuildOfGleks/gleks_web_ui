@@ -31,16 +31,39 @@ export const ZOOM_STEPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4, 5] as const;
 const clamp = (value: number, min: number, max: number): number =>
   Math.min(Math.max(value, min), max);
 
-/** The scale a zoom comes to. A fit goes by the widest and the tallest page, so that every page fits. */
+/** The scale at which one page fits, or null while there is nothing to measure. */
+function fit(zoom: 'width' | 'page', page: PdfSize, room: PdfSize): number | null {
+  if (!(page.width > 0 && page.height > 0 && room.width > 0 && room.height > 0)) return null;
+  const wide = room.width / (page.width * PIXELS_PER_POINT);
+  const tall = room.height / (page.height * PIXELS_PER_POINT);
+  return clamp(zoom === 'width' ? wide : Math.min(wide, tall), MIN_ZOOM, MAX_ZOOM);
+}
+
+/** The size most pages have: a drawing among the letters does not make the letters small. */
+function usual(pages: readonly PdfSize[]): PdfSize {
+  const seen = new Map<string, number>();
+  let best = pages[0] ?? { width: 0, height: 0 };
+  let most = 0;
+  for (const page of pages) {
+    const key = `${Math.round(page.width)}x${Math.round(page.height)}`;
+    const times = (seen.get(key) ?? 0) + 1;
+    seen.set(key, times);
+    if (times > most) [best, most] = [page, times];
+  }
+  return best;
+}
+
+/** The scale a zoom comes to. A fit goes by the size that most pages have. */
 export function scaleOf(zoom: GogPdfZoom, pages: readonly PdfSize[], room: PdfSize): number {
   if (typeof zoom === 'number') {
     return Number.isFinite(zoom) ? clamp(zoom, MIN_ZOOM, MAX_ZOOM) : 1;
   }
-  const width = Math.max(...pages.map((page) => page.width)) * PIXELS_PER_POINT;
-  const height = Math.max(...pages.map((page) => page.height)) * PIXELS_PER_POINT;
-  if (!(width > 0 && height > 0 && room.width > 0 && room.height > 0)) return 1;
-  const wide = room.width / width;
-  return clamp(zoom === 'width' ? wide : Math.min(wide, room.height / height), MIN_ZOOM, MAX_ZOOM);
+  return fit(zoom, usual(pages), room) ?? 1;
+}
+
+/** The scale of one page: under a fit, a page larger than the others is made smaller until it fits too. */
+export function pageScale(zoom: GogPdfZoom, scale: number, page: PdfSize, room: PdfSize): number {
+  return typeof zoom === 'number' ? scale : Math.min(scale, fit(zoom, page, room) ?? scale);
 }
 
 /** The next step up or down from any scale, a fitted one included. */

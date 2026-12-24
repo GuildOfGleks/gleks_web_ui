@@ -889,6 +889,14 @@
     <gog-chart-series value="paid" label="Paid" />
     <gog-chart-series value="returned" label="Returned" />
   </gog-chart>
+  <gog-pdf-viewer class="specimen__pdf" ariaLabel="Lease" [src]="lease" />
+  <gog-pdf-viewer
+    class="specimen__pdf"
+    ariaLabel="Lease, a preview"
+    hideTools
+    zoom="page"
+    [src]="lease"
+  />
   <gog-descriptions
     ariaLabel="Order 1042, in columns"
     [size]="size()"

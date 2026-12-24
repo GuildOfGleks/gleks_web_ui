@@ -3,6 +3,7 @@ import {
   nameFrom,
   nextZoom,
   pageAt,
+  pageScale,
   pagesNear,
   type PdfBox,
   scaleOf,
@@ -14,13 +15,16 @@ const A4 = { width: 595, height: 842 };
 const boxes: PdfBox[] = Array.from({ length: 100 }, (_, i) => ({ top: 16 + i * 116, height: 100 }));
 
 describe('the layout of a PDF', () => {
-  it('fits the widest page to the width, and the whole page to both', () => {
+  it('fits by the size most pages have, and a larger page by its own', () => {
     const drawing = { width: 842, height: 595 };
     const room = { width: 842 * (96 / 72), height: 842 * (96 / 72) * 0.5 };
 
-    expect(scaleOf('width', [A4], room)).toBeCloseTo(842 / 595);
-    expect(scaleOf('width', [A4, drawing], room)).toBeCloseTo(1);
-    expect(scaleOf('page', [A4, drawing], room)).toBeCloseTo(0.5);
+    const scale = scaleOf('width', [drawing, A4, A4], room);
+    expect(scale).toBeCloseTo(842 / 595);
+    expect(pageScale('width', scale, A4, room)).toBeCloseTo(842 / 595);
+    expect(pageScale('width', scale, drawing, room)).toBeCloseTo(1);
+    expect(pageScale(2, 2, drawing, room)).toBe(2);
+    expect(scaleOf('page', [A4, A4, drawing], room)).toBeCloseTo(0.5);
   });
 
   it('keeps a number within its limits, and is 1 while there is nothing to measure', () => {

@@ -90,15 +90,15 @@
   @switch (status()) {
     @case ('ready') {
       <div #pages class="gog-pdf-viewer__pages">
-        @for (size of sizes(); track $index) {
+        @for (sheet of sheets(); track $index) {
           <gog-pdf-viewer-page
             role="group"
             [attr.aria-label]="labels.position($index + 1, count())"
-            [style.width.px]="size.width * pixels()"
-            [style.height.px]="size.height * pixels()"
+            [style.width.px]="sheet.width"
+            [style.height.px]="sheet.height"
             [document]="opened()!"
             [number]="$index + 1"
-            [scale]="scale()"
+            [scale]="sheet.scale"
             [near]="$index >= near()[0] && $index <= near()[1]"
             (follow)="followTo($event)"
           />

@@ -48,6 +48,7 @@ import {
   nameFrom,
   nextZoom,
   pageAt,
+  pageScale,
   pagesNear,
   scaleOf,
   topOf,
@@ -145,7 +146,14 @@ export class GogPdfViewerComponent {
   protected readonly count = computed(() => this.sizes().length);
   private readonly room = signal<PdfSize>({ width: 0, height: 0 });
   protected readonly scale = computed(() => scaleOf(this.zoom(), this.sizes(), this.room()));
-  protected readonly pixels = computed(() => this.scale() * PIXELS_PER_POINT);
+  /** Every page on the screen: its scale, and its size in CSS pixels. */
+  protected readonly sheets = computed(() =>
+    this.sizes().map((size) => {
+      const scale = pageScale(this.zoom(), this.scale(), size, this.room());
+      const pixels = scale * PIXELS_PER_POINT;
+      return { scale, width: size.width * pixels, height: size.height * pixels };
+    }),
+  );
   protected readonly near = signal<readonly [number, number]>([0, 0], {
     equal: (a, b) => a[0] === b[0] && a[1] === b[1],
   });
@@ -209,8 +217,7 @@ export class GogPdfViewerComponent {
 
     // The pages have another size now, and what the reader was looking at goes back to its place.
     afterRenderEffect(() => {
-      this.pixels();
-      this.sizes();
+      this.sheets();
       if (this.pages()) untracked(() => this.place(this.anchor));
     });
 

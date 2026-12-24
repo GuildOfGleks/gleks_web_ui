@@ -144,6 +144,8 @@ import {
   GogGanttTooltipDirective,
 } from '@guildofgleks/ui/gantt';
 import { GogChartComponent, GogChartSeriesComponent } from '@guildofgleks/ui/chart';
+import { GogPdfViewerComponent } from '@guildofgleks/ui/pdf-viewer';
+
 import { GogSchedulerEventDirective, GogSchedulerComponent } from '@guildofgleks/ui/scheduler';
 
 import {
@@ -166,6 +168,7 @@ import {
   STATUS_VARIANT,
   TAG_OPTIONS,
 } from './specimen-data';
+import { demoPdf } from '../pages/pdf-viewer/demo-pdf';
 import { DEMO_PHOTOS } from '../doc/demo-photos';
 
 /**
@@ -179,6 +182,7 @@ import { DEMO_PHOTOS } from '../doc/demo-photos';
   imports: [
     GogChartComponent,
     GogChartSeriesComponent,
+    GogPdfViewerComponent,
     DecimalPipe,
     GogAccordionComponent,
     GogAccordionPanelComponent,
@@ -322,6 +326,7 @@ export class SpecimenPage {
     this.reversed() ? [...LANGUAGES].reverse() : LANGUAGES,
   );
 
+  protected readonly lease = demoPdf(3);
   protected readonly byMonth = [
     { month: 'October', paid: 31, returned: 4 },
     { month: 'November', paid: 44, returned: 2 },

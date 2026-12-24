@@ -2519,11 +2519,11 @@
   --gog-pdf-viewer-font-size: var(--gog-text-sm);
   --gog-pdf-viewer-line-height: var(--gog-line-height-normal);
   --gog-pdf-viewer-toolbar-bg: var(--gog-surface-color);
-  --gog-pdf-viewer-toolbar-gap: var(--gog-space-16);
+  --gog-pdf-viewer-toolbar-gap: var(--gog-space-8);
   --gog-pdf-viewer-toolbar-padding: var(--gog-space-8);
   --gog-pdf-viewer-group-gap: var(--gog-space-4);
   --gog-pdf-viewer-page-field-width: 9ch;
-  --gog-pdf-viewer-zoom-width: 20ch;
+  --gog-pdf-viewer-zoom-width: 16ch;
   --gog-pdf-viewer-page-gap: var(--gog-space-16);
   --gog-pdf-viewer-page-bg: #ffffff;
   --gog-pdf-viewer-page-shadow: var(--gog-elevation-1);

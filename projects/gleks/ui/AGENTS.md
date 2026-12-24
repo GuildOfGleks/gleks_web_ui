@@ -576,6 +576,23 @@ provideGogConfig({
     yearView: 'Jahr',
     notSpecified: 'Keine Angabe', // a missing value in gog-chart, and in gog-descriptions for a screen reader
     chartEmpty: 'Keine Werte', // gog-chart with nothing to draw; an instance's emptyText wins
+    // gog-pdf-viewer; its page buttons are `previousPage`/`nextPage`, its zoom ones `zoomIn`/`zoomOut`
+    pdfViewer: 'PDF-Dokument',
+    pdfPage: 'Seite',
+    pdfPageCount: (count) => `von ${count}`,
+    pdfPagePosition: (page, count) => `Seite ${page} von ${count}`,
+    pdfZoom: 'Zoom',
+    pdfFitWidth: 'Breite',
+    pdfFitPage: 'Ganze Seite',
+    pdfDownload: 'Herunterladen',
+    pdfLoading: 'Dokument wird geladen',
+    pdfLocked: 'Dieses Dokument ist mit einem Passwort geschützt.',
+    pdfPassword: 'Passwort',
+    pdfWrongPassword: 'Dieses Passwort ist falsch',
+    pdfOpen: 'Öffnen',
+    pdfNetworkError: 'Das Dokument konnte nicht geladen werden.',
+    pdfError: 'Das Dokument konnte nicht geöffnet werden.',
+    pdfLink: 'Zu einer Stelle im Dokument',
     // gog-gantt; its other scales are the scheduler's `dayView`, `weekView` and `monthView`
     quarterView: 'Quartal',
     fitView: 'Alles',
@@ -870,8 +887,8 @@ export class EditDialogComponent {
 Every component below is exported from `@guildofgleks/ui`'s root — `import { X } from '@guildofgleks/ui'` —
 and from its own entry point, `@guildofgleks/ui/<folder>` (the subpath list is under _Quick facts_),
 **except `gog-table`, `gog-datepicker`/`gog-calendar`, the dialogs with `DialogService`,
-`gog-drawer`, `gog-scheduler`, `gog-gantt` and `gog-chart`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
-`/dialog`, (since 21.20.0) `/scheduler`, (since 21.21.0) `/drawer` and (since 21.23.0) `/gantt` and `/chart`. They are the components heavy enough to be worth
+`gog-drawer`, `gog-scheduler`, `gog-gantt`, `gog-chart` and `gog-pdf-viewer`**, which have their own entry points: `@guildofgleks/ui/table`, `/datepicker`,
+`/dialog`, (since 21.20.0) `/scheduler`, (since 21.21.0) `/drawer`, (since 21.23.0) `/gantt` and `/chart`, and (since 21.24.0) `/pdf-viewer`. They are the components heavy enough to be worth
 keeping out of an app's initial bundle, and their own entry point is the only place they are
 exported from — `import { GogTableComponent } from '@guildofgleks/ui'` does not compile.
 "CVA" = implements `ControlValueAccessor` (works with `[formControl]`/`formControlName`).
@@ -2992,6 +3009,52 @@ a `GogChartColor`: `1` to `8`, a `GogSeverity`, or a CSS colour (unset, the them
 
 Keyboard: ←/→ go over the rows and ↑/↓ over the series (the other way round when `horizontal`; every arrow over the slices of a round one; a radar as upright), Home/End, Enter is a press, Escape puts the tooltip
 away. A screen reader gets a table with the same values.
+
+#### `gog-pdf-viewer`
+
+**Import from `@guildofgleks/ui/pdf-viewer`** (since 21.24.0): `GogPdfViewerComponent`, `provideGogPdfViewer`, and the types
+`GogPdfSource`, `GogPdfZoom`, `GogPdfError`, `GogPdfViewerConfig`. The root does not export it.
+
+A PDF on the page, with our own toolbar. It stands on `pdfjs-dist`, which **the app installs** (`npm install pdfjs-dist@4.10.38`; another
+major is refused, and newer ones up to 6.2.107 let a prepared file run a script) and whose files the app serves. In the `assets` of
+`angular.json`:
+
+```json
+{ "glob": "pdf.worker.min.mjs", "input": "node_modules/pdfjs-dist/legacy/build", "output": "pdfjs" },
+{ "glob": "**/*", "input": "node_modules/pdfjs-dist/cmaps", "output": "pdfjs/cmaps" },
+{ "glob": "**/*", "input": "node_modules/pdfjs-dist/standard_fonts", "output": "pdfjs/standard_fonts" }
+```
+
+Served from elsewhere, `provideGogPdfViewer({ assetsUrl: '/static/pdfjs/' })`. The server has to send `.mjs` as `text/javascript`.
+
+```html
+<gog-pdf-viewer
+  ariaLabel="Contract"
+  [src]="file()"
+  fileName="contract.pdf"
+  [(page)]="page"
+  (gogError)="report($event)"
+/>
+```
+
+| Input       | Type                                   | Default   | Notes                                                                                                  |
+| ----------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `src`       | `string \| Blob \| Uint8Array \| null` | `null`    | an address, or the bytes; load a file behind a login with `HttpClient` and give the `Blob`             |
+| `page`      | `number`, two-way                      | `1`       | from 1; it follows the scroll, and setting it scrolls there                                            |
+| `zoom`      | `number \| 'width' \| 'page'`, two-way | `'width'` | `1` is the size on paper; the fits follow the size of the viewer, and a larger page is made to fit too |
+| `fileName`  | `string`                               | `''`      | what a download is called; unset, the last part of the address                                         |
+| `hideTools` | `boolean`                              | `false`   | the pages alone                                                                                        |
+| `ariaLabel` | `string`                               | `''`      | names the document; unset, `labels.pdfViewer`                                                          |
+
+Outputs: `gogLoad` `number`, how many pages; `gogError` `GogPdfError`: `'network'` (it did not arrive), `'broken'` (it is not a PDF
+that can be read), `'engine'` (`pdfjs-dist` or its worker did not start; development mode says why). Method: `goTo(page)`.
+
+- **A protected file is not an error**: the viewer asks for the password itself.
+- A PDF's script never runs. Its links open in a new tab, and only `http`, `https` and `mailto` ones.
+- **A strict CSP** needs nothing for text and fonts. Images in JPEG 2000, which some scanners write, need `'wasm-unsafe-eval'` in
+  `script-src`, also on the worker's own response; without it the place of the image is empty.
+- The text cannot be selected or searched yet, and there is no printing: offer the download.
+- Tokens: `--gog-pdf-viewer-*`. `-height` is the whole viewer. The page stays white in a dark theme.
 
 #### `gog-tree`
 

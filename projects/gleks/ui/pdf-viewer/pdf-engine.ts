@@ -76,7 +76,8 @@ export function openDocument(
     cMapUrl: `${assetsUrl}cmaps/`,
     cMapPacked: true,
     standardFontDataUrl: `${assetsUrl}standard_fonts/`,
-    verbosity: 0,
+    // An image that did not decode is an empty place on the page, and only the engine says why.
+    verbosity: isDevMode() ? 1 : 0,
   });
 }
 
